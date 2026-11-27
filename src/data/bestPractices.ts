@@ -8,7 +8,7 @@ import type { SectionId } from '@/types'
  */
 
 export interface PracticeSource {
-  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja'
+  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja' | 'w-lgd' | 'w-interreg-ce' | 'w-interreg-cb' | 'w-dear' | 'w-tehnopol'
   short: string
   title: string
   publisher: string
@@ -21,6 +21,11 @@ export const PRACTICE_SOURCES: Record<PracticeSource['id'], PracticeSource> = {
   ustawa: { id: 'ustawa', short: 'Ustawa o pożytku publicznym', title: 'Ustawa o działalności pożytku publicznego i o wolontariacie – tekst jednolity Dz.U. 2019 poz. 688 (sprawdź aktualny stan prawny)', publisher: 'Sejm RP' },
   rozporzadzenie: { id: 'rozporzadzenie', short: 'Wzór oferty (rozporządzenie 2018)', title: 'Rozporządzenie Przewodniczącego Komitetu do spraw Pożytku Publicznego z 24.10.2018 w sprawie wzorów ofert, umów i sprawozdań (Dz.U. 2018 poz. 2057)', publisher: 'Przewodniczący Komitetu ds. Pożytku Publicznego' },
   decyzja: { id: 'decyzja', short: 'Uzasadnienia ocen NOWEFIO 2026', title: 'Decyzja nr 1 Dyrektora NIW-CRSO w sprawie dofinansowania projektów z listy rezerwowej NOWEFIO 2026 – zał. 2 „Szczegółowe uzasadnienie” (13 ocenionych ofert)', publisher: 'NIW-CRSO' },
+  'w-lgd': { id: 'w-lgd', short: 'Wniosek LGD (PROW)', title: 'Wniosek o powierzenie grantu – LGD „Zielony Pierścień”, PROW 2014–2020 (wydruk próbny z przykładowymi danymi)', publisher: 'LGD „Zielony Pierścień”' },
+  'w-interreg-ce': { id: 'w-interreg-ce', short: 'Wniosek Interreg CE', title: 'Interreg CENTRAL EUROPE 2021–2027 – formularz dofinansowanego projektu (adaptacja do zmian klimatu w miastach)', publisher: 'Interreg CENTRAL EUROPE' },
+  'w-interreg-cb': { id: 'w-interreg-cb', short: 'Wniosek Interreg CB', title: 'Interreg Central Baltic – formularz dofinansowanego projektu (ochrona Bałtyku, mokradła)', publisher: 'Interreg Central Baltic' },
+  'w-dear': { id: 'w-dear', short: 'Wniosek EU DEAR', title: 'Program DEAR Komisji Europejskiej – pełny wniosek dofinansowanego projektu z regrantingiem dla małych organizacji', publisher: 'Komisja Europejska' },
+  'w-tehnopol': { id: 'w-tehnopol', short: 'Oferta programu (Estonia)', title: 'Oferta programu rozwoju firm AI 2025–2027 (Estonia, język estoński)', publisher: 'Tallinna Teaduspark Tehnopol' },
   erasmus: { id: 'erasmus', short: 'Erasmus+ Programme Guide 2027', title: 'Erasmus+ Programme Guide 2027 – Small-scale Partnerships, award criteria', publisher: 'Komisja Europejska' },
 }
 
@@ -29,9 +34,13 @@ export interface PracticeRef { source: PracticeSource['id']; pages: string }
 /** Krótki cytat z uzasadnienia oceny eksperckiej – pokazuje, jak praktykę ocenia komisja. */
 export interface Evidence { quote: string; tone: 'plus' | 'minus'; page: string }
 
+/** Szkielet odpowiedzi odtworzony z dofinansowanego wniosku (bez nazw i danych osobowych). */
+export interface Pattern { from: PracticeSource['id']; skeleton: string }
+
 export interface BestPractice {
   id: string
   evidence?: Evidence[]
+  pattern?: Pattern
   /** Sekcje wniosku, których dotyczy; 'general' = cały proces. */
   sections: (SectionId | 'general')[]
   title: string
@@ -397,6 +406,110 @@ export const BEST_PRACTICES: BestPractice[] = [
     text: 'Jeśli efektem jest dokument, koncepcja czy plan, pokaż, jak i przez kogo zostanie wykorzystany – eksperci pytają, czy produkt pośredni przełoży się na realną zmianę.',
     refs: [{ source: 'decyzja', pages: 's. 10' }],
     evidence: [{ quote: 'Produkt (…) jest wartościowy, aczkolwiek nie stanowi produktu finalnego (…). Trudno jest ocenić, czy kiedykolwiek nastąpi finalna realizacja założeń.', tone: 'minus', page: 's. 10' }],
+  },
+  // ---------- Wzorce z dofinansowanych wniosków ----------
+  {
+    id: 'pat-problem-chain', sections: ['problem'], automated: true,
+    title: 'Problem → przyczyny → skutki',
+    text: 'Dofinansowane wnioski opisują nie tylko problem, ale też dlaczego się utrzymuje (przyczyny, bariery) i co się stanie, jeśli nic się nie zmieni (skutki). Liczby mają źródło.',
+    refs: [{ source: 'w-interreg-cb', pages: 'C.2.1' }, { source: 'w-dear', pages: '2.1.1' }],
+    pattern: { from: 'w-interreg-cb', skeleton: 'Problem: [co i gdzie]. Dlaczego się utrzymuje: [przyczyna 1 – np. brak miejsca], [przyczyna 2 – np. koszt], [przyczyna 3 – np. brak wiedzy]. Skutki: [dla odbiorców], [dla społeczności]. Dane: [liczba] ([źródło, rok]).' },
+  },
+  {
+    id: 'pat-target-needs', sections: ['target'], automated: true,
+    title: 'Każda grupa odbiorców: kto, jaka potrzeba, jak ją zaangażujecie',
+    text: 'W dofinansowanych wnioskach przy każdej grupie docelowej jest jej liczebność, konkretna potrzeba lub bariera oraz sposób zaangażowania (np. udział w grupie sterującej, współdecydowanie).',
+    refs: [{ source: 'w-interreg-cb', pages: 'C.2.4' }, { source: 'w-dear', pages: '2.1.1 ii' }],
+    pattern: { from: 'w-dear', skeleton: 'Grupa 1: [kto], co najmniej [liczba] osób, w tym [udział %] [podgrupa]. Potrzeby i bariery: [np. brak czasu, brak informacji – źródło]. Zaangażowanie: [jak uczestniczą i współdecydują].' },
+  },
+  {
+    id: 'pat-recruitment', sections: ['target'], automated: true,
+    title: 'Rekrutacja z kryteriami na wypadek nadmiaru chętnych',
+    text: 'Opisz, gdzie ogłosicie nabór, jak się zgłosić, kto może wziąć udział i według jakich kryteriów wybierzecie uczestników, jeśli chętnych będzie więcej niż miejsc.',
+    refs: [{ source: 'w-lgd', pages: 'IV.3 pkt 17' }],
+    pattern: { from: 'w-lgd', skeleton: 'Nabór otwarty: informacja i formularz na [kanał]. Udział mogą wziąć [kto]. Jeśli chętnych będzie więcej niż [liczba] miejsc, o wyborze zdecyduje [kryterium, np. motywacja lub kolejność zgłoszeń]; pierwszeństwo mają [kto].' },
+  },
+  {
+    id: 'pat-activity-detail', sections: ['activities'], automated: true,
+    title: 'Działanie opisane jak plan zajęć',
+    text: 'Dofinansowany wniosek lokalny opisuje każde działanie konkretnie: liczba grup i ich wielkość, liczba dni i godzin, program kolejnych dni, kto prowadzi i z jakimi kwalifikacjami, kto zapewnia materiały oraz wydarzenie podsumowujące.',
+    refs: [{ source: 'w-lgd', pages: 'IV.3 pkt 17' }],
+    pattern: { from: 'w-lgd', skeleton: '[Działanie] dla [liczba] grup po [liczba] osób; [liczba] dni po [liczba] godzin w [miejsce]. Dzień 1: [temat]; dzień 2: [temat]. Prowadzi [rola] z [kwalifikacje/doświadczenie]. Materiały zapewnia [kto]. Na zakończenie: [np. wystawa, festyn] dla [kogo].' },
+  },
+  {
+    id: 'pat-builds-on', sections: ['activities', 'objectives'], automated: false,
+    title: 'Oprzyj podejście na tym, co już zadziałało',
+    text: 'Duże dofinansowane projekty pokazują, że ich podejście sprawdziło się gdzie indziej (z konkretnym wynikiem i źródłem), i wyjaśniają, co w nim nowego oraz jak dostosują je do lokalnych warunków.',
+    refs: [{ source: 'w-interreg-cb', pages: 'C.2.2' }, { source: 'w-tehnopol', pages: 'wstęp' }],
+    pattern: { from: 'w-interreg-cb', skeleton: 'Podobne rozwiązanie zastosowano w [miejsce, rok]: [konkretny wynik] ([źródło]). Nowe w naszym projekcie jest [co]. Dostosujemy je do [lokalne warunki] poprzez [jak].' },
+  },
+  {
+    id: 'pat-indicators-split', sections: ['indicators'], automated: true,
+    title: 'Osobno wskaźniki produktu i rezultatu',
+    text: 'Wnioski rozdzielają wskaźniki produktu (co zrobimy: liczba warsztatów) od wskaźników rezultatu (co się zmieni: liczba osób, które nabyły umiejętności). Każdy ma jednostkę, źródło weryfikacji, rok i wartość docelową.',
+    refs: [{ source: 'w-lgd', pages: 'IV.4' }, { source: 'w-tehnopol', pages: 'tabele mierników' }],
+    pattern: { from: 'w-lgd', skeleton: 'Wskaźnik produktu: [nazwa] · jedn.: szt. · źródło: [lista obecności, zdjęcia] · rok [rrrr]: [wartość]\nWskaźnik rezultatu: [nazwa] · jedn.: osoba · źródło: [ankieta, lista] · rok [rrrr]: [wartość]' },
+  },
+  {
+    id: 'pat-funnel', sections: ['results', 'indicators'], automated: false,
+    title: 'Realny lejek: zgłoszenia → udział → ukończenie → efekt',
+    text: 'Dobrze zaplanowane programy zakładają, że nie wszyscy dotrwają do końca – np. z grupy uczestników ok. 80% kończy program, a część z nich osiąga docelowy efekt. Pokaż taki lejek z realnymi wartościami.',
+    refs: [{ source: 'w-tehnopol', pages: 'cele programu' }],
+    pattern: { from: 'w-tehnopol', skeleton: 'Zgłoszenia: [liczba] → uczestnicy: [liczba] → ukończy ok. [odsetek]% ([liczba]) → efekt docelowy osiągnie [liczba].' },
+  },
+  {
+    id: 'pat-impact-levels', sections: ['results', 'sustainability'], automated: true,
+    title: 'Wpływ na trzech poziomach',
+    text: 'Dofinansowane wnioski opisują wpływ na uczestników, na samą organizację (nowe umiejętności, zasoby, partnerstwa) i na szerszą społeczność (efekt mnożnikowy).',
+    refs: [{ source: 'w-dear', pages: '2.1.4 i' }],
+    pattern: { from: 'w-dear', skeleton: 'Uczestnicy: [zmiana]. Nasza inicjatywa: [nowe kompetencje, zasoby, kontakty]. Społeczność: [szerszy efekt, np. nowe miejsce spotkań, inspiracja dla innych].' },
+  },
+  {
+    id: 'pat-team-track-record', sections: ['team'], automated: true,
+    title: 'Dorobek z datami, liczbami i źródłami finansowania',
+    text: 'Charakterystyka w dofinansowanym wniosku podaje: od kiedy działacie i ilu macie członków, konkretne wydarzenia z miesiącem i liczbą uczestników, wcześniejsze projekty z rokiem, kosztem, kwotą i źródłem dofinansowania, a także zasoby z dowodem (np. pisemna zgoda na użyczenie lokalu).',
+    refs: [{ source: 'w-lgd', pages: 'III.9' }],
+    pattern: { from: 'w-lgd', skeleton: 'Działamy od [rok], liczymy [liczba] członków. W [rok] zorganizowaliśmy: [miesiąc] – [wydarzenie] dla [liczba] osób; [miesiąc] – [wydarzenie]. Projekty: „[tytuł]” ([rok], koszt [kwota] zł, dofinansowanie [kwota] zł z [źródło]). Do realizacji mamy [zasób] – [dowód, np. pisemna zgoda].' },
+  },
+  {
+    id: 'pat-criteria-table', sections: ['general'], automated: false,
+    title: 'Odnieś się do każdego kryterium wyboru osobno',
+    text: 'W dofinansowanym wniosku lokalnym przy każdym kryterium oceny jest osobne uzasadnienie, jak projekt je spełnia, wskazanie dowodu (załącznika) i liczba punktów, o które wnioskodawca się ubiega.',
+    refs: [{ source: 'w-lgd', pages: 'IV.2' }],
+    pattern: { from: 'w-lgd', skeleton: 'Kryterium: [nazwa] → Jak spełniamy: [konkret] → Dowód: [załącznik] → Punkty: [liczba]' },
+  },
+  {
+    id: 'pat-risk-matrix', sections: ['risks'], automated: true,
+    title: 'Ryzyka przypisane do działań, z prawdopodobieństwem i wagą',
+    text: 'Dofinansowane wnioski grupują ryzyka (organizacyjne, pogodowe, społeczne, finansowe) i w tabeli przypisują je do konkretnych działań – z prawdopodobieństwem, wagą skutków i sposobem przeciwdziałania.',
+    refs: [{ source: 'w-dear', pages: '2.1.4 ii' }],
+    pattern: { from: 'w-dear', skeleton: 'Ryzyko: [opis] · dotyczy działania: [nr] · prawdopodobieństwo: [niskie/średnie/wysokie] · waga skutków: [niska/średnia/wysoka] · przeciwdziałanie: [co zrobicie]' },
+  },
+  {
+    id: 'pat-specific-not-generic', sections: ['risks', 'team', 'sustainability'], automated: true,
+    title: 'Konkret zamiast ogólników',
+    text: 'Nawet dofinansowany wniosek miał sekcję zarządzania ryzykiem napisaną ogólnikami („kompleksowa analiza ryzyka zostanie przeprowadzona…”). Takie zdania niczego nie wnoszą – oceniający punktują konkretne ryzyka, osoby i działania Waszego projektu.',
+    refs: [{ source: 'w-interreg-cb', pages: 'C.7.2' }],
+  },
+  {
+    id: 'pat-durability-anchors', sections: ['sustainability'], automated: true,
+    title: 'Trwałość zakotwiczona w misji, zasobach i finansowaniu utrzymania',
+    text: 'Wnioski uzasadniają trwałość tym, że cele projektu wynikają z misji organizacji, że powstałe zasoby będą dalej działać i z czego zostaną pokryte koszty ich utrzymania.',
+    refs: [{ source: 'w-interreg-cb', pages: 'C.8.2' }],
+    pattern: { from: 'w-interreg-cb', skeleton: 'Działania wynikają z naszej misji: [misja]. Po projekcie [zasób, np. pracownia] pozostanie otwarty [jak często], prowadzony przez [kto]. Koszty utrzymania pokryjemy z [źródło].' },
+  },
+  {
+    id: 'pat-budget-lines', sections: ['budget'], automated: true,
+    title: 'Pozycja budżetu: jednostka × ilość × cena + uzasadnienie i źródło ceny',
+    text: 'W dofinansowanym wniosku każda pozycja ma jednostkę miary, ilość, cenę jednostkową i kwotę, a w uzasadnieniu – co dokładnie obejmuje oraz skąd wzięto cenę (np. oferta wykonawcy).',
+    refs: [{ source: 'w-lgd', pages: 'VI' }, { source: 'rozporzadzenie', pages: 'zał. 1, V.A' }],
+    pattern: { from: 'w-lgd', skeleton: '[Element] · jedn.: [szt./godz.] · ilość: [liczba] · cena jedn.: [kwota] zł · razem: [kwota] zł – obejmuje: [co]; cenę oszacowano na podstawie [oferty wykonawcy / cennika].' },
+  },
+  {
+    id: 'pat-cost-per-result', sections: ['budget'], automated: false,
+    title: 'Pokaż koszt w odniesieniu do rezultatu',
+    text: 'Niektóre dofinansowane programy podają, ile kosztuje osiągnięcie konkretnego rezultatu (np. koszt na uczestnika lub na jeden efekt). To pomaga ocenić efektywność kosztową.',
+    refs: [{ source: 'w-tehnopol', pages: 'budżet programu' }],
   },
 ]
 

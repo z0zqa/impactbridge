@@ -4,12 +4,13 @@ import { BEST_PRACTICES, PRACTICE_SOURCES, type PracticeSource } from '@/data/be
 import { SECTIONS } from '@/data/sections'
 import { Badge, Card } from './ui'
 import { EvidenceQuotes } from '@/components/EvidenceQuotes'
+import { PatternBox } from '@/components/PatternBox'
 import { cn } from '@/lib/format'
 
 /** Przeglądarka bazy dobrych praktyk z podaniem źródeł. */
 export function PracticesLibrary() {
-  const [source, setSource] = useState<PracticeSource['id'] | 'all'>('all')
-  const visible = BEST_PRACTICES.filter((p) => source === 'all' || p.refs.some((r) => r.source === source))
+  const [source, setSource] = useState<PracticeSource['id'] | 'all' | 'wnioski'>('all')
+  const visible = BEST_PRACTICES.filter((p) => source === 'all' || p.refs.some((r) => (source === 'wnioski' ? r.source.startsWith('w-') : r.source === source)))
   const groups = [
     { id: 'general', title: 'Cały wniosek i proces składania' },
     ...SECTIONS.map((s) => ({ id: s.id, title: `${s.number}. ${s.title}` })),
@@ -23,14 +24,15 @@ export function PracticesLibrary() {
         <div>
           <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Baza dobrych praktyk</p>
           <p className="mt-1 max-w-2xl text-sm text-navy-500">
-            {BEST_PRACTICES.length} wskazówek z publicznych poradników, przepisów i uzasadnień ocen eksperckich. Cytaty z ocen pokazują, co komisja doceniła (zielone) lub za co obniżyła ocenę albo dała wskazówkę na przyszłość (żółte). Asystent wykorzystuje je w propozycjach odpowiedzi, przy sprawdzaniu wymagań i w kontroli jakości. To ogólne zasady – wymogi konkretnego naboru zawsze określa jego regulamin.
+            {BEST_PRACTICES.length} wskazówek z publicznych poradników, przepisów, uzasadnień ocen eksperckich i dofinansowanych wniosków (szkielety odpowiedzi). Cytaty z ocen pokazują, co komisja doceniła (zielone) lub za co obniżyła ocenę albo dała wskazówkę na przyszłość (żółte). Asystent wykorzystuje je w propozycjach odpowiedzi, przy sprawdzaniu wymagań i w kontroli jakości. To ogólne zasady – wymogi konkretnego naboru zawsze określa jego regulamin.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <FilterChip active={source === 'all'} onClick={() => setSource('all')}>Wszystkie</FilterChip>
-          {Object.values(PRACTICE_SOURCES).map((s) => (
+          {Object.values(PRACTICE_SOURCES).filter((s) => !s.id.startsWith('w-')).map((s) => (
             <FilterChip key={s.id} active={source === s.id} onClick={() => setSource(s.id)}>{s.short}</FilterChip>
           ))}
+          <FilterChip active={source === 'wnioski'} onClick={() => setSource('wnioski')}>Dofinansowane wnioski (5)</FilterChip>
         </div>
       </div>
 
@@ -47,6 +49,7 @@ export function PracticesLibrary() {
                   </p>
                   <p className="mt-1 text-sm text-navy-600">{p.text}</p>
                   <EvidenceQuotes items={p.evidence} />
+                  <PatternBox pattern={p.pattern} />
                   <p className="mt-1.5 text-[11px] text-navy-400">Źródło: {p.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
                 </li>
               ))}

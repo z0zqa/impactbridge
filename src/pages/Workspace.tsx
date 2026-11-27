@@ -10,6 +10,7 @@ import { useStore } from '@/store/AppStore'
 import { assistant, FILL_RE, VERIFY_RE } from '@/lib/ai'
 import { draftProgress, draftToText, draftToWordHtml, downloadFile, sectionStatus, slug } from '@/lib/application'
 import { EvidenceQuotes } from '@/components/EvidenceQuotes'
+import { PatternBox } from '@/components/PatternBox'
 import { cn, deadlineLabel, formatDate, formatMonth, formatPLN } from '@/lib/format'
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS } from '@/lib/labels'
 import type { OrgProfile } from '@/types'
@@ -215,6 +216,11 @@ export default function Workspace() {
               onDraft={() => runGenerate('draft')}
               onCheck={() => runCheck('wymagania')}
               onGaps={() => runCheck('braki')}
+              onInsertSkeleton={(text) => {
+                const cur = d.sections[active]
+                setSection(active, { content: cur.content.trim() ? `${cur.content.trimEnd()}\n\n${text}` : text, origin: cur.content.trim() ? cur.origin : 'ai', confirmed: false })
+                notify('Wstawiono szkielet – zastąp znaczniki [UZUPEŁNIJ] prawdziwymi informacjami', 'info')
+              }}
               criteria={o.evaluationCriteria.filter((c) => c.sections.includes(active))}
             />
           )}
@@ -299,6 +305,7 @@ function SectionEditor(props: {
   onDraft: () => void
   onCheck: () => void
   onGaps: () => void
+  onInsertSkeleton: (text: string) => void
   criteria: { id: string; name: string; maxPoints: number; description: string }[]
 }) {
   const { sid, d, profile, busy } = props
@@ -330,7 +337,7 @@ function SectionEditor(props: {
             <p className="flex items-center gap-1.5 font-medium text-navy"><Info className="h-4 w-4 text-teal-600" /> Wskazówki</p>
             <p className="mt-1 text-navy-600">{def.guidance}</p>
             {props.guidance && <p className="mt-2 rounded-lg border border-sand-200 bg-sand/60 p-2.5 text-navy-700"><Badge tone="sand" className="mr-1.5">Regulamin naboru</Badge>{props.guidance}</p>}
-            <PracticesHint sid={sid} />
+            <PracticesHint sid={sid} onInsert={props.onInsertSkeleton} />
             {props.criteria.length > 0 && (
               <div className="mt-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-navy-400">Kryteria oceny związane z tą sekcją</p>
@@ -481,7 +488,7 @@ function AttachmentsPanel({ d, onChange, partnerNeeded, onPartner }: { d: Applic
   )
 }
 
-function PracticesHint({ sid }: { sid: SectionId }) {
+function PracticesHint({ sid, onInsert }: { sid: SectionId; onInsert: (text: string) => void }) {
   const [open, setOpen] = useState(false)
   const list = practicesForSection(sid)
   if (!list.length) return null
@@ -498,6 +505,7 @@ function PracticesHint({ sid }: { sid: SectionId }) {
               <p className="font-medium text-navy">{pr.title}{pr.automated && <Badge tone="mint" className="ml-1.5">sprawdzane automatycznie</Badge>}</p>
               <p className="text-navy-600">{pr.text}</p>
               <EvidenceQuotes items={pr.evidence} />
+              <PatternBox pattern={pr.pattern} onInsert={onInsert} />
               <p className="mt-0.5 text-[11px] text-navy-400">Źródło: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
             </li>
           ))}

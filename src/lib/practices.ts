@@ -118,6 +118,21 @@ const CHECKS: Record<string, (c: PracticeContext) => Result> = {
     if (!c.answer.trim() || c.opportunity.ownContribution.required || /punktowan/i.test(c.opportunity.ownContribution.note)) return null
     return has(c.answer, /wycen\w* (wkładu|pracy)|wkład\w* niefinansow|pracy wolontariuszy/) ? 'verify' : true
   },
+  'pat-problem-chain': (c) => (c.answer.trim() ? has(c.answer, /ponieważ|przyczyn|wynika z|powodem|dlaczego się utrzymuje|bo /) && has(c.answer, /skutk|w efekcie|w rezultacie|prowadzi do|grozi|w konsekwencji/) : null),
+  'pat-target-needs': (c) => (c.answer.trim() ? has(c.answer, /potrzeb|barier|trudnoś|brakuje/) && has(c.answer, /zaangaż|współdecyd|współtworz|uczestnicz/) : null),
+  'pat-recruitment': (c) => (c.answer.trim() ? has(c.answer, /więcej chętnych|pierwszeństw|kryteri\w* (wyboru|rekrutacji)|kolejnoś\w* zgłoszeń|lista rezerwowa/) : null),
+  'pat-activity-detail': (c) => (c.answer.trim() ? /\d+\s*(godzin|godz\.?|h)\b/.test(clean(c.answer)) && /\d+[- ]?osobow|grup\w* po \d+|\d+\s*(grup|dni|spotkań|zajęć)/.test(clean(c.answer)) : null),
+  'pat-indicators-split': (c) => (c.answer.trim() ? has(c.answer, /produkt/) && has(c.answer, /rezultat/) : null),
+  'pat-impact-levels': (c) => {
+    if (!c.answer.trim()) return null
+    const lv = [/uczestni|dzieci|odbiorc/, /nasz\w* (inicjatyw|organizacj|zesp|grup)|kompetencj\w* zespołu|wolontariusz/, /społeczno|osiedl|mieszkańc|sąsiad/]
+    return lv.filter((r) => has(c.answer, r)).length >= 3
+  },
+  'pat-team-track-record': (c) => (c.answer.trim() ? /\b(19|20)\d{2}\b/.test(clean(c.answer)) && /\d+\s*(osób|uczestnik|mieszkańc|dzieci|członk)/.test(clean(c.answer)) : null),
+  'pat-risk-matrix': (c) => (c.answer.trim() ? has(c.answer, /dotyczy działania|działani\w* (nr )?\d/) && has(c.answer, /waga|skutek|skutki|wpływ/) : null),
+  'pat-specific-not-generic': (c) => (c.answer.trim() ? !/kompleksow\w* (analiz|ocen)|najwyższ\w* jakości|szeroko pojęt|w sposób kompleksowy|zgodnie z najlepszymi praktykami|zostanie zapewniona wysoka jakość/.test(clean(c.answer)) : null),
+  'pat-durability-anchors': (c) => (c.answer.trim() ? has(c.answer, /misj|statut|cel\w* (naszej|inicjatywy)/) && has(c.answer, /utrzyman|koszt\w* (utrzymania|bieżąc)|pokryjemy|finansowan\w* po|z (darowizn|składek|zbiórek)/) : null),
+  'pat-budget-lines': (c) => (c.answer.trim() ? /×|\bx\s*\d|\d\s*x\b|cena jedn|jedn\.:|szt\.|godz\./.test(clean(c.answer)) : null),
   'logic-order': (c) => {
     const d = c.draft.sections
     const late = ['timeline', 'budget'] as const

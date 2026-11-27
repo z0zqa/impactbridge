@@ -123,6 +123,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
             `• Dane: ${fill('konkretne liczby ze źródłem, np. dane gminy lub szkoły, raport – tylko jeśli je macie')}`,
             `• Głos odbiorców: ${fill('z kim i z iloma osobami rozmawialiście, kiedy i jak – co mówili')}`,
           ].join('\n'),
+          `Dlaczego problem się utrzymuje: ${fill('przyczyny, np. brak miejsca, koszty, brak wiedzy')} · Skutki, jeśli nic się nie zmieni: ${fill('dla odbiorców i okolicy')}`,
           `Komplementarność: ${fill('jak projekt uzupełnia inne działania w okolicy – Wasze lub innych podmiotów; czego dziś brakuje')}`,
           priority ? `Projekt odpowiada na priorytet programu: „${priority}”.` : `Związek z priorytetami programu: ${fill('który priorytet programu realizuje projekt')}`,
           verify('jeśli podajesz skalę problemu (liczby, odsetki) – wpisz tylko dane, które możesz potwierdzić źródłem'),
@@ -150,7 +151,8 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
         content: [
           `Odbiorcy projektu: ${val(p, 'projectBeneficiaries', 'opis beneficjentów', m)}`,
           `Planowana liczba uczestników: ${fill('liczba uczestników – nie podano w profilu')}`,
-          `Rekrutacja: informację o projekcie przekażemy przez ${fill('kanały rekrutacji, np. plakaty na osiedlu, szkoła, grupa mieszkańców w mediach społecznościowych')}.`,
+          `Potrzeby i bariery odbiorców: ${fill('czego im brakuje i co utrudnia udział')}`,
+          `Rekrutacja: informację przekażemy przez ${fill('kanały, np. plakaty na osiedlu, szkoła, media społecznościowe')}. Jeśli chętnych będzie więcej niż miejsc, zdecyduje ${fill('kryterium, np. kolejność zgłoszeń')}.`,
           `Dostępność: ${free ? 'udział w działaniach jest bezpłatny (zgodnie z opisem projektu). ' : ''}${fill('jak zapewnicie udział osobom z mniejszymi szansami – np. godziny, miejsce, brak opłat, pomoc w dotarciu')}`,
           verify('zasady rekrutacji i ewentualne kryteria pierwszeństwa'),
         ].join('\n\n'),
@@ -161,8 +163,8 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
     case 'activities': {
       if (!items.length) return { content: fill('lista planowanych działań'), missing: ['planowane działania'] }
       // Dobre praktyki: działania w logicznej kolejności, każde odniesione do potrzeby, z metodą i osobą odpowiedzialną (PROO s. 16–17).
-      const list = 'Przy każdym działaniu: na jaką potrzebę z diagnozy odpowiada · metoda i częstotliwość · kto odpowiada (rola).\n' +
-        items.map((x, i) => `${i + 1}. ${cap(x)}\n   ${fill('potrzeba')} · ${fill('metoda i częstotliwość')} · ${fill('rola osoby odpowiedzialnej')}`).join('\n')
+      const list = 'Przy każdym działaniu: potrzeba z diagnozy · metoda, liczba grup i osób, dni i godziny · kto prowadzi (rola, kwalifikacje).\n' +
+        items.map((x, i) => `${i + 1}. ${cap(x)}\n   ${fill('potrzeba')} · ${fill('metoda, grupy, godziny')} · ${fill('rola osoby odpowiedzialnej')}`).join('\n')
       const hasClosing = items.some((x) => /podsumow|festyn|prezentac|upowszechn|zakończen/i.test(x))
       const closing = hasClosing ? '' : `\n\n${verify('dobra praktyka: zaplanuj etap podsumowania i podzielenia się rezultatami, jeśli go przewidujecie')}`
       const vol = p.volunteers != null ? `\n\nDziałania będą prowadzone z udziałem wolontariuszy (według profilu: ${p.volunteers} osób).` : ''
@@ -207,6 +209,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
           `Bezpośrednie efekty (produkty):\n${lines}`,
           `Zmiana społeczna (co się zmieni, dlaczego i z jakim skutkiem):\n${val(p, 'projectImpact', 'oczekiwany wpływ', m)}\nDlaczego dzięki projektowi: ${fill('mechanizm zmiany')} · Skutki: ${fill('dla uczestników i społeczności')}`,
           `Rezultat jakościowy: ${fill('np. wzrost umiejętności uczestników mierzony krótkim testem lub ankietą przed i po zajęciach')}`,
+          `Wpływ na naszą inicjatywę i społeczność: ${fill('nowe umiejętności i kontakty zespołu; efekt dla okolicy')}`,
           `Wykorzystanie rezultatów po projekcie: ${fill('jak efekty posłużą dalszej działalności')}`,
         ].join('\n\n'),
         missing: m,
@@ -216,9 +219,11 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
     case 'indicators': {
       // Dobre praktyki: wskaźnik na każde działanie, wartość bazowa i docelowa, źródło danych, min. jeden jakościowy, bez zakładania 100% (PROO s. 17–19).
       const rows = [
-        'Dla każdego działania: wskaźnik · wartość bazowa → docelowa (bazowa zwykle 0 przy nowym działaniu) · źródło danych (np. lista obecności, zdjęcia, faktura).',
-        ...(items.length ? items : ['działania projektu']).map((x, i) => `${i + 1}. ${cap(x)}: ${fill('wskaźnik')} · ${fill('bazowa → docelowa')} · ${fill('źródło')}`),
-        `${(items.length || 1) + 1}. Wskaźnik jakościowy – wzrost umiejętności uczestników: ${fill('bazowa → docelowa, realny odsetek')} · źródło: test lub ankieta przed i po zajęciach, uzupełnione rozmowami`,
+        'Wskaźniki produktu (co zrobimy) – wskaźnik i jednostka · wartość bazowa → docelowa (bazowa zwykle 0 przy nowym działaniu) · źródło:',
+        ...(items.length ? items : ['działania projektu']).map((x, i) => `${i + 1}. ${cap(x)}: ${fill('wskaźnik, jedn.')} · ${fill('bazowa → docelowa')} · ${fill('źródło')}`),
+        'Wskaźniki rezultatu (co się zmieni):',
+        `1. Liczba uczestników, którzy ukończyli zajęcia · osoba · ${fill('bazowa → docelowa')} · lista obecności`,
+        `2. Wzrost umiejętności uczestników (jakościowy) · ${fill('bazowa → docelowa, realny odsetek')} · źródło: test lub ankieta przed i po zajęciach, uzupełnione rozmowami`,
       ]
       return {
         content: [...rows, '', verify('wartości docelowe muszą być realne i spójne z sekcją „Oczekiwane rezultaty” – po podpisaniu umowy będą zobowiązaniem')].join('\n'),
@@ -230,7 +235,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       return {
         content: [
           `Włączenie rezultatów w stałą działalność: po zakończeniu finansowania ${p.name || 'nasza inicjatywa'} planuje ${fill('jak działania staną się regularne – np. stałe dyżury wolontariuszy')}.`,
-          `Za sprzęt i miejsce po zakończeniu projektu będzie odpowiadać: ${fill('osoba lub organizacja')}.`,
+          `Za sprzęt i miejsce po zakończeniu projektu będzie odpowiadać: ${fill('osoba lub organizacja')}; koszty utrzymania pokryjemy z: ${fill('źródło, np. składki, zbiórki, darowizny')}.`,
           `Ewaluacja: ${fill('jak ocenicie efekty – np. ankieta oraz rozmowy z wybranymi uczestnikami i prowadzącymi')}`,
           `Upowszechnianie i promocja: ${fill('jak podzielicie się rezultatami – np. media społecznościowe, spotkanie z mieszkańcami')}. Materiały projektu oznaczymy informacją o źródle finansowania zgodnie z wymogami grantodawcy.`,
           verify('prawo do korzystania z miejsca realizacji po zakończeniu projektu'),
@@ -244,11 +249,11 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       const lines = [
         `Projekt realizuje ${p.name || fill('nazwa organizacji')} (${p.orgType ? ORG_TYPE_LABELS[p.orgType].toLowerCase() : fill('forma prawna')}).`,
         `Zasoby ludzkie: ${num(p.members, 'liczba członków', m)} członków, ${num(p.volunteers, 'liczba wolontariuszy', m)} wolontariuszy, ${num(p.employees, 'liczba pracowników', m)} pracowników.`,
-        `Role w projekcie (nie trzeba podawać nazwisk – wystarczy rola i kwalifikacje):\n• Koordynator – ${fill('kilka zdań o doświadczeniu i kwalifikacjach lub wymagania wobec tej osoby')}\n• Osoby prowadzące zajęcia – ${fill('umiejętności potrzebne do prowadzenia działań')}\n• Rozliczenia i dokumentacja – ${fill('kto i z jakim doświadczeniem')}`,
+        `Role (bez nazwisk – rola i kwalifikacje):\n• Koordynator – ${fill('doświadczenie i kwalifikacje w kilku zdaniach lub wymagania')}\n• Osoby prowadzące zajęcia – ${fill('umiejętności potrzebne do prowadzenia działań')}\n• Rozliczenia i dokumentacja – ${fill('kto i z jakim doświadczeniem')}`,
         `Zasoby materialne: ${val(p, 'equipment', 'sprzęt i zasoby', m)}`,
         `Zasoby finansowe: ${p.annualBudget != null ? `roczny budżet ok. ${formatPLN(p.annualBudget)}.` : fill('źródła finansowania działalności, jeśli są')}`,
-        `Współpraca: ${fill('instytucje lub organizacje, z którymi faktycznie współpracujecie – jeśli brak, pomiń')}`,
-        `Doświadczenie: ${val(p, 'previousProjects', 'doświadczenie', m)}${firstTime && p.activities ? ` Doświadczenie przydatne w projekcie: ${p.activities}` : ''}`,
+        `Współpraca: ${fill('z kim faktycznie współpracujecie – jeśli z nikim, pomiń')}`,
+        `Doświadczenie: ${val(p, 'previousProjects', 'doświadczenie', m)}${firstTime && p.activities ? ` Doświadczenie przydatne w projekcie: ${p.activities}` : ''} Dorobek z datami i liczbą uczestników: ${fill('np. miesiąc i rok – wydarzenie, liczba osób')}`,
         `Zarządzanie: decyzje podejmuje ${fill('kto i w jaki sposób, np. zespół na comiesięcznym spotkaniu')}; postęp działań, wskaźników i budżetu będziemy monitorować ${fill('jak i jak często')}.`,
       ]
       if (partnerNeeded) lines.push(`Organizacja partnerska (wnioskodawca): ${fill('nazwa partnera')} ${verify('pisemna zgoda partnera i podział obowiązków')}`)
@@ -257,7 +262,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
 
     case 'budget': {
       const own = p.projectBudget != null && p.fundingNeeded != null ? formatPLN(p.projectBudget - p.fundingNeeded) : fill('wkład własny')
-      const costLines = items.length ? items.map((x) => `• ${cap(x)}: ${fill('kwota')} – ${fill('uzasadnienie')}`).join('\n') : fill('kategorie kosztów')
+      const costLines = items.length ? items.map((x) => `• ${cap(x)}: ${fill('jedn. × ilość × cena')} = ${fill('kwota')} – ${fill('co obejmuje, źródło ceny')}`).join('\n') : fill('kategorie kosztów')
       const warnings: string[] = []
       const actLc = p.projectActivities.toLowerCase()
       const remontIneligible = /remont|adaptac/.test(actLc) && o.ineligibleCosts.some((c) => /remont/i.test(c))
@@ -270,7 +275,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
         content: [
           `Całkowity koszt projektu: ${p.projectBudget != null ? formatPLN(p.projectBudget) : (m.push('budżet całkowity'), fill('budżet całkowity'))}; wnioskowana dotacja: ${p.fundingNeeded != null ? formatPLN(p.fundingNeeded) : (m.push('wnioskowana kwota'), fill('wnioskowana kwota'))}; wkład własny: ${own}${p.ownContributionDetails ? ` (${p.ownContributionDetails.replace(/\.$/, '')})` : ''}.`,
           `Koszty w podziale na działania:\n${costLines}`,
-          `Stawki: ${fill('na jakiej podstawie – np. rozeznanie cenowe, kilka ofert lub cenników')}`,
+          `Stawki: ${fill('podstawa – np. rozeznanie cenowe, oferty wykonawców, cenniki')}`,
           `VAT: ${fill('czy możecie odzyskać VAT – od tego zależy, czy kwoty podajecie brutto czy netto')}`,
           ...warnings,
           `Zgodność z katalogiem kosztów kwalifikowanych: ${verify('porównaj każdą pozycję z listą kosztów kwalifikowanych w regulaminie i upewnij się, że żaden wydatek nie jest finansowany podwójnie')}`,
@@ -281,14 +286,14 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
 
     case 'risks': {
       // Dobre praktyki: identyfikacja, prawdopodobieństwo, zapobieganie i reakcja (PROO s. 22–23).
-      const r = (n: number, risk: string, prevent: string, react: string) =>
-        `${n}. ${risk}\n   Prawdopodobieństwo: ${fill('niskie / średnie / wysokie')} · Zapobieganie: ${prevent} · Reakcja, jeśli wystąpi: ${react}`
+      const r = (n: number, risk: string, act: string, prevent: string, react: string) =>
+        `${n}. ${risk} (dotyczy: ${act})\n   Prawdopodobieństwo: ${fill('niskie/średnie/wysokie')} · waga skutków: ${fill('niska/średnia/wysoka')} · Zapobieganie: ${prevent} · Reakcja, jeśli wystąpi: ${react}`
       return {
         content: [
-          r(1, 'Opóźnienie przygotowania miejsca lub zakupów', 'rezerwa czasowa w harmonogramie, wcześniejsze zapytania ofertowe', 'przesunięcie zajęć na kolejne tygodnie, tymczasowe zajęcia w innym miejscu'),
-          r(2, 'Niższa niż zakładana frekwencja', 'rekrutacja przez kilka kanałów, godziny dopasowane do uczestników', 'dodatkowa rekrutacja, zmiana terminu zajęć'),
-          r(3, 'Rezygnacja części wolontariuszy', 'podział zadań na kilka osób, lista osób rezerwowych', 'przejęcie zadań przez osoby rezerwowe'),
-          r(4, 'Niekorzystna pogoda przy działaniach na zewnątrz', 'plan alternatywny w pomieszczeniu', 'przeniesienie wydarzenia lub zmiana terminu'),
+          r(1, 'Opóźnienie przygotowania miejsca lub zakupów', 'działanie 1–2', 'rezerwa czasowa, wczesne zapytania ofertowe', 'przesunięcie startu zajęć'),
+          r(2, 'Niższa frekwencja', 'zajęcia regularne', 'kilka kanałów rekrutacji, dogodne godziny', 'dodatkowa rekrutacja'),
+          r(3, 'Rezygnacja wolontariuszy', 'wszystkie działania', 'podział zadań, osoby rezerwowe', 'zastępstwo osób rezerwowych'),
+          r(4, 'Niekorzystna pogoda', 'działania na zewnątrz', 'plan w pomieszczeniu', 'zmiana miejsca lub terminu'),
           `5. ${verify('brak zgody właściciela / zarządcy miejsca realizacji – ustal to przed złożeniem wniosku')}`,
         ].join('\n'),
         missing: m,

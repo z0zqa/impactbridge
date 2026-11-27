@@ -10,6 +10,7 @@ import { evaluateSectionPractices } from '@/lib/practices'
 import { evaluatePathways } from '@/lib/legal'
 import { spheresForAreas } from '@/data/legal'
 import { draftToOfferHtml } from '@/lib/offerTemplate'
+import { skeletonToDraft } from '@/components/PatternBox'
 
 const op = (id: string) => getOpportunity(id)!
 
@@ -233,5 +234,37 @@ describe('rozpoznawanie źródeł wiedzy', () => {
     const o = getOpportunity('aktywne-dziecinstwo')!
     const fb = evaluateSectionPractices({ profile: DEMO_PROFILE, opportunity: o, sectionId: 'problem', answer: 'Rozmawialiśmy z rodzicami.', draft: createDraft(o, DEMO_PROFILE) })
     expect(fb.find((f) => f.label.includes('skąd wiesz'))?.status).toBe('ok')
+  })
+})
+
+describe('wzorce z dofinansowanych wniosków', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const draft = createDraft(o, DEMO_PROFILE)
+  const ctx = (sectionId: Parameters<typeof evaluateSectionPractices>[0]['sectionId'], answer: string) => ({ profile: DEMO_PROFILE, opportunity: o, sectionId, answer, draft })
+
+  it('szkielet zamienia pola na znaczniki [UZUPEŁNIJ]', () => {
+    expect(skeletonToDraft('Działamy od [rok], liczymy [liczba] członków.')).toBe('Działamy od [UZUPEŁNIJ: rok], liczymy [UZUPEŁNIJ: liczba] członków.')
+  })
+
+  it('każdy wzorzec ma źródło wśród dofinansowanych wniosków', () => {
+    const withPattern = BEST_PRACTICES.filter((p) => p.pattern)
+    expect(withPattern.length).toBeGreaterThanOrEqual(10)
+    for (const p of withPattern) expect(p.pattern!.from.startsWith('w-'), p.id).toBe(true)
+  })
+
+  it('ogólnikowe zdania w ryzykach są flagowane', () => {
+    const fb = evaluateSectionPractices(ctx('risks', 'Zostanie przeprowadzona kompleksowa analiza ryzyka, a wysoka jakość zostanie zapewniona.'))
+    expect(fb.find((f) => f.label.includes('Konkret zamiast ogólników'))?.status).toBe('popraw')
+  })
+
+  it('pozycja budżetu z jednostką i ceną spełnia wzorzec', () => {
+    const fb = evaluateSectionPractices(ctx('budget', '• Klucze rowerowe: 10 szt. × 80 zł = 800 zł – cena wg oferty sklepu.'))
+    expect(fb.find((f) => f.label.includes('jednostka × ilość'))?.status).toBe('ok')
+  })
+
+  it('propozycja wskaźników rozdziela produkt i rezultat', async () => {
+    const res = await demoProvider.draftAnswer(ctx('indicators', ''))
+    expect(res.content).toMatch(/Wskaźniki produktu/)
+    expect(res.content).toMatch(/Wskaźniki rezultatu/)
   })
 })

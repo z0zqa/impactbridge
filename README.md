@@ -53,6 +53,7 @@ Reset danych: *Ustawienia → Usuń wszystkie dane*.
 | Kontrola jakości | `src/pages/Review.tsx`, `src/lib/application.ts` |
 | Zapisane wnioski i eksport | `src/pages/Applications.tsx` |
 | Kontekst prawny: ścieżki ustawowe (inicjatywa lokalna, mały grant, inicjatywa własna), sfery pożytku publicznego, eksport w układzie urzędowej oferty | `src/data/legal.ts`, `src/lib/legal.ts`, `src/lib/offerTemplate.ts`, [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) |
+| Wzorce z 5 dofinansowanych wniosków – szkielety odpowiedzi „Wstaw szkielet”, poprawione szablony, sprawdzenia | `src/data/bestPractices.ts` (`pat-*`), `src/components/PatternBox.tsx`, [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) |
 | Baza dobrych praktyk z poradników (PROO, NOWEFIO, Erasmus+, poradnik finansowy) – szablony, sprawdzanie, lista kontrolna | `src/data/bestPractices.ts`, `src/lib/practices.ts`, [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) |
 
 Stos: React 18, TypeScript, Vite, Tailwind CSS, komponenty w stylu shadcn/ui, ikony Lucide, Vitest.
