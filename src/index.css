@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-canvas font-sans text-navy antialiased; }
+  ::selection { @apply bg-teal-100; }
+}
+
+.mark-fill { background: #FEE2E2; color: #991B1B; border-radius: 4px; padding: 0 2px; }
+.mark-verify { background: #FEF3C7; color: #92400E; border-radius: 4px; padding: 0 2px; }

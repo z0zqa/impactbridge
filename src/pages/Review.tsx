@@ -1,0 +1,102 @@
+import { useEffect, useMemo } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardCheck, FileWarning, PencilLine, ShieldAlert, Info } from 'lucide-react'
+import { getOpportunity } from '@/data/opportunities'
+import { SECTION_BY_ID } from '@/data/sections'
+import { Badge, Button, Card, PageHeader } from '@/components/ui'
+import { DemoBanner } from '@/components/domain'
+import { useStore } from '@/store/AppStore'
+import { runQualityCheck, type QualityStatus } from '@/lib/application'
+import { cn } from '@/lib/format'
+
+const META: Record<QualityStatus, { label: string; icon: typeof CheckCircle2; cls: string; bg: string; ring: string }> = {
+  kompletne: { label: 'Kompletne', icon: CheckCircle2, cls: 'text-teal-700', bg: 'bg-teal-50', ring: 'border-teal-200' },
+  do_poprawy: { label: 'Wymaga poprawy', icon: AlertTriangle, cls: 'text-amber-700', bg: 'bg-amber-50', ring: 'border-amber-200' },
+  brak_informacji: { label: 'Brak informacji', icon: FileWarning, cls: 'text-red-700', bg: 'bg-red-50', ring: 'border-red-200' },
+  weryfikacja: { label: 'Wymaga weryfikacji przez człowieka', icon: ShieldAlert, cls: 'text-violet-700', bg: 'bg-violet-50', ring: 'border-violet-200' },
+}
+
+export default function Review() {
+  const { id = '' } = useParams()
+  const { state, updateApplication } = useStore()
+  const d = state.applications.find((a) => a.id === id)
+  const o = d ? getOpportunity(d.opportunityId) : undefined
+  useEffect(() => {
+    if (d) updateApplication(d.id, (x) => ({ ...x, reviewedAt: new Date().toISOString() }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d?.id])
+  const items = useMemo(() => (d && o && state.profile ? runQualityCheck(d, o, state.profile) : []), [d, o, state.profile])
+
+  if (!d || !o) return <div className="py-20 text-center text-navy-500">Nie znaleziono wniosku. <Link to="/wnioski" className="text-teal-700 underline">Moje wnioski</Link></div>
+  if (!state.profile) return <div className="py-20 text-center text-navy-500">Uzupełnij <Link to="/profil" className="text-teal-700 underline">profil organizacji</Link>, aby uruchomić kontrolę jakości.</div>
+
+  const counts = (Object.keys(META) as QualityStatus[]).map((k) => ({ k, n: items.filter((i) => i.status === k).length }))
+
+  return (
+    <div>
+      <Link to={`/wnioski/${d.id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Wróć do edycji wniosku</Link>
+      <PageHeader
+        eyebrow={<DemoBanner compact />}
+        title="Kontrola jakości wniosku"
+        description={<>„{d.title}” · {o.name}. Sprawdzamy kompletność i spójność wniosku z kryteriami programu.</>}
+        actions={<Link to={`/wnioski/${d.id}`}><Button><PencilLine className="h-4 w-4" /> Popraw wniosek</Button></Link>}
+      />
+
+      <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-white p-3.5 text-sm text-navy-600">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />
+        <p>To <b>pomocnicza, automatyczna kontrola</b> oparta na prostych regułach (tryb demonstracyjny). Nie jest oficjalną oceną grantodawcy, nie przyznaje punktów i nie gwarantuje otrzymania dofinansowania. Ostateczną decyzję o treści wniosku podejmujesz Ty.</p>
+      </div>
+
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {counts.map(({ k, n }) => {
+          const M = META[k]
+          return (
+            <Card key={k} className={cn('flex items-center gap-3 p-4', n > 0 && M.ring)}>
+              <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', M.bg)}><M.icon className={cn('h-5 w-5', M.cls)} /></div>
+              <div><p className="text-2xl font-semibold text-navy">{n}</p><p className="text-xs leading-tight text-navy-500">{M.label}</p></div>
+            </Card>
+          )
+        })}
+      </div>
+
+      <div className="space-y-3">
+        {items.map((it) => {
+          const M = META[it.status]
+          return (
+            <Card key={it.id} className="overflow-hidden">
+              <div className="flex items-start gap-3 p-5">
+                <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', M.bg)}><M.icon className={cn('h-5 w-5', M.cls)} /></div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold text-navy">{it.title}</h3>
+                    <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', M.bg, M.cls)}>{M.label}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-navy-600"><span className="font-medium text-navy">Dlaczego: </span>{it.why}</p>
+                  {it.fixes.length > 0 && (
+                    <div className="mt-3 rounded-lg bg-canvas p-3">
+                      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-400">Proponowane poprawki</p>
+                      <ul className="list-disc space-y-1 pl-5 text-sm text-navy-700">{it.fixes.map((f, i) => <li key={i}>{f}</li>)}</ul>
+                    </div>
+                  )}
+                  {it.sections.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {Array.from(new Set(it.sections)).map((s) => (
+                        <Link key={s} to={`/wnioski/${d.id}`} state={{ section: s }}><Badge tone="neutral" className="hover:bg-navy-100">Sekcja: {SECTION_BY_ID[s].title}</Badge></Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )
+        })}
+      </div>
+
+      <Card className="mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
+        <ClipboardCheck className="h-6 w-6 text-teal-600" />
+        <p className="flex-1 text-sm text-navy-600">Gdy wszystkie elementy będą kompletne, wyeksportuj wersję roboczą i złóż wniosek samodzielnie w systemie grantodawcy, zgodnie z oficjalnym regulaminem.</p>
+        <Link to={`/wnioski/${d.id}`}><Button variant="outline">Wróć do edycji</Button></Link>
+      </Card>
+    </div>
+  )
+}
