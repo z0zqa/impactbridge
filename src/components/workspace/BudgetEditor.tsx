@@ -49,6 +49,13 @@ export function BudgetEditor({ lines, onChange, profile }: { lines: BudgetLine[]
               <label className="md:col-span-2"><span className="text-xs text-navy-400">Ilość</span><Input type="number" min={0} value={l.qty ?? ''} onChange={(e) => set(l.id, { qty: num(e.target.value) })} /></label>
               <label className="md:col-span-2"><span className="text-xs text-navy-400">Cena jedn. (zł)</span><Input type="number" min={0} value={l.unitPrice ?? ''} onChange={(e) => set(l.id, { unitPrice: num(e.target.value) })} /></label>
               <div className="flex flex-col justify-end md:col-span-2"><span className="text-xs text-navy-400">Wartość</span><span className="h-10 py-2 text-sm font-semibold text-navy">{lineTotal(l) ? formatPLN(lineTotal(l)) : '—'}</span></div>
+              <label className="md:col-span-3"><span className="text-xs text-navy-400">Kategoria</span>
+                <Select value={l.category ?? 'programowe'} onChange={(e) => set(l.id, { category: e.target.value as BudgetLine['category'] })}>
+                  <option value="programowe">programowe</option><option value="administracyjne">administracyjne</option><option value="pozostale">pozostałe</option>
+                </Select>
+              </label>
+              <label className="flex items-end gap-2 pb-2 text-sm text-navy-600 md:col-span-2"><input type="checkbox" className="h-4 w-4 accent-teal-600" checked={!!l.isEquipment} onChange={(e) => set(l.id, { isEquipment: e.target.checked })} /> sprzęt / wyposażenie</label>
+              <label className="md:col-span-3"><span className="text-xs text-navy-400">Faktycznie wydano (sprawozdanie)</span><Input type="number" min={0} value={l.actual ?? ''} onChange={(e) => set(l.id, { actual: num(e.target.value) })} /></label>
               <label className="md:col-span-4"><span className="text-xs text-navy-400">Źródło ceny</span><Input value={l.priceSource} onChange={(e) => set(l.id, { priceSource: e.target.value })} placeholder="np. oferta sklepu, cennik" /></label>
               <label className="md:col-span-11"><span className="text-xs text-navy-400">Uzasadnienie – co obejmuje i dlaczego jest niezbędne</span><Input value={l.justification} onChange={(e) => set(l.id, { justification: e.target.value })} /></label>
               <div className="flex items-end md:col-span-1"><Button variant="ghost" size="icon" onClick={() => onChange(lines.filter((x) => x.id !== l.id))} aria-label="Usuń pozycję"><Trash2 className="h-4 w-4 text-red-600" /></Button></div>

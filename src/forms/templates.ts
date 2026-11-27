@@ -87,7 +87,7 @@ const ONLINE: FormTemplate = {
 /** Uproszczona oferta realizacji zadania publicznego (art. 19a) – wg instrukcji wypełniania przekazanej przez gminę. */
 const OFERTA_19A: FormTemplate = {
   id: 'oferta-19a', name: 'Uproszczona oferta – mały grant (art. 19a)', short: 'Oferta 19a',
-  basedOn: 'Instrukcja wypełnienia uproszczonej oferty realizacji zadania publicznego (art. 19a) oraz wzór zaktualizowanej kalkulacji kosztów',
+  basedOn: 'Wzór uproszczonej oferty realizacji zadania publicznego (rozporządzenie z 24.10.2018, Dz.U. 2018 poz. 2055) z instrukcją wypełniania przekazaną przez gminę oraz wzorem zaktualizowanej kalkulacji kosztów',
   kind: 'urzedowy', draftSaving: true, language: 'pl',
   notes: [
     'Termin realizacji: daty dzienne, maksymalnie 90 dni (3 miesiące to nie zawsze 90 dni) – dłuższa oferta jest odrzucana formalnie.',
@@ -240,7 +240,155 @@ const UE: FormTemplate = {
   ],
 }
 
-export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, OFERTA_19A, OFERTA_2018, EFS, UE]
+
+/** Formularz wniosku o mały grant (3–5 tys. zł) – struktura wzorowana na formularzu Funduszu Inicjatyw Międzynarodowego Roku Wolontariatu (Makroregion 2). */
+const MALY_GRANT: FormTemplate = {
+  id: 'maly-grant', name: 'Wniosek o mały grant (3–5 tys. zł)', short: 'Mały grant',
+  basedOn: 'Struktura wzorowana na formularzu wniosku o mały grant Funduszu Inicjatyw Międzynarodowego Roku Wolontariatu – Makroregion 2 (2026)',
+  kind: 'online', draftSaving: true, language: 'pl',
+  notes: [
+    'Bardzo krótkie limity (400–1000 znaków) – liczy się konkret. Asystent skraca treść z bazy, ale zawsze przeczytaj wynik.',
+    'Osobne pola liczbowe: liczba odbiorców i liczba wolontariuszy.',
+    'Maks. 4 rezultaty: nazwa do 200 znaków, wartość do 100, sposób weryfikacji do 300.',
+    'Budżet w kwotach brutto, w kategoriach: koszty programowe, administracyjne i pozostałe. Wkład własny nie jest wymagany.',
+    'Z grantu nie można kupować od osób i podmiotów powiązanych z wnioskodawcą.',
+  ],
+  rules: [
+    { id: 'zakres', check: 'grantRange', value: '3000-5000', label: 'Wnioskowana kwota musi wynosić od 3 000 do 5 000 zł.' },
+    { id: 'sprzet', check: 'maxEquipmentShare', value: 30, label: 'Sprzęt i wyposażenie – maks. 30% kwoty grantu.' },
+    { id: 'grant', check: 'grantMatchesRequest', label: 'Suma kosztów „z grantu” powinna odpowiadać wnioskowanej kwocie.' },
+  ],
+  sections: [
+    { id: 'I', title: 'I. Informacje podstawowe', fields: [
+      { id: 'tytul', label: 'I.1.1 Tytuł projektu', type: 'short', required: true, blocks: ['title'] },
+      { id: 'termin', label: 'I.1.2 Daty rozpoczęcia i zakończenia', type: 'dates', required: true },
+      { id: 'opis', label: 'I.1.6 Skrócony opis: cel, co, dla kogo, gdzie', type: 'long', charLimit: 500, required: true, blocks: ['summary'] },
+      { id: 'wnioskodawca', label: 'I.2–I.5 Wnioskodawca: nazwa, forma prawna, adres, e-mail, telefon, rejestr, NIP, REGON, rachunek', type: 'long', required: true, profile: ['name', 'orgType', 'address', 'email', 'phone', 'registrationNumber', 'nip', 'regon', 'bankAccount'] },
+      { id: 'reprezentacja', label: 'I.6 Osoby upoważnione do reprezentacji', type: 'short', required: true, profile: ['representatives'] },
+      { id: 'zespol', label: 'I.7.1 Kto będzie realizować projekt?', instruction: 'Zespół i jego doświadczenie lub umiejętności.', type: 'long', charLimit: 500, required: true, blocks: ['team'] },
+      { id: 'koordynator', label: 'I.7.2 Koordynator projektu', type: 'short', required: true, profile: ['contactPerson'] },
+    ] },
+    { id: 'II', title: 'II. Opis projektu', fields: [
+      { id: 'potrzeba', label: 'II.1 Na jaką lokalną potrzebę odpowiada projekt?', instruction: 'Skąd wiecie, że potrzeba jest ważna.', type: 'long', charLimit: 800, required: true, blocks: ['problem'] },
+      { id: 'zmiana', label: 'II.2 Co chcecie osiągnąć?', instruction: 'Najważniejsza zmiana dla mieszkańców, wolontariuszy lub odbiorców.', type: 'long', charLimit: 500, required: true, blocks: ['objectives'] },
+      { id: 'dzialania', label: 'II.3 Jakie główne działania planujecie?', type: 'long', charLimit: 1000, required: true, blocks: ['activities'] },
+      { id: 'odbiorcy', label: 'II.4.1 Kim będą odbiorcy?', type: 'long', charLimit: 400, required: true, blocks: ['target'] },
+      { id: 'liczba-odbiorcow', label: 'II.4.2 Ile osób planujecie objąć działaniami?', type: 'number', required: true, profile: ['projectParticipants'] },
+      { id: 'dotarcie', label: 'II.5 W jaki sposób dotrzecie do odbiorców?', type: 'long', charLimit: 500, required: true, blocks: ['communication'] },
+      { id: 'wolontariusze', label: 'II.6 Jak włączycie wolontariuszy?', instruction: 'Co będą robić, jak ich zaprosicie, przygotujecie i wesprzecie.', type: 'long', charLimit: 800, required: true, blocks: ['volunteering'] },
+      { id: 'liczba-wolontariuszy', label: 'II.7 Ilu wolontariuszy planujecie zaangażować?', type: 'number', required: true, profile: ['volunteers'] },
+      { id: 'rezultaty', label: 'II.8 Konkretne rezultaty (maks. 4)', instruction: 'Nazwa rezultatu · planowana wartość · jak sprawdzicie.', type: 'long', charLimit: 2400, required: true, blocks: ['indicators'] },
+      { id: 'dostepnosc', label: 'II.9 Co może utrudnić udział osobom ze szczególnymi potrzebami i jak zmniejszycie te trudności?', type: 'long', charLimit: 600, required: true, blocks: ['accessibility'] },
+    ] },
+    { id: 'III', title: 'III. Plan działań i współpraca', fields: [
+      { id: 'harmonogram', label: 'III.1 Harmonogram', instruction: 'Działania w kolejności: nazwa (do 100 znaków), krótki opis (do 200), termin.', type: 'long', required: true, blocks: ['timeline'] },
+      { id: 'wspolpraca', label: 'III.2 Współpraca lokalna', instruction: 'Jeśli nie planujecie współpracy – wpiszcie „nie dotyczy”.', type: 'long', charLimit: 600, required: true, blocks: ['partners'] },
+    ] },
+    { id: 'IV', title: 'IV. Promocja', fields: [{ id: 'promocja', label: 'IV.1 Promocja projektu i pokazywanie wolontariatu w praktyce', type: 'long', charLimit: 1000, required: true, blocks: ['communication', 'volunteering'] }] },
+    { id: 'V', title: 'V. Budżet', fields: [
+      { id: 'budzet', label: 'Budżet (kwoty brutto)', type: 'budget', budgetLayout: 'categories', required: true },
+      { id: 'komentarz', label: 'V.1 Komentarz do budżetu', type: 'long', charLimit: 400, required: false, blocks: ['budget'] },
+    ] },
+    { id: 'VI', title: 'VI. Oświadczenie', fields: [consent('o-rodo', 'Zapoznałam/-em się z klauzulami informacyjnymi i osoby, których dane podano, zostały o tym poinformowane.')] },
+  ],
+}
+
+/** Projekt solidarnościowy Europejskiego Korpusu Solidarności (ESC30-SOL) – składa grupa młodych ludzi. */
+const ESC30: FormTemplate = {
+  id: 'esc30', name: 'Projekt solidarnościowy – Europejski Korpus Solidarności (ESC30-SOL)', short: 'EKS – projekt solidarnościowy',
+  basedOn: 'Formularz Solidarity projects (ESC30-SOL), European Solidarity Corps, Call 2027 – Round 1',
+  kind: 'ue', draftSaving: true, language: 'pl',
+  notes: [
+    'Projekty solidarnościowe realizują grupy młodych ludzi (w tym nieformalne) – sprawdź warunki wieku i liczebności grupy w Przewodniku po programie.',
+    'Budżet to ryczałt miesięczny wyliczany w systemie – nie ma kosztorysu w pozycjach.',
+    'Formularz można wypełnić po polsku, ale streszczenie projektu trzeba też przetłumaczyć na angielski.',
+    'Oświadczasz, że treść jest Waszego autorstwa i nikt z zewnątrz nie był opłacany za jej przygotowanie.',
+  ],
+  rules: [
+    { id: 'lang', check: 'language', value: 'en', label: 'Streszczenie projektu wymaga tłumaczenia na język angielski.' },
+    { id: 'autor', check: 'authorship', label: 'Treść wniosku musi być autorstwa wnioskodawcy.' },
+  ],
+  sections: [
+    { id: 'kontekst', title: 'Kontekst', fields: [
+      { id: 'tytul', label: 'Tytuł projektu (także po angielsku)', type: 'short', required: true, blocks: ['title'] },
+      { id: 'termin', label: 'Data rozpoczęcia, czas trwania, data zakończenia', type: 'dates', required: true },
+    ] },
+    { id: 'projekt', title: 'O projekcie', fields: [
+      { id: 'dlaczego', label: 'Dlaczego chcecie zrealizować ten projekt? Skąd pomysł?', type: 'long', required: true, blocks: ['problem'] },
+      { id: 'zmiana', label: 'Jaką zmianę chcecie osiągnąć? Do kogo kierujecie projekt (wiek, liczba, cechy)? Jak skorzysta społeczność lokalna?', type: 'long', required: true, blocks: ['objectives', 'target', 'community'] },
+      { id: 'cele-eks', label: 'Jak projekt łączy się z celami Europejskiego Korpusu Solidarności?', type: 'long', required: true, blocks: ['objectives'] },
+      { id: 'priorytety', label: 'Priorytety i tematy projektu', instruction: 'Wybierz w systemie najważniejszy priorytet i maks. 3 tematy.', type: 'manual', required: true },
+      { id: 'srodowisko', label: 'Jak uwzględnicie praktyki przyjazne środowisku?', type: 'long', required: true, blocks: ['environment'] },
+      { id: 'dostepnosc', label: 'Jak zapewnicie dostępność i włączanie?', type: 'long', required: true, blocks: ['accessibility', 'equality'] },
+      { id: 'cyfrowe', label: 'Czy wykorzystacie narzędzia cyfrowe? Jak?', type: 'manual', required: false },
+      { id: 'dzialania', label: 'Działania miesiąc po miesiącu (przygotowanie, realizacja, ewaluacja, dzielenie się rezultatami)', type: 'long', required: true, blocks: ['timeline', 'activities'] },
+      { id: 'widocznosc', label: 'Jak pokażecie projekt osobom spoza projektu?', type: 'long', required: true, blocks: ['communication'] },
+      { id: 'ewaluacja', label: 'Jak ocenicie, czy osiągnęliście zakładane cele? Jakie metody i narzędzia?', type: 'long', required: true, blocks: ['indicators'] },
+      { id: 'kontynuacja', label: 'Jak podzielicie się rezultatami i jak zapewnicie trwałość efektów?', type: 'long', required: true, blocks: ['sustainability'] },
+    ] },
+    { id: 'grupa', title: 'O Waszej grupie', fields: [
+      { id: 'grupa', label: 'Jak powstała grupa, kto co wnosi i jak będziecie zarządzać projektem?', type: 'long', required: true, blocks: ['team', 'management'] },
+      { id: 'organizacja', label: 'Dlaczego ta organizacja jest Waszym przedstawicielem prawnym?', type: 'long', required: false, blocks: ['partners'] },
+      { id: 'uczenie', label: 'Czego chcecie się nauczyć i jak to udokumentujecie (np. Youthpass)?', type: 'manual', required: true },
+      { id: 'coach', label: 'Czy planujecie wsparcie coacha?', type: 'choice', options: ['Tak', 'Nie'], required: true },
+    ] },
+    { id: 'budzet', title: 'Budżet', fields: [{ id: 'ryczalt', label: 'Ryczałt: kwota miesięczna × liczba miesięcy (wyliczana w systemie)', type: 'manual', required: false }] },
+    { id: 'streszczenie', title: 'Streszczenie (publikowane) – także po angielsku', fields: [
+      { id: 's-cele', label: 'Co chcecie osiągnąć? Cele projektu', type: 'long', required: true, blocks: ['objectives'] },
+      { id: 's-dzialania', label: 'Jakie działania planujecie?', type: 'long', required: true, blocks: ['activities'] },
+      { id: 's-rezultaty', label: 'Jakich rezultatów oczekujecie?', type: 'long', required: true, blocks: ['results'] },
+    ] },
+    { id: 'warunki', title: 'Warunki złożenia wniosku', fields: [
+      consent('o-wartosci', 'Przestrzegamy wartości UE (art. 2 TUE, art. 21 Karty praw podstawowych).'),
+      consent('o-sankcje', 'Nie podlegamy sankcjom ani środkom ograniczającym UE.'),
+      consent('o-autorstwo', 'Wniosek zawiera oryginalną treść naszego autorstwa; nikt z zewnątrz nie był opłacany za jego przygotowanie.'),
+      consent('o-dane', 'Przyjmujemy do wiadomości zasady przetwarzania danych.'),
+    ] },
+  ],
+}
+
+/** Sprawozdanie z wykonania zadania publicznego (art. 18 ust. 4 ustawy) – plan z wniosku → wykonanie. */
+const SPRAWOZDANIE: FormTemplate = {
+  id: 'sprawozdanie-18', name: 'Sprawozdanie z wykonania zadania publicznego', short: 'Sprawozdanie',
+  basedOn: 'Wzór sprawozdania z wykonania zadania publicznego (art. 18 ust. 4 ustawy o pożytku publicznym; zał. do rozporządzenia z 24.10.2018) wraz z instrukcją wypełniania',
+  kind: 'sprawozdanie', draftSaving: true, language: 'pl',
+  notes: [
+    'Sprawozdanie odnosi się do planu z oferty: te same rezultaty, działania i pozycje kosztów – dlatego korzystamy z bazy treści i budżetu.',
+    'Wpisz wartości faktyczne. Jeśli rezultat nie został osiągnięty w całości, opisz przyczyny.',
+    'Wydatki faktyczne wpisz przy pozycjach budżetu w bazie treści (pole „Faktycznie wydano”).',
+    'Do sprawozdania nie załącza się załączników; w polach, które nie dotyczą, wpisz „nie dotyczy”.',
+  ],
+  rules: [],
+  sections: [
+    { id: 'naglowek', title: 'Informacje podstawowe', fields: [
+      { id: 'rodzaj', label: 'Rodzaj sprawozdania', type: 'choice', options: ['Częściowe', 'Końcowe'], required: true },
+      { id: 'okres', label: 'Okres, za jaki składane jest sprawozdanie', instruction: 'Zgodnie z terminem realizacji w umowie.', type: 'manual', required: true },
+      { id: 'tytul', label: 'Tytuł zadania publicznego (jak w umowie)', type: 'short', required: true, blocks: ['title'] },
+      { id: 'zleceniobiorca', label: 'Nazwa zleceniobiorcy', type: 'short', required: true, profile: ['name'] },
+      { id: 'umowa', label: 'Data zawarcia i numer umowy', type: 'manual', required: true },
+    ] },
+    { id: 'I', title: 'Część I. Sprawozdanie merytoryczne', fields: [
+      { id: 'rezultaty', label: '1. Opis osiągniętych rezultatów z liczbowym określeniem skali', instruction: 'Rezultaty ilościowe, jakościowe i trwałe, sposób pomiaru, przyczyny ewentualnego nieosiągnięcia.', type: 'long', required: true, reportFrom: 'indicators', reference: ['indicators', 'results'] },
+      { id: 'dzialania', label: '2. Szczegółowy opis wykonania poszczególnych działań', instruction: 'Każde zaplanowane działanie: skala, terminy, odstępstwa i ich przyczyny.', type: 'long', required: true, reportFrom: 'activities', reference: ['activities', 'timeline'] },
+    ] },
+    { id: 'II', title: 'Część II. Sprawozdanie z wykonania wydatków', fields: [
+      { id: 'wydatki', label: '1. Rozliczenie wydatków', type: 'budget', budgetLayout: 'planned-actual', required: true },
+      { id: 'zrodla', label: '2. Rozliczenie według źródeł finansowania', type: 'budget', budgetLayout: 'sources-actual', required: true },
+      { id: 'przychody', label: '3. Inne przychody uzyskane przy realizacji zadania', type: 'long', required: true, defaultText: 'nie dotyczy' },
+    ] },
+    { id: 'III', title: 'Część III. Dodatkowe informacje', fields: [
+      { id: 'dodatkowe', label: 'Dodatkowe informacje (np. zwrot części dotacji)', type: 'long', required: true, defaultText: 'nie dotyczy' },
+      consent('o-status', 'Od daty zawarcia umowy nie zmienił się status prawny zleceniobiorcy.'),
+      consent('o-prawda', 'Wszystkie informacje w sprawozdaniu są zgodne z aktualnym stanem prawnym i faktycznym.'),
+      consent('o-dane', 'Osoby, których dane dotyczą, złożyły stosowne oświadczenia o ochronie danych osobowych.'),
+    ] },
+  ],
+}
+
+export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, MALY_GRANT, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, SPRAWOZDANIE]
+
+/** Szablony wniosków (bez sprawozdań). */
+export const APPLICATION_FORMS = FORM_TEMPLATES.filter((f) => f.kind !== 'sprawozdanie')
 
 export const getForm = (id: string | undefined) => FORM_TEMPLATES.find((f) => f.id === id) ?? OGOLNY
 

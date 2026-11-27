@@ -19,6 +19,8 @@ interface AppStore {
   toggleFavorite: (id: string) => void
   markViewed: (id: string) => void
   createApplication: (opportunityId: string) => ApplicationDraft
+  /** Sprawozdanie do istniejącego wniosku – ten sam nabór, formularz sprawozdania. */
+  createReport: (applicationId: string) => ApplicationDraft
   updateApplication: (id: string, updater: (d: ApplicationDraft) => ApplicationDraft) => void
   deleteApplication: (id: string) => void
   /** Zmiana bloku wspólnej treści projektu. */
@@ -80,6 +82,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     createApplication: (opportunityId) => {
       const o = getOpportunity(opportunityId)!
       const d = createDraft(o, state.profile ?? DEMO_PROFILE)
+      setState((s) => ({ ...s, applications: [d, ...s.applications] }))
+      return d
+    },
+    createReport: (applicationId) => {
+      const src = state.applications.find((a) => a.id === applicationId)!
+      const o = getOpportunity(src.opportunityId)!
+      const d = { ...createDraft(o, state.profile ?? DEMO_PROFILE), title: `Sprawozdanie – ${src.title}`, formId: 'sprawozdanie-18', attachments: {} }
       setState((s) => ({ ...s, applications: [d, ...s.applications] }))
       return d
     },

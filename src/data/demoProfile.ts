@@ -8,7 +8,7 @@ export const EMPTY_PROFILE: OrgProfile = {
   members: null, volunteers: null, employees: null, annualBudget: null, equipment: '',
   ownContribution: '', ownContributionDetails: '',
   projectTitle: '', projectProblem: '', projectActivities: '', projectBeneficiaries: '', projectImpact: '',
-  projectBudget: null, fundingNeeded: null, projectLocation: '', projectDurationMonths: null, projectStart: '',
+  projectBudget: null, fundingNeeded: null, projectLocation: '', projectDurationMonths: null, projectParticipants: null, projectStart: '',
 }
 
 /**
@@ -56,5 +56,6 @@ export const DEMO_PROFILE: OrgProfile = {
   fundingNeeded: 35000,
   projectLocation: 'Łódź, osiedle Teofilów – nieużywany kiosk przy skwerze',
   projectDurationMonths: 8,
+  projectParticipants: null, // nie podano – formularze pokażą to jako brak
   projectStart: monthFromToday(4),
 }

@@ -348,3 +348,62 @@ describe('szablony formularzy – każdy formularz jest inny', () => {
     expect(fieldStatus(f, edited, ctx)).toBe('gotowe')
   })
 })
+
+describe('kolejne formularze: mały grant, EKS, sprawozdanie', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const base = emptyContent()
+  base.blocks.indicators = { content: '1. Liczba warsztatów · 0 → 20 · lista obecności\n2. Liczba uczestników · 0 → 15 · lista obecności', origin: 'user', confirmed: true }
+  base.blocks.activities = { content: '1. Remont kiosku\n2. Warsztaty naprawy rowerów', origin: 'user', confirmed: true }
+  const content: ProjectContent = {
+    ...base,
+    budget: [
+      { id: 'a', name: 'Stojak serwisowy', activity: 'Zakup narzędzi', unit: 'szt.', qty: 2, unitPrice: 1000, costType: 'dotacja', justification: '', priceSource: '', isEquipment: true, category: 'programowe', actual: 1900 },
+      { id: 'b', name: 'Części i materiały', activity: 'Warsztaty', unit: 'kpl.', qty: 1, unitPrice: 2000, costType: 'dotacja', justification: '', priceSource: '', category: 'programowe', actual: 2100 },
+      { id: 'c', name: 'Koordynacja', activity: '', unit: 'h', qty: 10, unitPrice: 50, costType: 'wklad_osobowy', justification: '', priceSource: '', category: 'administracyjne' },
+    ],
+  }
+  const ctx = { profile: { ...DEMO_PROFILE, fundingNeeded: 4000 }, content, opportunity: o }
+  const d = createDraft(o, DEMO_PROFILE)
+
+  it('mały grant: zakres 3–5 tys. zł i limit sprzętu 30%', () => {
+    const rules = evaluateRules(getForm('maly-grant'), ctx)
+    expect(rules.find((r) => r.id === 'zakres')?.status).toBe('ok')
+    expect(rules.find((r) => r.id === 'sprzet')?.status).toBe('blad') // 2000 z 4000 zł = 50%
+  })
+
+  it('mały grant: budżet w kategoriach z podsumami', () => {
+    const tb = budgetTable('categories', ctx)
+    expect(tb.rows.some((r) => r[1] === 'KOSZTY ADMINISTRACYJNE')).toBe(true)
+    expect(tb.footer[6]).toContain('4')
+  })
+
+  it('pole liczbowe bez danych w profilu → brak do uzupełnienia', () => {
+    const f = allFields(getForm('maly-grant'), o).find((x) => x.id === 'liczba-odbiorcow')!
+    expect(composeField(f, ctx).text).toContain('[UZUPEŁNIJ:')
+    const g = allFields(getForm('maly-grant'), o).find((x) => x.id === 'liczba-wolontariuszy')!
+    expect(composeField(g, ctx).text).toBe('6')
+  })
+
+  it('sprawozdanie: szkielet „plan → wykonanie” bez zgadywania wyników', () => {
+    const f = allFields(getForm('sprawozdanie-18'), o).find((x) => x.id === 'rezultaty')!
+    const v = composeField(f, ctx).text
+    expect(v).toContain('Liczba warsztatów')
+    expect(v).toContain('Osiągnięto: [UZUPEŁNIJ: wartość faktyczna]')
+    expect(fieldStatus(f, d, ctx)).toBe('uzupelnienia')
+  })
+
+  it('sprawozdanie: wydatki zgodnie z umową i faktycznie poniesione', () => {
+    const tb = budgetTable('planned-actual', ctx)
+    expect(tb.footer[3]).toContain('4')
+    expect(tb.footer[4]).toContain('4')
+    expect(tb.rows[2][4]).toContain('[UZUPEŁNIJ')
+    const src = budgetTable('sources-actual', ctx)
+    expect(src.rows[0][2]).toContain('4')
+  })
+
+  it('EKS: brak kosztorysu w pozycjach, reguła autorstwa', () => {
+    const form = getForm('esc30')
+    expect(allFields(form, o).some((f) => f.type === 'budget')).toBe(false)
+    expect(evaluateRules(form, ctx).find((r) => r.id === 'autor')?.status).toBe('weryfikacja')
+  })
+})

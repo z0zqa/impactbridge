@@ -34,6 +34,7 @@ export const allFields = (form: FormTemplate, o: Opportunity) => resolveSections
 // ---------- Dane z profilu ----------
 
 const PROFILE_LABELS: Partial<Record<keyof OrgProfile, string>> = {
+  projectParticipants: 'planowana liczba uczestników', volunteers: 'liczba wolontariuszy',
   name: 'nazwa', orgType: 'forma prawna', registrationNumber: 'numer KRS / ewidencji', nip: 'NIP', regon: 'REGON', address: 'adres',
   email: 'e-mail', phone: 'telefon', website: 'strona www', representatives: 'osoby upoważnione do reprezentacji',
   contactPerson: 'osoba do kontaktu', bankAccount: 'numer rachunku bankowego', fundingNeeded: 'wnioskowana kwota', areas: 'obszary działalności',
@@ -118,6 +119,21 @@ export function shorten(text: string, limit?: number): { text: string; shortened
   return { text: out, shortened: true }
 }
 
+// ---------- Sprawozdanie: plan → wykonanie ----------
+
+/**
+ * Buduje szkielet sprawozdania z planu zapisanego w bazie treści: przy każdym planowanym rezultacie / działaniu
+ * dodaje miejsce na wykonanie i ewentualne przyczyny odstępstw. Wykonania nigdy nie zgadujemy.
+ */
+export function reportSkeleton(from: SectionId, ctx: FormContext) {
+  const plan = ctx.content.blocks[from]?.content ?? ''
+  const items = plan.split('\n').map((l) => l.trim()).filter((l) => /^(\d+[.)]|[-•])\s+/.test(l)).map((l) => l.replace(/^(\d+[.)]|[-•])\s+/, '').replace(/\[(UZUPEŁNIJ|DO WERYFIKACJI):[^\]]*\]/g, '').replace(/(\s*·\s*)+/g, ' · ').replace(/[\s·:]+$/, '').trim()).filter(Boolean)
+  if (!items.length) return fill(from === 'indicators' ? 'osiągnięte rezultaty z liczbami i sposobem pomiaru – plan w bloku „Wskaźniki” jest pusty' : 'opis wykonania działań – plan w bloku „Planowane działania” jest pusty')
+  return items.map((it, i) => from === 'indicators'
+    ? `${i + 1}. ${it}\n   Osiągnięto: ${fill('wartość faktyczna')} · Sposób pomiaru: ${fill('np. listy obecności')} · Jeśli mniej niż planowano – przyczyny: ${fill('przyczyny lub „nie dotyczy”')}`
+    : `${i + 1}. ${it}\n   Jak zrealizowano (skala, terminy, uczestnicy): ${fill('opis wykonania')} · Odstępstwa od planu i przyczyny: ${fill('opis lub „brak”')}`).join('\n')
+}
+
 // ---------- Składanie pola ----------
 
 export interface ComposedField {
@@ -139,6 +155,19 @@ export function composeField(field: FormField, ctx: FormContext): ComposedField 
   if (field.type === 'amount') {
     const v = profileValue(p, 'fundingNeeded') ?? fill('wnioskowana kwota')
     return { text: v, shortened: false, sourceBlocks: [], missingProfile: missing, fullLength: v.length }
+  }
+  if (field.type === 'number') {
+    const k = field.profile?.[0]
+    const raw = k ? p[k] : null
+    const v = typeof raw === 'number' ? String(raw) : fill(k ? profileLabel(k) : 'liczba')
+    return { text: v, shortened: false, sourceBlocks: [], missingProfile: missing, fullLength: v.length }
+  }
+  if (field.reportFrom) {
+    const v = reportSkeleton(field.reportFrom, ctx)
+    return { text: v, shortened: false, sourceBlocks: [field.reportFrom], missingProfile: [], fullLength: v.length }
+  }
+  if (field.defaultText && !field.blocks?.length && !field.profile?.length) {
+    return { text: field.defaultText, shortened: false, sourceBlocks: [], missingProfile: [], fullLength: field.defaultText.length }
   }
   if (field.type === 'dates') {
     const start = p.projectStart ? fill(`data dzienna w ${formatMonth(p.projectStart)}`) : fill('data rozpoczęcia')
@@ -198,6 +227,45 @@ export function budgetTable(layout: NonNullable<FormField['budgetLayout']>, ctx:
     }
     return { columns: ['Lp.', 'Rodzaj kosztu', 'Miara', 'Koszt jedn.', 'Liczba', 'Wartość'], rows, footer: ['', 'Suma kosztów', '', '', '', money(t.total)] }
   }
+  if (layout === 'categories') {
+    const cats: [NonNullable<BudgetLine['category']>, string][] = [['programowe', 'KOSZTY PROGRAMOWE'], ['administracyjne', 'KOSZTY ADMINISTRACYJNE'], ['pozostale', 'KOSZTY POZOSTAŁE']]
+    const rows: string[][] = []
+    let n = 0
+    for (const [cat, title] of cats) {
+      const ls = lines.filter((l) => (l.category ?? 'programowe') === cat)
+      rows.push(['', title, '', '', '', '', '', ''])
+      ls.forEach((l) => { n++; rows.push([`${n}.`, l.name, l.unit || '—', l.qty != null ? String(l.qty) : '—', l.unitPrice != null ? formatPLN(l.unitPrice) : '—', money(lineTotal(l)), money(isGrant(l) ? lineTotal(l) : 0), money(isGrant(l) ? 0 : lineTotal(l))]) })
+      const sum = ls.reduce((a, l) => a + lineTotal(l), 0), sg = ls.filter(isGrant).reduce((a, l) => a + lineTotal(l), 0)
+      rows.push(['', `Suma: ${title.toLowerCase()}`, '', '', '', money(sum), money(sg), money(sum - sg)])
+    }
+    return { columns: ['Lp.', 'Pozycja', 'Jednostka', 'Liczba', 'Koszt jedn.', 'Razem', 'Z grantu', 'Z innych środków'], rows, footer: ['', 'KOSZTY CAŁKOWITE', '', '', '', money(t.total), money(t.grant), money(t.other)] }
+  }
+  if (layout === 'planned-actual') {
+    const actualTotal = lines.reduce((a, l) => a + (l.actual ?? 0), 0)
+    return {
+      columns: ['Lp.', 'Rodzaj kosztu', 'Działanie', 'Koszty zgodnie z umową', 'Faktycznie poniesione'],
+      rows: lines.map((l, i) => [`${i + 1}.`, l.name, l.activity || '—', money(lineTotal(l)), l.actual != null ? money(l.actual) : fill('kwota faktyczna')]),
+      footer: ['', 'Suma wszystkich kosztów', '', money(t.total), money(actualTotal)],
+    }
+  }
+  if (layout === 'sources-actual') {
+    const act = (pred: (l: BudgetLine) => boolean) => lines.filter(pred).reduce((a, l) => a + (l.actual ?? 0), 0)
+    const plan = (pred: (l: BudgetLine) => boolean) => lines.filter(pred).reduce((a, l) => a + lineTotal(l), 0)
+    const fin = (l: BudgetLine) => l.costType === 'wklad_finansowy' || l.costType === 'inne_zrodla'
+    const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : '—')
+    const actualTotal = act(() => true)
+    return {
+      columns: ['Źródło finansowania', 'Zgodnie z umową', 'Faktycznie poniesione'],
+      rows: [
+        ['1. Dotacja', money(plan(isGrant)), money(act(isGrant))],
+        ['2. Inne środki finansowe (własne, z innych źródeł)', money(plan(fin)), money(act(fin))],
+        ['3.1 Wkład osobowy', money(plan((l) => l.costType === 'wklad_osobowy')), money(act((l) => l.costType === 'wklad_osobowy'))],
+        ['3.2 Wkład rzeczowy', money(plan((l) => l.costType === 'wklad_rzeczowy')), money(act((l) => l.costType === 'wklad_rzeczowy'))],
+        ['4. Udział dotacji w kosztach całkowitych', pct(plan(isGrant), t.total), pct(act(isGrant), actualTotal)],
+      ],
+      footer: ['Razem', money(t.total), money(actualTotal)],
+    }
+  }
   if (layout === 'total-grant') {
     return {
       columns: ['Nazwa kosztu', 'Zadanie', 'Wydatki ogółem', 'Dofinansowanie'],
@@ -241,6 +309,24 @@ export function evaluateRules(form: FormTemplate, ctx: FormContext): RuleResult[
           ? { id: r.id, label: r.label, status: 'blad', detail: `Wnioskowana kwota ${formatPLN(need)} przekracza ${formatPLN(Number(r.value))}.` }
           : { id: r.id, label: r.label, status: 'ok', detail: `${formatPLN(need)} mieści się w limicie.` }
       }
+      case 'grantRange': {
+        const [min, max] = String(r.value).split('-').map(Number)
+        const need = t.grant || p.fundingNeeded || 0
+        if (!need) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Brak wnioskowanej kwoty.' }
+        return need < min || need > max
+          ? { id: r.id, label: r.label, status: 'blad', detail: `Wnioskowana kwota ${formatPLN(need)} jest poza zakresem ${formatPLN(min)}–${formatPLN(max)} – ogranicz projekt do części, która się mieści, albo wybierz inny nabór.` }
+          : { id: r.id, label: r.label, status: 'ok', detail: `${formatPLN(need)} mieści się w zakresie.` }
+      }
+      case 'maxEquipmentShare': {
+        if (!ctx.content.budget.length) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Budżet nie ma jeszcze pozycji.' }
+        const eq = ctx.content.budget.filter((l) => l.isEquipment && isGrant(l)).reduce((a, l) => a + lineTotal(l), 0)
+        const share = t.grant ? (eq / t.grant) * 100 : 0
+        return share > Number(r.value)
+          ? { id: r.id, label: r.label, status: 'blad', detail: `Sprzęt i wyposażenie to ${share.toFixed(0)}% kwoty z grantu (limit ${r.value}%).` }
+          : { id: r.id, label: r.label, status: 'ok', detail: `Sprzęt i wyposażenie: ${share.toFixed(0)}% kwoty z grantu. Oznacz takie pozycje w budżecie flagą „sprzęt”.` }
+      }
+      case 'authorship':
+        return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Treść musi być Waszego autorstwa – propozycje asystenta traktuj jako szkic, który sami przeredagujecie i potwierdzicie.' }
       case 'inKindNotFromGrant':
         return { id: r.id, label: r.label, status: 'ok', detail: 'Zapewnione przez strukturę budżetu – pozycje wkładu osobowego i rzeczowego trafiają do kolumny „z innych źródeł”.' }
       case 'grantMatchesRequest': {

@@ -7,7 +7,7 @@ import { DemoBanner } from '@/components/domain'
 import { useStore } from '@/store/AppStore'
 import { downloadFile, slug } from '@/lib/application'
 import { cn, deadlineLabel, formatDate } from '@/lib/format'
-import { FORM_TEMPLATES, draftContext } from '@/forms'
+import { APPLICATION_FORMS, FORM_TEMPLATES, draftContext } from '@/forms'
 import { formToHtml, formToText } from '@/forms/export'
 import { assistant } from '@/lib/ai'
 import { ContentBase, type BlockKey } from '@/components/workspace/ContentBase'
@@ -81,11 +81,11 @@ export default function Workspace() {
           <label className="text-sm">
             <span className="mb-1 block text-xs font-medium text-navy-500">Formularz wniosku</span>
             <Select value={form.id} onChange={(e) => upd((x) => ({ ...x, formId: e.target.value }))} className="min-w-[260px]" aria-label="Formularz wniosku">
-              {FORM_TEMPLATES.map((f) => <option key={f.id} value={f.id}>{f.name}{f.id === o.formId ? ' (formularz naboru)' : ''}</option>)}
+              {(form.kind === 'sprawozdanie' ? FORM_TEMPLATES.filter((x) => x.kind === 'sprawozdanie') : APPLICATION_FORMS).map((f) => <option key={f.id} value={f.id}>{f.name}{f.id === o.formId ? ' (formularz naboru)' : ''}</option>)}
             </Select>
           </label>
         </div>
-        {form.id !== o.formId && <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700"><AlertTriangle className="h-3.5 w-3.5" /> Wybrano inny formularz niż przewiduje nabór – przydatne np. gdy ten sam projekt składasz jako ofertę 19a w gminie.</p>}
+        {form.id !== o.formId && form.kind !== 'sprawozdanie' && <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700"><AlertTriangle className="h-3.5 w-3.5" /> Wybrano inny formularz niż przewiduje nabór – przydatne np. gdy ten sam projekt składasz jako ofertę 19a w gminie.</p>}
       </Card>
 
       {assistant.isDemo && (

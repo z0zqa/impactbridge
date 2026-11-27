@@ -9,6 +9,19 @@
 | Zaktualizowana kalkulacja kosztów (19a) | sama tabela: rodzaj kosztu · wartość · z dotacji |
 | Wniosek EFS+ (SOWA) | wskaźniki z podziałem K/M/ogółem, zadania z datami, budżet w metodach uproszczonych, zasady horyzontalne, uzasadnienie każdego kryterium dostępu |
 | EU CERV – Part B | dokument do 45 stron po angielsku, sekcje Relevance / Quality / Impact / Work plan, pakiety prac, rezultaty (maks. 20) |
+| Mały grant 3–5 tys. zł („Wolontariat blisko nas”, Makroregion 2) | limity 400–1000 znaków, osobne pola liczbowe (odbiorcy, wolontariusze), maks. 4 rezultaty z limitami na komórkę, budżet brutto w kategoriach programowe/administracyjne/pozostałe, sprzęt ≤ 30%, zakaz zakupów od osób powiązanych |
+| EKS – projekty solidarnościowe (ESC30-SOL) | grupy młodych ludzi (także nieformalne), sekcje o grupie, uczeniu się i coachu, **brak kosztorysu – ryczałt miesięczny**, streszczenie po angielsku, oświadczenie o autorstwie treści |
+| EKS – projekty wolontariackie (ESC51-VTJ) | wymaga akredytacji (Quality Label); niemal wyłącznie tabele liczbowe (uczestnicy, dni, podróże) – **świadomie bez szablonu**: tu automatyczna narracja nie pomaga |
+| Uproszczona oferta 19a (wzór urzędowy, Dz.U. 2018 poz. 2055) | potwierdza strukturę szablonu „Oferta 19a” |
+| Sprawozdanie z wykonania zadania (art. 18 ust. 4) + instrukcja | **etap po grancie**: rezultaty i działania „plan → wykonanie” z przyczynami odstępstw, wydatki „zgodnie z umową / faktycznie poniesione”, rozliczenie według źródeł |
+
+Dodatkowe wnioski z drugiej partii:
+* **Limity bywają bardzo krótkie** (400–800 znaków) – skracanie i redagowanie pod limit to kluczowa funkcja, nie dodatek.
+* **Nie każdy formularz ma kosztorys** (ryczałty w EKS) i **nie każdy jest narracyjny** (ESC51) – szablon decyduje, czego wymagać.
+* **Liczby to osobne pola** (odbiorcy, wolontariusze) – przechowujemy je strukturalnie (profil), a nie tylko w tekście.
+* **Cykl życia grantu nie kończy się na wniosku** – sprawozdanie korzysta z tego samego planu (wskaźniki, działania, budżet),
+  więc strukturalna baza treści daje wartość także przy rozliczeniu.
+* **Oświadczenia o autorstwie** (EKS) wzmacniają zasadę: asystent podpowiada strukturę i braki, ale treść redaguje i zatwierdza wnioskodawca.
 
 Wspólne jest **znaczenie**, nie **układ**: prawie każdy formularz pyta o problem, cel, odbiorców, działania, rezultaty,
 zespół i budżet – ale w innych polach, kolejności, z innymi limitami i w innych tabelach. Do tego dochodzą pola
@@ -18,12 +31,12 @@ specyficzne (Agenda 2030, równość K/M, KPON, zgody), których nie ma gdzie in
 
 ```
 Profil (dane formalne, misja, zasoby, pomysł)  ─┐
-Baza treści projektu (22 bloki + budżet)        ├──>  silnik składania  ──>  pola konkretnego formularza
+Baza treści projektu (23 bloki + budżet)        ├──>  silnik składania  ──>  pola konkretnego formularza
 Szablon formularza (pola, limity, reguły)       ─┘        (src/forms/compose.ts)
 ```
 
 * **Baza treści projektu** (`ProjectContent`, `state.content`) – wspólna dla wszystkich wniosków.
-  12 bloków podstawowych + 10 dodatkowych (streszczenie, społeczność, partnerzy, zarządzanie, komunikacja,
+  12 bloków podstawowych + 11 dodatkowych (streszczenie, wolontariusze, społeczność, partnerzy, zarządzanie, komunikacja,
   równość szans, dostępność, środowisko, Agenda 2030, inne źródła) + **budżet strukturalny** (pozycja, działanie,
   jednostka, ilość, cena, rodzaj finansowania, źródło ceny, uzasadnienie). Asystent działa na blokach.
 * **Szablon formularza** (`src/forms/templates.ts`) – deklaratywny opis pól: typ, limit znaków, bloki i pola profilu,
@@ -38,8 +51,10 @@ Szablon formularza (pola, limity, reguły)       ─┘        (src/forms/compos
 * **Eksport** – w układzie formularza (.doc), „pole po polu” z licznikami znaków (.txt – do wklejania do formularzy online
   i generatorów) oraz dane strukturalne (.json).
 
-Dostępne szablony: formularz ogólny (12 sekcji), formularz online fundacji, uproszczona oferta 19a, oferta wg wzoru 2018,
-wniosek EFS+ (SOWA), wniosek UE Part B. Wniosek może zmienić szablon – np. ten sam projekt przygotować jako ofertę 19a do gminy.
+Dostępne szablony wniosków: formularz ogólny, formularz online fundacji, mały grant (3–5 tys. zł), uproszczona oferta 19a,
+oferta wg wzoru 2018, wniosek EFS+ (SOWA), wniosek UE Part B, projekt solidarnościowy EKS. Sprawozdanie z wykonania
+zadania publicznego tworzy się z listy wniosków („Przygotuj sprawozdanie”) – szkielet „plan → wykonanie” powstaje z bloków
+„Wskaźniki” i „Planowane działania”, a wydatki faktyczne wpisuje się przy pozycjach budżetu. Wniosek może zmienić szablon – np. ten sam projekt przygotować jako ofertę 19a do gminy.
 
 ## Jak dodać nowy formularz
 

@@ -61,6 +61,7 @@ export const PROFILE_STEPS: ProfileStep[] = [
       { key: 'fundingNeeded', label: 'Potrzebne dofinansowanie', required: true },
       { key: 'projectLocation', label: 'Miejsce realizacji', required: true },
       { key: 'projectDurationMonths', label: 'Czas trwania (mies.)', required: true },
+      { key: 'projectParticipants', label: 'Planowana liczba uczestników', required: false },
       { key: 'projectStart', label: 'Planowany start', required: false },
     ],
   },

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { CalendarClock, ClipboardCheck, Download, FileText, PencilLine, Search, Trash2 } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CalendarClock, ClipboardCheck, Download, FileBarChart, FileText, PencilLine, Search, Trash2 } from 'lucide-react'
 import { getOpportunity } from '@/data/opportunities'
 import { Badge, Button, Card, EmptyState, Modal, PageHeader, Progress } from '@/components/ui'
 import { DemoBanner, OpportunityStatusBadge } from '@/components/domain'
@@ -11,7 +11,8 @@ import { formToHtml, formToText } from '@/forms/export'
 import { cn, daysUntil, deadlineLabel, formatDate } from '@/lib/format'
 
 export default function Applications() {
-  const { state, deleteApplication, notify } = useStore()
+  const { state, deleteApplication, createReport, notify } = useStore()
+  const nav = useNavigate()
   const [toDelete, setToDelete] = useState<string | null>(null)
   const apps = [...state.applications].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const del = apps.find((a) => a.id === toDelete)
@@ -55,6 +56,9 @@ export default function Applications() {
                   <Link to={`/wnioski/${a.id}/ocena`}><Button size="sm" variant="outline"><ClipboardCheck className="h-4 w-4" /> Kontrola jakości</Button></Link>
                   <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.doc`, formToHtml(form, a, ctx), 'application/msword'); notify('Pobrano dokument Word') }} disabled={!state.profile}><Download className="h-4 w-4" /> Word</Button>
                   <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.txt`, formToText(form, a, ctx), 'text/plain;charset=utf-8'); notify('Pobrano plik tekstowy') }} disabled={!state.profile}><Download className="h-4 w-4" /> Tekst</Button>
+                  {form.kind !== 'sprawozdanie' && (
+                    <Button size="sm" variant="ghost" onClick={() => { const r = createReport(a.id); notify('Utworzono szkic sprawozdania – plan z wniosku jest punktem wyjścia', 'info'); nav(`/wnioski/${r.id}`) }}><FileBarChart className="h-4 w-4" /> Przygotuj sprawozdanie</Button>
+                  )}
                   <Button size="sm" variant="danger" className="ml-auto" onClick={() => setToDelete(a.id)}><Trash2 className="h-4 w-4" /> Usuń</Button>
                 </div>
               </Card>

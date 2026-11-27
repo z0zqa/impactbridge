@@ -172,10 +172,18 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
         {!v.edited && f.profile?.length ? <Link to="/profil"><Badge tone="blue" icon={<UserRound className="h-3 w-3" />}>profil</Badge></Link> : null}
         {v.missingProfile.length > 0 && <span className="text-red-700">brak w profilu: {v.missingProfile.map(profileLabel).join(', ')}</span>}
       </div>
+      {f.reference?.length ? (
+        <details className="rounded-lg border border-sky-100 bg-sky-50/50 px-3 py-2 text-sm">
+          <summary className="cursor-pointer font-medium text-sky-900">Plan z wniosku (odniesienie)</summary>
+          {f.reference.map((b) => (
+            <div key={b} className="mt-2"><p className="text-xs font-semibold uppercase tracking-wide text-sky-800/70">{blockTitle(b)}</p><p className="whitespace-pre-line text-navy-700">{ctx.content.blocks[b]?.content.trim() || '— brak treści w bazie —'}</p></div>
+          ))}
+        </details>
+      ) : null}
       <Textarea
         value={v.text}
         onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })}
-        className={cn(f.type === 'short' || f.type === 'amount' ? 'min-h-[44px]' : 'min-h-[140px]', status === 'za_dlugie' && 'border-red-300')}
+        className={cn(f.type === 'short' || f.type === 'amount' || f.type === 'number' ? 'min-h-[44px]' : 'min-h-[140px]', status === 'za_dlugie' && 'border-red-300')}
         placeholder={v.sourceBlocks.length ? 'Uzupełnij powiązane bloki w bazie treści albo wpisz odpowiedź tutaj.' : 'Wpisz odpowiedź.'}
         aria-label={f.label}
       />

@@ -221,6 +221,7 @@ export default function Profile() {
                     <Field label="Miejsce realizacji" required className="md:col-span-2"><Input value={p.projectLocation} onChange={(e) => set('projectLocation', e.target.value)} /></Field>
                     <Field label="Czas trwania (miesiące)" required><Input type="number" min={1} max={36} value={numVal(p.projectDurationMonths)} onChange={(e) => set('projectDurationMonths', toNum(e.target.value))} /></Field>
                     <Field label="Planowany start"><Input type="month" value={p.projectStart} onChange={(e) => set('projectStart', e.target.value)} /></Field>
+                    <Field label="Planowana liczba uczestników" hint="Realna liczba – wiele formularzy pyta o nią w osobnym polu."><Input type="number" min={0} value={numVal(p.projectParticipants)} onChange={(e) => set('projectParticipants', toNum(e.target.value))} /></Field>
                   </>
                 )}
               </div>

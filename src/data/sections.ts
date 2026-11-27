@@ -145,6 +145,13 @@ export const EXTRA_SECTIONS: SectionDef[] = [
     rubric: [{ label: 'Wskazano miejsce realizacji', keywords: ['osiedl', 'gmin', 'w ', 'miejscow'], suggestion: 'Dodaj, gdzie odbędzie się projekt.' }],
   },
   {
+    id: 'volunteering', number: 14, group: 'extra', title: 'Zaangażowanie wolontariuszy',
+    question: 'Co będą robić wolontariusze, jak ich zaprosicie, przygotujecie i wesprzecie?',
+    guidance: 'Opisz realne role wolontariuszy (nie tylko drobną pomoc), sposób rekrutacji, przygotowanie, wsparcie i formalności (porozumienia, ubezpieczenie).',
+    charLimit: 1500, profileFields: ['volunteers'],
+    rubric: [{ label: 'Opisano role wolontariuszy', keywords: ['wolontari'], suggestion: 'Napisz, co konkretnie będą robić wolontariusze.' }],
+  },
+  {
     id: 'community', number: 14, group: 'extra', title: 'Zaangażowanie społeczności lokalnej',
     question: 'Jak zaangażujecie mieszkańców w przygotowanie i realizację projektu?',
     guidance: 'Opisz realny udział mieszkańców i wolontariuszy – w planowaniu, realizacji i utrzymaniu efektów.',

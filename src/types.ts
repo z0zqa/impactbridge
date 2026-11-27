@@ -77,6 +77,8 @@ export interface OrgProfile {
   fundingNeeded: number | null
   projectLocation: string
   projectDurationMonths: number | null
+  /** Planowana liczba uczestników / odbiorców. */
+  projectParticipants: number | null
   projectStart: string // YYYY-MM
   updatedAt?: string
 }
@@ -189,6 +191,7 @@ export interface MatchResult {
 /** Bloki treści projektu: 12 podstawowych + dodatkowe, wymagane tylko przez niektóre formularze. */
 export type SectionId =
   | 'summary'
+  | 'volunteering'
   | 'community'
   | 'partners'
   | 'management'
@@ -274,6 +277,12 @@ export interface BudgetLine {
   costType: CostType
   justification: string
   priceSource: string
+  /** Kategoria kosztu wymagana przez część formularzy. */
+  category?: 'programowe' | 'administracyjne' | 'pozostale'
+  /** Sprzęt lub wyposażenie – niektóre nabory limitują jego udział. */
+  isEquipment?: boolean
+  /** Faktycznie poniesiony wydatek – do sprawozdania. */
+  actual?: number | null
 }
 
 /** Treść projektu wspólna dla wszystkich wniosków – wypełniana raz, wykorzystywana w wielu formularzach. */

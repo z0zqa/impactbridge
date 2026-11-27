@@ -92,6 +92,8 @@ function fromProfile(ctx: AssistantContext): { content: string; missing: string[
     }
     case 'summary':
       return { content: [p.projectTitle && `${p.projectTitle}.`, p.projectProblem, p.projectActivities && `Działania: ${p.projectActivities}`, p.projectBeneficiaries && `Odbiorcy: ${p.projectBeneficiaries}`, p.projectLocation && `Miejsce: ${p.projectLocation}.`].filter(Boolean).join('\n\n') || fill('opis projektu'), missing: m }
+    case 'volunteering':
+      return { content: `Wolontariusze: ${num(p.volunteers, 'liczba wolontariuszy', m)}.${p.activities ? `\n\nDotychczasowe działania wolontariuszy: ${p.activities}` : ''}`, missing: m }
     case 'community':
       return { content: `Członkowie inicjatywy: ${num(p.members, 'liczba członków', m)}, wolontariusze: ${num(p.volunteers, 'liczba wolontariuszy', m)}.${p.activities ? `\n\nDotychczasowe działania z mieszkańcami: ${p.activities}` : ''}`, missing: m }
     case 'otherFunding':
@@ -135,6 +137,18 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
           `Gdzie: ${val(p, 'projectLocation', 'miejsce realizacji', m)}.`,
           `Zmiana: ${val(p, 'projectImpact', 'oczekiwana zmiana', m)}`,
         ].join('\n\n'),
+        missing: m,
+      }
+
+    case 'volunteering':
+      return {
+        content: [
+          `Planowana liczba wolontariuszy: ${num(p.volunteers, 'liczba wolontariuszy', m)} (według profilu).`,
+          `Co będą robić: ${fill('konkretne role, np. prowadzenie warsztatów, dyżury w pracowni, organizacja festynu')}`,
+          `Jak ich zaprosimy: ${fill('kanały i sposób zaproszenia')}`,
+          `Przygotowanie i wsparcie: ${fill('np. spotkanie wprowadzające, opiekun wolontariuszy, podziękowanie i zaświadczenia')}`,
+          'Formalności: z wolontariuszami zawrzemy porozumienia (przy świadczeniach dłuższych niż 30 dni – w formie pisemnej), a przy krótszych zapewnimy ubezpieczenie NNW.',
+        ].join('\n'),
         missing: m,
       }
 
@@ -515,6 +529,8 @@ function gaps(ctx: AssistantContext): FeedbackItem[] {
   // Liczby z profilu i z regulaminu naboru uznajemy za udokumentowane źródłem.
   const known = profileNumbers(ctx.profile)
   for (const n of JSON.stringify(ctx.opportunity).match(/\d+([.,]\d+)?/g) || []) known.add(n.replace(',', '.'))
+  // Progi wynikające z przepisów (np. 30 dni przy porozumieniu z wolontariuszem, 90 dni i 10 000 zł w trybie art. 19a).
+  for (const n of ['30', '90', '10000', '20000']) known.add(n)
   const clean = stripMarks(ans).replace(/Cel \d+/g, '').replace(/(\d)\s(?=\d{3}\b)/g, '$1')
   const nums = Array.from(new Set((clean.match(/\d+([.,]\d+)?/g) || []).map((n) => n.replace(',', '.'))))
   const unsupported = nums.filter((n) => !known.has(n) && !/^(19|20)\d{2}$/.test(n) && Number(n) > 12)

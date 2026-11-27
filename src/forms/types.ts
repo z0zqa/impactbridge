@@ -11,6 +11,7 @@ export type FieldType =
   | 'short'      // krótki tekst (nazwa, tytuł)
   | 'long'       // tekst opisowy z limitem
   | 'amount'     // kwota
+  | 'number'     // liczba z profilu (np. liczba uczestników, wolontariuszy)
   | 'dates'      // daty realizacji
   | 'choice'     // wybór – zawsze decyzja użytkownika
   | 'consent'    // oświadczenie / zgoda – nigdy nie zaznaczamy automatycznie
@@ -22,6 +23,9 @@ export type BudgetLayout =
   | 'grant-other' // Lp. · rodzaj kosztu z kalkulacją · wartość · z dotacji · z innych źródeł (oferta 19a)
   | 'by-activity' // koszty pogrupowane według działań: miara · koszt jedn. · liczba · wartość (wzór oferty 2018)
   | 'total-grant' // nazwa kosztu · wydatki ogółem · dofinansowanie (wniosek EFS+)
+  | 'categories'  // koszty programowe / administracyjne / pozostałe z kalkulacją (mały grant)
+  | 'planned-actual' // sprawozdanie: koszty zgodnie z umową · faktycznie poniesione
+  | 'sources-actual' // sprawozdanie: rozliczenie według źródeł finansowania
 
 export interface FormField {
   id: string
@@ -39,6 +43,12 @@ export interface FormField {
   headings?: string[]
   budgetLayout?: BudgetLayout
   options?: string[]
+  /** Pole sprawozdania: szkielet budowany z planu zapisanego w blokach (plan → wykonanie). */
+  reportFrom?: SectionId
+  /** Pola, które pokazujemy jako odniesienie (np. plan z wniosku) obok pola sprawozdania. */
+  reference?: SectionId[]
+  /** Wartość domyślna (np. „nie dotyczy”). */
+  defaultText?: string
 }
 
 export interface FormSection {
@@ -50,7 +60,7 @@ export interface FormSection {
 export interface FormRule {
   id: string
   /** Komunikat pokazywany, gdy reguła nie jest spełniona. */
-  check: 'maxDurationDays' | 'maxGrant' | 'inKindNotFromGrant' | 'grantMatchesRequest' | 'language'
+  check: 'maxDurationDays' | 'maxGrant' | 'grantRange' | 'maxEquipmentShare' | 'inKindNotFromGrant' | 'grantMatchesRequest' | 'language' | 'authorship'
   value?: number | string
   label: string
 }
@@ -61,7 +71,7 @@ export interface FormTemplate {
   short: string
   /** Na podstawie jakiego dokumentu odtworzono strukturę. */
   basedOn: string
-  kind: 'ogolny' | 'online' | 'urzedowy' | 'efs' | 'ue'
+  kind: 'ogolny' | 'online' | 'urzedowy' | 'efs' | 'ue' | 'sprawozdanie'
   /** false = formularz nie zapisuje wersji roboczej (np. Google Forms) – przygotuj odpowiedzi tutaj. */
   draftSaving: boolean
   language: 'pl' | 'en'
