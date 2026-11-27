@@ -6,7 +6,8 @@ import { SECTION_BY_ID } from '@/data/sections'
 import { Badge, Button, Card, PageHeader } from '@/components/ui'
 import { DemoBanner } from '@/components/domain'
 import { useStore } from '@/store/AppStore'
-import { runQualityCheck, type QualityStatus } from '@/lib/application'
+import { runQualityCheck, withContent, type QualityStatus } from '@/lib/application'
+import { draftContext, evaluateRules } from '@/forms'
 import { cn } from '@/lib/format'
 import { GENERAL_PRACTICES, formatRefs } from '@/data/bestPractices'
 
@@ -26,11 +27,13 @@ export default function Review() {
     if (d) updateApplication(d.id, (x) => ({ ...x, reviewedAt: new Date().toISOString() }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d?.id])
-  const items = useMemo(() => (d && o && state.profile ? runQualityCheck(d, o, state.profile) : []), [d, o, state.profile])
+  const items = useMemo(() => (d && o && state.profile ? runQualityCheck(withContent(d, state.content), o, state.profile) : []), [d, o, state.profile, state.content])
 
   if (!d || !o) return <div className="py-20 text-center text-navy-500">Nie znaleziono wniosku. <Link to="/wnioski" className="text-teal-700 underline">Moje wnioski</Link></div>
   if (!state.profile) return <div className="py-20 text-center text-navy-500">Uzupełnij <Link to="/profil" className="text-teal-700 underline">profil organizacji</Link>, aby uruchomić kontrolę jakości.</div>
 
+  const dc = draftContext(d, state)
+  const rules = evaluateRules(dc.form, dc.ctx)
   const counts = (Object.keys(META) as QualityStatus[]).map((k) => ({ k, n: items.filter((i) => i.status === k).length }))
 
   return (
@@ -59,6 +62,21 @@ export default function Review() {
           )
         })}
       </div>
+
+      <Card className="mb-5 p-5">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-semibold text-navy">Formularz: {dc.form.name}</p>
+            <p className="text-sm text-navy-500">Pola gotowe {dc.progress.done}/{dc.progress.total} · do uzupełnienia {dc.progress.fill} · do weryfikacji {dc.progress.verify} · za długie {dc.progress.tooLong} · do Twojej decyzji (wybory, oświadczenia) {dc.progress.decision}</p>
+          </div>
+          <Link to={`/wnioski/${d.id}`}><Button variant="outline" size="sm">Przejdź do formularza</Button></Link>
+        </div>
+        {rules.length > 0 && (
+          <ul className="mt-3 space-y-1 border-t border-navy-100 pt-3 text-sm">
+            {rules.map((r) => <li key={r.id} className={cn(r.status === 'blad' ? 'text-red-700' : r.status === 'weryfikacja' ? 'text-amber-800' : 'text-teal-800')}>{r.status === 'blad' ? '✕' : r.status === 'weryfikacja' ? '?' : '✓'} {r.label} <span className="text-navy-500">{r.detail}</span></li>)}
+          </ul>
+        )}
+      </Card>
 
       <div className="space-y-3">
         {items.map((it) => {

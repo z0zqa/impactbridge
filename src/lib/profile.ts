@@ -18,6 +18,14 @@ export const PROFILE_STEPS: ProfileStep[] = [
       { key: 'city', label: 'Miejscowość', required: true },
       { key: 'voivodeship', label: 'Województwo', required: true },
       { key: 'website', label: 'Strona www / media społecznościowe', required: false },
+      { key: 'address', label: 'Adres siedziby / do korespondencji', required: false },
+      { key: 'email', label: 'E-mail', required: false },
+      { key: 'phone', label: 'Telefon', required: false },
+      { key: 'nip', label: 'NIP', required: false },
+      { key: 'regon', label: 'REGON', required: false },
+      { key: 'representatives', label: 'Osoby upoważnione do reprezentacji', required: false },
+      { key: 'contactPerson', label: 'Osoba do kontaktu w sprawie wniosku', required: false },
+      { key: 'bankAccount', label: 'Numer rachunku bankowego', required: false },
     ],
   },
   {
@@ -73,7 +81,7 @@ export function profileCompletion(p: OrgProfile | null) {
   for (const s of PROFILE_STEPS) {
     for (const f of s.fields) {
       // numer rejestrowy nie dotyczy grup nieformalnych
-      if (f.key === 'registrationNumber' && p.orgType === 'grupa_nieformalna') continue
+      if (['registrationNumber', 'nip', 'regon'].includes(f.key) && p.orgType === 'grupa_nieformalna') continue
       const w = f.required ? 2 : 1
       total += w
       if (isFilled(p[f.key])) got += w

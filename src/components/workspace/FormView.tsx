@@ -1,0 +1,195 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AlertTriangle, CheckCircle2, ClipboardList, Copy, FileWarning, Hand, Info, Languages, RotateCcw, Scissors, ShieldAlert, UserRound, XCircle } from 'lucide-react'
+import type { ApplicationDraft, FieldState, SectionId } from '@/types'
+import type { FormField, FormTemplate } from '@/forms/types'
+import { Badge, Button, Card, Input, Textarea } from '@/components/ui'
+import { blockTitle, budgetTable, evaluateRules, fieldStatus, fieldValue, neededInfo, profileLabel, resolveSections, type FieldStatus, type FormContext } from '@/forms/compose'
+import { cn } from '@/lib/format'
+import { useStore } from '@/store/AppStore'
+import type { BlockKey } from './ContentBase'
+
+const STATUS_META: Record<FieldStatus, { label: string; tone: 'teal' | 'red' | 'amber' | 'violet'; icon: typeof CheckCircle2 }> = {
+  gotowe: { label: 'Gotowe', tone: 'teal', icon: CheckCircle2 },
+  uzupelnienia: { label: 'Wymaga uzupełnienia', tone: 'red', icon: AlertTriangle },
+  weryfikacji: { label: 'Wymaga weryfikacji', tone: 'amber', icon: ShieldAlert },
+  za_dlugie: { label: 'Przekroczony limit', tone: 'red', icon: Scissors },
+  decyzja: { label: 'Do decyzji / zaznaczenia przez Ciebie', tone: 'violet', icon: Hand },
+}
+
+export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
+  form: FormTemplate
+  d: ApplicationDraft
+  ctx: FormContext
+  onGoToBlock: (k: BlockKey) => void
+  onUpdateField: (id: string, st: FieldState | undefined) => void
+}) {
+  const need = neededInfo(form, ctx)
+  const rules = evaluateRules(form, ctx)
+  const sections = resolveSections(form, ctx.opportunity)
+  const missingCount = need.profile.length + need.emptyBlocks.length + (need.budgetMissing ? 1 : 0)
+
+  return (
+    <div className="space-y-5">
+      {/* O formularzu */}
+      <Card className="p-5">
+        <div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between">
+          <div>
+            <p className="flex items-center gap-2 font-semibold text-navy"><ClipboardList className="h-5 w-5 text-teal-600" /> {form.name}</p>
+            <p className="mt-0.5 text-xs text-navy-400">Struktura odtworzona na podstawie: {form.basedOn}</p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {!form.draftSaving && <Badge tone="amber">Formularz nie zapisuje wersji roboczej</Badge>}
+            {form.language === 'en' && <Badge tone="violet" icon={<Languages className="h-3.5 w-3.5" />}>Po angielsku</Badge>}
+          </div>
+        </div>
+        <ul className="mt-3 space-y-1 text-sm text-navy-600">{form.notes.map((n) => <li key={n} className="flex gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-300" />{n}</li>)}</ul>
+      </Card>
+
+      {/* Agregacja: czego brakuje */}
+      <Card className={cn('p-5', missingCount ? 'border-amber-200' : 'border-teal-200')}>
+        <p className="font-semibold text-navy">{missingCount ? `Do tego formularza brakuje ${missingCount} ${missingCount === 1 ? 'informacji' : 'informacji'}` : 'Masz wszystkie informacje potrzebne do tego formularza'}</p>
+        <p className="mt-0.5 text-sm text-navy-500">Uzupełnij je raz – trafią do tego i kolejnych wniosków.</p>
+        <div className="mt-3 space-y-2 text-sm">
+          {need.profile.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Profil:</span>{need.profile.map((k) => <Link key={k} to="/profil"><Badge tone="red" className="hover:opacity-80">{profileLabel(k)}</Badge></Link>)}</div>
+          )}
+          {need.emptyBlocks.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Puste bloki treści:</span>{need.emptyBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="red" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
+          )}
+          {need.incompleteBlocks.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Bloki z lukami [UZUPEŁNIJ]:</span>{need.incompleteBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="amber" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
+          )}
+          {need.budgetMissing && <div className="flex items-center gap-1.5"><span className="text-navy-500">Budżet:</span><button onClick={() => onGoToBlock('budget-lines')}><Badge tone="red">brak pozycji budżetu</Badge></button></div>}
+        </div>
+        {rules.length > 0 && (
+          <div className="mt-4 border-t border-navy-100 pt-3">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-navy-400">Reguły tego formularza</p>
+            <ul className="space-y-1.5 text-sm">
+              {rules.map((r) => (
+                <li key={r.id} className="flex gap-2">
+                  {r.status === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /> : r.status === 'blad' ? <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" /> : <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}
+                  <span><span className="font-medium text-navy">{r.label}</span> <span className="text-navy-500">{r.detail}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
+
+      {sections.map((sec) => (
+        <Card key={sec.id}>
+          <div className="border-b border-navy-100 px-5 py-3"><h3 className="font-semibold text-navy">{sec.title}</h3></div>
+          <div className="divide-y divide-navy-100">
+            {sec.fields.map((f) => <FieldCard key={f.id} f={f} d={d} ctx={ctx} onGoToBlock={onGoToBlock} onUpdate={(st) => onUpdateField(f.id, st)} />)}
+          </div>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: ApplicationDraft; ctx: FormContext; onGoToBlock: (k: BlockKey) => void; onUpdate: (st: FieldState | undefined) => void }) {
+  const { notify } = useStore()
+  const st = d.fields?.[f.id]
+  const status = fieldStatus(f, d, ctx)
+  const M = STATUS_META[status]
+  const [copied, setCopied] = useState(false)
+
+  const header = (
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="min-w-0">
+        <p className="font-medium text-navy">{f.label}{f.required && <span className="text-teal-600"> *</span>}</p>
+        {f.instruction && <p className="mt-0.5 text-sm text-navy-500">{f.instruction}</p>}
+      </div>
+      <Badge tone={M.tone} icon={<M.icon className="h-3.5 w-3.5" />}>{M.label}</Badge>
+    </div>
+  )
+
+  if (f.type === 'consent') {
+    return (
+      <div className="px-5 py-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-teal-600" checked={!!st?.checked} onChange={(e) => onUpdate({ mode: 'edited', checked: e.target.checked })} />
+          <span className="flex-1 text-sm"><span className="text-navy">{f.label}</span><span className="block text-xs text-navy-400">Oświadczenie zaznaczasz samodzielnie po sprawdzeniu – asystent nigdy nie robi tego za Ciebie.</span></span>
+          <Badge tone={M.tone}>{st?.checked ? 'Zaznaczone' : 'Do zaznaczenia'}</Badge>
+        </label>
+      </div>
+    )
+  }
+  if (f.type === 'choice') {
+    return (
+      <div className="space-y-2 px-5 py-4">
+        {header}
+        <div className="flex flex-wrap gap-2">
+          {f.options?.map((opt) => (
+            <button key={opt} onClick={() => onUpdate({ mode: 'edited', choice: opt })} className={cn('rounded-full border px-3 py-1 text-sm', st?.choice === opt ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-navy-100 text-navy-600 hover:border-navy-200')} aria-pressed={st?.choice === opt}>{opt}</button>
+          ))}
+        </div>
+        <p className="text-xs text-navy-400">Decyzja należy do Ciebie – asystent jej nie podejmuje.</p>
+      </div>
+    )
+  }
+  if (f.type === 'manual') {
+    return (
+      <div className="space-y-2 px-5 py-4">
+        {header}
+        <Input value={st?.content ?? ''} onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })} placeholder="Wpisz samodzielnie" />
+      </div>
+    )
+  }
+
+  const v = fieldValue(f, d, ctx)
+  const len = v.text.length
+
+  if (f.type === 'budget' && f.budgetLayout !== 'summary') {
+    const tb = budgetTable(f.budgetLayout ?? 'grant-other', ctx)
+    return (
+      <div className="space-y-2 px-5 py-4">
+        {header}
+        {ctx.content.budget.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-navy-200 p-3 text-sm text-navy-500">Brak pozycji budżetu. <Button size="sm" variant="outline" onClick={() => onGoToBlock('budget-lines')}>Dodaj pozycje w bazie treści</Button></div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead><tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-navy-400">{tb.columns.map((c) => <th key={c} className="px-2 py-1.5 font-medium">{c}</th>)}</tr></thead>
+              <tbody className="divide-y divide-navy-50">{tb.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={cn('px-2 py-1.5 align-top text-navy-700', r[0].startsWith('I.') && r[1].startsWith('Działanie') && 'font-medium text-navy')}>{c}</td>)}</tr>)}</tbody>
+              <tfoot><tr className="border-t border-navy-200 font-semibold text-navy">{tb.footer.map((c, j) => <td key={j} className="px-2 py-1.5">{c}</td>)}</tr></tfoot>
+            </table>
+          </div>
+        )}
+        <p className="text-xs text-navy-400">Układ tabeli wynika z formularza; dane pochodzą z pozycji budżetu w bazie treści.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2 px-5 py-4">
+      {header}
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-navy-400">
+        {v.edited ? <Badge tone="sand">Edytowane ręcznie w tym wniosku</Badge> : <span>Składane automatycznie z:</span>}
+        {!v.edited && v.sourceBlocks.map((b: SectionId) => <button key={b} onClick={() => onGoToBlock(b === 'budget' && f.type === 'budget' ? 'budget-lines' : b)}><Badge tone="mint" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}
+        {!v.edited && f.profile?.length ? <Link to="/profil"><Badge tone="blue" icon={<UserRound className="h-3 w-3" />}>profil</Badge></Link> : null}
+        {v.missingProfile.length > 0 && <span className="text-red-700">brak w profilu: {v.missingProfile.map(profileLabel).join(', ')}</span>}
+      </div>
+      <Textarea
+        value={v.text}
+        onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })}
+        className={cn(f.type === 'short' || f.type === 'amount' ? 'min-h-[44px]' : 'min-h-[140px]', status === 'za_dlugie' && 'border-red-300')}
+        placeholder={v.sourceBlocks.length ? 'Uzupełnij powiązane bloki w bazie treści albo wpisz odpowiedź tutaj.' : 'Wpisz odpowiedź.'}
+        aria-label={f.label}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        {f.charLimit && <span className={cn('text-xs', len > f.charLimit ? 'font-semibold text-red-600' : 'text-navy-400')}>{len} / {f.charLimit} znaków</span>}
+        {v.shortened && <Badge tone="amber" icon={<Scissors className="h-3 w-3" />}>Skrócono automatycznie z {v.fullLength} znaków – sprawdź, czy nic ważnego nie wypadło</Badge>}
+        {status === 'za_dlugie' && <Badge tone="red" icon={<FileWarning className="h-3 w-3" />}>Skróć odpowiedź</Badge>}
+        <div className="ml-auto flex gap-1.5">
+          {v.edited && <Button size="sm" variant="ghost" onClick={() => onUpdate(undefined)}><RotateCcw className="h-3.5 w-3.5" /> Przywróć z bazy</Button>}
+          <Button size="sm" variant="outline" onClick={async () => {
+            try { await navigator.clipboard.writeText(v.text); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { notify('Nie udało się skopiować – zaznacz tekst ręcznie', 'warn') }
+          }}><Copy className="h-3.5 w-3.5" /> {copied ? 'Skopiowano' : 'Kopiuj'}</Button>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,23 +1,32 @@
-import type { ApplicationDraft, Opportunity, OrgProfile, SectionId, SectionState, SectionStatus } from '@/types'
+import type { ApplicationDraft, Opportunity, OrgProfile, ProjectContent, SectionId, SectionState, SectionStatus } from '@/types'
 import { SECTIONS, SECTION_BY_ID } from '@/data/sections'
 import { FILL_RE, VERIFY_RE } from './ai/types'
-import { uid, formatDate, formatPLN } from './format'
+import { uid, formatPLN } from './format'
 import { matchOpportunity } from './matching'
-import { ORG_TYPE_LABELS } from './labels'
 import { evaluateDraftPractices } from './practices'
 import { formatRefs } from '@/data/bestPractices'
 
+export const emptyBlocks = () =>
+  Object.fromEntries(SECTIONS.map((s) => [s.id, { content: '', origin: 'empty', confirmed: false } satisfies SectionState])) as Record<SectionId, SectionState>
+
+export const emptyContent = (): ProjectContent => ({ blocks: emptyBlocks(), budget: [] })
+
+/** Uzupełnia brakujące bloki (np. po dodaniu nowych typów bloków). */
+export function normalizeContent(c: Partial<ProjectContent> | undefined): ProjectContent {
+  return { blocks: { ...emptyBlocks(), ...(c?.blocks ?? {}) }, budget: c?.budget ?? [], updatedAt: c?.updatedAt }
+}
+
+/** Widok szkicu ze wspólną treścią projektu – używany przez kontrolę jakości, asystenta i eksport. */
+export const withContent = (d: ApplicationDraft, c: ProjectContent): ApplicationDraft => ({ ...d, sections: c.blocks })
+
 export function createDraft(o: Opportunity, p: OrgProfile): ApplicationDraft {
   const now = new Date().toISOString()
-  const sections = Object.fromEntries(
-    SECTIONS.map((s) => [s.id, { content: '', origin: 'empty', confirmed: false } satisfies SectionState]),
-  ) as Record<SectionId, SectionState>
   const attachments: ApplicationDraft['attachments'] = {}
   for (const d of o.requiredDocuments) {
     const onlyInformal = /grup nieformalnych|grupy nieformalnej/i.test(d.note ?? '') || /grupy nieformalnej/i.test(d.name)
     attachments[d.id] = onlyInformal && p.orgType && p.orgType !== 'grupa_nieformalna' ? 'nie_dotyczy' : 'brak'
   }
-  return { id: uid(), opportunityId: o.id, title: p.projectTitle || o.name, createdAt: now, updatedAt: now, sections, attachments, partnerNote: '' }
+  return { id: uid(), opportunityId: o.id, title: p.projectTitle || o.name, createdAt: now, updatedAt: now, sections: emptyBlocks(), attachments, partnerNote: '', formId: o.formId, fields: {} }
 }
 
 export function sectionStatus(s: SectionState): SectionStatus {
@@ -31,17 +40,6 @@ const HAS_VERIFY = /\[DO WERYFIKACJI:/
 
 export function countMarks(text: string) {
   return { fill: (text.match(FILL_RE) || []).length, verify: (text.match(VERIFY_RE) || []).length }
-}
-
-export function draftProgress(d: ApplicationDraft) {
-  const statuses = SECTIONS.map((s) => sectionStatus(d.sections[s.id]))
-  const done = statuses.filter((s) => s === 'gotowe').length
-  const verify = statuses.filter((s) => s === 'wymaga_weryfikacji').length
-  const att = Object.values(d.attachments)
-  const attDone = att.filter((a) => a !== 'brak').length
-  // sekcje ważą 85%, załączniki 15%
-  const pct = Math.round((done / SECTIONS.length) * 85 + (att.length ? (attDone / att.length) * 15 : 15))
-  return { done, verify, total: SECTIONS.length, attDone, attTotal: att.length, pct }
 }
 
 // ================= Kontrola jakości wniosku =================
@@ -214,48 +212,6 @@ export function runQualityCheck(d: ApplicationDraft, o: Opportunity, p: OrgProfi
 }
 
 // ================= Eksport =================
-
-export function draftToText(d: ApplicationDraft, o: Opportunity, p: OrgProfile) {
-  const prog = draftProgress(d)
-  const lines: string[] = []
-  lines.push(`WNIOSEK – WERSJA ROBOCZA`, `Projekt: ${d.title}`, `Nabór: ${o.name} (${o.funder})`)
-  if (o.isDemo) lines.push(`UWAGA: DANE DEMONSTRACYJNE – NIE JEST TO AKTUALNY NABÓR`)
-  lines.push(`Wnioskodawca: ${p.name || '—'} (${p.orgType ? ORG_TYPE_LABELS[p.orgType] : '—'})`, `Termin naboru: ${formatDate(o.deadline)}`, `Postęp: ${prog.pct}% · sekcje gotowe: ${prog.done}/${prog.total}`, `Wygenerowano w ImpactBridge: ${new Date().toLocaleString('pl-PL')}`, '')
-  lines.push('Legenda: [UZUPEŁNIJ: …] – brakująca informacja; [DO WERYFIKACJI: …] – wymaga potwierdzenia. Dokument nie został złożony w instytucji.', '')
-  for (const s of SECTIONS) {
-    const st = d.sections[s.id]
-    const origin = st.origin === 'ai' ? (st.confirmed ? 'propozycja AI – potwierdzona' : 'propozycja AI – NIEPOTWIERDZONA') : st.origin === 'profile' ? 'uzupełniono z profilu' : st.origin === 'user' ? 'treść użytkownika' : 'pusta'
-    lines.push(`${s.number}. ${s.title.toUpperCase()}  [${origin}]`, st.content.trim() || '(brak odpowiedzi)', '')
-  }
-  lines.push('ZAŁĄCZNIKI')
-  for (const doc of o.requiredDocuments) {
-    const st = d.attachments[doc.id]
-    lines.push(`- ${doc.name}${doc.mandatory ? ' (obowiązkowy)' : ''}: ${st === 'gotowy' ? 'gotowy' : st === 'nie_dotyczy' ? 'nie dotyczy' : 'BRAK'}`)
-  }
-  if (d.partnerNote) lines.push('', `Organizacja partnerska: ${d.partnerNote}`)
-  return lines.join('\n')
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-export function draftToWordHtml(d: ApplicationDraft, o: Opportunity, p: OrgProfile) {
-  const body = SECTIONS.map((s) => {
-    const st = d.sections[s.id]
-    const content = escapeHtml(st.content.trim() || '(brak odpowiedzi)')
-      .replace(/\[(UZUPEŁNIJ|DO WERYFIKACJI):([^\]]*)\]/g, '<span style="background:#FFF1C2">[$1:$2]</span>')
-      .replace(/\n/g, '<br/>')
-    return `<h2>${s.number}. ${escapeHtml(s.title)}</h2><p>${content}</p>`
-  }).join('')
-  const docs = o.requiredDocuments.map((doc) => `<li>${escapeHtml(doc.name)}${doc.mandatory ? ' (obowiązkowy)' : ''}: <b>${d.attachments[doc.id] === 'gotowy' ? 'gotowy' : d.attachments[doc.id] === 'nie_dotyczy' ? 'nie dotyczy' : 'BRAK'}</b></li>`).join('')
-  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escapeHtml(d.title)}</title>
-<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#16243F}h1{font-size:18pt}h2{font-size:13pt;margin-top:18pt;color:#0F766E}.demo{border:1px solid #c00;color:#c00;padding:6pt;font-weight:bold}</style></head><body>
-<h1>${escapeHtml(d.title)}</h1>
-${o.isDemo ? '<p class="demo">DANE DEMONSTRACYJNE – NIE JEST TO AKTUALNY NABÓR</p>' : ''}
-<p>Nabór: ${escapeHtml(o.name)} (${escapeHtml(o.funder)})<br/>Wnioskodawca: ${escapeHtml(p.name || '—')}<br/>Termin: ${formatDate(o.deadline)}<br/>Wersja robocza wygenerowana w ImpactBridge – ${new Date().toLocaleString('pl-PL')}. Dokument nie został złożony.</p>
-${body}<h2>Załączniki</h2><ul>${docs}</ul></body></html>`
-}
 
 export function downloadFile(filename: string, content: string, mime: string) {
   const blob = new Blob(['﻿' + content], { type: mime })

@@ -42,6 +42,17 @@ export interface OrgProfile {
   city: string
   voivodeship: Voivodeship | ''
   website: string
+  // Dane formalne i kontaktowe – potrzebne w niemal każdym formularzu
+  address: string
+  nip: string
+  regon: string
+  email: string
+  phone: string
+  /** Osoby upoważnione do reprezentacji (zgodnie z rejestrem). */
+  representatives: string
+  /** Osoba do kontaktu w sprawie wniosku. */
+  contactPerson: string
+  bankAccount: string
   // Misja i działalność
   mission: string
   areas: Area[]
@@ -134,6 +145,8 @@ export interface Opportunity {
   evaluationCriteria: EvaluationCriterion[]
   applicationInstructions: string[]
   sectionGuidance: Partial<Record<SectionId, string>>
+  /** Szablon formularza wniosku używany przez grantodawcę. */
+  formId: string
   sourceUrl: string
   sourceDocuments: { name: string; url: string }[]
   lastVerified: string // ISO date
@@ -173,7 +186,18 @@ export interface MatchResult {
 
 // ---------- Wnioski ----------
 
+/** Bloki treści projektu: 12 podstawowych + dodatkowe, wymagane tylko przez niektóre formularze. */
 export type SectionId =
+  | 'summary'
+  | 'community'
+  | 'partners'
+  | 'management'
+  | 'communication'
+  | 'equality'
+  | 'accessibility'
+  | 'environment'
+  | 'sdg'
+  | 'otherFunding'
   | 'title'
   | 'problem'
   | 'objectives'
@@ -215,10 +239,18 @@ export interface ApplicationDraft {
   title: string
   createdAt: string
   updatedAt: string
+  /**
+   * Od wersji z szablonami formularzy treść projektu jest wspólna dla wszystkich wniosków (ProjectContent).
+   * To pole jest wypełniane widokiem wspólnej treści w chwili użycia (patrz withContent) – nie edytuj go bezpośrednio.
+   */
   sections: Record<SectionId, SectionState>
   attachments: Record<string, AttachmentStatus>
   /** Notatka o partnerze, jeśli nabór wymaga organizacji partnerskiej. */
   partnerNote: string
+  /** Szablon formularza, w którym przygotowywany jest wniosek. */
+  formId?: string
+  /** Wartości pól formularza (gdy pole edytowano ręcznie lub wymaga decyzji użytkownika). */
+  fields?: Record<string, FieldState>
   /** Data ostatniego uruchomienia kontroli jakości. */
   reviewedAt?: string
   /** Lista kontrolna przed złożeniem (id praktyki → odhaczone). */
@@ -226,3 +258,35 @@ export interface ApplicationDraft {
 }
 
 export type SectionStatus = 'gotowe' | 'wymaga_uzupelnienia' | 'wymaga_weryfikacji'
+
+// ---------- Wspólna baza treści projektu ----------
+
+export type CostType = 'dotacja' | 'wklad_finansowy' | 'wklad_osobowy' | 'wklad_rzeczowy' | 'inne_zrodla'
+
+/** Pozycja budżetu w postaci strukturalnej – formularze prezentują ją w różnych układach. */
+export interface BudgetLine {
+  id: string
+  name: string
+  activity: string
+  unit: string
+  qty: number | null
+  unitPrice: number | null
+  costType: CostType
+  justification: string
+  priceSource: string
+}
+
+/** Treść projektu wspólna dla wszystkich wniosków – wypełniana raz, wykorzystywana w wielu formularzach. */
+export interface ProjectContent {
+  blocks: Record<SectionId, SectionState>
+  budget: BudgetLine[]
+  updatedAt?: string
+}
+
+/** Stan pola formularza. „auto” = treść składana na bieżąco z bazy treści. */
+export interface FieldState {
+  mode: 'auto' | 'edited'
+  content?: string
+  choice?: string
+  checked?: boolean
+}

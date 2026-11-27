@@ -90,9 +90,27 @@ function fromProfile(ctx: AssistantContext): { content: string; missing: string[
         missing: m,
       }
     }
+    case 'summary':
+      return { content: [p.projectTitle && `${p.projectTitle}.`, p.projectProblem, p.projectActivities && `Działania: ${p.projectActivities}`, p.projectBeneficiaries && `Odbiorcy: ${p.projectBeneficiaries}`, p.projectLocation && `Miejsce: ${p.projectLocation}.`].filter(Boolean).join('\n\n') || fill('opis projektu'), missing: m }
+    case 'community':
+      return { content: `Członkowie inicjatywy: ${num(p.members, 'liczba członków', m)}, wolontariusze: ${num(p.volunteers, 'liczba wolontariuszy', m)}.${p.activities ? `\n\nDotychczasowe działania z mieszkańcami: ${p.activities}` : ''}`, missing: m }
+    case 'otherFunding':
+      return {
+        content: p.projectBudget != null && p.fundingNeeded != null
+          ? `Całkowity budżet: ${formatPLN(p.projectBudget)}; wnioskowana kwota: ${formatPLN(p.fundingNeeded)}; wkład własny: ${formatPLN(p.projectBudget - p.fundingNeeded)}.${p.ownContributionDetails ? ` ${p.ownContributionDetails}` : ''}`
+          : fill('budżet i wkład własny'),
+        missing: m,
+      }
     case 'indicators':
     case 'sustainability':
     case 'risks':
+    case 'partners':
+    case 'management':
+    case 'communication':
+    case 'equality':
+    case 'accessibility':
+    case 'environment':
+    case 'sdg':
       return { content: '', missing: [`Profil nie zawiera informacji dla sekcji „${SECTION_BY_ID[s].title}”. Użyj „Przygotuj propozycję odpowiedzi” lub napisz odpowiedź samodzielnie.`] }
   }
 }
@@ -108,6 +126,124 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
   const priority = o.priorities.find((pr) => priorityHits(pr, textLc) >= 2)
 
   switch (ctx.sectionId) {
+    case 'summary':
+      return {
+        content: [
+          `${val(p, 'projectTitle', 'tytuł', m)} – ${val(p, 'projectBeneficiaries', 'odbiorcy', m).replace(/\.$/, '')}.`,
+          `Problem: ${val(p, 'projectProblem', 'problem', m)}`,
+          `Co zrobimy: ${items.length ? items.join('; ') : fill('działania')}.`,
+          `Gdzie: ${val(p, 'projectLocation', 'miejsce realizacji', m)}.`,
+          `Zmiana: ${val(p, 'projectImpact', 'oczekiwana zmiana', m)}`,
+        ].join('\n\n'),
+        missing: m,
+      }
+
+    case 'community':
+      return {
+        content: [
+          `W projekt zaangażowani są członkowie inicjatywy (według profilu: ${num(p.members, 'liczba członków', m)}) i wolontariusze (${num(p.volunteers, 'liczba wolontariuszy', m)}).`,
+          p.activities ? `Dotychczasowe działania z mieszkańcami: ${p.activities}` : '',
+          `Udział mieszkańców w planowaniu: ${fill('np. spotkanie lub ankieta przed startem – tylko jeśli planujecie')}`,
+          `Udział w realizacji: ${fill('np. rodzice jako wolontariusze, sąsiedzi przy remoncie')}`,
+          `Udział w utrzymaniu efektów: ${fill('kto i jak')}`,
+        ].filter(Boolean).join('\n\n'),
+        missing: m,
+      }
+
+    case 'partners':
+      return {
+        content: partnerNeeded
+          ? `Ten nabór wymaga zarejestrowanej organizacji partnerskiej.\nPartner: ${fill('nazwa organizacji')} · rola na etapie przygotowania, realizacji i rozliczenia: ${fill('rola')}\n${verify('pisemna zgoda partnera i podział obowiązków')}`
+          : fill('partnerzy, którzy faktycznie zgodzili się współpracować, i rola każdego z nich – jeśli nie macie partnerów, wpisz „nie dotyczy”'),
+        missing: m,
+      }
+
+    case 'management':
+      return {
+        content: [
+          `Koordynacja: ${fill('rola osoby koordynującej i jej doświadczenie')}.`,
+          `Podejmowanie decyzji: ${fill('np. zespół na comiesięcznym spotkaniu')}.`,
+          `Monitorowanie: ${fill('jak sprawdzacie postęp działań, wskaźników i wydatków względem budżetu')}.`,
+          `Dokumentacja i rozliczenie: ${fill('kto prowadzi dokumentację i rozlicza grant')}.`,
+          partnerNeeded ? `Współpraca z partnerem przy rozliczeniu: ${fill('podział obowiązków')}.` : '',
+        ].filter(Boolean).join('\n'),
+        missing: m,
+      }
+
+    case 'communication':
+      return {
+        content: [
+          `Kanały: ${p.website ? `${p.website}, ` : ''}${fill('np. plakaty na osiedlu, szkoła, grupa mieszkańców')}.`,
+          `Do kogo kierujemy komunikację: ${fill('uczestnicy, rodzice, mieszkańcy, lokalne media')}.`,
+          'Materiały projektu oznaczymy informacją o źródle finansowania zgodnie z wymogami grantodawcy.',
+        ].join('\n'),
+        missing: m,
+      }
+
+    case 'equality':
+      return {
+        content: [
+          `Rekrutacja i udział: ${fill('jak zapewnicie równy dostęp, np. zaproszenie skierowane do dziewcząt i chłopców, godziny dogodne dla rodzin')}.`,
+          `Dane uczestników z podziałem na płeć: ${fill('czy i jak będziecie je zbierać')}.`,
+          verify('jeśli w grupie docelowej występuje nierówność (np. mniejszy udział dziewcząt), opisz ją i działania wyrównujące – wyłącznie na podstawie rzeczywistej wiedzy'),
+        ].join('\n\n'),
+        missing: m,
+      }
+
+    case 'accessibility':
+      return {
+        content: [
+          `Miejsce realizacji: ${val(p, 'projectLocation', 'miejsce realizacji', m)}.`,
+          `Dostępność architektoniczna: ${fill('czy są progi lub schody, jak zapewnicie dostęp')}.`,
+          `Dostępność informacyjna: ${fill('np. czytelne plakaty, informacja dla rodziców')}.`,
+          `Usprawnienia na prośbę uczestników: ${fill('jakie')}.`,
+        ].join('\n'),
+        missing: m,
+      }
+
+    case 'environment': {
+      const repair = /napraw/i.test(p.projectActivities + p.projectTitle)
+      const bike = /rower/i.test(p.projectActivities + p.projectTitle)
+      const lines = [
+        repair ? 'Projekt opiera się na naprawie zamiast wyrzucania – przedłuża życie sprzętu (na podstawie opisu projektu).' : '',
+        bike ? 'Promuje rower jako codzienny środek transportu (na podstawie opisu projektu).' : '',
+        `Materiały i odpady: ${fill('np. części używane, segregacja, ograniczenie jednorazowych materiałów')}.`,
+        verify('wpisz tylko praktyki, które faktycznie zastosujecie'),
+      ]
+      return { content: lines.filter(Boolean).join('\n'), missing: m }
+    }
+
+    case 'sdg': {
+      const map: [RegExp, string][] = [
+        [/edukacja|dzieci|mlodziez/, 'Cel 4 – Dobra jakość edukacji'],
+        [/zdrowie|sport|seniorzy/, 'Cel 3 – Dobre zdrowie i jakość życia'],
+        [/wlaczenie/, 'Cel 10 – Mniej nierówności'],
+        [/spolecznosc|mobilnosc|kultura/, 'Cel 11 – Zrównoważone miasta i społeczności'],
+        [/srodowisko/, 'Cel 13 – Działania w dziedzinie klimatu'],
+      ]
+      const areas = p.areas.join(' ')
+      const goals = map.filter(([re]) => re.test(areas)).map(([, g]) => g)
+      if (partnerNeeded) goals.push('Cel 17 – Partnerstwa na rzecz celów')
+      return {
+        content: [
+          ...(goals.length ? goals.map((g) => `• ${g}: ${fill('jak dokładnie projekt się do tego przyczynia')}`) : [fill('cele Agendy 2030 związane z projektem')]),
+          verify('cele dobrano na podstawie obszarów z profilu – zostaw tylko te z realnym związkiem'),
+        ].join('\n'),
+        missing: m,
+      }
+    }
+
+    case 'otherFunding':
+      return {
+        content: [
+          p.projectBudget != null && p.fundingNeeded != null
+            ? `Całkowity budżet: ${formatPLN(p.projectBudget)}; wnioskowana kwota: ${formatPLN(p.fundingNeeded)}; wkład własny: ${formatPLN(p.projectBudget - p.fundingNeeded)}${p.ownContributionDetails ? ` (${p.ownContributionDetails.replace(/\.$/, '')})` : ''}.`
+            : fill('budżet całkowity, kwota wnioskowana i wkład własny'),
+          `Inne źródła: ${fill('źródło i kwota lub „brak”')}`,
+        ].join('\n'),
+        missing: m,
+      }
+
     case 'title':
       return { content: p.projectTitle || fill('krótki tytuł projektu – co powstanie i dla kogo'), missing: p.projectTitle ? [] : ['tytuł projektu'] }
 
@@ -379,7 +515,7 @@ function gaps(ctx: AssistantContext): FeedbackItem[] {
   // Liczby z profilu i z regulaminu naboru uznajemy za udokumentowane źródłem.
   const known = profileNumbers(ctx.profile)
   for (const n of JSON.stringify(ctx.opportunity).match(/\d+([.,]\d+)?/g) || []) known.add(n.replace(',', '.'))
-  const clean = stripMarks(ans).replace(/(\d)\s(?=\d{3}\b)/g, '$1')
+  const clean = stripMarks(ans).replace(/Cel \d+/g, '').replace(/(\d)\s(?=\d{3}\b)/g, '$1')
   const nums = Array.from(new Set((clean.match(/\d+([.,]\d+)?/g) || []).map((n) => n.replace(',', '.'))))
   const unsupported = nums.filter((n) => !known.has(n) && !/^(19|20)\d{2}$/.test(n) && Number(n) > 12)
   if (unsupported.length) {

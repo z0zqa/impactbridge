@@ -3,6 +3,8 @@ import type { OrgProfile, SectionId } from '@/types'
 export interface SectionDef {
   id: SectionId
   number: number
+  /** core – 12 podstawowych bloków; extra – bloki wymagane tylko przez niektóre formularze. */
+  group: 'core' | 'extra'
   title: string
   question: string
   guidance: string
@@ -13,16 +15,16 @@ export interface SectionDef {
   rubric: { label: string; keywords: string[]; needsNumber?: boolean; suggestion: string }[]
 }
 
-export const SECTIONS: SectionDef[] = [
+export const CORE_SECTIONS: SectionDef[] = [
   {
-    id: 'title', number: 1, title: 'Tytuł projektu',
+    id: 'title', number: 1, group: 'core', title: 'Tytuł projektu',
     question: 'Podaj krótki tytuł projektu, który oddaje jego istotę.',
     guidance: 'Tytuł powinien być krótki (do ok. 100 znaków), zrozumiały i wskazywać, co i dla kogo robicie.',
     charLimit: 150, profileFields: ['projectTitle'],
     rubric: [{ label: 'Tytuł wskazuje działanie lub grupę docelową', keywords: ['dla', 'pracownia', 'warsztat', 'dzieci', 'młodzież', 'senior'], suggestion: 'Dodaj w tytule, dla kogo jest projekt lub co powstanie.' }],
   },
   {
-    id: 'problem', number: 2, title: 'Diagnoza problemu',
+    id: 'problem', number: 2, group: 'core', title: 'Diagnoza problemu',
     question: 'Jaki problem lub potrzebę społeczną rozwiązuje projekt? Skąd wiecie, że ten problem istnieje?',
     guidance: 'Opisz problem konkretnie i lokalnie. Wskaż, kogo dotyczy, i podaj źródła wiedzy (rozmowy, ankiety, obserwacje, dane gminy). Nie podawaj liczb, których nie możesz potwierdzić.',
     charLimit: 2000, profileFields: ['projectProblem', 'targetGroups'],
@@ -33,7 +35,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'objectives', number: 3, title: 'Cele projektu',
+    id: 'objectives', number: 3, group: 'core', title: 'Cele projektu',
     question: 'Jaki jest cel główny i jakie są cele szczegółowe projektu?',
     guidance: 'Cel główny powinien odpowiadać na opisany problem. Cele szczegółowe sformułuj tak, aby dało się sprawdzić ich osiągnięcie.',
     charLimit: 1500, profileFields: ['projectImpact', 'mission'],
@@ -43,7 +45,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'target', number: 4, title: 'Grupa docelowa',
+    id: 'target', number: 4, group: 'core', title: 'Grupa docelowa',
     question: 'Kto skorzysta z projektu? Jak dotrzecie do uczestników i jak ich zrekrutujecie?',
     guidance: 'Opisz odbiorców (wiek, miejsce zamieszkania, potrzeby), planowaną liczbę uczestników i sposób rekrutacji.',
     charLimit: 1500, profileFields: ['projectBeneficiaries', 'targetGroups'],
@@ -54,7 +56,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'activities', number: 5, title: 'Planowane działania',
+    id: 'activities', number: 5, group: 'core', title: 'Planowane działania',
     question: 'Jakie działania zrealizujecie w ramach projektu?',
     guidance: 'Wypisz działania w kolejności realizacji. Przy każdym wskaż, kto je realizuje i jak często.',
     charLimit: 3000, profileFields: ['projectActivities'],
@@ -64,7 +66,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'timeline', number: 6, title: 'Harmonogram',
+    id: 'timeline', number: 6, group: 'core', title: 'Harmonogram',
     question: 'W jakim okresie i w jakiej kolejności zrealizujecie działania?',
     guidance: 'Podaj miesiące realizacji poszczególnych działań. Harmonogram musi mieścić się w okresie wskazanym w regulaminie naboru.',
     charLimit: 1500, profileFields: ['projectStart', 'projectDurationMonths'],
@@ -73,7 +75,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'results', number: 7, title: 'Oczekiwane rezultaty',
+    id: 'results', number: 7, group: 'core', title: 'Oczekiwane rezultaty',
     question: 'Jakie konkretne rezultaty osiągniecie dzięki projektowi?',
     guidance: 'Rezultaty powinny być mierzalne (liczba, zakres, termin). Odróżnij produkty (np. wyremontowany lokal) od zmiany społecznej.',
     charLimit: 1500, profileFields: ['projectImpact'],
@@ -83,7 +85,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'indicators', number: 8, title: 'Wskaźniki',
+    id: 'indicators', number: 8, group: 'core', title: 'Wskaźniki',
     question: 'Jakimi wskaźnikami zmierzycie osiągnięcie rezultatów i jak je zweryfikujecie?',
     guidance: 'Dla każdego wskaźnika podaj wartość docelową i źródło weryfikacji (np. lista obecności, ankieta, dokumentacja zdjęciowa).',
     charLimit: 2000, profileFields: [],
@@ -93,7 +95,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'sustainability', number: 9, title: 'Trwałość projektu',
+    id: 'sustainability', number: 9, group: 'core', title: 'Trwałość projektu',
     question: 'Co stanie się z efektami projektu po zakończeniu finansowania?',
     guidance: 'Napisz, kto i w jaki sposób będzie kontynuował działania, kto zadba o zakupiony sprzęt i lokal.',
     charLimit: 1200, profileFields: ['mission'],
@@ -103,7 +105,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'team', number: 10, title: 'Zespół i zasoby',
+    id: 'team', number: 10, group: 'core', title: 'Zespół i zasoby',
     question: 'Kto będzie realizował projekt i jakimi zasobami dysponujecie?',
     guidance: 'Opisz osoby zaangażowane, ich role i doświadczenie, a także zasoby własne (sprzęt, lokal, wolontariat). Podawaj tylko prawdziwe informacje.',
     charLimit: 1500, profileFields: ['members', 'volunteers', 'employees', 'equipment', 'previousProjects'],
@@ -113,7 +115,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'budget', number: 11, title: 'Uzasadnienie budżetu',
+    id: 'budget', number: 11, group: 'core', title: 'Uzasadnienie budżetu',
     question: 'Uzasadnij planowane koszty i ich związek z działaniami.',
     guidance: 'Każda pozycja budżetu powinna wynikać z konkretnego działania. Sprawdź listę kosztów kwalifikowanych i niekwalifikowanych w regulaminie.',
     charLimit: 2000, profileFields: ['projectBudget', 'fundingNeeded', 'ownContribution', 'ownContributionDetails'],
@@ -123,7 +125,7 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
-    id: 'risks', number: 12, title: 'Ryzyka i sposoby ich ograniczania',
+    id: 'risks', number: 12, group: 'core', title: 'Ryzyka i sposoby ich ograniczania',
     question: 'Jakie ryzyka mogą utrudnić realizację projektu i jak im zapobiegniecie?',
     guidance: 'Wskaż 2–4 realne ryzyka (np. opóźnienia, niska frekwencja, pogoda) i dla każdego plan zaradczy.',
     charLimit: 1500, profileFields: [],
@@ -133,5 +135,80 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
 ]
+
+export const EXTRA_SECTIONS: SectionDef[] = [
+  {
+    id: 'summary', number: 13, group: 'extra', title: 'Streszczenie projektu',
+    question: 'Opisz projekt w kilku zdaniach: co, dla kogo, gdzie, jakimi działaniami i jaką zmianę przyniesie.',
+    guidance: 'Streszczenie pojawia się w wielu formularzach jako „opis projektu”. Pisz prosto i konkretnie – osoba z zewnątrz ma zrozumieć pomysł po jednym czytaniu.',
+    charLimit: 2000, profileFields: ['projectTitle', 'projectProblem', 'projectActivities', 'projectBeneficiaries', 'projectLocation'],
+    rubric: [{ label: 'Wskazano miejsce realizacji', keywords: ['osiedl', 'gmin', 'w ', 'miejscow'], suggestion: 'Dodaj, gdzie odbędzie się projekt.' }],
+  },
+  {
+    id: 'community', number: 14, group: 'extra', title: 'Zaangażowanie społeczności lokalnej',
+    question: 'Jak zaangażujecie mieszkańców w przygotowanie i realizację projektu?',
+    guidance: 'Opisz realny udział mieszkańców i wolontariuszy – w planowaniu, realizacji i utrzymaniu efektów.',
+    charLimit: 1500, profileFields: ['volunteers', 'members'],
+    rubric: [{ label: 'Opisano formy udziału mieszkańców', keywords: ['mieszkań', 'wolontari', 'sąsiad', 'rodzic'], suggestion: 'Napisz, w jaki sposób mieszkańcy będą uczestniczyć.' }],
+  },
+  {
+    id: 'partners', number: 15, group: 'extra', title: 'Partnerstwo',
+    question: 'Z kim realizujecie projekt i jaka jest rola każdego partnera?',
+    guidance: 'Wpisz tylko partnerów, którzy faktycznie zgodzili się współpracować. Przy każdym podaj rolę na kolejnych etapach projektu.',
+    charLimit: 2000, profileFields: [],
+    rubric: [{ label: 'Opisano rolę partnera', keywords: ['rol', 'odpowiada', 'zapewni', 'udostępni'], suggestion: 'Dopisz, za co odpowiada partner.' }],
+  },
+  {
+    id: 'management', number: 16, group: 'extra', title: 'Zarządzanie projektem',
+    question: 'Kto zarządza projektem, jak podejmujecie decyzje i jak monitorujecie postępy?',
+    guidance: 'Opisz koordynację, podział obowiązków, monitorowanie działań, wskaźników i budżetu oraz sposób rozliczenia.',
+    charLimit: 1500, profileFields: [],
+    rubric: [{ label: 'Opisano monitorowanie', keywords: ['monitor', 'spotkan', 'harmonogram', 'kontrol'], suggestion: 'Dodaj, jak będziecie sprawdzać postępy.' }],
+  },
+  {
+    id: 'communication', number: 17, group: 'extra', title: 'Komunikacja i promocja',
+    question: 'Jak będziecie informować o projekcie i jego rezultatach?',
+    guidance: 'Wskaż kanały, odbiorców komunikacji i sposób oznaczania źródła finansowania.',
+    charLimit: 1500, profileFields: ['website'],
+    rubric: [{ label: 'Wskazano kanały komunikacji', keywords: ['media', 'plakat', 'strona', 'facebook', 'ulotk'], suggestion: 'Wymień konkretne kanały.' }],
+  },
+  {
+    id: 'equality', number: 18, group: 'extra', title: 'Równość szans i niedyskryminacja',
+    question: 'Jak projekt zapewnia równy dostęp i przeciwdziała dyskryminacji (w tym ze względu na płeć)?',
+    guidance: 'Wymagane m.in. we wnioskach z funduszy UE. Opisz konkretne rozwiązania w rekrutacji i realizacji – nie ogólne deklaracje.',
+    charLimit: 2000, profileFields: [],
+    rubric: [{ label: 'Opisano konkretne rozwiązania', keywords: ['rekrut', 'równ', 'dostęp', 'płeć', 'dziewcz'], suggestion: 'Dodaj konkretne rozwiązania, np. w rekrutacji.' }],
+  },
+  {
+    id: 'accessibility', number: 19, group: 'extra', title: 'Dostępność dla osób ze szczególnymi potrzebami',
+    question: 'Jak zapewnicie dostępność architektoniczną, cyfrową i informacyjną?',
+    guidance: 'Opisz, czy miejsce i materiały są dostępne, a jeśli nie – jakie usprawnienia zapewnicie.',
+    charLimit: 1500, profileFields: ['projectLocation'],
+    rubric: [{ label: 'Odniesiono się do dostępności miejsca', keywords: ['dostęp', 'próg', 'architekton', 'wejści'], suggestion: 'Napisz, czy miejsce jest dostępne.' }],
+  },
+  {
+    id: 'environment', number: 20, group: 'extra', title: 'Zrównoważony rozwój i środowisko',
+    question: 'Jak projekt uwzględnia ochronę środowiska i zrównoważony rozwój?',
+    guidance: 'Opisz realne praktyki: ograniczanie odpadów, naprawa zamiast wyrzucania, transport, materiały.',
+    charLimit: 1500, profileFields: ['areas'],
+    rubric: [{ label: 'Wskazano konkretne praktyki', keywords: ['napraw', 'odpad', 'rower', 'recykl', 'ponown'], suggestion: 'Wymień konkretne praktyki.' }],
+  },
+  {
+    id: 'sdg', number: 21, group: 'extra', title: 'Cele zrównoważonego rozwoju (Agenda 2030)',
+    question: 'Na które cele Agendy 2030 odpowiada projekt i w jaki sposób?',
+    guidance: 'Wskaż tylko cele, z którymi projekt ma realny związek, i krótko uzasadnij każdy.',
+    charLimit: 2000, profileFields: ['areas'],
+    rubric: [{ label: 'Wskazano konkretne cele', keywords: ['cel '], suggestion: 'Wymień numery celów i uzasadnij.' }],
+  },
+  {
+    id: 'otherFunding', number: 22, group: 'extra', title: 'Inne źródła finansowania i wkład własny',
+    question: 'Jakie inne źródła sfinansują projekt i jaki jest ich udział?',
+    guidance: 'Podaj wkład własny (finansowy i niefinansowy) oraz inne źródła z kwotą lub udziałem procentowym.',
+    charLimit: 1000, profileFields: ['projectBudget', 'fundingNeeded', 'ownContribution', 'ownContributionDetails'],
+    rubric: [{ label: 'Podano udział lub kwotę', keywords: [], needsNumber: true, suggestion: 'Podaj kwoty lub udział procentowy.' }],
+  },
+]
+
+export const SECTIONS: SectionDef[] = [...CORE_SECTIONS, ...EXTRA_SECTIONS]
 
 export const SECTION_BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s])) as Record<SectionId, SectionDef>

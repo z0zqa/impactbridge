@@ -33,7 +33,7 @@ Czworo sąsiadów chce zamienić nieużywany kiosk w darmową pracownię rowerow
    - *Zielona Mobilność* – trafny temat (rower!), ale grupy nieformalne nie mogą aplikować → „wysoki wynik ≠ kwalifikowalność”.
    - Zaznacz 2–3 nabory → „Porównaj”.
 4. **Szczegóły naboru** → „Przygotuj wniosek”.
-5. **Asystent wniosku** – „Uzupełnij z profilu”, „Przygotuj propozycję odpowiedzi”, edycja tekstu, „Wskaż braki”, „Sprawdź wymagania”; przycisk „Propozycje dla pustych sekcji” wypełnia cały szkic; zakładka „Załączniki”.
+5. **Wniosek** – zakładka *Formularz* pokazuje pola formularza naboru i listę brakujących informacji. W zakładce *Baza treści projektu*: „Uzupełnij z profilu”, „Przygotuj propozycję odpowiedzi”, „Wskaż braki”, „Sprawdź wymagania”, „Propozycje dla pustych bloków w formularzu”, pozycje budżetu. Wróć do *Formularza* – pola są złożone automatycznie, z limitami i przyciskiem „Kopiuj”. Zmień formularz na „Uproszczona oferta (art. 19a)” – ten sam projekt w innym układzie, z regułą 90 dni.
 6. Rozwiń „Dobre praktyki z poradników” przy sekcji – każda wskazówka ma źródło i stronę.
 7. **Sprawdź jakość wniosku** – kompletne / wymaga poprawy / brak informacji / wymaga weryfikacji, z wyjaśnieniem i propozycją poprawek.
 8. **Moje wnioski** – postęp, termin, eksport (.doc / .txt / .json), usuwanie. Odśwież stronę – wszystko zostaje.
@@ -49,7 +49,8 @@ Reset danych: *Ustawienia → Usuń wszystkie dane*.
 | Wyszukiwarka + filtry + porównywarka | `src/pages/Discover.tsx` |
 | Przejrzyste dopasowanie i wymogi formalne | `src/lib/matching.ts` |
 | Szczegóły naboru, ulubione | `src/pages/OpportunityDetail.tsx` |
-| Asystent wniosku (12 sekcji, 4 akcje, etykiety źródeł, potwierdzanie propozycji) | `src/pages/Workspace.tsx`, `src/lib/ai/` |
+| Wniosek = formularz naboru (6 szablonów: ogólny, online, oferta 19a, wzór 2018, EFS+, UE Part B) składany z wspólnej bazy treści; limity znaków, tabele budżetu, reguły, „Kopiuj” pole po polu | `src/pages/Workspace.tsx`, `src/forms/`, [`docs/FORMS.md`](docs/FORMS.md) |
+| Baza treści projektu (22 bloki + budżet strukturalny) z asystentem (4 akcje, etykiety źródeł, potwierdzanie propozycji) | `src/components/workspace/ContentBase.tsx`, `src/lib/ai/` |
 | Kontrola jakości | `src/pages/Review.tsx`, `src/lib/application.ts` |
 | Zapisane wnioski i eksport | `src/pages/Applications.tsx` |
 | Kontekst prawny: ścieżki ustawowe (inicjatywa lokalna, mały grant, inicjatywa własna), sfery pożytku publicznego, eksport w układzie urzędowej oferty | `src/data/legal.ts`, `src/lib/legal.ts`, `src/lib/offerTemplate.ts`, [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) |

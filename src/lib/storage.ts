@@ -1,4 +1,4 @@
-import type { ApplicationDraft, OrgProfile } from '@/types'
+import type { ApplicationDraft, OrgProfile, ProjectContent } from '@/types'
 
 /**
  * Warstwa przechowywania danych.
@@ -10,6 +10,8 @@ export interface PersistedState {
   version: 1
   profile: OrgProfile | null
   applications: ApplicationDraft[]
+  /** Treść projektu wspólna dla wszystkich wniosków (bloki + budżet). */
+  content: ProjectContent
   favorites: string[]
   recent: string[]
   demoMode: boolean

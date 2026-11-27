@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { ApplicationDraft, MatchResult, OrgProfile } from '@/types'
+import type { ApplicationDraft, BudgetLine, MatchResult, OrgProfile, SectionId, SectionState } from '@/types'
 import { localRepository, type PersistedState } from '@/lib/storage'
 import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
 import { matchAll } from '@/lib/matching'
-import { createDraft } from '@/lib/application'
+import { createDraft, emptyContent, normalizeContent } from '@/lib/application'
 
 interface Toast { id: number; text: string; tone: 'ok' | 'info' | 'warn' }
 
@@ -21,18 +21,29 @@ interface AppStore {
   createApplication: (opportunityId: string) => ApplicationDraft
   updateApplication: (id: string, updater: (d: ApplicationDraft) => ApplicationDraft) => void
   deleteApplication: (id: string) => void
+  /** Zmiana bloku wspólnej treści projektu. */
+  updateBlock: (id: SectionId, patch: Partial<SectionState>) => void
+  updateBlocks: (patches: Partial<Record<SectionId, SectionState>>) => void
+  setBudget: (lines: BudgetLine[]) => void
   toasts: Toast[]
   notify: (text: string, tone?: Toast['tone']) => void
 }
 
-const INITIAL: PersistedState = { version: 1, profile: null, applications: [], favorites: [], recent: [], demoMode: false, started: false }
+const INITIAL: PersistedState = { version: 1, profile: null, applications: [], content: emptyContent(), favorites: [], recent: [], demoMode: false, started: false }
 
 const Ctx = createContext<AppStore | null>(null)
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(() => {
     const loaded = localRepository.load()
-    return loaded ? { ...INITIAL, ...loaded } : INITIAL
+    if (!loaded) return INITIAL
+    // Migracja: dawniej treść była zapisana w każdym szkicu – przenosimy najnowszą do wspólnej bazy treści.
+    let content = loaded.content
+    if (!content) {
+      const latest = [...(loaded.applications ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+      content = { blocks: latest?.sections ?? emptyContent().blocks, budget: [] }
+    }
+    return { ...INITIAL, ...loaded, content: normalizeContent(content) }
   })
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
@@ -57,11 +68,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     toasts,
     notify,
     saveProfile: (p) => setState((s) => ({ ...s, profile: { ...p, updatedAt: new Date().toISOString() } })),
-    loadDemo: () => setState({ ...INITIAL, profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true }),
-    startEmpty: () => setState({ ...INITIAL, started: true }),
+    loadDemo: () => setState({ ...INITIAL, content: emptyContent(), profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true }),
+    startEmpty: () => setState({ ...INITIAL, content: emptyContent(), started: true }),
     resetAll: () => {
       localRepository.clear()
-      setState({ ...INITIAL })
+      setState({ ...INITIAL, content: emptyContent() })
     },
     toggleFavorite: (id) =>
       setState((s) => ({ ...s, favorites: s.favorites.includes(id) ? s.favorites.filter((x) => x !== id) : [...s.favorites, id] })),
@@ -75,6 +86,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     updateApplication: (id, updater) =>
       setState((s) => ({ ...s, applications: s.applications.map((a) => (a.id === id ? { ...updater(a), updatedAt: new Date().toISOString() } : a)) })),
     deleteApplication: (id) => setState((s) => ({ ...s, applications: s.applications.filter((a) => a.id !== id) })),
+    updateBlock: (id, patch) =>
+      setState((s) => ({ ...s, content: { ...s.content, updatedAt: new Date().toISOString(), blocks: { ...s.content.blocks, [id]: { ...s.content.blocks[id], ...patch, updatedAt: new Date().toISOString() } } } })),
+    updateBlocks: (patches) =>
+      setState((s) => ({ ...s, content: { ...s.content, updatedAt: new Date().toISOString(), blocks: { ...s.content.blocks, ...patches } as typeof s.content.blocks } })),
+    setBudget: (lines) => setState((s) => ({ ...s, content: { ...s.content, budget: lines, updatedAt: new Date().toISOString() } })),
   }
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>

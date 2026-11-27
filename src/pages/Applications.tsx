@@ -5,7 +5,9 @@ import { getOpportunity } from '@/data/opportunities'
 import { Badge, Button, Card, EmptyState, Modal, PageHeader, Progress } from '@/components/ui'
 import { DemoBanner, OpportunityStatusBadge } from '@/components/domain'
 import { useStore } from '@/store/AppStore'
-import { draftProgress, draftToText, draftToWordHtml, downloadFile, slug } from '@/lib/application'
+import { downloadFile, slug } from '@/lib/application'
+import { draftContext } from '@/forms'
+import { formToHtml, formToText } from '@/forms/export'
 import { cn, daysUntil, deadlineLabel, formatDate } from '@/lib/format'
 
 export default function Applications() {
@@ -28,13 +30,13 @@ export default function Applications() {
           {apps.map((a) => {
             const o = getOpportunity(a.opportunityId)
             if (!o) return null
-            const pr = draftProgress(a)
+            const { form, ctx, progress: pr } = draftContext(a, state)
             const days = daysUntil(o.deadline)
             return (
               <Card key={a.id} className="p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2"><DemoBanner compact /><OpportunityStatusBadge status={o.status} /><Badge tone="neutral">Wersja robocza</Badge></div>
+                    <div className="flex flex-wrap items-center gap-2"><DemoBanner compact /><OpportunityStatusBadge status={o.status} /><Badge tone="neutral">Wersja robocza</Badge><Badge tone="sand">{form.short}</Badge></div>
                     <Link to={`/wnioski/${a.id}`} className="mt-2 block text-[17px] font-semibold text-navy hover:text-teal-700">{a.title}</Link>
                     <p className="text-sm text-navy-500">{o.name} · {o.funder}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-navy-600">
@@ -43,16 +45,16 @@ export default function Applications() {
                     </div>
                   </div>
                   <div className="w-full md:w-60">
-                    <div className="mb-1 flex justify-between text-sm"><span className="text-navy-500">Ukończenie</span><b className="text-navy">{pr.pct}%</b></div>
+                    <div className="mb-1 flex justify-between text-sm"><span className="text-navy-500">Gotowość formularza</span><b className="text-navy">{pr.pct}%</b></div>
                     <Progress value={pr.pct} />
-                    <p className="mt-1.5 text-xs text-navy-500">Sekcje gotowe {pr.done}/{pr.total} · do weryfikacji {pr.verify} · załączniki {pr.attDone}/{pr.attTotal}</p>
+                    <p className="mt-1.5 text-xs text-navy-500">Pola gotowe {pr.done}/{pr.total} · do uzupełnienia {pr.fill} · do weryfikacji {pr.verify} · do Twojej decyzji {pr.decision}</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-navy-100 pt-4">
                   <Link to={`/wnioski/${a.id}`}><Button size="sm"><PencilLine className="h-4 w-4" /> Kontynuuj edycję</Button></Link>
                   <Link to={`/wnioski/${a.id}/ocena`}><Button size="sm" variant="outline"><ClipboardCheck className="h-4 w-4" /> Kontrola jakości</Button></Link>
-                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.doc`, draftToWordHtml(a, o, state.profile!), 'application/msword'); notify('Pobrano dokument Word') }} disabled={!state.profile}><Download className="h-4 w-4" /> Word</Button>
-                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.txt`, draftToText(a, o, state.profile!), 'text/plain;charset=utf-8'); notify('Pobrano plik tekstowy') }} disabled={!state.profile}><Download className="h-4 w-4" /> Tekst</Button>
+                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.doc`, formToHtml(form, a, ctx), 'application/msword'); notify('Pobrano dokument Word') }} disabled={!state.profile}><Download className="h-4 w-4" /> Word</Button>
+                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.txt`, formToText(form, a, ctx), 'text/plain;charset=utf-8'); notify('Pobrano plik tekstowy') }} disabled={!state.profile}><Download className="h-4 w-4" /> Tekst</Button>
                   <Button size="sm" variant="danger" className="ml-auto" onClick={() => setToDelete(a.id)}><Trash2 className="h-4 w-4" /> Usuń</Button>
                 </div>
               </Card>

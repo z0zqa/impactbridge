@@ -7,7 +7,7 @@ import { LegalPathways } from '@/components/LegalPathways'
 import { useStore } from '@/store/AppStore'
 import { profileCompletion } from '@/lib/profile'
 import { isMatched } from '@/lib/matching'
-import { draftProgress } from '@/lib/application'
+import { draftContext } from '@/forms'
 import { cn, daysUntil, deadlineLabel, formatPLN, formatShortDate } from '@/lib/format'
 
 export default function Dashboard() {
@@ -22,8 +22,8 @@ export default function Dashboard() {
   const recent = state.recent.map(getOpportunity).filter(Boolean).slice(0, 4) as typeof OPPORTUNITIES
   const drafts = [...state.applications].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
 
-  const anyContent = state.applications.some((a) => Object.values(a.sections).some((s) => s.content.trim()))
-  const anyFeedback = state.applications.some((a) => Object.values(a.sections).some((s) => s.feedback))
+  const anyContent = state.applications.length > 0 && Object.values(state.content.blocks).some((s) => s.content.trim())
+  const anyFeedback = Object.values(state.content.blocks).some((s) => s.feedback)
   const anyReview = state.applications.some((a) => a.reviewedAt)
   const journey = [
     { label: 'Utwórz profil inicjatywy', done: !!p && comp.pct >= 70, to: '/profil' },
@@ -96,7 +96,7 @@ export default function Dashboard() {
                 <ul className="divide-y divide-navy-100">
                   {drafts.map((a) => {
                     const o = getOpportunity(a.opportunityId)!
-                    const pr = draftProgress(a)
+                    const pr = draftContext(a, state).progress
                     return (
                       <li key={a.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4">
                         <div className="min-w-0 flex-1">

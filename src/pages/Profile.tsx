@@ -132,6 +132,22 @@ export default function Profile() {
                         {VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}
                       </Select>
                     </Field>
+                    <div className="md:col-span-2 border-t border-navy-100 pt-4">
+                      <p className="text-sm font-semibold text-navy">Dane formalne i kontaktowe</p>
+                      <p className="text-xs text-navy-400">Nieobowiązkowe w profilu, ale potrzebne w niemal każdym formularzu – wpisz je raz, a trafią do wszystkich wniosków.</p>
+                    </div>
+                    <Field label="Adres siedziby / do korespondencji" className="md:col-span-2"><Input value={p.address} onChange={(e) => set('address', e.target.value)} /></Field>
+                    <Field label="E-mail"><Input type="email" value={p.email} onChange={(e) => set('email', e.target.value)} /></Field>
+                    <Field label="Telefon"><Input value={p.phone} onChange={(e) => set('phone', e.target.value)} /></Field>
+                    {p.orgType !== 'grupa_nieformalna' && (
+                      <>
+                        <Field label="NIP"><Input value={p.nip} onChange={(e) => set('nip', e.target.value)} /></Field>
+                        <Field label="REGON"><Input value={p.regon} onChange={(e) => set('regon', e.target.value)} /></Field>
+                      </>
+                    )}
+                    <Field label="Osoby upoważnione do reprezentacji" hint="Imiona, nazwiska i funkcje zgodnie z rejestrem – dla grupy nieformalnej: osoby podpisujące wniosek."><Input value={p.representatives} onChange={(e) => set('representatives', e.target.value)} /></Field>
+                    <Field label="Osoba do kontaktu w sprawie wniosku" hint="Imię i nazwisko, telefon, e-mail."><Input value={p.contactPerson} onChange={(e) => set('contactPerson', e.target.value)} /></Field>
+                    <Field label="Numer rachunku bankowego" className="md:col-span-2" hint="Wymagany m.in. w ofertach do samorządu."><Input value={p.bankAccount} onChange={(e) => set('bankAccount', e.target.value)} /></Field>
                     {p.orgType === 'grupa_nieformalna' && (
                       <div className="flex gap-2 rounded-xl bg-mint p-3 text-sm text-teal-900 md:col-span-2">
                         <Info className="mt-0.5 h-4 w-4 shrink-0" />

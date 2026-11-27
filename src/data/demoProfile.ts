@@ -3,6 +3,7 @@ import { monthFromToday } from '@/lib/format'
 
 export const EMPTY_PROFILE: OrgProfile = {
   name: '', orgType: '', legalStatus: '', registrationNumber: '', city: '', voivodeship: '', website: '',
+  address: '', nip: '', regon: '', email: '', phone: '', representatives: '', contactPerson: '', bankAccount: '',
   mission: '', areas: [], targetGroups: '', activities: '', previousProjects: '',
   members: null, volunteers: null, employees: null, annualBudget: null, equipment: '',
   ownContribution: '', ownContributionDetails: '',
@@ -24,6 +25,9 @@ export const DEMO_PROFILE: OrgProfile = {
   city: 'Łódź, osiedle Teofilów',
   voivodeship: 'łódzkie',
   website: 'facebook.com/pracownia-rowerowa-demo',
+  // Dane formalne celowo puste – pokazują, czego brakuje do formularzy (agregacja informacji).
+  address: '', nip: '', regon: '', email: '', phone: '',
+  representatives: '', contactPerson: '', bankAccount: '',
   mission:
     'Chcemy, żeby dzieci z naszego osiedla miały bezpieczne miejsce, w którym nauczą się samodzielnie dbać o rower, spędzą czas aktywnie i poznają sąsiadów.',
   areas: ['dzieci', 'edukacja', 'spolecznosc', 'mobilnosc'],

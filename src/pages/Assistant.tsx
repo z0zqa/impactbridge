@@ -6,7 +6,7 @@ import { EligibilityBadge, SourceLegend } from '@/components/domain'
 import { PracticesLibrary } from '@/components/PracticesLibrary'
 import { useStore } from '@/store/AppStore'
 import { assistant } from '@/lib/ai'
-import { draftProgress } from '@/lib/application'
+import { draftContext } from '@/forms'
 
 const ACTIONS = [
   { icon: UserRound, title: 'Uzupełnij z profilu', text: 'Wstawia do sekcji informacje, które już podałeś w profilu organizacji – bez zmian i dopisków.' },
@@ -39,6 +39,14 @@ export default function Assistant() {
         eyebrow={<Badge tone={assistant.isDemo ? 'violet' : 'teal'} icon={<Sparkles className="h-3.5 w-3.5" />}>{assistant.label}</Badge>}
       />
 
+      <Card className="flex flex-col gap-3 p-5 md:flex-row md:items-center">
+        <div className="flex-1">
+          <p className="font-semibold text-navy">Baza treści projektu</p>
+          <p className="mt-0.5 text-sm text-navy-500">Każdy grantodawca ma inny formularz. Dlatego projekt opisujesz raz – w blokach treści i budżecie – a asystent składa z nich pola konkretnego formularza, pilnując limitów znaków i układu tabel.</p>
+        </div>
+        <Link to="/baza"><Button variant="outline">Otwórz bazę treści</Button></Link>
+      </Card>
+
       {assistant.isDemo && (
         <Card className="border-violet-200 bg-violet-50/60 p-5 text-sm text-violet-900">
           <p className="font-semibold">Asystent działa w trybie demonstracyjnym</p>
@@ -55,7 +63,7 @@ export default function Assistant() {
             ) : (
               <ul className="divide-y divide-navy-100">
                 {drafts.map((a) => {
-                  const pr = draftProgress(a)
+                  const pr = draftContext(a, state).progress
                   return (
                     <li key={a.id} className="flex items-center gap-3 py-3">
                       <FileText className="h-5 w-5 shrink-0 text-navy-300" />

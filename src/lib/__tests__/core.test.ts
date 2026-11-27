@@ -3,13 +3,15 @@ import { DEMO_PROFILE, EMPTY_PROFILE } from '@/data/demoProfile'
 import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { matchOpportunity } from '@/lib/matching'
 import { demoProvider } from '@/lib/ai/demoProvider'
-import { createDraft, draftProgress, runQualityCheck, sectionStatus } from '@/lib/application'
+import { createDraft, emptyContent, runQualityCheck, sectionStatus } from '@/lib/application'
 import { SECTIONS } from '@/data/sections'
 import { BEST_PRACTICES } from '@/data/bestPractices'
 import { evaluateSectionPractices } from '@/lib/practices'
 import { evaluatePathways } from '@/lib/legal'
 import { spheresForAreas } from '@/data/legal'
-import { draftToOfferHtml } from '@/lib/offerTemplate'
+import { formToHtml, formToText } from '@/forms/export'
+import { getForm, formProgress, composeField, evaluateRules, neededInfo, fieldStatus, budgetTable, allFields, shorten } from '@/forms'
+import type { ProjectContent } from '@/types'
 import { skeletonToDraft } from '@/components/PatternBox'
 
 const op = (id: string) => getOpportunity(id)!
@@ -99,7 +101,7 @@ describe('wniosek i kontrola jakości', () => {
   it('pusty wniosek ma niski postęp i braki w kontroli', () => {
     const o = op('aktywne-dziecinstwo')
     const d = createDraft(o, DEMO_PROFILE)
-    expect(draftProgress(d).pct).toBe(0)
+    expect(formProgress(getForm(o.formId), d, { profile: DEMO_PROFILE, content: emptyContent(), opportunity: o }).pct).toBeLessThan(30)
     const q = runQualityCheck(d, o, DEMO_PROFILE)
     expect(q.find((i) => i.id === 'problem')?.status).toBe('brak_informacji')
     expect(q.find((i) => i.id === 'documents')?.status).toBe('brak_informacji')
@@ -191,9 +193,9 @@ describe('wiedza prawna', () => {
 
   it('eksport oferty ma sekcje I–VII i nie zaznacza oświadczeń', () => {
     const o = getOpportunity('aktywne-dziecinstwo')!
-    const html = draftToOfferHtml(createDraft(o, DEMO_PROFILE), o, DEMO_PROFILE)
+    const html = formToHtml(getForm('oferta-2018'), createDraft(o, DEMO_PROFILE), { profile: DEMO_PROFILE, content: emptyContent(), opportunity: o })
     for (const h of ['I. Podstawowe', 'II. Dane oferenta', 'III. Opis zadania', 'IV. Charakterystyka', 'V. Kalkulacja', 'VI. Inne', 'VII. Oświadczenia']) expect(html).toContain(h)
-    expect(html).toContain('☐')
+    expect(html).toContain('☐ do zaznaczenia samodzielnie')
     expect(html).not.toContain('☑')
     expect(html).toContain('NIE JEST TO AKTUALNY NABÓR')
   })
@@ -266,5 +268,83 @@ describe('wzorce z dofinansowanych wniosków', () => {
     const res = await demoProvider.draftAnswer(ctx('indicators', ''))
     expect(res.content).toMatch(/Wskaźniki produktu/)
     expect(res.content).toMatch(/Wskaźniki rezultatu/)
+  })
+})
+
+
+describe('szablony formularzy – każdy formularz jest inny', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const content: ProjectContent = {
+    ...emptyContent(),
+    budget: [
+      { id: 'a', name: 'Narzędzia rowerowe', activity: 'Zakup narzędzi', unit: 'kpl.', qty: 2, unitPrice: 1500, costType: 'dotacja', justification: '', priceSource: 'oferta sklepu' },
+      { id: 'b', name: 'Praca wolontariuszy', activity: 'Warsztaty', unit: 'h', qty: 100, unitPrice: 40, costType: 'wklad_osobowy', justification: '', priceSource: 'stawka rynkowa' },
+    ],
+  }
+  content.blocks.problem = { content: 'Zdanie o problemie. '.repeat(200) + '\n\nDrugi akapit.', origin: 'user', confirmed: true }
+  content.blocks.summary = { content: 'Streszczenie projektu.', origin: 'user', confirmed: true }
+  const ctx = { profile: DEMO_PROFILE, content, opportunity: o }
+  const d = createDraft(o, DEMO_PROFILE)
+
+  it('ta sama treść trafia do różnych pól w różnych formularzach', () => {
+    const online = allFields(getForm('online-fundacja'), o).find((f) => f.id === 'potrzeba')!
+    const oferta = allFields(getForm('oferta-19a'), o).find((f) => f.id === 'opis')!
+    expect(online.blocks).toContain('problem')
+    expect(oferta.blocks).toContain('problem')
+    expect(composeField(online, ctx).text).not.toBe(composeField(oferta, ctx).text)
+  })
+
+  it('pole z limitem jest skracane i oznaczane do weryfikacji', () => {
+    const f = allFields(getForm('online-fundacja'), o).find((x) => x.id === 'potrzeba')!
+    const v = composeField(f, ctx)
+    expect(v.text.length).toBeLessThanOrEqual(3000)
+    expect(v.shortened).toBe(true)
+    expect(fieldStatus(f, d, ctx)).toBe('weryfikacji')
+    expect(shorten('krótki', 100).shortened).toBe(false)
+  })
+
+  it('oświadczeń i wyborów nigdy nie wypełniamy automatycznie', () => {
+    const form = getForm('online-fundacja')
+    for (const f of allFields(form, o).filter((x) => x.type === 'consent' || x.type === 'choice')) {
+      expect(composeField(f, ctx).text).toBe('')
+      expect(fieldStatus(f, d, ctx)).toBe('decyzja')
+    }
+  })
+
+  it('kosztorys 19a: wkład osobowy trafia do kolumny „z innych źródeł”', () => {
+    const tb = budgetTable('grant-other', ctx)
+    expect(tb.footer).toEqual(['', 'Suma wszystkich kosztów', expect.stringContaining('7'), expect.stringContaining('3'), expect.stringContaining('4')])
+    expect(tb.rows[1][4]).not.toBe('—')
+    expect(tb.rows[1][3]).toBe('—')
+  })
+
+  it('reguły oferty 19a: 90 dni i 10 000 zł', () => {
+    const rules = evaluateRules(getForm('oferta-19a'), ctx)
+    expect(rules.find((r) => r.id === '90dni')?.status).toBe('blad') // projekt demo trwa 8 miesięcy
+    expect(rules.find((r) => r.id === '10k')?.status).toBe('ok') // z dotacji 3000 zł w tym budżecie
+  })
+
+  it('agregacja: lista brakujących informacji dla formularza', () => {
+    const need = neededInfo(getForm('online-fundacja'), ctx)
+    expect(need.profile).toEqual(expect.arrayContaining(['email', 'address', 'contactPerson']))
+    expect(need.emptyBlocks).toEqual(expect.arrayContaining(['sdg', 'community']))
+  })
+
+  it('formularz EFS+ dodaje pole uzasadnienia dla każdego kryterium naboru', () => {
+    const efs = allFields(getForm('efs-sowa'), o)
+    expect(efs.filter((f) => f.id.startsWith('kryt-')).length).toBe(o.evaluationCriteria.length)
+  })
+
+  it('eksport pole po polu zawiera limity i statusy', () => {
+    const txt = formToText(getForm('online-fundacja'), d, ctx)
+    expect(txt).toMatch(/\/3000 znaków/)
+    expect(txt).toContain('DO ZAZNACZENIA SAMODZIELNIE')
+  })
+
+  it('ręczna edycja pola ma pierwszeństwo przed składaniem z bazy', () => {
+    const f = allFields(getForm('online-fundacja'), o).find((x) => x.id === 'tytul')!
+    const edited = { ...d, fields: { tytul: { mode: 'edited' as const, content: 'Mój tytuł' } } }
+    expect(formToText(getForm('online-fundacja'), edited, ctx)).toContain('Mój tytuł')
+    expect(fieldStatus(f, edited, ctx)).toBe('gotowe')
   })
 })

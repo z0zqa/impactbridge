@@ -14,6 +14,7 @@ import { isoFromToday, monthFromToday } from '@/lib/format'
 export const OPPORTUNITIES: Opportunity[] = [
   {
     id: 'aktywne-dziecinstwo',
+    formId: 'online-fundacja',
     isDemo: true,
     name: 'Aktywne Dzieciństwo – granty na ruch i naukę',
     funder: 'Fundacja Pole Możliwości',
@@ -86,6 +87,7 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
   {
     id: 'sasiedzka-przestrzen',
+    formId: 'ib-ogolny',
     isDemo: true,
     name: 'Sąsiedzka Przestrzeń – adaptacja miejsc spotkań',
     funder: 'Fundacja Korporacyjna Most Dobra',
@@ -151,6 +153,7 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
   {
     id: 'lokalne-iskry',
+    formId: 'ib-ogolny',
     isDemo: true,
     name: 'Lokalne Iskry – mikrogranty sąsiedzkie',
     funder: 'Fundacja Wspólne Podwórko',
@@ -200,6 +203,7 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
   {
     id: 'zielona-mobilnosc',
+    formId: 'efs-sowa',
     isDemo: true,
     name: 'Zielona Mobilność w Regionie',
     funder: 'Regionalny Fundusz Klimatyczny',
@@ -250,6 +254,7 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
   {
     id: 'kultura-na-osiedlu',
+    formId: 'oferta-2018',
     isDemo: true,
     name: 'Kultura na Osiedlu',
     funder: 'Miejskie Centrum Inicjatyw Lokalnych',
@@ -291,6 +296,7 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
   {
     id: 'senior-w-ruchu',
+    formId: 'oferta-2018',
     isDemo: true,
     name: 'Senior w Ruchu',
     funder: 'Fundacja Zdrowe Pokolenia',
@@ -335,3 +341,14 @@ export const OPPORTUNITIES: Opportunity[] = [
 export const getOpportunity = (id: string) => OPPORTUNITIES.find((o) => o.id === id)
 
 export const FUNDERS = Array.from(new Set(OPPORTUNITIES.map((o) => o.funder))).sort()
+
+/** Neutralny kontekst dla bazy treści edytowanej poza konkretnym naborem (bez kryteriów i wymogów). */
+export const NEUTRAL_OPPORTUNITY: Opportunity = {
+  ...OPPORTUNITIES[0],
+  id: 'neutralny', name: 'Bez wybranego naboru', funder: '—', shortDescription: '', description: '',
+  priorities: [], keywords: [], evaluationCriteria: [], sectionGuidance: {}, ineligibleCosts: [], eligibleCosts: [],
+  requiredDocuments: [], manualRequirements: [], formId: 'ib-ogolny',
+  eligibleApplicants: OPPORTUNITIES[0].eligibleApplicants.map((e) => ({ ...e, mode: 'direct' as const, note: undefined })),
+  ownContribution: { required: false, minPercent: 0, allowNonFinancial: true, note: '' },
+  latestEnd: '2099-12', maxDurationMonths: 36, minDurationMonths: 1,
+}

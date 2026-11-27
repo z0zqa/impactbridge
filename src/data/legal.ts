@@ -63,7 +63,7 @@ export const LOCAL_INITIATIVE_SPHERES = ['13', '3', '4', '5', '16', '27', '14', 
  * Mapowanie sekcji wniosku ImpactBridge na pola wzoru oferty
  * (załącznik nr 1 do rozporządzenia z 24.10.2018). Wzór stosują m.in. otwarte konkursy ofert w samorządach.
  */
-export const OFFER_FIELD_BY_SECTION: Record<SectionId, string> = {
+export const OFFER_FIELD_BY_SECTION: Partial<Record<SectionId, string>> = {
   title: 'III.1 Tytuł zadania publicznego',
   problem: 'III.3 Syntetyczny opis zadania (miejsce, grupa docelowa, sposób rozwiązywania problemów, komplementarność)',
   objectives: 'III.3 Syntetyczny opis zadania',
