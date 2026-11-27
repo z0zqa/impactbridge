@@ -1,0 +1,230 @@
+/**
+ * USŁUGA NABORÓW NA ŻYWO
+ * odkrycie (API KE, rejestr źródeł, wyszukiwarka) → pobranie oficjalnych stron i dokumentów → ekstrakcja z dowodami
+ * → status na podstawie oficjalnych dowodów → deduplikacja → zapis z wersjonowaniem → weryfikacja na żądanie.
+ * Agregator może pomóc odkryć nabór, ale bez źródła oficjalnego rekord ma status UNVERIFIED.
+ */
+import crypto from 'node:crypto'
+import { SOURCES, sourceForUrl } from './registry.mjs'
+import { extractFromDocument, findThemes, verifyEvidence } from './extract.mjs'
+import { determineStatus, mergeObservations, dedupeKey, isStale } from './status.mjs'
+import { crawlSource } from './providers/crawl.mjs'
+import { interpret } from './queries.mjs'
+
+const hash = (s) => crypto.createHash('sha1').update(s ?? '').digest('hex').slice(0, 16)
+const NIW_NAMES = { proo: 'PROO – Rządowy Program Rozwoju Organizacji Obywatelskich', nowefio: 'NOWEFIO – Fundusz Inicjatyw Obywatelskich', 'korpus-solidarnosci': 'Korpus Solidarności', 'moc-malych-spolecznosci': 'Moc Małych Społeczności', 'fundusz-mlodziezowy': 'Fundusz Młodzieżowy', rohis: 'ROHiS', 'uniwersytety-ludowe': 'Uniwersytety Ludowe', 'ivy-2026': 'Fundusz Inicjatyw Międzynarodowego Roku Wolontariatu' }
+
+function programmeFromUrl(url, title) {
+  const slug = url.match(/nasze-programy\/([^/]+)/)?.[1] ?? url.match(/niw\.gov\.pl\/(ivy-2026)/)?.[1]
+  const edition = url.match(/edycja-(20\d{2})/)?.[1]
+  const part = url.match(/edycja-20\d{2}\/(priorytet-[0-9a-z-]+|sciezka-[0-9a-z-]+)/)?.[1]
+  if (slug) return `${NIW_NAMES[slug] ?? slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())}${part ? ` – ${part.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())}` : ''}${edition ? ` – edycja ${edition}` : ''}`
+  return (title ?? '').split(/\s[-|–]\s/)[0].trim() || null
+}
+
+/** Strona wygląda na stronę naboru (nie ogólny opis programu). */
+const GENERIC_PAGE = /^(dokumenty|konsultacje|kontakt|komitet|aktualności|archiwum|edycje archiwalne|operatorzy)/i
+const looksLikeCall = (doc, x) => {
+  const title = (doc.title ?? '').split(/\s[-|–]\s/)[0]
+  if (GENERIC_PAGE.test(title)) return false
+  if (x.deadline || x.opening_date || x.rows.length) return true
+  // strona-hub edycji bez dat nie jest osobnym naborem (nabór opisuje podstrona)
+  if (/^edycja\s+20\d{2}$/i.test(title.trim())) return false
+  return /(nab[oó]r|konkurs|ogłoszeni|call for proposals)/i.test(title) && x.documents.some((d) => ['regulamin', 'ogloszenie', 'formularz'].includes(d.type))
+}
+const GENERIC_CALL = /^(nabór wniosków|nabór|edycja 20\d{2}|konkurs)$/i
+
+function relevance(rec, interp) {
+  const hay = `${rec.programme_name} ${rec.call_name} ${(rec.themes ?? []).join(' ')} ${rec.description ?? ''}`.toLowerCase()
+  return interp.concepts.filter((c) => hay.includes(c.pl.split(' ')[0].slice(0, 6)) || hay.includes(c.en.split(' ')[0].slice(0, 6).toLowerCase())).length
+}
+
+export function createLiveService({ db, fetcher, ec, web = [], ai = null, sources = SOURCES, now = () => new Date() }) {
+  const crawlSources = sources.filter((s) => s.kind === 'crawl')
+
+  function persist(rec, observations, meta) {
+    const { merged, conflicts } = mergeObservations(observations)
+    const official = observations.some((o) => o.official)
+    const evidence = Object.assign({}, ...observations.slice().reverse().map((o) => o.data.evidence ?? {}))
+    for (const f of ['deadline', 'opening_date', 'grant_min', 'grant_max']) if (merged[`${f}__evidence`]) evidence[f] = merged[`${f}__evidence`]
+    const base = {
+      ...rec,
+      deadline: merged.deadline ?? null, opening_date: merged.opening_date ?? null,
+      grant_min: merged.grant_min ?? rec.grant_min ?? null, grant_max: merged.grant_max ?? rec.grant_max ?? null,
+      conflicts, field_evidence: evidence, last_checked_at: now().toISOString(),
+    }
+    const st = determineStatus({ official, deadline: base.deadline, opening_date: base.opening_date, cancelled: observations.some((o) => o.official && o.primary && o.data.cancelled), closed: observations.some((o) => o.official && o.primary && o.data.closed), conflicts }, now())
+    // status z oficjalnego API ma pierwszeństwo przed brakiem dat, ale termin w przeszłości zawsze zamyka nabór
+    if (rec.api_status && st.status !== 'CLOSED' && st.status !== 'CANCELLED') { st.status = rec.api_status; st.reason = `${st.reason} Status w oficjalnym API portalu: ${rec.api_status}.` }
+    const full = { ...base, status: st.status, verification_status: st.verification_status, status_reason: st.reason, source_metadata: meta }
+    delete full.api_status; delete full.description; delete full.conditions; delete full.deadline_date_only; delete full.rows; delete full.evidence; delete full.cancelled; delete full.closed
+    full.dedupe_key = dedupeKey(full)
+    delete full.dedupe_hint
+    const res = db.upsertOpportunity(full)
+    for (const o of observations) db.upsertSource(res.id, { source_type: o.type, source_title: o.title, source_url: o.url, registry_id: sourceForUrl(o.url, sources)?.id ?? null, official: o.official, publication_date: o.published ?? null, retrieved_at: now().toISOString(), source_reliability: o.official ? 1 : 3, extracted_content_reference: o.excerpt ?? null, content_hash: o.hash ?? null })
+    db.logVerification(res.id, st.status, st.reason)
+    return res.id
+  }
+
+  const obsFromDoc = (doc, data, { primary = false, type } = {}) => {
+    const src = sourceForUrl(doc.url, sources)
+    return { url: doc.url, title: doc.title || doc.url, official: !!src?.official, primary, type: type ?? (/pdf/i.test(doc.contentType ?? '') ? 'dokument' : 'strona'), published: doc.published, data, hash: hash(doc.text), excerpt: (doc.text ?? '').slice(0, 600) }
+  }
+
+  /** Uzupełnia dane strony naboru dokumentami (ogłoszenie, regulamin) – maks. 2 PDF na nabór. */
+  async function enrichWithDocs(x, { fresh = false } = {}) {
+    const picks = x.documents.filter((d) => ['ogloszenie', 'regulamin'].includes(d.type) && /\.pdf/i.test(d.url) && !/raport|konsultac/i.test(d.title + d.url)).slice(0, 2)
+    const out = []
+    for (const d of picks) {
+      const doc = await fetcher.get(d.url, { fresh })
+      if (doc.text) {
+        let data = extractFromDocument(doc)
+        if (ai?.extract) data = await ai.extract(doc, data).catch(() => data)
+        // regulaminy opisują też okresy realizacji – terminy naboru bierzemy tylko ze strony naboru i z ogłoszenia
+        if (d.type === 'regulamin') data = { ...data, deadline: null, opening_date: null }
+        out.push(obsFromDoc({ ...doc, title: d.title }, data, { type: d.type }))
+      }
+    }
+    return out
+  }
+
+  async function recordsFromPage(doc, { fresh = false } = {}) {
+    let x = extractFromDocument(doc)
+    if (ai?.extract) x = await ai.extract(doc, x).catch(() => x)
+    if (!looksLikeCall(doc, x)) return []
+    const docsObs = await enrichWithDocs(x, { fresh })
+    const programme = programmeFromUrl(doc.url, doc.title)
+    const pick = (f) => x[f] ?? docsObs.map((o) => o.data[f]).find((v) => v != null && (!Array.isArray(v) || v.length)) ?? null
+    const common = {
+      programme_name: programme, institution: sourceForUrl(doc.url, sources)?.name?.split(' (')[0] ?? new URL(doc.url).host,
+      country: sourceForUrl(doc.url, sources)?.country ?? null, themes: [...new Set([...x.themes, ...docsObs.flatMap((o) => o.data.themes)])].slice(0, 10),
+      eligible_applicants: pick('eligible_applicants') ?? [], informal_groups: [x.informal_groups, ...docsObs.map((o) => o.data.informal_groups)].find((i) => i && i.mode !== 'unknown') ?? { mode: 'unknown', evidence: null },
+      own_contribution: pick('own_contribution'), submission_method: pick('submission_method'), partnership: pick('partnership'), max_duration: pick('max_duration'),
+      currency: pick('currency'), grant_min: pick('grant_min'), grant_max: pick('grant_max'),
+      official_source_url: doc.url, application_form_url: x.application_form_url ?? x.documents.find((d) => /generator|witkac|system obsługi dotacji/i.test(d.title + d.url))?.url ?? null,
+      documents: x.documents, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: x.documents.filter((d) => d.type === 'formularz').map((d) => d.title),
+    }
+    const ids = []
+    if (x.rows.length) {
+      for (const row of x.rows) {
+        const rowData = { ...x, deadline: row.deadline, opening_date: row.opening, evidence: { ...x.evidence, deadline: { quote: row.evidence, url: doc.url }, opening_date: { quote: row.evidence, url: doc.url } } }
+        const rec = { ...common, dedupe_hint: `${new URL(doc.url).host}#${doc.url.match(/nasze-programy\/([^/]+)/)?.[1] ?? ''}#${row.name}`, call_name: `${row.name}${programme && /edycja (20\d{2})/.test(programme) && !/20\d{2}/.test(row.name) ? ` (${programme.match(/edycja (20\d{2})/)[1]})` : ''}`, call_reference: null }
+        ids.push(persist(rec, [obsFromDoc(doc, rowData, { primary: true }), ...docsObs], { recipe: { kind: 'page', url: doc.url, row: row.name }, provider: 'rejestr' }))
+      }
+    } else {
+      const t = doc.title?.split(/\s[-|–]\s/)[0]
+      const rec = { ...common, call_name: !t || GENERIC_CALL.test(t.trim()) ? programme : t, call_reference: x.call_reference }
+      ids.push(persist(rec, [obsFromDoc(doc, x, { primary: true }), ...docsObs], { recipe: { kind: 'page', url: doc.url }, provider: 'rejestr' }))
+    }
+    return ids
+  }
+
+  function persistEc(r) {
+    const observation = { url: r.official_source_url, title: `Funding & Tenders: ${r.call_reference}`, official: true, primary: true, type: 'api', data: { deadline: r.deadline, opening_date: r.opening_date, grant_min: r.grant_min, grant_max: r.grant_max, evidence: r.evidence }, excerpt: (r.conditions || r.description || '').slice(0, 600) }
+    const informal = /informal groups? of young people/i.test(r.conditions + r.description) ? { mode: /not eligible|not to be considered/i.test(r.conditions + r.description) ? 'registered_only' : 'with_partner', evidence: (r.conditions + ' ' + r.description).match(/[^.]*informal groups?[^.]*\./i)?.[0] ?? null } : { mode: 'unknown', evidence: null }
+    return persist({ ...r, informal_groups: informal, eligible_applicants: [], eligibility_rules: r.conditions ? [r.conditions.slice(0, 1500)] : [], eligible_costs: [], ineligible_costs: [], required_documents: [], themes: [...new Set([...r.themes, ...findThemes(r.description ?? '')])] }, [observation], { recipe: { kind: 'ec', reference: r.call_reference }, provider: 'ec-ft' })
+  }
+
+  async function fromWebResult(item, diag) {
+    const doc = await fetcher.get(item.url)
+    if (!doc.text) { diag.errors.push({ url: item.url, error: doc.error ?? `http_${doc.status}` }); return [] }
+    const src = sourceForUrl(doc.url, sources)
+    if (src?.official || /\.gov\.pl|europa\.eu|bip\./.test(doc.url)) return recordsFromPage(doc)
+    // agregator / nieznana domena: szukamy linku do oficjalnego źródła (jeden krok) i weryfikujemy tam
+    const officialLinks = doc.links.filter((l) => sourceForUrl(l.href, sources)?.official || /\.gov\.pl\/|europa\.eu\//.test(l.href)).slice(0, 2)
+    const aggData = extractFromDocument(doc)
+    const aggObs = obsFromDoc(doc, aggData, { type: 'agregator' })
+    for (const l of officialLinks) {
+      const od = await fetcher.get(l.href)
+      if (!od.text) continue
+      const ids = await recordsFromPage(od)
+      for (const id of ids) {
+        const rec = db.getOpportunity(id)
+        db.upsertSource(id, { source_type: 'agregator', source_title: doc.title, source_url: doc.url, official: false, source_reliability: 3, publication_date: doc.published, extracted_content_reference: doc.text.slice(0, 600) })
+        // konflikt dat agregator vs źródło oficjalne – zapisujemy, źródło oficjalne wygrywa
+        const conf = []
+        for (const f of ['deadline', 'opening_date']) if (aggData[f] && rec[f] && aggData[f].slice(0, 10) !== rec[f].slice(0, 10)) conf.push({ field: f, values: [{ value: rec[f], url: rec.official_source_url, official: true, quote: rec.field_evidence?.[f]?.quote ?? null }, { value: aggData[f], url: doc.url, official: false, quote: aggData.evidence?.[f]?.quote ?? null }], resolution: 'Przyjęto wartość ze źródła oficjalnego; agregator podaje inną datę.' })
+        if (conf.length) db.upsertOpportunity({ ...rec, conflicts: [...(rec.conflicts ?? []), ...conf], verification_status: 'konflikt_zrodel' })
+      }
+      if (ids.length) return ids
+    }
+    if (!looksLikeCall(doc, aggData)) return []
+    return [persist({ programme_name: doc.title?.split(/\s[-|–]\s/)[0] ?? null, call_name: doc.title ?? null, institution: null, country: 'PL', themes: aggData.themes, eligible_applicants: aggData.eligible_applicants, informal_groups: aggData.informal_groups, official_source_url: doc.url, documents: aggData.documents, currency: aggData.currency, grant_min: aggData.grant_min, grant_max: aggData.grant_max, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: [] }, [aggObs], { recipe: { kind: 'page', url: doc.url }, provider: 'wyszukiwarka', note: 'tylko źródło pośrednie' })]
+  }
+
+  async function search({ query = '', filters = {}, profile = {}, userId }) {
+    const interp = interpret({ text: query, profile, filters })
+    if (filters.queries?.pl?.length) interp.queries.pl = filters.queries.pl.slice(0, 6)
+    if (filters.queries?.en?.length) interp.queries.en = filters.queries.en.slice(0, 4)
+    const diag = { providers: [], unavailable: [], errors: [] }
+    const ids = new Set()
+    const scope = filters.scope ?? 'wszystkie'
+    // 1. UE – oficjalne API
+    if (scope !== 'krajowy' && ec) {
+      try {
+        for (const q of interp.queries.en.slice(0, 2)) for (const r of await ec.search(q, { includeClosed: filters.status === 'wszystkie' })) ids.add(persistEc(r))
+        diag.providers.push(ec.label)
+      } catch (e) { diag.errors.push({ provider: ec.label, error: e.message }) }
+    }
+    // 2. Rejestr: oficjalne strony programów (Polska)
+    if (scope !== 'miedzynarodowy') {
+      for (const s of crawlSources) {
+        try {
+          const pages = await crawlSource(s, fetcher, { onError: (e) => diag.errors.push(e) })
+          for (const p of pages) for (const id of await recordsFromPage(p)) ids.add(id)
+          diag.providers.push(s.name.split(' (')[0])
+        } catch (e) { diag.errors.push({ provider: s.id, error: e.message }) }
+      }
+    }
+    // 3. Wyszukiwarka internetowa (jeśli skonfigurowana)
+    const connected = web.filter((w) => w.connected)
+    for (const w of web.filter((x) => !x.connected)) diag.unavailable.push({ provider: w.label, reason: w.reason })
+    for (const w of connected) {
+      try {
+        const results = []
+        for (const q of interp.queries.pl.slice(0, 3)) results.push(...await w.search(q))
+        const uniq = [...new Map(results.map((r) => [r.url, r])).values()].slice(0, 10)
+        for (const r of uniq) for (const id of await fromWebResult(r, diag)) ids.add(id)
+        diag.providers.push(w.label)
+      } catch (e) { diag.errors.push({ provider: w.label, error: e.message }) }
+    }
+    const records = [...ids].map((id) => db.getOpportunity(id)).filter(Boolean)
+      .map((r) => ({ ...r, relevance_hits: relevance(r, interp) }))
+      .filter((r) => r.relevance_hits > 0 || !interp.concepts.length)
+    const searchId = userId ? db.addSearch(userId, query, filters, records.map((r) => r.id), diag) : null
+    return { searchId, interpretation: interp, results: records.map((r) => withMeta(r)), diagnostics: diag }
+  }
+
+  function withMeta(r) {
+    return { ...r, stale: isStale(r), sources: db.sources(r.id), alerts: db.alerts(r.id).slice(0, 5) }
+  }
+
+  /** Ponowna weryfikacja: pobranie źródeł na nowo (bez pamięci podręcznej), wersjonowanie i alerty zmian. */
+  async function verify(id) {
+    const rec = db.getOpportunity(id)
+    if (!rec) return null
+    const recipe = rec.source_metadata?.recipe
+    try {
+      if (recipe?.kind === 'ec' && ec) {
+        const found = (await ec.search(recipe.reference, { includeClosed: true, pageSize: 5 })).find((r) => r.call_reference === recipe.reference)
+        if (!found) throw new Error('Temat nie został odnaleziony w API portalu.')
+        persistEc(found)
+      } else if (recipe?.kind === 'page') {
+        const doc = await fetcher.get(recipe.url, { fresh: true })
+        if (!doc.text) throw new Error(`Nie udało się pobrać strony (${doc.error ?? doc.status}).`)
+        await recordsFromPage(doc, { fresh: true })
+      } else throw new Error('Brak informacji, jak odświeżyć ten rekord.')
+      const after = db.getOpportunity(id)
+      const changed = db.versions(id)[0]?.changed_fields ?? []
+      return { ok: true, opportunity: withMeta(after), changed, previousStatus: rec.status }
+    } catch (e) {
+      db.logVerification(id, 'blad_odswiezenia', e.message)
+      db.addAlert(id, 'odswiezenie', `Nie udało się odświeżyć źródła: ${e.message} Dane mogą być nieaktualne.`)
+      return { ok: false, error: e.message, opportunity: withMeta(db.getOpportunity(id)) }
+    }
+  }
+
+  return { search, verify, withMeta, recordsFromPage, persistEc, fetchDoc: (u) => fetcher.get(u, { fresh: true }) }
+}
+
+export { verifyEvidence }

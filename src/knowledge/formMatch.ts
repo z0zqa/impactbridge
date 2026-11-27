@@ -2,6 +2,7 @@ import type { ApplicationDraft, Opportunity } from '@/types'
 import { FORM_TEMPLATES } from '@/forms/templates'
 import type { FormTemplate } from '@/forms/types'
 import { getProgramme, type DocKind, type ProgrammeRecord } from './programmes'
+import { getLiveForm } from '@/lib/live/adapter'
 
 /**
  * DOPASOWANIE FORMULARZA DO NABORU
@@ -34,7 +35,7 @@ const KIND_TO_DOC: Record<FormTemplate['kind'], DocKind> = {
 }
 export const docKindOfForm = (f: FormTemplate): DocKind => KIND_TO_DOC[f.kind]
 const isReportKind = (k: DocKind) => k === 'sprawozdanie_czesciowe' || k === 'sprawozdanie_koncowe' || k === 'rozliczenie'
-const formById = (id: string | null | undefined) => (id ? FORM_TEMPLATES.find((f) => f.id === id) ?? null : null)
+const formById = (id: string | null | undefined) => (id ? FORM_TEMPLATES.find((f) => f.id === id) ?? getLiveForm(id) ?? null : null)
 
 const SECTOR_CHOICE: Record<string, string> = { młodzież: 'Młodzież (YOU)', 'edukacja szkolna': 'Edukacja szkolna (SCH)' }
 
@@ -43,6 +44,8 @@ export function expectedForm(o: Opportunity, d?: Pick<ApplicationDraft, 'expecte
   const programme = getProgramme(o.programmeId)
   if (d && d.expectedFormId !== undefined) return { formId: d.expectedFormId, programme }
   if (programme) return { formId: programme.formId, programme }
+  // nabór na żywo: tylko szablon odczytany z jego oficjalnego formularza
+  if (o.liveId) return { formId: o.liveFormId ?? null, programme }
   return { formId: o.formId, programme }
 }
 
@@ -95,6 +98,7 @@ export function matchForm(o: Opportunity, d: Pick<ApplicationDraft, 'formId' | '
     if (programme.validity === 'historyczny') warnings.push('Nabór historyczny – formularz mógł się zmienić w kolejnej edycji.')
     return { status: programme.formBasis === 'wzor' ? 'potwierdzony' : 'odtworzony', expectedFormId: expected, formId: form.id, reasons, warnings, sourceDocId }
   }
+  if (o.liveId && form.id.startsWith('live-form:')) return { status: 'potwierdzony', expectedFormId: expected, formId: form.id, reasons: [`Struktura odczytana z oficjalnego formularza naboru (${form.basedOn}).`], warnings: ['Porównaj pola z oryginałem przed złożeniem – odczyt automatyczny może pominąć elementy graficzne i tabele.'], sourceDocId }
   if (o.isDemo) return { status: 'demo', expectedFormId: expected, formId: form.id, reasons: ['Formularz przypisany do fikcyjnego naboru demonstracyjnego.'], warnings, sourceDocId }
   return { status: 'potwierdzony', expectedFormId: expected, formId: form.id, reasons, warnings, sourceDocId }
 }

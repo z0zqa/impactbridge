@@ -9,6 +9,10 @@ znaleźć pasujące nabory, zrozumieć wymogi formalne i przygotować mocniejszy
 > Bez serwera AI asystent działa na przejrzystych szablonach (tryb demonstracyjny, oznaczony w UI). Z `ANTHROPIC_API_KEY` ustawionym na serwerze (`npm run server`) propozycje, odpowiedzi z bazy wiedzy i przeredagowanie do limitu przygotowuje model AI. Dane zapisują się tylko w przeglądarce (localStorage, pliki w IndexedDB).
 > Programy z **bazy wiedzy** (PROO, NOWEFIO, Erasmus+ KA210, EKS, art. 19a) pochodzą z dokumentów źródłowych – każdy fakt ma cytat i stronę; to nie są ogłoszenia naborów.
 
+## Aktualne granty (na żywo)
+
+„Znajdź aktualne granty” wyszukuje prawdziwe nabory w oficjalnych źródłach (API Funding & Tenders Komisji Europejskiej, strony programów NIW-CRSO, opcjonalnie wyszukiwarka internetowa), weryfikuje terminy i status (OPEN/UPCOMING/CLOSED/UNVERIFIED/CANCELLED) na podstawie dowodów, zapisuje je w bazie SQLite z historią wersji i dopasowuje do profilu (warunki PASS/FAIL/UNKNOWN osobno od trafności). Grant Copilot odpowiada na pytania ze źródłami. Szczegóły i wymagania API: [`docs/LIVE_SEARCH.md`](docs/LIVE_SEARCH.md), konfiguracja: `.env.example`.
+
 ## Uruchomienie
 
 ```bash

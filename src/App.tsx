@@ -11,6 +11,9 @@ import Review from '@/pages/Review'
 import Applications from '@/pages/Applications'
 import Assistant from '@/pages/Assistant'
 import KnowledgeBase from './pages/KnowledgeBase'
+import LiveSearch from './pages/LiveSearch'
+import LiveGrantDetail from './pages/LiveGrantDetail'
+import Copilot from './pages/Copilot'
 import Settings from '@/pages/Settings'
 import ContentBasePage from '@/pages/ContentBasePage'
 
@@ -30,6 +33,9 @@ function Routed() {
         <Route path="/wnioski/:id/ocena" element={<Review />} />
         <Route path="/asystent" element={<Assistant />} />
         <Route path="/baza" element={<ContentBasePage />} />
+        <Route path="/granty" element={<LiveSearch />} />
+        <Route path="/granty/:id" element={<LiveGrantDetail />} />
+        <Route path="/copilot" element={<Copilot />} />
         <Route path="/wiedza" element={<KnowledgeBase />} />
         <Route path="/ustawienia" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

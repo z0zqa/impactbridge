@@ -4,6 +4,8 @@ import type { KbDocument } from '@/knowledge/types'
 import { setKbOverrides } from '@/knowledge/search'
 import { followUpForm } from '@/knowledge/formMatch'
 import { initReport, takePlanSnapshot } from '@/lib/report'
+import type { LiveOpportunity } from '@/lib/live/types'
+import { liveToOpportunity } from '@/lib/live/adapter'
 import { localRepository, type PersistedState } from '@/lib/storage'
 import { OPPORTUNITIES, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
@@ -28,6 +30,10 @@ interface AppStore {
   /** Zapis odpowiedzi na brakujące pytania (bank odpowiedzi wspólny dla wszystkich formularzy). */
   saveAnswers: (entries: Record<string, { question: string; answer: string }>) => void
   setKbOverride: (docId: string, patch: Partial<KbDocument> | null) => void
+  /** Wniosek z naboru znalezionego na żywo – zapisuje kopię zweryfikowanych danych naboru. */
+  createApplicationFromLive: (o: LiveOpportunity) => ApplicationDraft
+  /** Aktualizacja kopii naboru po weryfikacji (np. zmiana terminu). */
+  updateLiveSnapshot: (o: LiveOpportunity) => void
   updateApplication: (id: string, updater: (d: ApplicationDraft) => ApplicationDraft) => void
   deleteApplication: (id: string) => void
   /** Zmiana bloku wspólnej treści projektu. */
@@ -52,6 +58,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       const latest = [...(loaded.applications ?? [])].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
       content = { blocks: latest?.sections ?? emptyContent().blocks, budget: [] }
     }
+    for (const o of Object.values(loaded.liveSnapshots ?? {})) liveToOpportunity(o)
     return { ...INITIAL, ...loaded, content: normalizeContent(content) }
   })
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -110,6 +117,13 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setState((s) => ({ ...s, applications: [d, ...s.applications] }))
       return d
     },
+    createApplicationFromLive: (lo) => {
+      const o = liveToOpportunity(lo)
+      const d = { ...createDraft(o, state.profile ?? DEMO_PROFILE), title: state.profile?.projectTitle || o.name }
+      setState((s) => ({ ...s, liveSnapshots: { ...(s.liveSnapshots ?? {}), [lo.id]: lo }, applications: [d, ...s.applications] }))
+      return d
+    },
+    updateLiveSnapshot: (lo) => { liveToOpportunity(lo); setState((s) => (s.liveSnapshots?.[lo.id] ? { ...s, liveSnapshots: { ...s.liveSnapshots, [lo.id]: lo } } : s)) },
     saveAnswers: (entries) => setState((s) => {
       const now = new Date().toISOString()
       const answers: Record<string, AnswerEntry> = { ...(s.content.answers ?? {}) }

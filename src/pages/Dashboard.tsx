@@ -1,3 +1,4 @@
+import { LiveDashboard } from '@/components/live/LiveDashboard'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Building2, CalendarClock, Check, Circle, Clock3, FileText, Handshake, Search, Sparkles, Star } from 'lucide-react'
 import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
@@ -80,6 +81,8 @@ export default function Dashboard() {
           <Link to="/wnioski" className="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">Moje wnioski →</Link>
         </Card>
       </div>
+
+      <LiveDashboard />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-6">

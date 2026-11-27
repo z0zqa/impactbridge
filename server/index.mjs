@@ -17,6 +17,14 @@ import { fileURLToPath } from 'node:url'
 import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { SYSTEM_BASE, TASKS, keepKnownIds, unsupportedNumbers } from './tasks.mjs'
+import { openDb } from './live/db.mjs'
+import { createFetcher } from './live/fetcher.mjs'
+import { createEcProvider } from './live/providers/ec.mjs'
+import { createBraveProvider, createClaudeSearchProvider } from './live/providers/web.mjs'
+import { createLiveService } from './live/service.mjs'
+import { createLiveAi } from './live/ai.mjs'
+import { warsawToIso } from './live/extract.mjs'
+import { handleLive, integrationsStatus } from './live/routes.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(here, '../dist')
@@ -25,6 +33,20 @@ const MODEL = process.env.IMPACTBRIDGE_MODEL ?? 'claude-opus-5-5'
 const HAS_KEY = !!process.env.ANTHROPIC_API_KEY
 const client = HAS_KEY ? new Anthropic() : null
 const MAX_BODY = 1024 * 1024
+const DIRECT = process.env.LIVE_DIRECT_SOURCES !== '0'
+
+/** Zależności usług na żywo – w testach podmieniane (createAppServer), w produkcji z konfiguracji środowiska. */
+export function createLiveDeps(over = {}) {
+  const db = over.db ?? openDb(over.dbFile)
+  const fetcher = over.fetcher ?? createFetcher({ db })
+  const ec = over.ec !== undefined ? over.ec : DIRECT ? createEcProvider() : null
+  const web = over.web ?? [createBraveProvider(), createClaudeSearchProvider({ client: (process.env.SEARCH_PROVIDER ?? 'auto') !== 'brave' ? client : null })]
+  const ai = over.ai !== undefined ? over.ai : createLiveAi({ client, model: MODEL, warsawToIso })
+  const service = createLiveService({ db, fetcher, ec, web, ai, sources: over.sources, now: over.now })
+  const directEnabled = over.directEnabled ?? DIRECT
+  const status = () => integrationsStatus({ hasAi: !!ai, model: MODEL, web, ec, directEnabled })
+  return { db, fetcher, service, ai, status }
+}
 
 const log = (o) => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }))
 
@@ -106,9 +128,17 @@ function serveStatic(req, res) {
   fs.createReadStream(target).pipe(res)
 }
 
-export const server = http.createServer(async (req, res) => {
+export function createAppServer(live = createLiveDeps()) {
+ return http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x')
-  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY, model: HAS_KEY ? MODEL : null, tasks: Object.keys(TASKS) })
+  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY, model: HAS_KEY ? MODEL : null, tasks: Object.keys(TASKS), integrations: live.status() })
+  try {
+    if (await handleLive(req, res, url, { ...live, send, readBody })) return
+  } catch (e) {
+    const [st, message] = errorStatus(e)
+    log({ route: url.pathname, status: st, error: e?.constructor?.name })
+    return send(res, st, { error: message })
+  }
   const m = url.pathname.match(/^\/api\/ai\/([a-z-]+)$/)
   if (m) {
     const task = m[1]
@@ -129,8 +159,10 @@ export const server = http.createServer(async (req, res) => {
   }
   if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Nie znaleziono.' })
   return serveStatic(req, res)
-})
+ })
+}
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const server = createAppServer()
   server.listen(PORT, () => log({ msg: `ImpactBridge server :${PORT}`, ai: HAS_KEY, model: HAS_KEY ? MODEL : null }))
 }

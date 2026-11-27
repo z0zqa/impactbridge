@@ -1,5 +1,6 @@
 import type { ApplicationDraft, OrgProfile, ProjectContent } from '@/types'
 import type { KbDocument } from '@/knowledge/types'
+import type { LiveOpportunity } from '@/lib/live/types'
 
 /**
  * Warstwa przechowywania danych.
@@ -20,6 +21,8 @@ export interface PersistedState {
   started: boolean
   /** Poprawki metadanych dokumentów bazy wiedzy wprowadzone w panelu administratora. */
   kbOverrides?: Record<string, Partial<KbDocument>>
+  /** Kopie naborów na żywo, z których utworzono wnioski (wersja z chwili utworzenia / ostatniej weryfikacji). */
+  liveSnapshots?: Record<string, LiveOpportunity>
 }
 
 export interface DataRepository {

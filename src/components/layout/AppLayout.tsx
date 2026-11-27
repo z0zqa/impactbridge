@@ -1,13 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library } from 'lucide-react'
+import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library, Radar, MessagesSquare } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/profil', label: 'Profil organizacji', icon: Building2 },
-  { to: '/finansowanie', label: 'Znajdź finansowanie', icon: Search },
+  { to: '/granty', label: 'Znajdź aktualne granty', icon: Radar },
+  { to: '/copilot', label: 'Grant Copilot', icon: MessagesSquare },
+  { to: '/finansowanie', label: 'Nabory demo i programy', icon: Search },
   { to: '/wnioski', label: 'Moje wnioski', icon: FileText },
   { to: '/asystent', label: 'Asystent AI', icon: Sparkles },
   { to: '/wiedza', label: 'Baza wiedzy', icon: Library },

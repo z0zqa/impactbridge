@@ -1,0 +1,46 @@
+import type { Integrations, LiveOpportunity, SearchResponse } from './types'
+import type { OrgProfile } from '@/types'
+
+/** Klient API naborów na żywo. Bez serwera zwraca jawny błąd – nigdy nie podstawia danych demonstracyjnych. */
+const BASE = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')
+
+export class LiveError extends Error {
+  constructor(message: string, public status = 0, public code?: string) { super(message) }
+}
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  let r: Response
+  try { r = await fetch(`${BASE}${path}`, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(init?.headers ?? {}) } }) } catch { throw new LiveError('Brak połączenia z serwerem ImpactBridge – wyszukiwanie na żywo jest niedostępne.', 0, 'offline') }
+  const j = (await r.json().catch(() => ({}))) as { error?: string; code?: string } & T
+  if (!r.ok) throw new LiveError(j.error ?? `Błąd serwera (${r.status}).`, r.status, j.code)
+  return j
+}
+
+export const liveApi = {
+  integrations: () => req<Integrations>('/integrations'),
+  search: (query: string, filters: Record<string, unknown>, profile: OrgProfile | null) => req<SearchResponse>('/grants/search', { method: 'POST', body: JSON.stringify({ query, filters, profile }) }),
+  list: (status?: string) => req<{ results: LiveOpportunity[] }>(`/grants${status ? `?status=${status}` : ''}`),
+  get: (id: string) => req<{ opportunity: LiveOpportunity; versions: { version: number; changed_fields: string[]; created_at: string; deadline: string | null; status: string; grant_max: number | null }[]; log: { checked_at: string; outcome: string; detail: string }[] }>(`/grants/${id}`),
+  verify: (id: string) => req<{ ok: boolean; error?: string; throttled?: boolean; opportunity: LiveOpportunity; changed: string[]; previousStatus?: string }>(`/grants/${id}/verify`, { method: 'POST', body: '{}' }),
+  eligibility: (id: string, profile: OrgProfile | null) => req<{ conditions: { id: string; label: string; result: 'PASS' | 'FAIL' | 'UNKNOWN'; mandatory: boolean; detail: string; quote: string | null }[]; missing_information: string[] }>(`/grants/${id}/eligibility`, { method: 'POST', body: JSON.stringify({ profile }) }),
+  form: (id: string) => req<{ form: NonNullable<LiveOpportunity['form_structure']>; cached?: boolean }>(`/grants/${id}/form`, { method: 'POST', body: '{}' }),
+  save: (id: string, notes = '') => req<{ ok: boolean }>(`/grants/${id}/save`, { method: 'POST', body: JSON.stringify({ notes }) }),
+  unsave: (id: string) => req<{ ok: boolean }>(`/grants/${id}/save`, { method: 'DELETE' }),
+  saved: () => req<{ saved: { funding_opportunity_id: string; saved_at: string; user_notes: string | null; opportunity: LiveOpportunity }[]; alerts: { funding_opportunity_id: string; created_at: string; kind: string; message: string }[] }>('/saved'),
+  searches: () => req<{ searches: { id: string; search_query: string; filters: Record<string, unknown>; search_timestamp: string; discovered_opportunity_ids: string[] }[] }>('/searches'),
+  link: (id: string, applicationId: string) => req<{ ok: boolean; version: number | null }>(`/grants/${id}/link`, { method: 'POST', body: JSON.stringify({ applicationId }) }),
+  copilot: (question: string, profile: OrgProfile | null, opportunityIds: string[], kb: { id: string; doc: string; page: number | null; text: string }[]) =>
+    req<CopilotAnswer>('/copilot', { method: 'POST', body: JSON.stringify({ question, profile, opportunityIds, kb }) }),
+}
+
+export interface CopilotAnswer {
+  mode: 'ai' | 'bez_ai'
+  message?: string
+  facts?: { text: string; source_ids: string[] }[]
+  interpretations?: string[]
+  missing_information?: string[]
+  uncertainty?: string
+  no_reliable_information?: boolean
+  records: Partial<LiveOpportunity>[]
+  kb?: { id: string; doc: string; page: number | null; text: string }[]
+}

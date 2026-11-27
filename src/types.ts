@@ -158,6 +158,10 @@ export interface Opportunity {
   unknown?: ('kwota' | 'termin' | 'czas' | 'geografia' | 'wnioskodawcy' | 'tematyka')[]
   /** Waluta kwot (domyślnie PLN). */
   currency?: 'PLN' | 'EUR'
+  /** Nabór znaleziony na żywo (id w bazie naborów serwera). */
+  liveId?: string
+  /** Szablon odczytany z oficjalnego formularza naboru (null = brak potwierdzonego formularza). */
+  liveFormId?: string | null
 }
 
 // ---------- Dopasowanie ----------
@@ -295,6 +299,8 @@ export interface ApplicationDraft {
   invoices?: InvoiceDraft[]
   /** Załączniki: status i powiązane pliki. */
   attachmentItems?: Record<string, AttachmentItem>
+  /** Wersja rekordu naboru na żywo, na której oparto wniosek. */
+  liveVersion?: number
 }
 
 export interface PlanSnapshot {

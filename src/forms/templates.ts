@@ -601,7 +601,8 @@ export const APPLICATION_FORMS = FORM_TEMPLATES.filter((f) => f.kind !== 'sprawo
 /** Dokumenty po przyznaniu grantu (korekta, sprawozdania). */
 export const FOLLOW_UP_FORMS = FORM_TEMPLATES.filter((f) => f.kind === 'sprawozdanie' || f.kind === 'korekta')
 
-export const getForm = (id: string | undefined) => FORM_TEMPLATES.find((f) => f.id === id) ?? OGOLNY
+import { getLiveForm } from '@/lib/live/adapter'
+export const getForm = (id: string | undefined) => FORM_TEMPLATES.find((f) => f.id === id) ?? getLiveForm(id) ?? OGOLNY
 
 /** Wszystkie bloki treści, które dany formularz wykorzystuje. */
 export function blocksUsedBy(form: FormTemplate) {

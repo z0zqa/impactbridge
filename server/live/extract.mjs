@@ -1,0 +1,262 @@
+/**
+ * EKSTRAKCJA DANYCH NABORU (regułowa – działa bez modelu AI)
+ * Każde pole ma dowód: dosłowny fragment tekstu źródła (field_evidence). Brak dowodu = pole nieznane.
+ * Model AI (jeśli skonfigurowany) może uzupełnić pola, ale jego dowody są sprawdzane z tekstem źródła (verifyEvidence).
+ */
+
+// ---------- Czas: Europe/Warsaw ----------
+
+/** Przesunięcie strefy Europe/Warsaw (w minutach) dla danej chwili. */
+function warsawOffsetMin(utcMs) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(utcMs)).map((p) => [p.type, p.value]))
+  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute)
+  return Math.round((asUtc - utcMs) / 60000)
+}
+/** Data lokalna w Warszawie → ISO UTC. Bez godziny: dla terminu końcowego koniec dnia, dla początku – początek dnia. */
+export function warsawToIso(y, m, d, time, endOfDay = false) {
+  const [hh, mm] = time ? time.split(':').map(Number) : endOfDay ? [23, 59] : [0, 0]
+  const guess = Date.UTC(y, m - 1, d, hh, mm)
+  const off = warsawOffsetMin(guess - 60 * 60000)
+  return new Date(guess - off * 60000).toISOString()
+}
+
+const MONTHS = { stycznia: 1, lutego: 2, marca: 3, kwietnia: 4, maja: 5, czerwca: 6, lipca: 7, sierpnia: 8, września: 9, wrzesnia: 9, października: 10, pazdziernika: 10, listopada: 11, grudnia: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12, jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 }
+
+const TIME = /(?:,?\s*(?:godz\.?|godzina|o godz\.?|do godz\.?|at)\s*(\d{1,2})[:.](\d{2}))?/
+const DATE_RES = [
+  { re: new RegExp(`\\b(20\\d{2})\\s?[–-]\\s?(\\d{1,2})\\s?[–-]\\s?(\\d{1,2})\\b${TIME.source}`, 'gi'), f: (m) => [+m[1], +m[2], +m[3], m[4] ? `${m[4]}:${m[5]}` : null] },
+  { re: new RegExp(`\\b(\\d{1,2})\\.(\\d{1,2})\\.(20\\d{2})\\s*(?:r\\.)?${TIME.source}`, 'gi'), f: (m) => [+m[3], +m[2], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
+  { re: new RegExp(`\\b(\\d{1,2})\\s+(${Object.keys(MONTHS).join('|')})\\.?\\s+(20\\d{2})\\s*(?:r\\.)?${TIME.source}`, 'gi'), f: (m) => [+m[3], MONTHS[m[2].toLowerCase()], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
+]
+
+export function findDates(text) {
+  const out = []
+  for (const { re, f } of DATE_RES) for (const m of text.matchAll(re)) {
+    const [y, mo, d, time] = f(m)
+    if (!mo || mo > 12 || d > 31 || y < 2015 || y > 2040) continue
+    out.push({ y, m: mo, d, time, index: m.index, raw: m[0].trim() })
+  }
+  return out.sort((a, b) => a.index - b.index).filter((x, i, arr) => !arr.slice(0, i).some((p) => p.index <= x.index && p.index + p.raw.length > x.index))
+}
+
+const KW = {
+  deadline: /(termin\w*\s+(składania|naboru|przyjmowania|zgłosze)|zakończeni\w*\s+naboru|nabór\s+(trwa|potrwa)\s+do|do\s+dnia|wnioski\s+(można|należy)\s+(składać|złożyć)\s+do|oferty\s+(można|należy)\s+(składać|złożyć)\s+do|deadline|closing date|termin\s+zgłosze|nieprzekraczalny|zgłoszenia\s+przyjmujemy\s+do)/i,
+  opening: /(rozpoczęci\w*\s+naboru|otwarci\w*\s+naboru|nabór\s+(rozpocznie|startuje|ruszy)|od\s+dnia|opening date|planned opening|start\w*\s+naboru)/i,
+  ignore: /(wynik|rozstrzygnię|realizac|realizowan|ogłoszenie wyników|sprawozdani|opublikowano|data publikacji|aktualizac|zmodyfikowano|okres kwalifikowalności)/i,
+}
+
+const sentenceAround = (text, index, len = 0) => {
+  const start = Math.max(text.lastIndexOf('\n', index), text.lastIndexOf('. ', index) + 1, index - 220)
+  let end = text.indexOf('\n', index + len); if (end < 0 || end - index > 260) end = Math.min(text.length, index + len + 200)
+  return text.slice(Math.max(0, start), end).replace(/\s+/g, ' ').trim()
+}
+
+/** Tabela terminów z wieloma konkursami w wierszach: „<nazwa> <data od> <data do>” (np. strona NIW). */
+export function parseScheduleRows(text) {
+  const rows = []
+  const re = /([A-ZĄĆĘŁŃÓŚŹŻ][^\n|]{2,90}?)\s*\|?\s*(20\d{2}\s?[–-]\s?\d{2}\s?[–-]\s?\d{2})(?:,\s*godz\.\s*(\d{1,2}:\d{2}))?\s*\|?\s*(20\d{2}\s?[–-]\s?\d{2}\s?[–-]\s?\d{2})(?:,\s*godz\.\s*(\d{1,2}:\d{2}))?/g
+  const head = text.search(/rozpoczęcie\s+naboru[\s|]*zakończenie\s+naboru/i)
+  if (head < 0) return rows
+  const seg = text.slice(head, head + 3000)
+  for (const m of seg.matchAll(re)) {
+    const name = m[1].replace(/^(Konkurs|Rozpoczęcie naboru|Zakończenie naboru|Ogłoszenie wyników|\||\s)+/gi, '').trim()
+    if (!name || /naboru|wyników/i.test(name)) continue
+    const p = (s) => s.replace(/\s/g, '').split(/[–-]/).map(Number)
+    const [y1, m1, d1] = p(m[2]), [y2, m2, d2] = p(m[4])
+    rows.push({ name, opening: warsawToIso(y1, m1, d1, m[3]), deadline: warsawToIso(y2, m2, d2, m[5], true), evidence: m[0].replace(/\s+/g, ' ').trim() })
+  }
+  return rows
+}
+
+// ---------- Kwoty ----------
+
+const num = (s) => Number(s.replace(/[\s .]/g, '').replace(',', '.'))
+const AMT = '(\\d{1,3}(?:[\\s\\u00a0.]\\d{3})+|\\d+)(?:,\\d{2})?\\s*(?:tys\\.?|tysięcy)?\\s*'
+export function findAmounts(text) {
+  const out = { min: null, max: null, currency: null, evidence: null }
+  const ctx = /(dotacj|grant|kwot|dofinansowa|wsparci|mikrograntu|subwencj|award|funding)/i
+  const bad = /(alokacj|łączna kwota|budżet programu|pula|całkowita kwota środków|total budget|na realizację programu|wydatk|inwestyc|środk\w*\s+trwał|jednostkow|amortyz|wartości\s+niematerialn|w\s+tym\s+\d)/i
+  const range = new RegExp(`od\\s+${AMT}(zł|złotych|PLN|EUR|euro)?\\s+do\\s+${AMT}(zł|złotych|PLN|EUR|euro)`, 'gi')
+  for (const m of text.matchAll(range)) {
+    const s = sentenceAround(text, m.index, m[0].length)
+    if (!ctx.test(s) || bad.test(s)) continue
+    const k = /tys/.test(m[0]) ? 1000 : 1
+    out.min = num(m[1]) * (/tys/.test(m[0].split('do')[0]) ? 1000 : 1); out.max = num(m[3]) * k
+    out.currency = /EUR|euro/i.test(m[4] ?? m[2] ?? '') ? 'EUR' : 'PLN'; out.evidence = s
+    return out
+  }
+  const maxRe = new RegExp(`(maksymaln\\w+|max\\.?|nie\\s+(?:może\\s+)?przekracza\\w*|do)\\s+(?:kwot\\w+\\s+|wysokości\\s+)?${AMT}(zł|złotych|PLN|EUR|euro)`, 'gi')
+  for (const m of text.matchAll(maxRe)) {
+    const s = sentenceAround(text, m.index, m[0].length)
+    // słowo „dotacja/grant/dofinansowanie” musi stać tuż przed kwotą (nie gdzieś w zdaniu)
+    const near = text.slice(Math.max(0, m.index - 70), m.index)
+    if (!/(dotacj|grant|dofinansowa|mikrogrant|award)\w*[^.\n]{0,40}$/i.test(near) || bad.test(s)) continue
+    out.max = num(m[2]) * (/tys/.test(m[0]) ? 1000 : 1); out.currency = /EUR|euro/i.test(m[3]) ? 'EUR' : 'PLN'; out.evidence = s
+    return out
+  }
+  return out
+}
+
+// ---------- Wnioskodawcy i grupy nieformalne ----------
+
+const APPLICANTS = [
+  ['organizacje pozarządowe', /organizacj\w*\s+pozarządow/i],
+  ['fundacje', /\bfundacj(e|i|om)\b/i],
+  ['stowarzyszenia', /\bstowarzysze(nia|ń)\b/i],
+  ['stowarzyszenia zwykłe', /stowarzyszeni\w*\s+zwykł/i],
+  ['grupy nieformalne', /grup\p{L}*\s+nieformaln|informal group/iu],
+  ['koła gospodyń wiejskich', /koł\w*\s+gospodyń/i],
+  ['spółdzielnie socjalne', /spółdzielni\w*\s+socjaln/i],
+  ['jednostki samorządu terytorialnego', /jednost\w*\s+samorządu|local authorit/i],
+  ['szkoły i placówki oświatowe', /\bszkoł|placówk\w*\s+oświat|school/i],
+  ['osoby fizyczne', /osob\w*\s+fizyczn|individuals/i],
+  ['przedsiębiorstwa', /przedsiębior|\bSME\b|enterprises/i],
+]
+
+export function findApplicants(text) {
+  const found = []
+  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant)\w*\s+mogą\s+ubiegać\s+się|uprawnion\w*\s+(do\s+składania|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać)|wnioskodawcą\s+mo(że|gą)\s+być|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
+  for (const [label, re] of APPLICANTS) {
+    const m = scope.match(re)
+    if (m) found.push({ label, evidence: sentenceAround(scope, m.index, m[0].length) })
+  }
+  return found
+}
+
+/** Grupy nieformalne: bezpośrednio / przez organizację-patrona / tylko zarejestrowane / nieznane – zawsze z dowodem. */
+export function informalGroups(text) {
+  const re = /grup\p{L}*\s+nieformaln\p{L}*|informal groups?/giu
+  for (const m of text.matchAll(re)) {
+    const s = sentenceAround(text, m.index, m[0].length)
+    if (/(nie\s+mogą|nie\s+są\s+uprawnion|wyłączon|nie\s+może\s+być|are not eligible|not eligible|nie\s+przysługuje)/i.test(s)) return { mode: 'registered_only', evidence: s }
+    if (/(za\s+pośrednictwem|wraz\s+z\s+organizacj|patron|opiekun|organizacj\w*\s+(wspierając|partnersk)|reprezentowan|w\s+partnerstwie\s+z|through a (sponsoring|host)|via an organisation)/i.test(s)) return { mode: 'with_partner', evidence: s }
+    if (/(mogą|może|uprawnion|zapraszamy|ubiegać|can apply|are eligible|wnioskodawc)/i.test(s)) return { mode: 'direct', evidence: s }
+  }
+  return { mode: 'unknown', evidence: null }
+}
+
+// ---------- Inne pola ----------
+
+/** Pierwsze zdanie z dopasowaniem, z pominięciem linii spisu treści („Wkład własny ........ 19”). */
+const sentenceWith = (text, re) => {
+  const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')
+  for (const m of text.matchAll(g)) { const s = sentenceAround(text, m.index, m[0].length); if (!/\.{5,}|…{2,}|\.\s?\.\s?\.\s?\./.test(s)) return s }
+  return null
+}
+const sentenceWithStrict = (text, re) => { const s = sentenceWith(text, re); return s && !/(może|mogą|w\s+przypadku|jeżeli|jeśli)/i.test(s) ? s : null }
+
+export function ownContribution(text) {
+  const s = sentenceWith(text, /wkład\w*\s+własn\w*|co-?financing|own contribution/i)
+  return s ? { value: /(nie\s+jest\s+(wymagan|obowiązkow)|nie\s+wymag|not required)/i.test(s) ? 'nie jest wymagany' : (s.match(/(\d{1,2})\s?%/)?.[0] ? `min. ${s.match(/(\d{1,2})\s?%/)[0]}` : 'wymagany lub dopuszczalny – patrz dowód'), evidence: s } : null
+}
+
+const DOC_TYPES = [
+  ['regulamin', /regulamin|rules|guide for applicants|programme guide|wytyczne/i],
+  ['ogloszenie', /ogłoszeni|ogloszenie|announcement|call document|call text/i],
+  ['formularz', /wzór\s+(wniosku|oferty)|formularz|application form|wniosek|oferta|template/i],
+  ['instrukcja', /instrukcj|podręcznik|handbook|manual/i],
+  ['faq', /\bfaq\b|pytania\s+i\s+odpowiedzi|najczęściej/i],
+  ['kryteria', /kryteri|karta\s+oceny|award criteria/i],
+]
+export function findDocuments(links) {
+  const docs = []
+  for (const l of links) {
+    const name = `${l.text} ${decodeURIComponent(l.href.split('/').pop() ?? '')}`
+    if (!/\.(pdf|docx?|odt|xlsx?)($|\?)/i.test(l.href) && !/generator|witkac|system obsługi dotacji|sod\.niw|funding-tenders\/.*submission/i.test(name + l.href)) continue
+    const type = DOC_TYPES.find(([, re]) => re.test(name))?.[0] ?? 'inny'
+    if (!docs.some((d) => d.url === l.href)) docs.push({ type, title: l.text || name.trim(), url: l.href })
+  }
+  return docs
+}
+
+export function submissionMethod(text) {
+  return sentenceWith(text, /(System\s+Obsługi\s+Dotacji|generator\s+wniosków|witkac|Funding\s+&\s+Tenders|elektronicznie|ePUAP|online application|złożyć\s+(poprzez|za\s+pośrednictwem))/i)
+}
+
+export const isCancelled = (text) => {
+  // tylko stwierdzenia faktu, nie klauzule regulaminu („Dyrektor może unieważnić konkurs”)
+  const re = /(konkurs|nabór|naboru|konkursu)\s+(został[aoy]?\s+)?(unieważnion\w*|odwołan\w*|anulowan\w*)|informujemy\s+o\s+(unieważnieniu|odwołaniu|anulowaniu)|unieważnia\s+się\s+(konkurs|nabór)|call (has been )?cancelled/gi
+  for (const m of text.matchAll(re)) {
+    const s = sentenceAround(text, m.index, m[0].length)
+    if (!/(może|mogą|zastrzega|w\s+przypadku|jeżeli|jeśli|prawo\s+do|may be)/i.test(s)) return s
+  }
+  return null
+}
+export const closedMarker = (text) => sentenceWithStrict(text, /(nabór|konkurs)\s+(został\s+)?(zakończony|zamknięty|zakończył\s+się)|nabór\s+wniosków\s+zakończ|call (is )?closed|applications are closed/i)
+
+const THEMES = {
+  'edukacja': /edukacj|warsztat|szkoleni|education|learning/i, 'dzieci i młodzież': /dzieci|młodzież|youth|children|young/i, 'inicjatywy lokalne': /lokaln|sąsiedzk|społeczność|community/i,
+  'wolontariat': /wolontari|volunteer/i, 'środowisko': /środowisk|ekolog|klimat|environment|climate|LIFE/i, 'kultura': /kultur|sztuk|culture|creative/i,
+  'włączenie społeczne': /włączeni|wykluczen|inclusion|integracj/i, 'zdrowie i sport': /zdrow|sport|aktywność fizyczn|health/i, 'seniorzy': /senior/i,
+  'demokracja i społeczeństwo obywatelskie': /obywatel|demokrac|civil society|citizen|rzecznictw/i, 'mobilność i transport': /rower|mobilnoś|transport|bike|cycling/i, 'rozwój organizacji': /rozwój\s+instytucjonaln|rozwoju\s+organizacji|capacity/i,
+}
+export const findThemes = (text) => Object.entries(THEMES).filter(([, re]) => re.test(text)).map(([k]) => k)
+
+export function findReference(text, url) {
+  return text.match(/\b(ERASMUS|ESC|CERV|LIFE|CREA|HORIZON|INTERREG)[-A-Z0-9]{6,}\b/)?.[0]
+    ?? text.match(/\b(?:nr|numer)\s+(?:naboru|konkursu|ogłoszenia)\s*:?\s*([A-Z0-9][A-Z0-9./_-]{3,40})/i)?.[1]
+    ?? (url.match(/topic-details\/([A-Z0-9-]+)/)?.[1] ?? null)
+}
+
+// ---------- Ekstrakcja całej strony ----------
+
+/**
+ * Wyodrębnia jeden lub więcej naborów z dokumentu.
+ * Daty z kontekstem „termin składania / zakończenie naboru” → termin; „rozpoczęcie naboru / od dnia” → otwarcie.
+ * Daty publikacji, realizacji i wyników są pomijane.
+ */
+export function extractFromDocument(doc) {
+  const text = doc.text ?? ''
+  const evidence = {}
+  const ev = (field, quote) => { if (quote) evidence[field] = { quote: quote.slice(0, 400), url: doc.url } }
+  let deadline = null, opening = null
+  for (const d of findDates(text)) {
+    const before = text.slice(Math.max(0, d.index - 220), d.index)
+    // kontekst: od ostatniego końca zdania/wiersza przed datą (z małym zapasem)
+    const cut = Math.max(before.lastIndexOf('\n'), before.lastIndexOf('. '))
+    const ctx = before.slice(cut + 1)
+    const sentence = sentenceAround(text, d.index, d.raw.length)
+    if (KW.ignore.test(ctx) || /(rejestr|zarejestrowan|realizac|kwalifikowal|okres\s+realizacji)/i.test(ctx)) continue
+    const iso = (end) => warsawToIso(d.y, d.m, d.d, d.time, end)
+    const callCtx = /(nab[oó]r|skład|zgłosz|wniosk|ofert|aplikac|deadline|applications?)/i.test(ctx + sentence)
+    if (KW.deadline.test(ctx) && callCtx) { if (!deadline) { deadline = iso(true); ev('deadline', sentence) } }
+    else if (KW.opening.test(ctx) && callCtx && !/\bdo\s+(maksymalnie\s+|dnia\s+)?$/i.test(ctx.slice(-25)) && !/złożenia\s+wniosku/i.test(ctx)) { if (!opening) { opening = iso(false); ev('opening_date', sentence) } }
+  }
+  const amounts = findAmounts(text)
+  if (amounts.evidence) { ev('grant_max', amounts.evidence); if (amounts.min != null) ev('grant_min', amounts.evidence) }
+  const applicants = findApplicants(text)
+  if (applicants.length) ev('eligible_applicants', applicants.map((a) => a.evidence).filter((x, i, a) => a.indexOf(x) === i).join(' … '))
+  const informal = informalGroups(text)
+  if (informal.evidence) ev('informal_groups', informal.evidence)
+  const own = ownContribution(text)
+  if (own) ev('own_contribution', own.evidence)
+  const sub = submissionMethod(text)
+  if (sub) ev('submission_method', sub)
+  const cancelled = isCancelled(text)
+  const closed = closedMarker(text)
+  if (cancelled) ev('cancellation', cancelled)
+  if (closed) ev('closed_marker', closed)
+  const documents = findDocuments(doc.links ?? [])
+  const form = documents.find((d) => d.type === 'formularz')
+  const rows = parseScheduleRows(text)
+  const reference = findReference(text, doc.url ?? '')
+  if (reference) ev('call_reference', sentenceWith(text, new RegExp(reference.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))) ?? reference)
+  const partnership = sentenceWith(text, /partner\w*\s+(zagraniczn|z\s+innego\s+kraju)|w\s+partnerstwie|minimum\s+two\s+organisations|consortium/i)
+  if (partnership) ev('partnership', partnership)
+  const duration = sentenceWith(text, /(okres|czas)\s+realizacji[^.\n]{0,80}\d+\s*(miesięcy|dni|miesiące)|between \d+ and \d+ months|maksymaln\w+\s+czas\s+trwania[^.\n]{0,40}\d/i)
+  if (duration) ev('max_duration', duration)
+  return {
+    deadline, opening_date: opening, grant_min: amounts.min, grant_max: amounts.max, currency: amounts.currency,
+    eligible_applicants: applicants.map((a) => a.label), informal_groups: informal, own_contribution: own?.value ?? null,
+    submission_method: sub, partnership, max_duration: duration, documents, application_form_url: form?.url ?? null,
+    cancelled: !!cancelled, closed: !!closed, themes: findThemes(text.slice(0, 20000)), call_reference: reference, rows, evidence,
+  }
+}
+
+/** Sprawdza, że dowód (cytat) rzeczywiście występuje w tekście źródła – używane dla wyników modelu AI. */
+export function verifyEvidence(quote, text) {
+  if (!quote || !text) return false
+  const n = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+  return n(text).includes(n(quote).slice(0, 300))
+}
