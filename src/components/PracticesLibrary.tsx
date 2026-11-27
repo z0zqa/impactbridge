@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2 } from 'lucide-react'
 import { BEST_PRACTICES, PRACTICE_SOURCES, type PracticeSource } from '@/data/bestPractices'
 import { SECTIONS } from '@/data/sections'
 import { Badge, Card } from './ui'
+import { EvidenceQuotes } from '@/components/EvidenceQuotes'
 import { cn } from '@/lib/format'
 
 /** Przeglądarka bazy dobrych praktyk z podaniem źródeł. */
@@ -22,7 +23,7 @@ export function PracticesLibrary() {
         <div>
           <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Baza dobrych praktyk</p>
           <p className="mt-1 max-w-2xl text-sm text-navy-500">
-            {BEST_PRACTICES.length} wskazówek wyciągniętych z publicznych poradników dla wnioskodawców. Asystent wykorzystuje je w propozycjach odpowiedzi, przy sprawdzaniu wymagań i w kontroli jakości. To ogólne zasady – wymogi konkretnego naboru zawsze określa jego regulamin.
+            {BEST_PRACTICES.length} wskazówek z publicznych poradników, przepisów i uzasadnień ocen eksperckich. Cytaty z ocen pokazują, co komisja doceniła (zielone) lub za co obniżyła ocenę albo dała wskazówkę na przyszłość (żółte). Asystent wykorzystuje je w propozycjach odpowiedzi, przy sprawdzaniu wymagań i w kontroli jakości. To ogólne zasady – wymogi konkretnego naboru zawsze określa jego regulamin.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -45,6 +46,7 @@ export function PracticesLibrary() {
                     {p.automated && <Badge tone="mint" icon={<CheckCircle2 className="h-3 w-3" />}>sprawdzane automatycznie</Badge>}
                   </p>
                   <p className="mt-1 text-sm text-navy-600">{p.text}</p>
+                  <EvidenceQuotes items={p.evidence} />
                   <p className="mt-1.5 text-[11px] text-navy-400">Źródło: {p.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
                 </li>
               ))}

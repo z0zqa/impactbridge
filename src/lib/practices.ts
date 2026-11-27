@@ -24,7 +24,7 @@ const listCount = (s: string) => clean(s).split('\n').filter((l) => /^\s*(\d+[.)
 const SOURCE_TYPES: RegExp[] = [
   /obserw|doświadcz|z naszej praktyki|od lat|widzimy|zauważ/, // własna wiedza
   /dane|statysty|raport|strategi|badani|gus|urząd|gmin[ay] (podaje|wskazuje)/, // dane
-  /rozmow|ankiet|konsultac|spotkan|zgłosz|opini|mieszkańcy (mówią|wskazują|zgłaszają)/, // interesariusze
+  /rozmow|rozmawia|pytaliśmy|zapytaliśmy|ankiet|konsultac|spotkan|zgłosz|opini|mieszkańcy (mówią|wskazują|zgłaszają)/, // interesariusze
 ]
 
 const CHECKS: Record<string, (c: PracticeContext) => Result> = {
@@ -95,6 +95,29 @@ const CHECKS: Record<string, (c: PracticeContext) => Result> = {
     return has(c.answer, /inne(go)? źród|innych źródeł|współfinans|montaż|z własnych środków|sponsor|zbiórk/)
   },
   'law-complementarity': (c) => (c.answer.trim() ? has(c.answer, /komplementar|uzupełnia|inne działania|współgra|nie dubluj|w okolicy działa|brak (podobnej|innej) oferty/) : null),
+  'ev-diag-data': (c) => (c.answer.trim() ? /\d/.test(clean(c.answer)) || has(c.answer, /raport|statysty|badani|ewaluac|gus|dane (gminy|urzędu)/) : null),
+  'ev-research-scale': (c) => {
+    if (!c.answer.trim() || !has(c.answer, /ankiet|wywiad|rozmaw|rozmow|konsultac/)) return null
+    return /\d+\s*(osób|osoby|rodzic|uczestnik|mieszkań|ankiet|wywiad|rozm|dzieci)/.test(clean(c.answer))
+  },
+  'ev-objectives-mapped': (c) => {
+    if (!c.answer.trim()) return null
+    const acts = listCount(c.draft.sections.activities.content)
+    const objs = listCount(c.answer)
+    return objs >= 2 && (acts === 0 || objs >= Math.min(acts, 3))
+  },
+  'ev-only-planned': (c) => (c.answer.trim() ? !/zrealizowaliśmy|w ubiegłym roku|w poprzednim projekcie|w poprzedniej edycji|artykuł|dotychczas zrealizowan/.test(clean(c.answer)) : null),
+  'ev-active-participants': (c) => (c.answer.trim() ? has(c.answer, /współtworz|współdecyd|decydują|wybierają|samodzielnie|aktywn|wolontariusz\w* (prowadz|odpowiad|współ)|dzieci (naprawiają|uczą)/) : null),
+  'ev-social-change': (c) => (c.answer.trim() ? has(c.answer, /zmian|nauczą|wzrost|poprawa|zyska/) && has(c.answer, /dzięki|ponieważ|dlatego|w wyniku/) && has(c.answer, /skutk|w efekcie|w rezultacie|co sprawi|przełoży się|w przyszłości/) : null),
+  'ev-eval-methods': (c) => {
+    if (!c.answer.trim() || !has(c.answer, /ankiet/)) return null
+    return has(c.answer, /rozmow|wywiad|obserwac|test|przed i po|grupa fokusowa/)
+  },
+  'ev-key-people': (c) => (c.answer.trim() ? has(c.answer, /kwalifik|biogram|lat\w* doświadcz|od \d+ lat|prowadził|prowadzi od|ukończ|certyfik|instruktor\w* z doświadcz/) : null),
+  'ev-inkind-if-required': (c) => {
+    if (!c.answer.trim() || c.opportunity.ownContribution.required || /punktowan/i.test(c.opportunity.ownContribution.note)) return null
+    return has(c.answer, /wycen\w* (wkładu|pracy)|wkład\w* niefinansow|pracy wolontariuszy/) ? 'verify' : true
+  },
   'logic-order': (c) => {
     const d = c.draft.sections
     const late = ['timeline', 'budget'] as const
@@ -107,8 +130,10 @@ const CHECKS: Record<string, (c: PracticeContext) => Result> = {
 function toFeedback(p: BestPractice, r: Exclude<Result, null>): FeedbackItem {
   const source = formatRefs(p.refs)
   if (r === true) return { status: 'ok', label: `Dobra praktyka: ${p.title}`, explanation: 'Odpowiedź uwzględnia tę wskazówkę.', source }
-  if (r === 'verify') return { status: 'weryfikacja', label: `Dobra praktyka: ${p.title}`, explanation: p.text, suggestion: 'Sprawdź to w regulaminie naboru i w odpowiedzi.', source }
-  return { status: 'popraw', label: `Dobra praktyka: ${p.title}`, explanation: p.text, suggestion: 'Uzupełnij odpowiedź zgodnie z tą wskazówką – tylko o prawdziwe informacje.', source }
+  const quote = p.evidence?.find((e) => e.tone === 'minus') ?? p.evidence?.[0]
+  const expert = quote ? ` Z uzasadnienia oceny eksperckiej: „${quote.quote}”` : ''
+  if (r === 'verify') return { status: 'weryfikacja', label: `Dobra praktyka: ${p.title}`, explanation: p.text + expert, suggestion: 'Sprawdź to w regulaminie naboru i w odpowiedzi.', source }
+  return { status: 'popraw', label: `Dobra praktyka: ${p.title}`, explanation: p.text + expert, suggestion: 'Uzupełnij odpowiedź zgodnie z tą wskazówką – tylko o prawdziwe informacje.', source }
 }
 
 /** Ocena praktyk dla jednej sekcji. */

@@ -120,8 +120,8 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
           [
             'Skąd wiemy o problemie:',
             `• Nasze doświadczenie: ${p.activities ? p.activities.replace(/\.$/, '') + '.' : fill('co zaobserwowaliście w swojej dotychczasowej działalności')}`,
-            `• Dane: ${fill('wiarygodne źródło, np. dane gminy, raport, lokalna strategia – tylko jeśli je macie')}`,
-            `• Głos odbiorców: ${fill('rozmowy, konsultacje lub ankieta z mieszkańcami / rodzicami – co mówili')}`,
+            `• Dane: ${fill('konkretne liczby ze źródłem, np. dane gminy lub szkoły, raport – tylko jeśli je macie')}`,
+            `• Głos odbiorców: ${fill('z kim i z iloma osobami rozmawialiście, kiedy i jak – co mówili')}`,
           ].join('\n'),
           `Komplementarność: ${fill('jak projekt uzupełnia inne działania w okolicy – Wasze lub innych podmiotów; czego dziś brakuje')}`,
           priority ? `Projekt odpowiada na priorytet programu: „${priority}”.` : `Związek z priorytetami programu: ${fill('który priorytet programu realizuje projekt')}`,
@@ -205,7 +205,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       return {
         content: [
           `Bezpośrednie efekty (produkty):\n${lines}`,
-          `Zmiana społeczna – na podstawie profilu:\n${val(p, 'projectImpact', 'oczekiwany wpływ', m)}`,
+          `Zmiana społeczna (co się zmieni, dlaczego i z jakim skutkiem):\n${val(p, 'projectImpact', 'oczekiwany wpływ', m)}\nDlaczego dzięki projektowi: ${fill('mechanizm zmiany')} · Skutki: ${fill('dla uczestników i społeczności')}`,
           `Rezultat jakościowy: ${fill('np. wzrost umiejętności uczestników mierzony krótkim testem lub ankietą przed i po zajęciach')}`,
           `Wykorzystanie rezultatów po projekcie: ${fill('jak efekty posłużą dalszej działalności')}`,
         ].join('\n\n'),
@@ -218,7 +218,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       const rows = [
         'Dla każdego działania: wskaźnik · wartość bazowa → docelowa (bazowa zwykle 0 przy nowym działaniu) · źródło danych (np. lista obecności, zdjęcia, faktura).',
         ...(items.length ? items : ['działania projektu']).map((x, i) => `${i + 1}. ${cap(x)}: ${fill('wskaźnik')} · ${fill('bazowa → docelowa')} · ${fill('źródło')}`),
-        `${(items.length || 1) + 1}. Wskaźnik jakościowy – wzrost umiejętności uczestników: ${fill('bazowa → docelowa, realny odsetek')} · źródło: ankieta lub test przed i po zajęciach`,
+        `${(items.length || 1) + 1}. Wskaźnik jakościowy – wzrost umiejętności uczestników: ${fill('bazowa → docelowa, realny odsetek')} · źródło: test lub ankieta przed i po zajęciach, uzupełnione rozmowami`,
       ]
       return {
         content: [...rows, '', verify('wartości docelowe muszą być realne i spójne z sekcją „Oczekiwane rezultaty” – po podpisaniu umowy będą zobowiązaniem')].join('\n'),
@@ -231,7 +231,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
         content: [
           `Włączenie rezultatów w stałą działalność: po zakończeniu finansowania ${p.name || 'nasza inicjatywa'} planuje ${fill('jak działania staną się regularne – np. stałe dyżury wolontariuszy')}.`,
           `Za sprzęt i miejsce po zakończeniu projektu będzie odpowiadać: ${fill('osoba lub organizacja')}.`,
-          `Ewaluacja: ${fill('jak ocenicie efekty – np. ankieta wśród uczestników i rodziców na zakończenie')}`,
+          `Ewaluacja: ${fill('jak ocenicie efekty – np. ankieta oraz rozmowy z wybranymi uczestnikami i prowadzącymi')}`,
           `Upowszechnianie i promocja: ${fill('jak podzielicie się rezultatami – np. media społecznościowe, spotkanie z mieszkańcami')}. Materiały projektu oznaczymy informacją o źródle finansowania zgodnie z wymogami grantodawcy.`,
           verify('prawo do korzystania z miejsca realizacji po zakończeniu projektu'),
           p.mission ? `Kontynuacja wynika z misji inicjatywy: ${p.mission}` : '',
@@ -244,7 +244,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       const lines = [
         `Projekt realizuje ${p.name || fill('nazwa organizacji')} (${p.orgType ? ORG_TYPE_LABELS[p.orgType].toLowerCase() : fill('forma prawna')}).`,
         `Zasoby ludzkie: ${num(p.members, 'liczba członków', m)} członków, ${num(p.volunteers, 'liczba wolontariuszy', m)} wolontariuszy, ${num(p.employees, 'liczba pracowników', m)} pracowników.`,
-        `Role w projekcie (nie trzeba podawać nazwisk – wystarczy rola i kwalifikacje):\n• Koordynator – ${fill('doświadczenie i kwalifikacje lub wymagania wobec tej osoby')}\n• Osoby prowadzące zajęcia – ${fill('umiejętności potrzebne do prowadzenia działań')}\n• Rozliczenia i dokumentacja – ${fill('kto i z jakim doświadczeniem')}`,
+        `Role w projekcie (nie trzeba podawać nazwisk – wystarczy rola i kwalifikacje):\n• Koordynator – ${fill('kilka zdań o doświadczeniu i kwalifikacjach lub wymagania wobec tej osoby')}\n• Osoby prowadzące zajęcia – ${fill('umiejętności potrzebne do prowadzenia działań')}\n• Rozliczenia i dokumentacja – ${fill('kto i z jakim doświadczeniem')}`,
         `Zasoby materialne: ${val(p, 'equipment', 'sprzęt i zasoby', m)}`,
         `Zasoby finansowe: ${p.annualBudget != null ? `roczny budżet ok. ${formatPLN(p.annualBudget)}.` : fill('źródła finansowania działalności, jeśli są')}`,
         `Współpraca: ${fill('instytucje lub organizacje, z którymi faktycznie współpracujecie – jeśli brak, pomiń')}`,
@@ -263,7 +263,8 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       const remontIneligible = /remont|adaptac/.test(actLc) && o.ineligibleCosts.some((c) => /remont/i.test(c))
       if (remontIneligible) warnings.push(`Źródło finansowania prac remontowych (koszt niekwalifikowany w tym naborze): ${fill('inne źródło, np. środki własne, sponsor, inny grant')}`)
       else if (/remont|adaptac|moderniz/.test(actLc)) warnings.push(verify('prace remontowe lub adaptacyjne mogą być wydatkiem majątkowym – sprawdź, czy regulamin je dopuszcza i czy wymaga wkładu własnego'))
-      if (['niefinansowy', 'oba'].includes(p.ownContribution)) warnings.push(`Wycena wkładu niefinansowego: ${fill('liczba godzin pracy wolontariuszy × stawka, wartość użyczonego sprzętu wg ceny wynajmu')}. Pracę wolontariuszy udokumentujemy porozumieniami wolontariackimi.`)
+      const inkindNeeded = o.ownContribution.required || /punktowan/i.test(o.ownContribution.note)
+      if (inkindNeeded && ['niefinansowy', 'oba'].includes(p.ownContribution)) warnings.push(`Wycena wkładu niefinansowego: ${fill('liczba godzin pracy wolontariuszy × stawka, wartość użyczonego sprzętu wg ceny wynajmu')}. Pracę wolontariuszy udokumentujemy porozumieniami wolontariackimi.`)
       if (o.sectionGuidance.budget) warnings.push(`Wymóg programu: ${o.sectionGuidance.budget}`)
       return {
         content: [

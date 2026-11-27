@@ -137,7 +137,7 @@ describe('dobre praktyki z poradników', () => {
   it('propozycje asystenta są zgodne z praktykami strukturalnymi', async () => {
     const ind = await demoProvider.draftAnswer(ctx('indicators', ''))
     expect(ind.content).toMatch(/wartość bazowa/)
-    expect(ind.content).toMatch(/ankieta lub test przed i po/)
+    expect(ind.content).toMatch(/test lub ankieta przed i po zajęciach, uzupełnione rozmowami/)
     const team = await demoProvider.draftAnswer(ctx('team', ''))
     expect(team.content).not.toMatch(/imię i nazwisko|imiona i nazwiska/)
     const risks = await demoProvider.draftAnswer(ctx('risks', ''))
@@ -195,5 +195,43 @@ describe('wiedza prawna', () => {
     expect(html).toContain('☐')
     expect(html).not.toContain('☑')
     expect(html).toContain('NIE JEST TO AKTUALNY NABÓR')
+  })
+})
+
+describe('wnioski z uzasadnień ocen (NOWEFIO 2026)', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const draft = createDraft(o, DEMO_PROFILE)
+  const ctx = (sectionId: Parameters<typeof evaluateSectionPractices>[0]['sectionId'], answer: string, opp = o) => ({ profile: DEMO_PROFILE, opportunity: opp, sectionId, answer, draft })
+
+  it('diagnoza bez danych i bez skali rozmów → uwagi z cytatem eksperta', () => {
+    const fb = evaluateSectionPractices(ctx('problem', 'Na osiedlu brakuje miejsca dla dzieci. Rozmawialiśmy z rodzicami.'))
+    const data = fb.find((f) => f.label.includes('konkretne dane'))!
+    expect(data.status).toBe('popraw')
+    expect(data.explanation).toContain('Z uzasadnienia oceny eksperckiej')
+    expect(fb.find((f) => f.label.includes('skalę'))?.status).toBe('popraw')
+  })
+
+  it('skala rozmów podana → praktyka spełniona', () => {
+    const fb = evaluateSectionPractices(ctx('problem', 'Rozmawialiśmy z 12 rodzicami w październiku.'))
+    expect(fb.find((f) => f.label.includes('skalę'))?.status).toBe('ok')
+  })
+
+  it('wkład wolontariuszy w budżecie przy konkursie bez wymogu wkładu → do weryfikacji', () => {
+    const iskryLike = { ...o, ownContribution: { required: false, minPercent: 0, allowNonFinancial: true, note: 'Brak wymogu.' } }
+    const fb = evaluateSectionPractices(ctx('budget', 'Wycena pracy wolontariuszy: 40 godz. × 30 zł.', iskryLike))
+    expect(fb.find((f) => f.label.includes('Wkład wolontariuszy'))?.status).toBe('weryfikacja')
+  })
+
+  it('opisy wcześniejszych projektów w planie działań są flagowane', () => {
+    const fb = evaluateSectionPractices(ctx('activities', '1. Warsztaty. W ubiegłym roku zrealizowaliśmy podobny projekt.'))
+    expect(fb.find((f) => f.label.includes('tylko to, co planujecie'))?.status).toBe('popraw')
+  })
+})
+
+describe('rozpoznawanie źródeł wiedzy', () => {
+  it('„rozmawialiśmy z rodzicami” liczy się jako głos odbiorców', () => {
+    const o = getOpportunity('aktywne-dziecinstwo')!
+    const fb = evaluateSectionPractices({ profile: DEMO_PROFILE, opportunity: o, sectionId: 'problem', answer: 'Rozmawialiśmy z rodzicami.', draft: createDraft(o, DEMO_PROFILE) })
+    expect(fb.find((f) => f.label.includes('skąd wiesz'))?.status).toBe('ok')
   })
 })

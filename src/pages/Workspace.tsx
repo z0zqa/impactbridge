@@ -9,6 +9,7 @@ import { DemoBanner, EligibilityBadge, OriginBadge, SectionStatusBadge, SectionS
 import { useStore } from '@/store/AppStore'
 import { assistant, FILL_RE, VERIFY_RE } from '@/lib/ai'
 import { draftProgress, draftToText, draftToWordHtml, downloadFile, sectionStatus, slug } from '@/lib/application'
+import { EvidenceQuotes } from '@/components/EvidenceQuotes'
 import { cn, deadlineLabel, formatDate, formatMonth, formatPLN } from '@/lib/format'
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS } from '@/lib/labels'
 import type { OrgProfile } from '@/types'
@@ -496,6 +497,7 @@ function PracticesHint({ sid }: { sid: SectionId }) {
             <li key={pr.id}>
               <p className="font-medium text-navy">{pr.title}{pr.automated && <Badge tone="mint" className="ml-1.5">sprawdzane automatycznie</Badge>}</p>
               <p className="text-navy-600">{pr.text}</p>
+              <EvidenceQuotes items={pr.evidence} />
               <p className="mt-0.5 text-[11px] text-navy-400">Źródło: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
             </li>
           ))}

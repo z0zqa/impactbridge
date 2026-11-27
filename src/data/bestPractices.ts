@@ -8,7 +8,7 @@ import type { SectionId } from '@/types'
  */
 
 export interface PracticeSource {
-  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie'
+  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja'
   short: string
   title: string
   publisher: string
@@ -20,13 +20,18 @@ export const PRACTICE_SOURCES: Record<PracticeSource['id'], PracticeSource> = {
   zyrardow: { id: 'zyrardow', short: 'Poradnik finansowy (Żyrardów)', title: 'Praktyczny poradnik dla interesariuszy procesu rewitalizacji Miasta Żyrardowa – planowanie, finansowanie i realizacja przedsięwzięć', publisher: 'Miasto Żyrardów' },
   ustawa: { id: 'ustawa', short: 'Ustawa o pożytku publicznym', title: 'Ustawa o działalności pożytku publicznego i o wolontariacie – tekst jednolity Dz.U. 2019 poz. 688 (sprawdź aktualny stan prawny)', publisher: 'Sejm RP' },
   rozporzadzenie: { id: 'rozporzadzenie', short: 'Wzór oferty (rozporządzenie 2018)', title: 'Rozporządzenie Przewodniczącego Komitetu do spraw Pożytku Publicznego z 24.10.2018 w sprawie wzorów ofert, umów i sprawozdań (Dz.U. 2018 poz. 2057)', publisher: 'Przewodniczący Komitetu ds. Pożytku Publicznego' },
+  decyzja: { id: 'decyzja', short: 'Uzasadnienia ocen NOWEFIO 2026', title: 'Decyzja nr 1 Dyrektora NIW-CRSO w sprawie dofinansowania projektów z listy rezerwowej NOWEFIO 2026 – zał. 2 „Szczegółowe uzasadnienie” (13 ocenionych ofert)', publisher: 'NIW-CRSO' },
   erasmus: { id: 'erasmus', short: 'Erasmus+ Programme Guide 2027', title: 'Erasmus+ Programme Guide 2027 – Small-scale Partnerships, award criteria', publisher: 'Komisja Europejska' },
 }
 
 export interface PracticeRef { source: PracticeSource['id']; pages: string }
 
+/** Krótki cytat z uzasadnienia oceny eksperckiej – pokazuje, jak praktykę ocenia komisja. */
+export interface Evidence { quote: string; tone: 'plus' | 'minus'; page: string }
+
 export interface BestPractice {
   id: string
+  evidence?: Evidence[]
   /** Sekcje wniosku, których dotyczy; 'general' = cały proces. */
   sections: (SectionId | 'general')[]
   title: string
@@ -62,6 +67,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Łącz trzy rodzaje źródeł',
     text: 'Najmocniejsza diagnoza łączy: własne doświadczenie z codziennej działalności, dane z wiarygodnych źródeł (statystyki publiczne, raporty, lokalne strategie) oraz opinie odbiorców i interesariuszy (rozmowy, konsultacje, ankiety).',
     refs: [{ source: 'proo', pages: 's. 15' }],
+    evidence: [{ quote: 'Diagnozę oparł o analizę własnych, wieloletnich i bardzo różnorodnych doświadczeń (…) przy uwzględnieniu głosów samych potencjalnych uczestników.', tone: 'plus', page: 's. 5' }],
   },
   {
     id: 'diag-participation', sections: ['problem', 'activities'], automated: true,
@@ -132,6 +138,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Zaplanuj przynajmniej jeden rezultat jakościowy',
     text: 'Obok liczb (osoby, godziny, spotkania) dodaj rezultat pokazujący zmianę – np. wzrost wiedzy lub umiejętności mierzony testem lub ankietą przed i po zajęciach.',
     refs: [{ source: 'proo', pages: 's. 19' }],
+    evidence: [{ quote: 'W projekcie zaplanowano wskaźniki ilościowe, jednak nie przewidziano wskaźników jakościowych obrazujących zmianę społeczną.', tone: 'minus', page: 's. 11' }],
   },
   {
     id: 'ind-no-100', sections: ['indicators', 'results'], automated: true,
@@ -145,6 +152,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Konkretne kroki włączenia rezultatów w codzienną działalność',
     text: 'Pokaż, jak rezultaty projektu staną się częścią regularnej działalności po zakończeniu finansowania.',
     refs: [{ source: 'erasmus', pages: 's. 250' }, { source: 'proo', pages: 's. 17' }],
+    evidence: [{ quote: 'Oferent wskazał, że po zakończeniu finansowania sekcja dziewcząt, trzy grupy chłopców (…) pozostaną częścią stałej oferty klubu.', tone: 'plus', page: 's. 11' }],
   },
   {
     id: 'sus-evaluate-share', sections: ['sustainability'], automated: true,
@@ -170,6 +178,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Pierwszy projekt? Pokaż doświadczenie, które się przyda',
     text: 'Jeśli to Wasz pierwszy taki projekt, opisz te elementy wcześniejszej aktywności, które pomogą w realizacji (np. zorganizowane wydarzenia, regularne działania wolontariackie).',
     refs: [{ source: 'proo', pages: 's. 21' }],
+    evidence: [{ quote: 'Stowarzyszenie zostało zarejestrowane w KRS w 2015, ale jego członkinie działały wcześniej w różnych grupach lokalnych.', tone: 'plus', page: 's. 7' }, { quote: 'Pomimo tego, że Oferent jest organizacją posiadającą relatywnie niewielki staż (…) zasoby kadrowe, a także uzyskane dotychczas doświadczenie wskazują, że organizacja ta posiada duży potencjał.', tone: 'plus', page: 's. 9' }],
   },
   {
     id: 'team-five-resources', sections: ['team'], automated: true,
@@ -189,6 +198,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Ryzyko: identyfikacja, prawdopodobieństwo, plan',
     text: 'Dla każdego ryzyka: nazwij je, oszacuj prawdopodobieństwo, opisz jak mu zapobiegacie oraz jak zareagujecie, jeśli jednak wystąpi.',
     refs: [{ source: 'proo', pages: 's. 22–23' }],
+    evidence: [{ quote: 'Oferent wskazał możliwe ryzyka wraz z określeniem prawdopodobieństwa jego wystąpienia, skutkami oraz możliwymi sposobami przeciwdziałania.', tone: 'plus', page: 's. 13' }, { quote: 'Na szczególne podkreślenie zasługuje fakt, że przy każdym działaniu opisano potencjalne ryzyka oraz sposoby ich minimalizowania.', tone: 'plus', page: 's. 12' }],
   },
   // ---------- Budżet ----------
   {
@@ -196,6 +206,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Każdy wydatek przypisany do działania i uzasadniony',
     text: 'Wszystkie wydatki muszą być niezbędne i wynikać bezpośrednio z zaplanowanych działań. Każdy koszt należy uzasadnić; opis nie może być ani zbyt ogólny, ani przesadnie szczegółowy.',
     refs: [{ source: 'proo', pages: 's. 25–26' }, { source: 'nowefio', pages: 'slajd „Ocena merytoryczna”' }],
+    evidence: [{ quote: 'Wydatki zostały zaplanowane w sposób umiarkowany i nie są zawyżone (…). Budżet nie zawiera nadmiernej liczby pozycji w stosunku do zaplanowanych działań.', tone: 'plus', page: 's. 3' }],
   },
   {
     id: 'bud-market-rates', sections: ['budget'], automated: true,
@@ -294,6 +305,98 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Grupa nieformalna a prawo',
     text: 'Grupa nieformalna nie jest organizacją pozarządową w rozumieniu ustawy, dlatego wiele konkursów wymaga partnera. Mieszkańcy mogą jednak bezpośrednio złożyć do gminy wniosek o inicjatywę lokalną.',
     refs: [{ source: 'ustawa', pages: 'art. 3 ust. 2, art. 19b' }],
+  },
+  // ---------- Wnioski z uzasadnień ocen eksperckich (NOWEFIO 2026) ----------
+  {
+    id: 'ev-diag-data', sections: ['problem'], automated: true,
+    title: 'Podaj konkretne dane, nie tylko opis',
+    text: 'Eksperci odejmowali punkty za diagnozę bez żadnych danych – np. liczby mieszkańców, organizacji, wyników badań czy ewaluacji wcześniejszych działań. Dane pozwalają ocenić, czy skala projektu jest adekwatna. Podawaj tylko dane, które możesz wskazać źródłem.',
+    refs: [{ source: 'decyzja', pages: 's. 10' }],
+    evidence: [{ quote: 'Punkty w tym kryterium zostają odjęte za brak jakichkolwiek danych przedstawionych w diagnozie.', tone: 'minus', page: 's. 10' }],
+  },
+  {
+    id: 'ev-research-scale', sections: ['problem'], automated: true,
+    title: 'Jeśli robiliście rozmowy lub ankiety – podaj ich skalę',
+    text: 'Napisz, ile osób zapytaliście, kiedy i w jaki sposób. Sama informacja „przeprowadziliśmy wywiady” nie pozwala ocenić, jak mocne są wnioski.',
+    refs: [{ source: 'decyzja', pages: 's. 4' }],
+    evidence: [{ quote: 'Brak jednak informacji o tym jaka była skala tego badania i jaki jego zakres.', tone: 'minus', page: 's. 4' }],
+  },
+  {
+    id: 'ev-objectives-mapped', sections: ['objectives'], automated: true,
+    title: 'Cele szczegółowe konkretne i przypisane do działań',
+    text: 'Każdy cel szczegółowy powinien mieć działania, które go realizują, a każde działanie – cel, któremu służy. Ogólnikowe cele obniżają czytelność logiki projektu.',
+    refs: [{ source: 'decyzja', pages: 's. 5' }],
+    evidence: [{ quote: 'Cele szczegółowe są sformułowane bardziej ogólnie i nie zostały przypisane do wszystkich działań.', tone: 'minus', page: 's. 5' }],
+  },
+  {
+    id: 'ev-only-planned', sections: ['activities', 'timeline'], automated: true,
+    title: 'W planie działań tylko to, co planujecie',
+    text: 'Opisy wcześniejszych projektów i artykułów przenieś do części o doświadczeniu. W harmonogramie opisuj i uzasadniaj wyłącznie planowane działania.',
+    refs: [{ source: 'decyzja', pages: 's. 5' }],
+    evidence: [{ quote: 'Harmonogram to miejsce gdzie należy opisać/uzasadnić wyłącznie planowane działania.', tone: 'minus', page: 's. 5' }],
+  },
+  {
+    id: 'ev-active-participants', sections: ['activities'], automated: true,
+    title: 'Uczestnicy i wolontariusze aktywni, nie bierni',
+    text: 'Eksperci doceniają projekty, w których odbiorcy współdecydują i współtworzą działania, a wolontariusze mają realną rolę – nie tylko pomagają przy drobnych pracach.',
+    refs: [{ source: 'decyzja', pages: 's. 4, 7' }],
+    evidence: [{ quote: 'Beneficjenci (…) nie są tylko biernymi odbiorcami projektu, lecz jego aktywnymi uczestnikami.', tone: 'plus', page: 's. 7' }],
+  },
+  {
+    id: 'ev-fit-audience', sections: ['activities', 'target'], automated: false,
+    title: 'Forma działań dopasowana do odbiorców',
+    text: 'Sprawdź, czy wybrane formy i narzędzia pasują do wieku i możliwości uczestników – eksperci zwracają uwagę na takie niedopasowania.',
+    refs: [{ source: 'decyzja', pages: 's. 13' }],
+    evidence: [{ quote: 'Można się jednak zastanawiać, czy pomysł z wykorzystaniem hulajnóg jest adekwatny do grupy adresatów, jaką są seniorzy.', tone: 'minus', page: 's. 13' }],
+  },
+  {
+    id: 'ev-realistic-numbers', sections: ['target'], automated: false,
+    title: 'Liczba odbiorców uzasadniona skalą i czasem projektu',
+    text: 'Liczba uczestników nie musi być duża – ważne, by wynikała z diagnozy, celów i długości projektu oraz była możliwa do osiągnięcia.',
+    refs: [{ source: 'decyzja', pages: 's. 13' }],
+    evidence: [{ quote: 'Liczba beneficjentów wynosi 50 osób - nie jest więc duża, projekt jednak jest stosunkowo krótki, co uzasadnia taką liczebność grupy.', tone: 'plus', page: 's. 13' }],
+  },
+  {
+    id: 'ev-social-change', sections: ['results'], automated: true,
+    title: 'Zmiana społeczna: co, dlaczego i z jakim skutkiem',
+    text: 'Opis zmiany społecznej powinien pokazywać, co się zmieni, dlaczego to nastąpi dzięki projektowi i jakie będą tego skutki dla uczestników i społeczności.',
+    refs: [{ source: 'decyzja', pages: 's. 14' }],
+    evidence: [{ quote: 'Opis zmiany społecznej powinien być jasny, uporządkowany i pokazywać zarówno co się zmienia, jak i dlaczego się zmienia oraz jakie ma to skutki.', tone: 'minus', page: 's. 14' }],
+  },
+  {
+    id: 'ev-eval-methods', sections: ['indicators', 'sustainability'], automated: true,
+    title: 'Nie tylko ankiety – połącz metody oceny',
+    text: 'Przy małej grupie uczestników warto uzupełnić ankiety o rozmowy z wybranymi uczestnikami i osobami prowadzącymi zajęcia albo o testy przed i po zajęciach.',
+    refs: [{ source: 'decyzja', pages: 's. 7, 13' }],
+    evidence: [{ quote: 'Warto jednak włączyć do oceny osiągnięcia zakładanego poziomu rezultatów inne sposoby poza ankietami.', tone: 'minus', page: 's. 13' }],
+  },
+  {
+    id: 'ev-key-people', sections: ['team'], automated: true,
+    title: 'Pokaż ludzi: skala zespołu i doświadczenie kluczowych osób',
+    text: 'Napisz, ile osób pełni jakie funkcje, i krótko opisz doświadczenie osób kluczowych (np. kilka zdań o koordynatorze). Nazwiska nie są konieczne.',
+    refs: [{ source: 'decyzja', pages: 's. 4' }, { source: 'proo', pages: 's. 21' }],
+    evidence: [{ quote: 'W przyszłych ofertach warto uzupełnić opis zasobów (…) o skalę zatrudnienia (…), a także wskazać na doświadczenie konkretnych osób (…) (np. wskazanie biogramu koordynatora).', tone: 'minus', page: 's. 4' }],
+  },
+  {
+    id: 'ev-rates-realistic', sections: ['budget'], automated: false,
+    title: 'Stawki ani zawyżone, ani zaniżone',
+    text: 'Zbyt niskie stawki też budzą wątpliwości – czy uda się zatrudnić osoby o odpowiednich kwalifikacjach. Celuj w realne stawki rynkowe dla Twojego regionu.',
+    refs: [{ source: 'decyzja', pages: 's. 13' }],
+    evidence: [{ quote: 'Wynagrodzenie osób prowadzących warsztaty (…) wydaje się jednak nieco zaniżone (…), co rodzi obawę o dostępność osób posiadających odpowiednio wysokie kwalifikacje.', tone: 'minus', page: 's. 13' }],
+  },
+  {
+    id: 'ev-inkind-if-required', sections: ['budget'], automated: true,
+    title: 'Wkład wolontariuszy w budżecie tylko, gdy regulamin tego wymaga lub go punktuje',
+    text: 'Jeśli konkurs nie wymaga wkładu własnego, eksperci zalecają nie wykazywać pracy wolontariuszy w budżecie – to nie błąd formalny, ale niepotrzebnie komplikuje rozliczenie.',
+    refs: [{ source: 'decyzja', pages: 's. 4' }],
+    evidence: [{ quote: 'W przyszłości zaleca się nie wykazywania pracy wolontariuszy w budżecie, gdy nie ma takiej konieczności wynikającej z regulaminu konkursu.', tone: 'minus', page: 's. 4' }],
+  },
+  {
+    id: 'ev-final-product', sections: ['sustainability', 'results'], automated: false,
+    title: 'Rezultat, który da się wykorzystać',
+    text: 'Jeśli efektem jest dokument, koncepcja czy plan, pokaż, jak i przez kogo zostanie wykorzystany – eksperci pytają, czy produkt pośredni przełoży się na realną zmianę.',
+    refs: [{ source: 'decyzja', pages: 's. 10' }],
+    evidence: [{ quote: 'Produkt (…) jest wartościowy, aczkolwiek nie stanowi produktu finalnego (…). Trudno jest ocenić, czy kiedykolwiek nastąpi finalna realizacja założeń.', tone: 'minus', page: 's. 10' }],
   },
 ]
 
