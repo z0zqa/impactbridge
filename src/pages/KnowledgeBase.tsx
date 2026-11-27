@@ -198,7 +198,7 @@ export default function KnowledgeBase() {
         </ul>
       </Card>
 
-      <details className="mt-6 rounded-2xl border border-navy-100 bg-white p-4">
+      <details className="mt-6 rounded-2xl border border-navy-100 bg-surface p-4">
         <summary className="cursor-pointer font-semibold text-navy">Dobre praktyki pisania wniosków</summary>
         <p className="mt-1 text-sm text-navy-500">Wskazówki z poradników i zwycięskich wniosków – każda ze wskazaniem źródła. Przykłady traktuj jako wzór struktury, nie gotowy tekst.</p>
         <div className="mt-4"><PracticesLibrary /></div>

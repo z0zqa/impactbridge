@@ -13,7 +13,7 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
 }) {
   const unavailable = m.recommendation === 'niedostepny'
   return (
-    <Card className={cn('p-5', unavailable && 'bg-white/70')}>
+    <Card className={cn('p-5', unavailable && 'bg-surface/70')}>
       <div className="flex flex-col gap-4 md:flex-row">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -23,7 +23,7 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
             {o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">Rozbieżne źródła</Badge>}
             {!(o.sources ?? []).some((s) => s.official) && (o.sources ?? []).length > 0 && <Badge tone="amber">Niepotwierdzone u grantodawcy</Badge>}
           </div>
-          <Link to={`/granty/${o.id}`} className="mt-2 block text-[17px] font-semibold text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link>
+          <Link to={`/granty/${o.id}`} className="mt-2 block text-lg font-semibold text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link>
           <p className="text-sm text-navy-500">{[o.programme_name !== o.call_name ? o.programme_name : null, o.call_reference].filter(Boolean).join(' · ')}</p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-navy-600">
             <span className="flex items-center gap-1.5"><Landmark className="h-4 w-4 text-navy-400" />{o.institution ?? 'instytucja nieznana'}</span>
@@ -55,7 +55,7 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
         <SourceButtons o={o} onVerified={onVerified} />
         <Link to={`/granty/${o.id}`} className="ml-auto"><Button size="sm">{unavailable ? 'Szczegóły' : 'Szczegóły i wniosek'}</Button></Link>
       </div>
-      <p className="mt-2 text-[11px] text-navy-400">Sprawdzono: {fmtDate(o.last_checked_at)} · {o.status_reason}</p>
+      <p className="mt-2 text-xs text-navy-400">Sprawdzono: {fmtDate(o.last_checked_at)} · {o.status_reason}</p>
     </Card>
   )
 }

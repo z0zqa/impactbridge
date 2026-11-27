@@ -76,9 +76,10 @@ export function isFilled(v: unknown) {
 
 /** Kompletność profilu: pola wymagane ważą 2, opcjonalne 1. */
 export function profileCompletion(p: OrgProfile | null) {
-  if (!p) return { pct: 0, missingRequired: PROFILE_STEPS.flatMap((s) => s.fields.filter((f) => f.required)) }
+  if (!p) return { pct: 0, missingRequired: PROFILE_STEPS.flatMap((s) => s.fields.filter((f) => f.required)), missingOptional: [] as ProfileStep['fields'] }
   let got = 0, total = 0
   const missingRequired: ProfileStep['fields'] = []
+  const missingOptional: ProfileStep['fields'] = []
   for (const s of PROFILE_STEPS) {
     for (const f of s.fields) {
       // numer rejestrowy nie dotyczy grup nieformalnych
@@ -87,9 +88,10 @@ export function profileCompletion(p: OrgProfile | null) {
       total += w
       if (isFilled(p[f.key])) got += w
       else if (f.required) missingRequired.push(f)
+      else missingOptional.push(f)
     }
   }
-  return { pct: Math.round((got / total) * 100), missingRequired }
+  return { pct: Math.round((got / total) * 100), missingRequired, missingOptional }
 }
 
 export function stepCompletion(p: OrgProfile, step: ProfileStep) {

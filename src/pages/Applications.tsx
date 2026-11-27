@@ -40,7 +40,7 @@ export default function Applications() {
                 <div className="flex flex-col gap-4 md:flex-row md:items-center">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">{o.isDemo ? <DemoBanner compact /> : <Badge tone="mint">Baza wiedzy</Badge>}<OpportunityStatusBadge status={o.status} /><Badge tone="neutral">{DOC_KIND_LABELS[a.docKind ?? 'wniosek']}</Badge>{usable ? <Badge tone={match.status === 'alternatywny' ? 'amber' : 'sand'}>{form.short}{match.status === 'alternatywny' ? ' · szablon alternatywny' : ''}</Badge> : <Badge tone="red">{FORM_MATCH_LABELS[match.status]}</Badge>}</div>
-                    <Link to={`/wnioski/${a.id}`} className="mt-2 block text-[17px] font-semibold text-navy hover:text-teal-700">{a.title}</Link>
+                    <Link to={`/wnioski/${a.id}`} className="mt-2 block text-lg font-semibold text-navy hover:text-teal-700">{a.title}</Link>
                     <p className="text-sm text-navy-500">{o.name} · {o.funder}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-navy-600">
                       <span className={cn('flex items-center gap-1.5', days >= 0 && days < 14 && 'font-medium text-amber-700', days < 0 && 'text-red-700')}><CalendarClock className="h-4 w-4" />Termin: {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span>

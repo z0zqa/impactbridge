@@ -80,7 +80,7 @@ export default function Profile() {
                     onClick={() => goTo(i)}
                     className={cn('flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors', step === i ? 'bg-mint text-teal-800' : 'text-navy-600 hover:bg-navy-50')}
                   >
-                    <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold', done ? 'bg-teal-600 text-white' : step === i ? 'bg-white text-teal-700 ring-1 ring-teal-300' : 'bg-navy-50 text-navy-500')}>
+                    <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold', done ? 'bg-teal-600 text-white' : step === i ? 'bg-surface text-teal-700 ring-1 ring-teal-300' : 'bg-navy-50 text-navy-500')}>
                       {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
                     </span>
                     <span className="whitespace-nowrap font-medium lg:whitespace-normal">{s ? s.title : 'Podsumowanie'}</span>
@@ -168,7 +168,7 @@ export default function Profile() {
                           const on = p.areas.includes(a)
                           return (
                             <button key={a} type="button" onClick={() => set('areas', on ? p.areas.filter((x) => x !== a) : [...p.areas, a])}
-                              className={cn('rounded-full border px-3 py-1.5 text-sm transition-colors', on ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-navy-100 bg-white text-navy-600 hover:border-navy-200')}
+                              className={cn('rounded-full border px-3 py-1.5 text-sm transition-colors', on ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-navy-100 bg-surface text-navy-600 hover:border-navy-200')}
                               aria-pressed={on}>
                               {on && <Check className="-ml-0.5 mr-1 inline h-3.5 w-3.5" />}{AREA_LABELS[a]}
                             </button>
@@ -273,7 +273,7 @@ function Summary({ p, completion, onEdit, onFind }: { p: OrgProfile; completion:
           <ul className="mt-3 flex flex-wrap gap-2">
             {spheresForAreas(p.areas).map((s) => <li key={s}><Badge tone="sand">pkt {s} – {sphereLabel(s)}</Badge></li>)}
           </ul>
-          <p className="mt-2 text-[11px] text-navy-400">Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło: {LAW_SHORT}, art. 4 ust. 1.</p>
+          <p className="mt-2 text-xs text-navy-400">Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło: {LAW_SHORT}, art. 4 ust. 1.</p>
         </Card>
       )}
       {PROFILE_STEPS.map((s, i) => (

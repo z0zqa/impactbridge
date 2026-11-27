@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bot, ChevronDown, ExternalLink, Send } from 'lucide-react'
 import { Badge, Button, Card, Textarea } from '@/components/ui'
@@ -15,7 +15,7 @@ export function SourcesDisclosure({ a }: { a: AssistantAnswer }) {
   const recs = a.records ?? []
   if (!passages.length && !kb.length && !recs.length) return null
   return (
-    <div className="mt-2 rounded-lg border border-navy-100 bg-white">
+    <div className="mt-2 rounded-lg border border-navy-100 bg-surface">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium text-navy" aria-expanded={open}>Źródła i podstawa odpowiedzi ({passages.length + kb.length + recs.length})<ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} /></button>
       {open && (
         <ul className="space-y-2 border-t border-navy-100 p-3 text-xs">
@@ -33,7 +33,7 @@ export function AnswerView({ a, onApplyText }: { a: AssistantAnswer; onApplyText
   if (a.mode === 'niedostepny') return <p className="text-sm text-navy-700">{a.message}</p>
   if (a.mode === 'popraw') return (
     <div className="space-y-2 text-sm">
-      <p className="whitespace-pre-line rounded-lg bg-white p-3 text-navy-800">{a.text}</p>
+      <p className="whitespace-pre-line rounded-lg bg-surface p-3 text-navy-800">{a.text}</p>
       {a.changes?.length ? <ul className="list-disc pl-4 text-xs text-navy-600">{a.changes.map((c) => <li key={c}>{c}</li>)}</ul> : null}
       {a.warnings?.map((w) => <p key={w} className="text-xs text-amber-800">⚠ {w}</p>)}
       {a.questions?.length ? <div><p className="text-xs font-medium text-navy">Aby tekst był pełny, odpowiedz:</p><ul className="list-disc pl-4 text-xs text-navy-600">{a.questions.map((q) => <li key={q}>{q}</li>)}</ul></div> : null}
@@ -43,7 +43,7 @@ export function AnswerView({ a, onApplyText }: { a: AssistantAnswer; onApplyText
   if (a.mode === 'zrodla') return (
     <div className="text-sm">
       <p className="text-navy-700">{a.message}</p>
-      {(a.passages ?? []).length > 0 ? <ul className="mt-2 space-y-2">{a.passages!.slice(0, 3).map((p) => <li key={p.id} className="rounded-lg bg-white p-2.5"><p className="text-xs font-medium text-navy">{p.doc}{p.page ? `, s. ${p.page}` : ''}</p><p className="mt-0.5 text-navy-700">{p.text.slice(0, 500)}{p.text.length > 500 ? '…' : ''}</p></li>)}</ul>
+      {(a.passages ?? []).length > 0 ? <ul className="mt-2 space-y-2">{a.passages!.slice(0, 3).map((p) => <li key={p.id} className="rounded-lg bg-surface p-2.5"><p className="text-xs font-medium text-navy">{p.doc}{p.page ? `, s. ${p.page}` : ''}</p><p className="mt-0.5 text-navy-700">{p.text.slice(0, 500)}{p.text.length > 500 ? '…' : ''}</p></li>)}</ul>
         : !(a.records ?? []).length && <p className="mt-2 text-navy-600">Nie znaleziono potwierdzenia tej informacji w dostępnych źródłach.</p>}
       <SourcesDisclosure a={a} />
     </div>
@@ -61,7 +61,8 @@ export function AnswerView({ a, onApplyText }: { a: AssistantAnswer; onApplyText
 }
 
 /** Panel asystenta w kontekście (nabór, pole wniosku). Pytania-podpowiedzi zamiast pustego czatu. */
-export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj asystenta', className }: { context: AssistantContextPayload; presets: string[]; onApplyText?: (t: string) => void; title?: string; className?: string }) {
+/** `request` – pytanie zadane z zewnątrz (np. przyciskiem akcji nad panelem); zmiana `n` wysyła je ponownie. */
+export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj asystenta', className, request }: { context: AssistantContextPayload; presets: string[]; onApplyText?: (t: string) => void; title?: string; className?: string; request?: { q: string; n: number } }) {
   const { state } = useStore()
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
@@ -78,6 +79,8 @@ export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj
       setAnswer({ mode: 'niedostepny', message: 'Asystent jest chwilowo niedostępny. Spróbuj ponownie za chwilę.' })
     } finally { setBusy(false); setQ('') }
   }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (request?.q) ask(request.q) }, [request?.n])
   return (
     <Card className={cn('p-4', className)}>
       <p className="flex items-center gap-2 text-sm font-semibold text-navy"><Bot className="h-4 w-4 text-teal-600" /> {title}</p>

@@ -6,7 +6,7 @@ import { cn } from '@/lib/format'
 
 export function DemoBanner({ compact, className }: { compact?: boolean; className?: string }) {
   return (
-    <div className={cn('inline-flex items-center gap-1.5 rounded-md border border-sand-200 bg-sand font-medium text-navy-700', compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs', className)}>
+    <div className={cn('inline-flex items-center gap-1.5 rounded-md border border-sand-200 bg-sand font-medium text-navy-700', compact ? 'px-1.5 py-0.5 text-xs' : 'px-2.5 py-1 text-xs', className)}>
       <FlaskConical className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
       {DEMO_BANNER}
     </div>
@@ -50,7 +50,7 @@ export function CheckRow({ check }: { check: EligibilityCheck }) {
           {!check.mandatory && <span className="text-xs text-navy-400">(nieobowiązkowe)</span>}
         </div>
         <p className="mt-0.5 text-sm text-navy-500">{check.detail}</p>
-        <p className="mt-0.5 text-[11px] uppercase tracking-wide text-navy-300">Źródło: {check.source}</p>
+        <p className="mt-0.5 text-xs uppercase tracking-wide text-navy-300">Źródło: {check.source}</p>
       </div>
     </li>
   )

@@ -142,7 +142,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
       <div className="grid gap-5 lg:grid-cols-[250px_1fr]">
         <Card className="h-fit min-w-0 p-2 lg:sticky lg:top-6">
           <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-navy-400">Bloki podstawowe</p>
-          <p className="hidden px-2 pb-2 text-[11px] leading-snug text-navy-400 lg:block">Zalecana kolejność: problem → działania → rezultaty, a dopiero potem harmonogram i budżet.</p>
+          <p className="hidden px-2 pb-2 text-xs leading-snug text-navy-400 lg:block">Zalecana kolejność: problem → działania → rezultaty, a dopiero potem harmonogram i budżet.</p>
           <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {CORE_SECTIONS.map((s) => <NavItem key={s.id} id={s.id} title={s.title} n={s.number} />)}
             <button onClick={() => setActive('budget-lines')} className={cn('flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm', active === 'budget-lines' ? 'bg-mint font-medium text-teal-900' : 'text-navy-600 hover:bg-navy-50')}>
@@ -151,7 +151,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
             </button>
           </nav>
           <p className="px-2 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-navy-400">Bloki dodatkowe</p>
-          <p className="hidden px-2 pb-2 text-[11px] leading-snug text-navy-400 lg:block">Wymagane tylko przez niektóre formularze (np. EFS+, UE, formularze online).</p>
+          <p className="hidden px-2 pb-2 text-xs leading-snug text-navy-400 lg:block">Wymagane tylko przez niektóre formularze (np. EFS+, UE, formularze online).</p>
           <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {EXTRA_SECTIONS.map((s) => <NavItem key={s.id} id={s.id} title={s.title} />)}
           </nav>

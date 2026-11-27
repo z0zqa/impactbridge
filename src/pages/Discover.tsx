@@ -181,7 +181,7 @@ export default function Discover() {
       </div>
 
       {compare.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-navy-100 bg-white/95 backdrop-blur lg:left-64">
+        <div className="fixed inset-x-0 bottom-0 z-30 glass border-t border-navy-100/70 pb-[env(safe-area-inset-bottom)] lg:left-64">
           <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
             <Columns3 className="h-5 w-5 text-teal-600" />
             <span className="flex-1 text-sm text-navy">Wybrano do porównania: <b>{compare.length}</b> / 3</span>

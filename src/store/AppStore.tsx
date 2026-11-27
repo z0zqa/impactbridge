@@ -12,7 +12,7 @@ import { DEMO_PROFILE } from '@/data/demoProfile'
 import { matchAll } from '@/lib/matching'
 import { createDraft, emptyContent, normalizeContent } from '@/lib/application'
 
-interface Toast { id: number; text: string; tone: 'ok' | 'info' | 'warn' }
+interface Toast { id: number; text: string; tone: 'ok' | 'info' | 'warn'; leaving?: boolean }
 
 interface AppStore {
   state: PersistedState
@@ -47,6 +47,7 @@ interface AppStore {
   setPrefs: (patch: Partial<Preferences>) => void
   toasts: Toast[]
   notify: (text: string, tone?: Toast['tone']) => void
+  dismissToast: (id: number) => void
 }
 
 const INITIAL: PersistedState = { version: 1, profile: null, applications: [], content: emptyContent(), favorites: [], recent: [], demoMode: false, started: false }
@@ -84,11 +85,17 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   // poprawki metadanych z panelu bazy wiedzy wpływają na wyszukiwanie i filtrowanie
   setKbOverrides(state.kbOverrides ?? {})
 
+  const dismissToast = useCallback((id: number) => {
+    setToasts((t) => t.map((x) => (x.id === id ? { ...x, leaving: true } : x)))
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 240)
+  }, [])
   const notify = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
     const id = ++toastId.current
-    setToasts((t) => [...t, { id, text, tone }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200)
-  }, [])
+    setToasts((t) => [...t.slice(-2), { id, text, tone }])
+    // czas zależny od długości tekstu – dłuższy komunikat da się spokojnie przeczytać
+    const ms = Math.min(9000, Math.max(3000, 1800 + text.length * 45))
+    setTimeout(() => dismissToast(id), ms)
+  }, [dismissToast])
 
   const profile = state.profile
   // fikcyjne nabory tylko w przykładowym projekcie
@@ -111,6 +118,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     hasProfile: !!profile,
     toasts,
     notify,
+    dismissToast,
     saveProfile: (p) => setState((s) => ({ ...s, profile: { ...p, updatedAt: new Date().toISOString() } })),
     setPrefs: (patch) => setState((s) => ({ ...s, prefs: { ...DEFAULT_PREFS, ...s.prefs, ...patch } })),
     loadDemo: () => { localRepository.save(state); setActiveWorkspace('sample'); setWorkspace('sample'); setState(freshSample()) },

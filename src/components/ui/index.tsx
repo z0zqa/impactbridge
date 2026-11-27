@@ -1,17 +1,19 @@
-import { cloneElement, forwardRef, isValidElement, useEffect, useId, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { cloneElement, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Loader2, X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { cn } from '@/lib/format'
+import { project, rubberband, spring, velocityTracker } from '@/lib/spring'
 
 // ---------- Button ----------
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'soft'
 type Size = 'sm' | 'md' | 'lg' | 'icon'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-teal-600 text-white hover:bg-teal-700 shadow-sm',
-  secondary: 'bg-navy text-white hover:bg-navy-800 shadow-sm',
-  outline: 'border border-navy-100 bg-white text-navy hover:bg-navy-50',
+  primary: 'bg-teal-600 text-white hover:brightness-110 shadow-sm',
+  secondary: 'bg-navy text-white hover:brightness-125 shadow-sm',
+  outline: 'border border-navy-100 bg-surface text-navy hover:bg-navy-50',
   ghost: 'text-navy-600 hover:bg-navy-50 hover:text-navy',
-  danger: 'bg-white border border-red-200 text-red-700 hover:bg-red-50',
+  danger: 'bg-surface border border-red-200 text-red-700 hover:bg-red-50',
   soft: 'bg-mint text-teal-800 hover:bg-mint-200',
 }
 const sizes: Record<Size, string> = {
@@ -34,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+        'pressable inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
         variants[variant], sizes[size], className,
       )}
       disabled={disabled || loading}
@@ -48,7 +50,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 // ---------- Card ----------
 export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-2xl border border-navy-100/70 bg-white shadow-card', className)} {...p} />
+  return <div className={cn('rounded-2xl border border-navy-100/70 bg-surface shadow-card', className)} {...p} />
 }
 export function CardHeader({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...p} />
@@ -87,7 +89,7 @@ export function Badge({ tone = 'neutral', className, children, icon }: { tone?: 
 
 // ---------- Form controls ----------
 const fieldBase =
-  'w-full rounded-lg border border-navy-100 bg-white px-3 text-sm text-navy placeholder:text-navy-300 transition-colors focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-navy-50'
+  'w-full rounded-lg border border-navy-100 bg-surface px-3 text-sm text-navy placeholder:text-navy-300 transition-colors focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-navy-50'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cn(fieldBase, 'h-10', className)} {...p} />
@@ -128,7 +130,7 @@ export function Progress({ value, className, tone = 'teal' }: { value: number; c
   const color = tone === 'amber' ? 'bg-amber-400' : tone === 'navy' ? 'bg-navy' : 'bg-teal-500'
   return (
     <div className={cn('h-2 w-full overflow-hidden rounded-full bg-navy-50', className)} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn('h-full rounded-full transition-all duration-500', color)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+      <div className={cn('h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none', color)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   )
 }
@@ -136,45 +138,164 @@ export function Progress({ value, className, tone = 'teal' }: { value: number; c
 export function ScoreRing({ value, size = 56 }: { value: number; size?: number }) {
   const r = (size - 6) / 2
   const c = 2 * Math.PI * r
-  const color = value >= 70 ? '#0F766E' : value >= 45 ? '#D97706' : '#94A2BD'
+  const color = value >= 70 ? 'rgb(var(--teal-600))' : value >= 45 ? 'rgb(var(--amber-600))' : 'rgb(var(--navy-300))'
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={`Dopasowanie ${value} na 100`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#E1E6EF" strokeWidth="5" fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgb(var(--navy-100))" strokeWidth="5" fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-navy">{value}</span>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums text-navy">{value}</span>
     </div>
   )
 }
 
-// ---------- Modal ----------
-export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+// ---------- Ruch: obecność ze sprężyną + przeciąganie do zamknięcia ----------
+type Apply = (value: number, hidden: number) => void
+
+/**
+ * Montuje element na czas animacji wejścia/wyjścia. Wartość 0 = widoczny, `hidden` = schowany.
+ * Wejście i wyjście tą samą drogą; każda animacja startuje z bieżącej wartości i może być przerwana.
+ */
+export function useSpringPresence(open: boolean, measure: () => number, apply: Apply, response = 0.35) {
+  const [mounted, setMounted] = useState(open)
+  const value = useRef<number | null>(null)
+  const vel = useRef(0)
+  const stop = useRef<() => void>(() => {})
+  const fns = useRef({ measure, apply }); fns.current = { measure, apply }
+  const animate = useCallback((to: number, done?: () => void, velocity = vel.current) => {
+    stop.current()
+    const h = fns.current.measure()
+    if (value.current == null) value.current = h
+    stop.current = spring({ from: value.current, to, velocity, response, damping: 1, onUpdate: (x, s) => { value.current = x; vel.current = s; fns.current.apply(x, h) }, onComplete: () => { vel.current = 0; done?.() } })
+  }, [response])
+  useEffect(() => { if (open) setMounted(true) }, [open])
+  useLayoutEffect(() => {
+    if (!mounted) return
+    if (open) {
+      if (value.current == null) { value.current = fns.current.measure(); fns.current.apply(value.current, value.current) }
+      animate(0)
+    } else animate(fns.current.measure(), () => { setMounted(false); value.current = null })
+  }, [open, mounted, animate])
+  useEffect(() => () => stop.current(), [])
+  return { mounted, value, vel, animate, stop }
+}
+
+/** Przeciąganie 1:1 z progiem ~6 px, gumową granicą, rzutem pędu i przekazaniem prędkości sprężynie. */
+export function useDragToDismiss(p: ReturnType<typeof useSpringPresence>, opts: { axis: 'x' | 'y'; sign: 1 | -1; measure: () => number; apply: Apply; onClose: () => void; enabled?: () => boolean }) {
+  const st = useRef<{ start: number; base: number; dragging: boolean; id: number } | null>(null)
+  const tracker = useRef(velocityTracker())
+  const coord = (e: React.PointerEvent) => (opts.axis === 'y' ? e.clientY : e.clientX)
+  return {
+    onPointerDown(e: React.PointerEvent) {
+      if ((opts.enabled && !opts.enabled()) || e.button !== 0) return
+      st.current = { start: coord(e), base: p.value.current ?? 0, dragging: false, id: e.pointerId }
+      tracker.current.reset()
+    },
+    onPointerMove(e: React.PointerEvent) {
+      const s = st.current
+      if (!s || e.pointerId !== s.id) return
+      const delta = (coord(e) - s.start) * opts.sign
+      if (!s.dragging) {
+        if (Math.abs(delta) < 6) return
+        s.dragging = true; p.stop.current(); s.base = p.value.current ?? 0; s.start = coord(e)
+        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+        return
+      }
+      const h = opts.measure()
+      let x = s.base + delta
+      if (x < 0) x = rubberband(x, h)
+      p.value.current = x
+      opts.apply(x, h)
+      tracker.current.push(x)
+    },
+    onPointerUp(e: React.PointerEvent) {
+      const s = st.current; st.current = null
+      if (!s?.dragging) return
+      ;(e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId)
+      const v = tracker.current.velocity()
+      const x = p.value.current ?? 0
+      if (x + project(v) > opts.measure() * 0.4) { p.vel.current = v; opts.onClose() } else p.animate(0, undefined, v)
+    },
+    onPointerCancel() { if (st.current?.dragging) p.animate(0); st.current = null },
+  }
+}
+
+/** Pułapka fokusu w oknie dialogowym + przywrócenie fokusu i blokada przewijania tła. */
+export function useDialogFocus(active: boolean, ref: React.RefObject<HTMLElement>, onClose: () => void) {
+  const close = useRef(onClose); close.current = onClose
   useEffect(() => {
-    if (!open) return
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [open, onClose])
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy/40 p-0 sm:items-center sm:p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className={cn('max-h-[90vh] w-full overflow-hidden rounded-t-2xl bg-white shadow-pop sm:rounded-2xl', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-navy-100 px-5 py-4">
-          <h2 className="text-base font-semibold text-navy">{title}</h2>
-          <button onClick={onClose} className="rounded-md p-1 text-navy-400 hover:bg-navy-50 hover:text-navy" aria-label="Zamknij"><X className="h-5 w-5" /></button>
+    if (!active) return
+    const prev = document.activeElement as HTMLElement | null
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const sel = 'a[href],button:not([disabled]),textarea,input:not([disabled]),select,[tabindex]:not([tabindex="-1"])'
+    requestAnimationFrame(() => { const el = ref.current; if (el && !el.contains(document.activeElement)) ((el.querySelector('[data-autofocus]') as HTMLElement | null) ?? (el.querySelector(sel) as HTMLElement | null) ?? el).focus({ preventScroll: true }) })
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); close.current(); return }
+      if (e.key !== 'Tab' || !ref.current) return
+      const items = [...ref.current.querySelectorAll<HTMLElement>(sel)].filter((x) => x.offsetParent !== null)
+      if (!items.length) return
+      const first = items[0], last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', h, true)
+    return () => { document.removeEventListener('keydown', h, true); document.body.style.overflow = overflow; prev?.focus?.({ preventScroll: true }) }
+  }, [active, ref])
+}
+
+const isDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches
+
+// ---------- Modal ----------
+/**
+ * Na telefonie: arkusz od dołu – wjeżdża i zjeżdża tą samą drogą, można go zsunąć palcem (z pędem).
+ * Na komputerze: okno środkowe pojawia się lekkim powiększeniem z przenikaniem.
+ * Animacje sprężynowe bez odbicia; przy „ogranicz ruch” – natychmiast.
+ */
+export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  const panel = useRef<HTMLDivElement>(null)
+  const scrim = useRef<HTMLDivElement>(null)
+  const desktop = useRef(isDesktop())
+  const measure = () => (desktop.current ? 100 : panel.current?.offsetHeight || 600)
+  const apply: Apply = (x, h) => {
+    const el = panel.current, sc = scrim.current
+    if (!el || !sc) return
+    const p = Math.max(0, x / h)
+    if (desktop.current) { el.style.transform = `translateY(${p * 10}px) scale(${1 - 0.03 * p})`; el.style.opacity = String(1 - p) }
+    else el.style.transform = `translateY(${x}px)`
+    sc.style.opacity = String(Math.min(1, Math.max(0, 1 - p)))
+  }
+  if (open) desktop.current = isDesktop()
+  const presence = useSpringPresence(open, measure, apply, desktop.current ? 0.3 : 0.35)
+  const drag = useDragToDismiss(presence, { axis: 'y', sign: 1, measure, apply, onClose, enabled: () => !desktop.current })
+  useDialogFocus(presence.mounted && open, panel, onClose)
+  if (!presence.mounted) return null
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="presentation">
+      <div ref={scrim} className="absolute inset-0 bg-navy-900/40 dark:bg-black/60" style={{ opacity: 0 }} onClick={onClose} aria-hidden="true" />
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
+        className={cn('relative max-h-[90vh] w-full overflow-hidden rounded-t-2xl bg-surface shadow-pop outline-none will-change-transform sm:rounded-2xl', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}
+        style={{ transform: desktop.current ? undefined : 'translateY(100%)', opacity: desktop.current ? 0 : undefined }}>
+        <div className="touch-none sm:touch-auto" {...drag}>
+          <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true"><span className="h-1.5 w-10 rounded-full bg-navy-200" /></div>
+          <div className="flex items-center justify-between border-b border-navy-100 px-5 py-3.5 sm:py-4">
+            <h2 className="text-base font-semibold text-navy">{title}</h2>
+            <button onClick={onClose} className="pressable rounded-md p-1 text-navy-400 hover:bg-navy-50 hover:text-navy" aria-label="Zamknij"><X className="h-5 w-5" /></button>
+          </div>
         </div>
-        <div className="max-h-[65vh] overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-navy-100 px-5 py-3">{footer}</div>}
+        <div className="max-h-[65vh] overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-navy-100 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
 // ---------- Misc ----------
 export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-navy-200 bg-white/60 px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-navy-200 bg-surface/60 px-6 py-10 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-mint text-teal-700">{icon}</div>
       <div>
         <p className="font-semibold text-navy">{title}</p>
@@ -190,8 +311,8 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
     <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-2">{eyebrow}</div>}
-        <h1 className="text-2xl font-semibold tracking-tight text-navy md:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-navy-500 md:text-[15px]">{description}</p>}
+        <h1 className="text-display font-semibold text-navy">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-navy-500 md:text-[0.9375rem]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

@@ -61,7 +61,7 @@ export default function OpportunityDetail() {
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2"><Badge tone="mint">Baza wiedzy – dane z dokumentów</Badge><OpportunityStatusBadge status={o.status} /><Badge tone={fm.status === 'brak' ? 'red' : 'sand'}>{FORM_MATCH_LABELS[fm.status]}</Badge></div>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-navy md:text-[28px]">{o.name}</h1>
+            <h1 className="mt-3 text-display font-semibold text-navy">{o.name}</h1>
             <p className="mt-1 text-sm text-navy-500">{o.funder}</p>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function OpportunityDetail() {
       <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><DemoBanner /><OpportunityStatusBadge status={o.status} /></div>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-navy md:text-[28px]">{o.name}</h1>
+          <h1 className="mt-3 text-display font-semibold text-navy">{o.name}</h1>
           <p className="mt-1 text-sm text-navy-500">{o.funder} · {o.funderType} <span className="text-navy-300">(organizacja fikcyjna)</span></p>
         </div>
         <Button variant="outline" onClick={() => { toggleFavorite(o.id); notify(fav ? 'Usunięto z ulubionych' : 'Dodano do ulubionych', 'info') }} aria-pressed={fav}>

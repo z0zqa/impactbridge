@@ -68,14 +68,16 @@ export function computeNextSteps(state: PersistedState, workspace: Workspace): N
   return out.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent))
 }
 
-export function NextSteps({ limit = 6 }: { limit?: number }) {
+export function NextSteps({ limit = 5, fallback }: { limit?: number; fallback?: { text: string; to: string; action: string } }) {
   const { state, workspace } = useStore()
-  const steps = computeNextSteps(state, workspace)
+  const computed = computeNextSteps(state, workspace)
+  // gdy nie ma pilnych spraw, pokazujemy kolejny krok ścieżki – jedna, spójna podpowiedź zamiast dwóch
+  const steps = computed.length || !fallback ? computed : [{ id: 'sciezka', icon: ArrowRight, text: fallback.text, to: fallback.to, action: fallback.action }]
   return (
     <Card className="p-5">
       <p className="font-semibold text-navy">Co warto zrobić teraz</p>
       {steps.length === 0
-        ? <p className="mt-2 text-sm text-navy-500">Nie widzimy pilnych spraw. Możesz poszukać nowych naborów albo zapytać asystenta grantowego.</p>
+        ? <p className="mt-2 text-sm text-navy-500">Wszystko jest na bieżąco. Wyeksportuj gotowy wniosek i złóż go samodzielnie u grantodawcy.</p>
         : <ul className="mt-3 space-y-2">{steps.slice(0, limit).map((s) => (
           <li key={s.id} className={`flex flex-col gap-2 rounded-xl border p-3 text-sm sm:flex-row sm:items-center ${s.urgent ? 'border-amber-200 bg-amber-50/60' : 'border-navy-100'}`}>
             <s.icon className={`h-4 w-4 shrink-0 ${s.urgent ? 'text-amber-700' : 'text-teal-600'}`} />

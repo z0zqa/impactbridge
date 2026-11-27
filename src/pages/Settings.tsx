@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Bike, Database, Download, LogOut, ShieldCheck, Trash2 } from 'lucide-react'
+import { Bell, Bike, Database, Download, LogOut, Monitor, Moon, ShieldCheck, Sun, SunMoon, Trash2 } from 'lucide-react'
+import { getThemePref, setThemePref, type ThemePref } from '@/lib/theme'
+import { cn } from '@/lib/format'
 import { Button, Card, Modal, PageHeader } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
 import { downloadFile } from '@/lib/application'
@@ -11,6 +13,7 @@ export default function Settings() {
   const { state, workspace, loadDemo, enterSample, exitSample, resetAll, notify, setPrefs } = useStore()
   const nav = useNavigate()
   const [confirm, setConfirm] = useState<'reset' | null>(null)
+  const [theme, setTheme] = useState<ThemePref>(getThemePref)
   const prefs = { ...DEFAULT_PREFS, ...state.prefs }
   const sample = workspace === 'sample'
 
@@ -64,11 +67,29 @@ export default function Settings() {
             <p className="font-semibold text-navy">Przypomnienia</p>
             <p className="mt-1 text-navy-500">Przypomnienia pokazujemy na stronie głównej, gdy otworzysz aplikację. Nie wysyłamy e-maili.</p>
             <label className="mt-3 flex flex-wrap items-center gap-2">Przypominaj o terminach zapisanych naborów i wniosków
-              <select className="rounded-lg border border-navy-200 bg-white px-2 py-1" value={prefs.deadlineReminderDays} onChange={(e) => setPrefs({ deadlineReminderDays: Number(e.target.value) })}>
+              <select className="rounded-lg border border-navy-200 bg-surface px-2 py-1 text-navy" value={prefs.deadlineReminderDays} onChange={(e) => setPrefs({ deadlineReminderDays: Number(e.target.value) })}>
                 <option value={0}>nie przypominaj</option><option value={7}>7 dni wcześniej</option><option value={14}>14 dni wcześniej</option><option value={30}>30 dni wcześniej</option>
               </select>
             </label>
             <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={prefs.notifyChanges} onChange={(e) => setPrefs({ notifyChanges: e.target.checked })} /> Informuj o zmianach w zapisanych naborach (np. przesunięty termin)</label>
+          </div>
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><SunMoon className="h-5 w-5" /></div>
+          <div className="flex-1 text-sm text-navy-600">
+            <p className="font-semibold text-navy">Wygląd</p>
+            <p className="mt-1 text-navy-500">Wybór dotyczy tego urządzenia.</p>
+            <div role="radiogroup" aria-label="Wygląd" className="mt-3 inline-flex rounded-xl bg-navy-50 p-1">
+              {([['system', 'Systemowy', Monitor], ['light', 'Jasny', Sun], ['dark', 'Ciemny', Moon]] as const).map(([v, label, Icon]) => (
+                <button key={v} role="radio" aria-checked={theme === v} onClick={() => { setTheme(v); setThemePref(v) }}
+                  className={cn('pressable flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium', theme === v ? 'bg-surface text-navy shadow-card' : 'text-navy-500 hover:text-navy')}>
+                  <Icon className="h-4 w-4" /> {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </Card>

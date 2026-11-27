@@ -50,7 +50,7 @@ export function PracticesLibrary() {
                   <p className="mt-1 text-sm text-navy-600">{p.text}</p>
                   <EvidenceQuotes items={p.evidence} />
                   <PatternBox pattern={p.pattern} />
-                  <p className="mt-1.5 text-[11px] text-navy-400">Źródło: {p.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
+                  <p className="mt-1.5 text-xs text-navy-400">Źródło: {p.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
                 </li>
               ))}
             </ul>
@@ -70,7 +70,7 @@ export function PracticesLibrary() {
 
 function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-pressed={active} className={cn('rounded-full border px-2.5 py-1 text-xs transition-colors', active ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-navy-100 bg-white text-navy-600 hover:border-navy-200')}>
+    <button onClick={onClick} aria-pressed={active} className={cn('rounded-full border px-2.5 py-1 text-xs transition-colors', active ? 'border-teal-500 bg-teal-50 text-teal-800' : 'border-navy-100 bg-surface text-navy-600 hover:border-navy-200')}>
       {children}
     </button>
   )

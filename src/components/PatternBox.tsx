@@ -15,7 +15,7 @@ export function PatternBox({ pattern, onInsert }: { pattern?: Pattern; onInsert?
         <p className="flex items-center gap-1 font-medium text-sky-900"><FileCheck2 className="h-3.5 w-3.5" /> Wzorzec z dofinansowanego wniosku ({PRACTICE_SOURCES[pattern.from].short})</p>
         {onInsert && <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs text-sky-800" onClick={() => onInsert(skeletonToDraft(pattern.skeleton))}><Plus className="h-3 w-3" /> Wstaw szkielet</Button>}
       </div>
-      <p className="mt-0.5 whitespace-pre-line font-mono text-[11px] leading-relaxed text-sky-900/80">{pattern.skeleton}</p>
+      <p className="mt-0.5 whitespace-pre-line font-mono text-xs leading-relaxed text-sky-900/80">{pattern.skeleton}</p>
     </div>
   )
 }

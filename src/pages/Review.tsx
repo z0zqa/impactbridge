@@ -49,7 +49,7 @@ export default function Review() {
         actions={<Link to={`/wnioski/${d.id}`}><Button><PencilLine className="h-4 w-4" /> Popraw wniosek</Button></Link>}
       />
 
-      <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-white p-3.5 text-sm text-navy-600">
+      <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-surface p-3.5 text-sm text-navy-600">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />
         <p className="flex-1">To <b>pomocnicza, automatyczna kontrola</b> oparta na regułach i dokumentach z bazy wiedzy. Nie jest oficjalną oceną grantodawcy i nie gwarantuje dofinansowania. Ewentualna punktacja jest orientacyjna i liczona tylko według wag potwierdzonych w dokumentach programu.</p>
       </div>
@@ -129,7 +129,7 @@ export default function Review() {
                 <span className="text-sm">
                   <span className={cn('font-medium', d.checklist?.[p.id] ? 'text-navy-400 line-through' : 'text-navy')}>{p.title}</span>
                   <span className="block text-navy-500">{p.text}</span>
-                  <span className="block text-[11px] text-navy-400">Źródło: {formatRefs(p.refs)}</span>
+                  <span className="block text-xs text-navy-400">Źródło: {formatRefs(p.refs)}</span>
                 </span>
               </label>
             </li>

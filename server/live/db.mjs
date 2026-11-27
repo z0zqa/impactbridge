@@ -74,6 +74,9 @@ function decode(row) {
 }
 const enc = (k, v) => (JSON_FIELDS.includes(k) && v != null && typeof v !== 'string' ? JSON.stringify(v) : v ?? null)
 
+/** Klucz „ten sam nabór”: strona źródłowa + znormalizowana nazwa naboru (bez terminu – termin może się zmienić). */
+export const sameCallKey = (r) => (r.official_source_url && r.call_name ? `${String(r.official_source_url).replace(/[#?].*$/, '').replace(/\/$/, '').toLowerCase()}|${String(r.call_name).toLowerCase().replace(/\s+/g, ' ').trim()}` : null)
+
 export function openDb(file = process.env.IMPACTBRIDGE_DB ?? path.resolve('data/impactbridge.sqlite')) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true })
   const db = new DatabaseSync(file)
@@ -86,13 +89,22 @@ export function openDb(file = process.env.IMPACTBRIDGE_DB ?? path.resolve('data/
     getByKey: (k) => decode(db.prepare('SELECT * FROM funding_opportunities WHERE dedupe_key = ?').get(k)),
     listOpportunities({ status, q, limit = 100 } = {}) {
       let rows = db.prepare('SELECT * FROM funding_opportunities ORDER BY updated_at DESC LIMIT ?').all(limit * 3).map(decode)
+      // ten sam nabór zapisany pod starszym kluczem deduplikacji (zmiana formatu klucza) – pokazujemy jeden, najświeższy rekord
+      const seen = new Set()
+      rows = rows.filter((r) => { const k = sameCallKey(r); if (!k) return true; if (seen.has(k)) return false; seen.add(k); return true })
       if (status) rows = rows.filter((r) => status.split(',').includes(r.status))
       if (q) { const t = q.toLowerCase(); rows = rows.filter((r) => `${r.programme_name} ${r.call_name} ${r.institution} ${(r.themes ?? []).join(' ')}`.toLowerCase().includes(t)) }
       return rows.slice(0, limit)
     },
     /** Zapis z wersjonowaniem: poprzedni stan trafia do opportunity_versions, zmiany krytyczne generują alerty. */
     upsertOpportunity(rec, { critical = ['deadline', 'opening_date', 'status', 'grant_min', 'grant_max', 'eligible_applicants'] } = {}) {
-      const existing = api.getByKey(rec.dedupe_key)
+      let existing = api.getByKey(rec.dedupe_key)
+      if (!existing) {
+        // ten sam nabór pod innym (starszym) kluczem: ta sama strona źródłowa i nazwa naboru
+        const k = sameCallKey(rec)
+        const twin = k ? db.prepare('SELECT * FROM funding_opportunities WHERE official_source_url = ? ORDER BY created_at ASC').all(rec.official_source_url).map(decode).find((r) => sameCallKey(r) === k) : null
+        if (twin) { db.prepare('UPDATE funding_opportunities SET dedupe_key = ? WHERE id = ?').run(rec.dedupe_key, twin.id); existing = { ...twin, dedupe_key: rec.dedupe_key } }
+      }
       const ts = now()
       if (!existing) {
         const id = uid('opp_')

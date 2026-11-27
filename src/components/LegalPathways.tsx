@@ -54,7 +54,7 @@ export function LegalPathways({ profile, compact }: { profile: OrgProfile; compa
           )
         })}
       </ul>
-      <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-navy-400"><Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" />{LEGAL_DISCLAIMER}</p>
+      <p className="mt-3 flex gap-1.5 text-xs leading-relaxed text-navy-400"><Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" />{LEGAL_DISCLAIMER}</p>
     </Card>
   )
 }

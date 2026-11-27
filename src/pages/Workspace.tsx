@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarClock, ChevronDown, ClipboardCheck, ClipboardList, Database, Download, FileBarChart, Info, ListChecks, Paperclip, Wallet } from 'lucide-react'
 import type { ApplicationDraft } from '@/types'
@@ -33,6 +33,14 @@ export default function Workspace() {
   const [tab, setTab] = useState<Tab>(initialBlock ? 'baza' : 'formularz')
   const [block, setBlock] = useState<BlockKey>(initialBlock ?? 'title')
   const [exportOpen, setExportOpen] = useState(false)
+  const exportRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!exportOpen) return
+    const out = (e: PointerEvent) => { if (!exportRef.current?.contains(e.target as Node)) setExportOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setExportOpen(false) }
+    document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
+  }, [exportOpen])
 
   if (!d) return <div className="py-20 text-center text-navy-500">Nie znaleziono wniosku. <Link to="/wnioski" className="text-teal-700 underline">Moje wnioski</Link></div>
   const { opportunity: o, form, ctx, progress, match, usable } = draftContext(d, state)
@@ -72,21 +80,22 @@ export default function Workspace() {
       <Card className="mb-5 p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">{o.isDemo ? <DemoBanner compact /> : <Badge tone="mint">Nabór z bazy wiedzy</Badge>}<Badge tone="neutral">{DOC_KIND_LABELS[d.docKind ?? 'wniosek']}</Badge><Badge tone="neutral">Wersja robocza – nie zostanie wysłana automatycznie</Badge></div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-navy md:text-2xl">{d.title}</h1>
+            {(o.isDemo || (d.docKind && d.docKind !== 'wniosek')) && <div className="flex flex-wrap items-center gap-2">{o.isDemo && <DemoBanner compact />}{d.docKind && d.docKind !== 'wniosek' && <Badge tone="neutral">{DOC_KIND_LABELS[d.docKind]}</Badge>}</div>}
+            <h1 className="mt-2 text-display font-semibold text-navy">{d.title}</h1>
             <p className="mt-0.5 text-sm text-navy-500">
               <Link to={`/finansowanie/${o.id}`} className="hover:text-teal-700">{o.name}</Link> · {o.funder}
               {!o.unknown?.includes('termin') && <> · <span className="inline-flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" />termin {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span></>}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="relative">
+            <div className="relative" ref={exportRef}>
               <Button variant="outline" onClick={() => setExportOpen((v) => !v)} aria-expanded={exportOpen} disabled={!usable}><Download className="h-4 w-4" /> Eksportuj <ChevronDown className="h-3.5 w-3.5" /></Button>
               {exportOpen && (
-                <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-navy-100 bg-white p-1 shadow-pop">
+                <div className="pop-in absolute right-0 z-20 mt-1 w-72 origin-top-right rounded-xl border border-navy-100 bg-surface p-1 shadow-pop" role="menu">
                   <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('doc')}>Formularz w układzie naboru (.doc)</button>
                   <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('txt')}>Pole po polu do przeklejenia (.txt)</button>
                   <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('json')}>Dane strukturalne (.json)</button>
+                  <p className="border-t border-navy-100 px-3 py-2 text-xs text-navy-500">ImpactBridge nie wysyła wniosku – składasz go samodzielnie u grantodawcy.</p>
                 </div>
               )}
             </div>
@@ -95,28 +104,27 @@ export default function Workspace() {
         </div>
         {usable ? (
           <div className="mt-4">
-            <p className="mb-1.5 text-sm text-navy-600">Zatwierdzone pola: <b className="text-navy">{progress.approved}/{progress.total} ({progress.pct}%)</b></p>
-            <Progress value={progress.pct} />
-            <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-              <Badge tone="blue">Uzupełnione z profilu: {progress.fromProfile}</Badge>
-              <Badge tone="violet">Propozycje AI: {progress.aiDrafts}</Badge>
-              <Badge tone="amber">Czeka na dane: {progress.awaitingInput}</Badge>
-              <Badge tone="amber">Do weryfikacji: {progress.awaitingVerification}</Badge>
-              <Badge tone="teal">Zatwierdzone: {progress.approved}</Badge>
-              <Badge tone={missingAtt ? 'red' : 'neutral'}>Brak obowiązkowych załączników: {missingAtt}</Badge>
+            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <p className="text-navy-600">Zatwierdzone pola: <b className="tabular-nums text-navy">{progress.approved} z {progress.total}</b></p>
+              <p className="text-navy-500">{[
+                progress.awaitingInput ? `${progress.awaitingInput} ${progress.awaitingInput === 1 ? 'pole czeka' : 'pól czeka'} na Wasze informacje` : null,
+                progress.awaitingVerification ? `${progress.awaitingVerification} do przeczytania i zatwierdzenia` : null,
+                missingAtt ? `${missingAtt} ${missingAtt === 1 ? 'brakujący załącznik' : 'brakujące załączniki'}` : null,
+              ].filter(Boolean).join(' · ') || (progress.approved === progress.total ? 'Wszystkie pola zatwierdzone – możesz sprawdzić jakość i wyeksportować wniosek.' : 'Przeczytaj propozycje i zatwierdź pola.')}</p>
             </div>
+            <Progress value={progress.pct} />
           </div>
         ) : <p className="mt-4 text-sm text-red-700">Postęp nie jest liczony, dopóki formularz nie zostanie potwierdzony lub świadomie wybrany.</p>}
       </Card>
 
-      <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-white p-3 text-sm text-navy-600">
+      <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-surface p-3 text-sm text-navy-600">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
         <p className="flex-1">{ai.mode === 'ai'
           ? 'Propozycje odpowiedzi powstają na podstawie Waszego profilu, opisu projektu i wymagań naboru. Gdy czegoś brakuje, zadamy konkretne pytanie zamiast zgadywać. Każdą propozycję przeczytaj i zatwierdź.'
           : 'Pola uzupełniamy danymi z Waszego profilu i odpowiedziami na pytania. Gdy czegoś brakuje, zobaczysz konkretne pytanie przy polu. Każdą odpowiedź przeczytaj i zatwierdź.'}</p>
       </div>
 
-      <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-card" role="tablist">
+      <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-surface p-1 shadow-card" role="tablist">
         {tabs.map(([k, Icon, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn('flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors', tab === k ? 'bg-navy text-white' : 'text-navy-600 hover:bg-navy-50')}>
             <Icon className="h-4 w-4" /> {label}

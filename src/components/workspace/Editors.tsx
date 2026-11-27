@@ -144,7 +144,7 @@ export function SectionEditor(props: {
             </div>
           )}
           {(s.verify?.length ?? 0) > 0 && (
-            <div className="rounded-lg border border-navy-100 bg-white p-3 text-sm">
+            <div className="rounded-lg border border-navy-100 bg-surface p-3 text-sm">
               <p className="flex items-center gap-1.5 font-medium text-amber-800"><ShieldAlert className="h-4 w-4" /> Do potwierdzenia ({s.verify!.length})</p>
               <ul className="mt-1 space-y-0.5 text-navy-600">{s.verify!.map((v) => <li key={v}>• {v}</li>)}</ul>
             </div>
@@ -164,7 +164,7 @@ export function SectionEditor(props: {
               placeholder="Napisz odpowiedź lub użyj jednej z akcji asystenta powyżej…"
             />
             {(fills.length > 0 || verifies.length > 0) && (
-              <div className="mt-2 space-y-1.5 rounded-lg border border-navy-100 bg-white p-3 text-sm">
+              <div className="mt-2 space-y-1.5 rounded-lg border border-navy-100 bg-surface p-3 text-sm">
                 {fills.length > 0 && <p className="flex items-start gap-1.5 text-red-800"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Wymaga uzupełnienia ({fills.length}):</b> {Array.from(new Set(fills.map((f) => f.slice(12, -1).trim()))).join(' · ')}</span></p>}
                 {verifies.length > 0 && <p className="flex items-start gap-1.5 text-amber-800"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Wymaga weryfikacji ({verifies.length}):</b> {Array.from(new Set(verifies.map((f) => f.slice(16, -1).trim()))).join(' · ')}</span></p>}
               </div>
@@ -210,7 +210,7 @@ export function FeedbackPanel({ kind, items }: { kind: 'wymagania' | 'braki'; it
                 <p className="font-medium text-navy">{it.label} <span className={cn('ml-1 text-xs font-semibold', M.cls)}>{M.label}</span></p>
                 <p className="text-navy-600">{it.explanation}</p>
                 {it.suggestion && <p className="mt-0.5 text-navy-500"><span className="font-medium text-teal-700">Sugestia: </span>{it.suggestion}</p>}
-                {it.source && <p className="mt-1 text-[11px] uppercase tracking-wide text-navy-300">Źródło: {it.source}</p>}
+                {it.source && <p className="mt-1 text-xs uppercase tracking-wide text-navy-300">Źródło: {it.source}</p>}
               </div>
             </li>
           )
@@ -262,7 +262,7 @@ export function PracticesHint({ sid, onInsert }: { sid: SectionId; onInsert: (te
   const list = practicesForSection(sid)
   if (!list.length) return null
   return (
-    <div className="mt-2 rounded-lg border border-teal-100 bg-white">
+    <div className="mt-2 rounded-lg border border-teal-100 bg-surface">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-2.5 py-2 text-left text-sm font-medium text-teal-800" aria-expanded={open}>
         <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> Dobre praktyki z poradników ({list.length})</span>
         <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
@@ -275,7 +275,7 @@ export function PracticesHint({ sid, onInsert }: { sid: SectionId; onInsert: (te
               <p className="text-navy-600">{pr.text}</p>
               <EvidenceQuotes items={pr.evidence} />
               <PatternBox pattern={pr.pattern} onInsert={onInsert} />
-              <p className="mt-0.5 text-[11px] text-navy-400">Źródło: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
+              <p className="mt-0.5 text-xs text-navy-400">Źródło: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
             </li>
           ))}
         </ul>

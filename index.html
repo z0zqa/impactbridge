@@ -5,7 +5,13 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="ImpactBridge – dobre inicjatywy nie powinny przegrywać z papierologią." />
+    <meta name="theme-color" content="#FAF8F4" />
+    <meta name="color-scheme" content="light dark" />
     <title>ImpactBridge</title>
+    <script>
+      // motyw przed pierwszym malowaniem – bez błysku jasnego tła w trybie ciemnym
+      try { var t = localStorage.getItem('ib_theme'); if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark') } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

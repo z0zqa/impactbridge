@@ -78,6 +78,17 @@ describe('ekstrakcja i statusy (Europe/Warsaw)', () => {
   })
 })
 
+describe('deduplikacja – zmiana formatu klucza', () => {
+  it('ten sam nabór (ta sama strona i nazwa) pod starym kluczem nie tworzy duplikatu', () => {
+    const db = openDb(':memory:')
+    const rec = { programme_name: 'PROO', call_name: 'PROO 1a (2027)', official_source_url: 'https://niw.gov.pl/proo/1a/', status: 'OPEN', verification_status: 'zweryfikowany', deadline: '2026-12-16T11:00:00.000Z' }
+    const a = db.upsertOpportunity({ ...rec, dedupe_key: 'row:stary format klucza' })
+    const b = db.upsertOpportunity({ ...rec, dedupe_key: 'row:proo 1a#2027' })
+    expect(b.id).toBe(a.id)
+    expect(db.listOpportunities().filter((o) => o.call_name === 'PROO 1a (2027)')).toHaveLength(1)
+  })
+})
+
 describe('TEST 2 – grupa nieformalna', () => {
   it('odróżnia nabory dla grup nieformalnych, przez patrona i tylko dla organizacji', async () => {
     const { service } = setup([`${base}/nabor-dzieci`, `${base}/nabor-ngo`, `${base}/nabor-patron`])

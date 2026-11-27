@@ -32,7 +32,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
           {m && (
             <div className="hidden flex-col items-center gap-1 sm:flex">
               <ScoreRing value={m.score} />
-              <span className="text-[10px] font-medium uppercase tracking-wide text-navy-400">dopasowanie</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-navy-400">dopasowanie</span>
             </div>
           )}
           <div className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
               <DemoBanner compact />
               <OpportunityStatusBadge status={o.status} />
             </div>
-            <Link to={`/finansowanie/${o.id}`} className="mt-2 block text-[17px] font-semibold leading-snug text-navy hover:text-teal-700">{o.name}</Link>
+            <Link to={`/finansowanie/${o.id}`} className="mt-2 block text-lg font-semibold leading-snug text-navy hover:text-teal-700">{o.name}</Link>
             <p className="text-sm text-navy-500">{o.funder} <span className="text-navy-300">· organizacja fikcyjna</span></p>
           </div>
           <button onClick={() => toggleFavorite(o.id)} className={cn('rounded-lg p-2 transition-colors', fav ? 'text-amber-500 hover:bg-amber-50' : 'text-navy-300 hover:bg-navy-50 hover:text-navy-500')} aria-label={fav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'} aria-pressed={fav}>

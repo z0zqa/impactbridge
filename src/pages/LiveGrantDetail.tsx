@@ -9,6 +9,7 @@ import { INFORMAL_LABELS } from '@/lib/live/types'
 import { matchLive } from '@/lib/live/matching'
 import { COND_META, EligBadge, LiveStatusBadge, RecBadge, SourceButtons, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { AssistantPanel } from '@/components/live/AssistantPanel'
+import { prefersReducedMotion } from '@/lib/spring'
 import { Modal } from '@/components/ui'
 import { NO_DATA, type Fx } from '@/lib/live/matching'
 import { ClipboardList, ListChecks, PlayCircle, SearchCheck } from 'lucide-react'
@@ -27,6 +28,7 @@ export default function LiveGrantDetail() {
   const { capabilities } = useCapabilities()
   const [fx, setFx] = useState<Fx | null>(null)
   const [docsOpen, setDocsOpen] = useState(false)
+  const [askReq, setAskReq] = useState({ q: '', n: 0 })
   const [o, setO] = useState<LiveOpportunity | null>(null)
   const [versions, setVersions] = useState<Awaited<ReturnType<typeof liveApi.get>>['versions']>([])
   const [log, setLog] = useState<Awaited<ReturnType<typeof liveApi.get>>['log']>([])
@@ -61,7 +63,8 @@ export default function LiveGrantDetail() {
   if (error) return <div className="py-16 text-center text-navy-500">{error} <Link to="/granty" className="text-teal-700 underline">Wróć do wyszukiwania</Link></div>
   if (!o) return <div className="flex items-center justify-center gap-2 py-16 text-navy-500"><Loader2 className="h-5 w-5 animate-spin" /> Wczytywanie naboru…</div>
   const m = matchLive(o, state.profile, fx)
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  const askAssistant = (q: string) => { setAskReq((r) => ({ q, n: r.n + 1 })); scrollTo('asystent') }
   const existing = state.applications.find((a) => a.opportunityId === `live:${o.id}`)
 
   async function start() {
@@ -88,7 +91,7 @@ export default function LiveGrantDetail() {
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><RecBadge r={m.recommendation} /><LiveStatusBadge s={o.status} /><EligBadge r={m.eligibility} />{o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">Rozbieżne źródła</Badge>}</div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-navy">{o.call_name ?? o.programme_name}</h1>
+          <h1 className="mt-2 text-display font-semibold text-navy">{o.call_name ?? o.programme_name}</h1>
           <p className="text-sm text-navy-500">{o.programme_name}{o.call_reference ? ` · ${o.call_reference}` : ''} · {o.institution}</p>
         </div>
         <Button variant="outline" onClick={async () => { try { if (saved) await liveApi.unsave(o.id); else await liveApi.save(o.id); setSaved(!saved) } catch (e) { notify((e as Error).message, 'warn') } }} aria-pressed={saved}><Star className={cn('h-4 w-4', saved && 'fill-amber-400 text-amber-500')} /> {saved ? 'Zapisany' : 'Zapisz nabór'}</Button>
@@ -96,7 +99,7 @@ export default function LiveGrantDetail() {
 
       <div className="mb-5 flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => scrollTo('warunki')}><SearchCheck className="h-4 w-4" /> Sprawdź, czy możemy aplikować</Button>
-        <Button variant="outline" onClick={() => scrollTo('asystent')}><ListChecks className="h-4 w-4" /> Wyjaśnij warunki naboru</Button>
+        <Button variant="outline" onClick={() => askAssistant('Wyjaśnij warunki naboru: kto może aplikować, ile można dostać, do kiedy i na co można wydać środki.')}><ListChecks className="h-4 w-4" /> Wyjaśnij warunki naboru</Button>
         <Button variant="outline" onClick={() => setDocsOpen(true)}><ClipboardList className="h-4 w-4" /> Przygotuj listę dokumentów</Button>
         <Button onClick={start} loading={starting} disabled={!state.profile || o.status === 'CLOSED' || o.status === 'CANCELLED' || m.recommendation === 'niedostepny'}><PlayCircle className="h-4 w-4" /> {existing ? 'Kontynuuj wniosek' : 'Rozpocznij wniosek'}</Button>
       </div>
@@ -202,7 +205,7 @@ export default function LiveGrantDetail() {
               {ai && <ul className="mt-3 space-y-1.5 text-sm">{ai.conditions.map((c, i) => <li key={i}><Badge tone={c.result === 'PASS' ? 'teal' : c.result === 'FAIL' ? 'red' : 'amber'}>{c.result === 'PASS' ? 'Spełniony' : c.result === 'FAIL' ? 'Niespełniony' : 'Niepotwierdzony'}</Badge> <b>{c.label}</b> – {c.detail}{c.quote && <span className="block text-xs text-navy-500">„{c.quote}”</span>}</li>)}{ai.missing_information.map((x) => <li key={x} className="text-navy-500">• Do ustalenia: {x}</li>)}</ul>}
             </Card>
           )}
-          <div id="asystent"><AssistantPanel context={{ page: 'nabor', opportunityId: o.id }} presets={['Czy możemy aplikować?', 'Czy możemy kupić narzędzia z dotacji?', 'Wyjaśnij warunki naboru', 'Czy wymagany jest wkład własny?', 'Znajdź podobne możliwości finansowania']} /></div>
+          <div id="asystent"><AssistantPanel request={askReq} context={{ page: 'nabor', opportunityId: o.id }} presets={['Czy możemy aplikować?', 'Czy możemy kupić narzędzia z dotacji?', 'Czy wymagany jest wkład własny?', 'Jakie dokumenty musimy przygotować?', 'Znajdź podobne możliwości finansowania']} /></div>
         </div>
       </div>
     </div>

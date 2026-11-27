@@ -96,7 +96,7 @@ export default function LiveSearch() {
       <Card className="mb-5 p-5">
         <div className="mb-3 flex gap-1 rounded-lg bg-canvas p-1" role="tablist">
           {([['opis', Sparkles, 'Opisz potrzebę'], ['filtry', SlidersHorizontal, 'Filtry zaawansowane']] as const).map(([k, Icon, label]) => (
-            <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={cn('flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium', mode === k ? 'bg-white text-navy shadow-card' : 'text-navy-500')}><Icon className="h-4 w-4" /> {label}</button>
+            <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={cn('flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium', mode === k ? 'bg-surface text-navy shadow-card' : 'text-navy-500')}><Icon className="h-4 w-4" /> {label}</button>
           ))}
         </div>
         {mode === 'opis' ? (
@@ -160,7 +160,7 @@ export default function LiveSearch() {
             </div>
           )}
           {unavailable.length > 0 && (
-            <details className="rounded-xl border border-navy-100 bg-white p-4">
+            <details className="rounded-xl border border-navy-100 bg-surface p-4">
               <summary className="cursor-pointer text-sm font-medium text-navy">Nie dla tego projektu ({unavailable.length}) – nabory z niespełnionym warunkiem obowiązkowym</summary>
               <ul className="mt-3 divide-y divide-navy-100 text-sm">{unavailable.map(({ o, m }) => (
                 <li key={o.id} className="py-2"><Link to={`/granty/${o.id}`} className="font-medium text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link> <LiveStatusBadge s={o.status} /><p className="text-navy-600">{m.conditions.filter((c) => c.result === 'FAIL').map((c) => `${c.label}: ${c.detail}`).join(' · ')}</p></li>
@@ -191,7 +191,7 @@ export default function LiveSearch() {
       )}
 
       {compare.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-navy-100 bg-white/95 backdrop-blur lg:left-64">
+        <div className="fixed inset-x-0 bottom-0 z-30 glass border-t border-navy-100/70 pb-[env(safe-area-inset-bottom)] lg:left-64">
           <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
             <Columns3 className="h-5 w-5 text-teal-600" /><span className="flex-1 text-sm text-navy">Do porównania: <b>{compare.length}</b> / 3</span>
             <Button variant="ghost" size="sm" onClick={() => setCompare([])}><X className="h-4 w-4" /> Wyczyść</Button>

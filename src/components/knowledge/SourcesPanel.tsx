@@ -14,7 +14,7 @@ export async function resolveRefs(refs: SourceRef[]): Promise<ResolvedSource[]> 
 export function SourceItem({ s }: { s: ResolvedSource }) {
   const d = s.doc
   return (
-    <li className="rounded-lg border border-navy-100 bg-white p-3 text-sm">
+    <li className="rounded-lg border border-navy-100 bg-surface p-3 text-sm">
       <div className="flex flex-wrap items-center gap-1.5">
         <p className="font-medium text-navy">{d?.title ?? s.docId}</p>
         {d && <Badge tone={d.level <= 2 ? 'teal' : d.level === 3 ? 'amber' : 'neutral'}>{d.level === 3 ? 'przykład – nie reguła' : `poziom ${d.level}`}</Badge>}
@@ -83,7 +83,7 @@ export function SourcesPanel({ refs, query, context, filters, title = 'Źródła
             : error ? <p className="text-sm text-red-700">{error}</p>
             : !items.length || !sufficient ? <p className="flex items-center gap-2 text-sm text-navy-600"><FileSearch className="h-4 w-4 text-navy-400" /> {NO_SOURCE_MESSAGE}</p>
             : <ul className="space-y-2">{items.map((s) => <SourceItem key={s.chunkId} s={s} />)}</ul>}
-          <p className="mt-2 text-[11px] text-navy-400">Wyszukiwanie pełnotekstowe z filtrami metadanych i priorytetem dokumentów właściwego programu. Przykłady dofinansowanych wniosków są ilustracją, nie regułą.</p>
+          <p className="mt-2 text-xs text-navy-400">Wyszukiwanie pełnotekstowe z filtrami metadanych i priorytetem dokumentów właściwego programu. Przykłady dofinansowanych wniosków są ilustracją, nie regułą.</p>
         </div>
       )}
     </div>

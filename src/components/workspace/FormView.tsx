@@ -5,7 +5,7 @@ import type { ApplicationDraft, FieldState, SectionId } from '@/types'
 import type { FormField, FormTemplate } from '@/forms/types'
 import { Badge, Button, Card, Input, Textarea } from '@/components/ui'
 import { blockTitle, budgetTable, evaluateRules, fieldInfo, fieldStatus, fieldValue, FIELD_STATE_LABELS, neededInfo, profileLabel, resolveSections, textHash, type FieldState6, type FieldStatus, type FormContext } from '@/forms/compose'
-import { MissingInfoPanel, InterviewModal } from './MissingInfo'
+import { InterviewModal, collectMissing } from './MissingInfo'
 import { SourcesPanel } from '@/components/knowledge/SourcesPanel'
 import { getProgramme } from '@/knowledge/programmes'
 import { BadgeCheck, Ban, ListX, MessageSquareText, WandSparkles } from 'lucide-react'
@@ -35,12 +35,15 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
   const need = neededInfo(form, ctx)
   const rules = evaluateRules(form, ctx, d)
   const sections = resolveSections(form, ctx.opportunity)
-  const missingCount = need.profile.length + need.emptyBlocks.length + (need.budgetMissing ? 1 : 0)
   const [interview, setInterview] = useState(false)
+  // jedno źródło prawdy o brakach: pytania (z pól i bloków) + puste bloki + profil + budżet
+  const questions = collectMissing(ctx, d, form)
+  const profileGaps = need.profile.filter((k) => !questions.some((q) => q.item.key === `profil-${String(k)}`))
+  const missingCount = questions.length + profileGaps.length + need.emptyBlocks.length + (need.budgetMissing ? 1 : 0)
+  const verify = Array.from(new Set(Object.values(ctx.content.blocks).flatMap((b) => b.verify ?? [])))
 
   return (
     <div className="space-y-5">
-      <MissingInfoPanel ctx={ctx} d={d} form={form} onOpen={() => setInterview(true)} />
       <InterviewModal open={interview} onClose={() => setInterview(false)} ctx={ctx} d={d} form={form} />
       {/* O formularzu */}
       <Card className="p-5">
@@ -59,11 +62,22 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
 
       {/* Agregacja: czego brakuje */}
       <Card className={cn('p-5', missingCount ? 'border-amber-200' : 'border-teal-200')}>
-        <p className="font-semibold text-navy">{missingCount ? `Do tego formularza brakuje ${missingCount} ${missingCount === 1 ? 'informacji' : 'informacji'}` : 'Masz wszystkie informacje potrzebne do tego formularza'}</p>
-        <p className="mt-0.5 text-sm text-navy-500">Uzupełnij je raz – trafią do tego i kolejnych wniosków.</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-semibold text-navy">{missingCount ? `Do tego formularza potrzebujemy jeszcze ${missingCount} ${missingCount === 1 ? 'informacji' : 'informacji'}` : 'Masz wszystkie informacje potrzebne do tego formularza'}</p>
+            <p className="mt-0.5 text-sm text-navy-500">Uzupełnij je raz – trafią do tego i kolejnych wniosków. Nie wstawiamy do treści zmyślonych danych.</p>
+          </div>
+          {questions.length > 0 && <Button size="sm" onClick={() => setInterview(true)}>Odpowiedz na pytania ({questions.length})</Button>}
+        </div>
         <div className="mt-3 space-y-2 text-sm">
-          {need.profile.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Profil:</span>{need.profile.map((k) => <Link key={k} to="/profil"><Badge tone="red" className="hover:opacity-80">{profileLabel(k)}</Badge></Link>)}</div>
+          {questions.length > 0 && (
+            <ul className="space-y-1">
+              {questions.slice(0, 5).map((e) => <li key={e.item.key} className="text-navy-700">• {e.item.question}{e.required > 0 && <span className="ml-1.5 text-xs text-red-700">(pole obowiązkowe)</span>}</li>)}
+              {questions.length > 5 && <li className="text-navy-500">…i {questions.length - 5} więcej</li>}
+            </ul>
+          )}
+          {profileGaps.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Profil:</span>{profileGaps.map((k) => <Link key={k} to="/profil"><Badge tone="red" className="hover:opacity-80">{profileLabel(k)}</Badge></Link>)}</div>
           )}
           {need.emptyBlocks.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Puste bloki treści:</span>{need.emptyBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="red" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
@@ -72,6 +86,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
             <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Bloki z brakującymi informacjami:</span>{need.incompleteBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="amber" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
           )}
           {need.budgetMissing && <div className="flex items-center gap-1.5"><span className="text-navy-500">Budżet:</span><button onClick={() => onGoToBlock('budget-lines')}><Badge tone="red">brak pozycji budżetu</Badge></button></div>}
+          {verify.length > 0 && <div className="pt-1"><p className="font-medium text-amber-800">Do potwierdzenia ({verify.length})</p><ul className="mt-0.5 text-navy-600">{verify.slice(0, 4).map((v) => <li key={v}>• {v}</li>)}</ul></div>}
         </div>
         {rules.length > 0 && (
           <div className="mt-4 border-t border-navy-100 pt-3">

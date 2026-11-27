@@ -15,10 +15,10 @@ export default function Welcome() {
         <div className="mt-10 grid gap-10 md:mt-16 md:grid-cols-[1.1fr_1fr] md:items-center">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-teal-700">Dla małych NGO i inicjatyw oddolnych</p>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-navy md:text-[42px]">
+            <h1 className="mt-3 text-[clamp(1.875rem,1.3rem+2.2vw,2.625rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-navy">
               Dobre inicjatywy nie powinny przegrywać z papierologią.
             </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-navy-500 md:text-base">
+            <p className="mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-navy-500 md:text-base">
               ImpactBridge pomaga znaleźć pasujące nabory, zrozumieć wymogi formalne i przygotować mocniejszy wniosek – na podstawie profilu, który wypełniasz tylko raz.
             </p>
             <ul className="mt-6 space-y-2.5 text-sm text-navy-600">
@@ -48,7 +48,7 @@ export default function Welcome() {
                 </div>
               </div>
             </Card>
-            <div className="flex items-start gap-3 rounded-xl border border-navy-100 bg-white/60 p-4">
+            <div className="flex items-start gap-3 rounded-xl border border-navy-100 bg-surface/60 p-4">
               <Bike className="mt-0.5 h-5 w-5 shrink-0 text-navy-400" />
               <div className="flex-1 text-sm text-navy-600">
                 <p>Chcesz najpierw zobaczyć, jak to działa? Otwórz przykładowy projekt sąsiedzkiej pracowni rowerowej. Jest oddzielony od Twoich danych, a jego nabory są fikcyjne.</p>
