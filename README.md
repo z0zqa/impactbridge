@@ -34,8 +34,9 @@ Czworo sąsiadów chce zamienić nieużywany kiosk w darmową pracownię rowerow
    - Zaznacz 2–3 nabory → „Porównaj”.
 4. **Szczegóły naboru** → „Przygotuj wniosek”.
 5. **Asystent wniosku** – „Uzupełnij z profilu”, „Przygotuj propozycję odpowiedzi”, edycja tekstu, „Wskaż braki”, „Sprawdź wymagania”; przycisk „Propozycje dla pustych sekcji” wypełnia cały szkic; zakładka „Załączniki”.
-6. **Sprawdź jakość wniosku** – kompletne / wymaga poprawy / brak informacji / wymaga weryfikacji, z wyjaśnieniem i propozycją poprawek.
-7. **Moje wnioski** – postęp, termin, eksport (.doc / .txt / .json), usuwanie. Odśwież stronę – wszystko zostaje.
+6. Rozwiń „Dobre praktyki z poradników” przy sekcji – każda wskazówka ma źródło i stronę.
+7. **Sprawdź jakość wniosku** – kompletne / wymaga poprawy / brak informacji / wymaga weryfikacji, z wyjaśnieniem i propozycją poprawek.
+8. **Moje wnioski** – postęp, termin, eksport (.doc / .txt / .json), usuwanie. Odśwież stronę – wszystko zostaje.
 
 Reset danych: *Ustawienia → Usuń wszystkie dane*.
 
@@ -51,6 +52,7 @@ Reset danych: *Ustawienia → Usuń wszystkie dane*.
 | Asystent wniosku (12 sekcji, 4 akcje, etykiety źródeł, potwierdzanie propozycji) | `src/pages/Workspace.tsx`, `src/lib/ai/` |
 | Kontrola jakości | `src/pages/Review.tsx`, `src/lib/application.ts` |
 | Zapisane wnioski i eksport | `src/pages/Applications.tsx` |
+| Baza dobrych praktyk z poradników (PROO, NOWEFIO, Erasmus+, poradnik finansowy) – szablony, sprawdzanie, lista kontrolna | `src/data/bestPractices.ts`, `src/lib/practices.ts`, [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) |
 
 Stos: React 18, TypeScript, Vite, Tailwind CSS, komponenty w stylu shadcn/ui, ikony Lucide, Vitest.
 

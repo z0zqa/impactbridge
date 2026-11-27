@@ -3,6 +3,7 @@ import { ArrowRight, FileText, ListChecks, SearchCheck, ShieldCheck, Sparkles, U
 import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, PageHeader, Progress, ScoreRing } from '@/components/ui'
 import { EligibilityBadge, SourceLegend } from '@/components/domain'
+import { PracticesLibrary } from '@/components/PracticesLibrary'
 import { useStore } from '@/store/AppStore'
 import { assistant } from '@/lib/ai'
 import { draftProgress } from '@/lib/application'
@@ -21,6 +22,7 @@ const RULES = [
   'Oddziela treści z profilu od propozycji AI i oznacza je etykietami.',
   'Oznacza niepotwierdzone informacje jako „Wymaga weryfikacji”.',
   'Nigdy nie składa wniosku automatycznie.',
+  'Stosuje dobre praktyki z publicznych poradników i zawsze podaje ich źródło.',
 ]
 
 export default function Assistant() {
@@ -123,6 +125,7 @@ export default function Assistant() {
           </div>
         </Card>
       </div>
+      <div id="praktyki"><PracticesLibrary /></div>
     </div>
   )
 }

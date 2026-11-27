@@ -12,6 +12,7 @@ import { draftProgress, draftToText, draftToWordHtml, downloadFile, sectionStatu
 import { cn, deadlineLabel, formatDate, formatMonth, formatPLN } from '@/lib/format'
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS } from '@/lib/labels'
 import type { OrgProfile } from '@/types'
+import { PRACTICE_SOURCES, formatRefs, practicesForSection } from '@/data/bestPractices'
 
 type Active = SectionId | 'attachments'
 type Pending = { kind: 'fill' | 'draft'; content: string; missing: string[] } | null
@@ -170,6 +171,7 @@ export default function Workspace() {
         {/* Nawigacja sekcji */}
         <Card className="h-fit min-w-0 p-2 lg:sticky lg:top-6">
           <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-navy-400">Sekcje wniosku</p>
+          <p className="hidden px-2 pb-2 text-[11px] leading-snug text-navy-400 lg:block" title={formatRefs([{ source: 'proo', pages: 's. 13–14' }])}>Zalecana kolejność: problem → działania → rezultaty, a dopiero potem harmonogram i budżet.</p>
           <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {SECTIONS.map((s) => {
               const st = sectionStatus(d.sections[s.id])
@@ -322,6 +324,7 @@ function SectionEditor(props: {
             <p className="flex items-center gap-1.5 font-medium text-navy"><Info className="h-4 w-4 text-teal-600" /> Wskazówki</p>
             <p className="mt-1 text-navy-600">{def.guidance}</p>
             {props.guidance && <p className="mt-2 rounded-lg border border-sand-200 bg-sand/60 p-2.5 text-navy-700"><Badge tone="sand" className="mr-1.5">Regulamin naboru</Badge>{props.guidance}</p>}
+            <PracticesHint sid={sid} />
             {props.criteria.length > 0 && (
               <div className="mt-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-navy-400">Kryteria oceny związane z tą sekcją</p>
@@ -381,8 +384,8 @@ function SectionEditor(props: {
             />
             {(fills.length > 0 || verifies.length > 0) && (
               <div className="mt-2 space-y-1.5 rounded-lg border border-navy-100 bg-white p-3 text-sm">
-                {fills.length > 0 && <p className="flex items-start gap-1.5 text-red-800"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Wymaga uzupełnienia ({fills.length}):</b> {fills.map((f) => f.slice(12, -1).trim()).join(' · ')}</span></p>}
-                {verifies.length > 0 && <p className="flex items-start gap-1.5 text-amber-800"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Wymaga weryfikacji ({verifies.length}):</b> {verifies.map((f) => f.slice(16, -1).trim()).join(' · ')}</span></p>}
+                {fills.length > 0 && <p className="flex items-start gap-1.5 text-red-800"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Wymaga uzupełnienia ({fills.length}):</b> {Array.from(new Set(fills.map((f) => f.slice(12, -1).trim()))).join(' · ')}</span></p>}
+                {verifies.length > 0 && <p className="flex items-start gap-1.5 text-amber-800"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Wymaga weryfikacji ({verifies.length}):</b> {Array.from(new Set(verifies.map((f) => f.slice(16, -1).trim()))).join(' · ')}</span></p>}
               </div>
             )}
             {s.origin === 'ai' && s.content.trim() && (
@@ -425,6 +428,7 @@ function FeedbackPanel({ kind, items }: { kind: 'wymagania' | 'braki'; items: Fe
                 <p className="font-medium text-navy">{it.label} <span className={cn('ml-1 text-xs font-semibold', M.cls)}>{M.label}</span></p>
                 <p className="text-navy-600">{it.explanation}</p>
                 {it.suggestion && <p className="mt-0.5 text-navy-500"><span className="font-medium text-teal-700">Sugestia: </span>{it.suggestion}</p>}
+                {it.source && <p className="mt-1 text-[11px] uppercase tracking-wide text-navy-300">Źródło: {it.source}</p>}
               </div>
             </li>
           )
@@ -468,5 +472,30 @@ function AttachmentsPanel({ d, onChange, partnerNeeded, onPartner }: { d: Applic
         </div>
       )}
     </Card>
+  )
+}
+
+function PracticesHint({ sid }: { sid: SectionId }) {
+  const [open, setOpen] = useState(false)
+  const list = practicesForSection(sid)
+  if (!list.length) return null
+  return (
+    <div className="mt-2 rounded-lg border border-teal-100 bg-white">
+      <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-2.5 py-2 text-left text-sm font-medium text-teal-800" aria-expanded={open}>
+        <span className="flex items-center gap-1.5"><BookOpen className="h-4 w-4" /> Dobre praktyki z poradników ({list.length})</span>
+        <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <ul className="space-y-2.5 border-t border-teal-100 px-2.5 py-2.5">
+          {list.map((pr) => (
+            <li key={pr.id}>
+              <p className="font-medium text-navy">{pr.title}{pr.automated && <Badge tone="mint" className="ml-1.5">sprawdzane automatycznie</Badge>}</p>
+              <p className="text-navy-600">{pr.text}</p>
+              <p className="mt-0.5 text-[11px] text-navy-400">Źródło: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

@@ -194,6 +194,8 @@ export interface FeedbackItem {
   label: string
   explanation: string
   suggestion?: string
+  /** Źródło dobrej praktyki (poradnik, strona), jeśli uwaga z niej wynika. */
+  source?: string
 }
 
 export interface SectionState {
@@ -219,6 +221,8 @@ export interface ApplicationDraft {
   partnerNote: string
   /** Data ostatniego uruchomienia kontroli jakości. */
   reviewedAt?: string
+  /** Lista kontrolna przed złożeniem (id praktyki → odhaczone). */
+  checklist?: Record<string, boolean>
 }
 
 export type SectionStatus = 'gotowe' | 'wymaga_uzupelnienia' | 'wymaga_weryfikacji'

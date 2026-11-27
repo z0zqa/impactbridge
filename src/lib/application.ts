@@ -4,6 +4,8 @@ import { FILL_RE, VERIFY_RE } from './ai/types'
 import { uid, formatDate, formatPLN } from './format'
 import { matchOpportunity } from './matching'
 import { ORG_TYPE_LABELS } from './labels'
+import { evaluateDraftPractices } from './practices'
+import { formatRefs } from '@/data/bestPractices'
 
 export function createDraft(o: Opportunity, p: OrgProfile): ApplicationDraft {
   const now = new Date().toISOString()
@@ -176,7 +178,25 @@ export function runQualityCheck(d: ApplicationDraft, o: Opportunity, p: OrgProfi
     })
   }
 
-  // 9. Weryfikacja człowieka
+  // 9. Dobre praktyki z poradników dla wnioskodawców
+  {
+    const res = evaluateDraftPractices(d, p, o)
+    const failed = res.filter((r) => r.result === false)
+    const verifyP = res.filter((r) => r.result === 'verify')
+    const okN = res.filter((r) => r.result === true).length
+    items.push({
+      id: 'practices', title: 'Czy wniosek stosuje dobre praktyki z poradników?',
+      status: !res.length ? 'brak_informacji' : failed.length ? 'do_poprawy' : verifyP.length ? 'weryfikacja' : 'kompletne',
+      why: res.length ? `Spełnione wskazówki: ${okN} z ${res.length}. Wskazówki pochodzą z publicznych poradników (np. Podręcznik Wnioskodawcy PROO, webinarium NOWEFIO, Erasmus+ Programme Guide).` : 'Uzupełnij sekcje wniosku, aby ocenić stosowanie dobrych praktyk.',
+      fixes: [
+        ...failed.map((r) => `${r.practice.title} (${r.sectionId === 'general' ? 'cały wniosek' : SECTION_BY_ID[r.sectionId].title}): ${r.practice.text} [źródło: ${formatRefs(r.practice.refs)}]`),
+        ...verifyP.map((r) => `Do sprawdzenia – ${r.practice.title}: ${r.practice.text} [źródło: ${formatRefs(r.practice.refs)}]`),
+      ],
+      sections: Array.from(new Set([...failed, ...verifyP].map((r) => r.sectionId).filter((s): s is SectionId => s !== 'general'))),
+    })
+  }
+
+  // 10. Weryfikacja człowieka
   {
     const m = matchOpportunity(p, o)
     const unconfirmed = SECTIONS.filter((s) => d.sections[s.id].origin === 'ai' && !d.sections[s.id].confirmed)

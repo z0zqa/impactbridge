@@ -86,7 +86,7 @@ export const SECTIONS: SectionDef[] = [
     id: 'indicators', number: 8, title: 'Wskaźniki',
     question: 'Jakimi wskaźnikami zmierzycie osiągnięcie rezultatów i jak je zweryfikujecie?',
     guidance: 'Dla każdego wskaźnika podaj wartość docelową i źródło weryfikacji (np. lista obecności, ankieta, dokumentacja zdjęciowa).',
-    charLimit: 1500, profileFields: [],
+    charLimit: 2000, profileFields: [],
     rubric: [
       { label: 'Wskaźniki mają wartości docelowe', keywords: [], needsNumber: true, suggestion: 'Dodaj wartość docelową do każdego wskaźnika.' },
       { label: 'Podano źródła weryfikacji', keywords: ['lista obecności', 'listy obecności', 'ankiet', 'dokumentacj', 'zdjęci', 'protokoł', 'rejestr'], suggestion: 'Przy każdym wskaźniku dopisz źródło weryfikacji.' },

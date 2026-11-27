@@ -8,6 +8,7 @@ import { DemoBanner } from '@/components/domain'
 import { useStore } from '@/store/AppStore'
 import { runQualityCheck, type QualityStatus } from '@/lib/application'
 import { cn } from '@/lib/format'
+import { GENERAL_PRACTICES, formatRefs } from '@/data/bestPractices'
 
 const META: Record<QualityStatus, { label: string; icon: typeof CheckCircle2; cls: string; bg: string; ring: string }> = {
   kompletne: { label: 'Kompletne', icon: CheckCircle2, cls: 'text-teal-700', bg: 'bg-teal-50', ring: 'border-teal-200' },
@@ -91,6 +92,26 @@ export default function Review() {
           )
         })}
       </div>
+
+      <Card className="mt-6 p-5">
+        <p className="font-semibold text-navy">Lista kontrolna przed złożeniem</p>
+        <p className="mt-1 text-sm text-navy-500">Tych elementów nie da się sprawdzić automatycznie. Odhacz je po samodzielnej weryfikacji – zapisujemy je razem z wnioskiem.</p>
+        <ul className="mt-3 divide-y divide-navy-100">
+          {GENERAL_PRACTICES.filter((p) => !p.automated).map((p) => (
+            <li key={p.id} className="py-2.5">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-teal-600" checked={!!d.checklist?.[p.id]}
+                  onChange={(e) => updateApplication(d.id, (x) => ({ ...x, checklist: { ...x.checklist, [p.id]: e.target.checked } }))} />
+                <span className="text-sm">
+                  <span className={cn('font-medium', d.checklist?.[p.id] ? 'text-navy-400 line-through' : 'text-navy')}>{p.title}</span>
+                  <span className="block text-navy-500">{p.text}</span>
+                  <span className="block text-[11px] text-navy-400">Źródło: {formatRefs(p.refs)}</span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <Card className="mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
         <ClipboardCheck className="h-6 w-6 text-teal-600" />

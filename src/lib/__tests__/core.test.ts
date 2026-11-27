@@ -5,6 +5,8 @@ import { matchOpportunity } from '@/lib/matching'
 import { demoProvider } from '@/lib/ai/demoProvider'
 import { createDraft, draftProgress, runQualityCheck, sectionStatus } from '@/lib/application'
 import { SECTIONS } from '@/data/sections'
+import { BEST_PRACTICES } from '@/data/bestPractices'
+import { evaluateSectionPractices } from '@/lib/practices'
 
 const op = (id: string) => getOpportunity(id)!
 
@@ -102,5 +104,67 @@ describe('wniosek i kontrola jakości', () => {
   it('załączniki tylko dla grup nieformalnych nie dotyczą fundacji', () => {
     const d = createDraft(op('sasiedzka-przestrzen'), { ...DEMO_PROFILE, orgType: 'fundacja' })
     expect(d.attachments['oswiadczenie-grupy']).toBe('nie_dotyczy')
+  })
+})
+
+describe('dobre praktyki z poradników', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const draft = createDraft(o, DEMO_PROFILE)
+  const ctx = (sectionId: Parameters<typeof evaluateSectionPractices>[0]['sectionId'], answer: string) => ({ profile: DEMO_PROFILE, opportunity: o, sectionId, answer, draft })
+
+  it('każda praktyka ma źródło ze stroną', () => {
+    expect(BEST_PRACTICES.length).toBeGreaterThan(20)
+    for (const p of BEST_PRACTICES) {
+      expect(p.refs.length, p.id).toBeGreaterThan(0)
+      for (const r of p.refs) expect(r.pages.length, p.id).toBeGreaterThan(0)
+    }
+  })
+
+  it('słaby budżet bez rozeznania cen i bez powiązania z działaniami → do poprawy', () => {
+    const fb = evaluateSectionPractices(ctx('budget', 'Zakup narzędzi 5000 zł.'))
+    expect(fb.find((f) => f.label.includes('Stawki rynkowe'))?.status).toBe('popraw')
+    expect(fb.every((f) => f.source)).toBe(true)
+  })
+
+  it('zakładanie 100% w wskaźnikach jest flagowane', () => {
+    const fb = evaluateSectionPractices(ctx('indicators', '1. 100% uczestników nauczy się naprawiać rower – lista obecności, wartość bazowa 0'))
+    expect(fb.find((f) => f.label.includes('100%'))?.status).toBe('popraw')
+  })
+
+  it('propozycje asystenta są zgodne z praktykami strukturalnymi', async () => {
+    const ind = await demoProvider.draftAnswer(ctx('indicators', ''))
+    expect(ind.content).toMatch(/wartość bazowa/)
+    expect(ind.content).toMatch(/ankieta lub test przed i po/)
+    const team = await demoProvider.draftAnswer(ctx('team', ''))
+    expect(team.content).not.toMatch(/imię i nazwisko|imiona i nazwiska/)
+    const risks = await demoProvider.draftAnswer(ctx('risks', ''))
+    expect(risks.content).toMatch(/Prawdopodobieństwo/)
+    expect(risks.content).toMatch(/Reakcja, jeśli wystąpi/)
+  })
+
+  it('remont niekwalifikowany → propozycja wskazuje potrzebę innego źródła finansowania', async () => {
+    const iskry = getOpportunity('lokalne-iskry')!
+    const res = await demoProvider.draftAnswer({ profile: DEMO_PROFILE, opportunity: iskry, sectionId: 'budget', answer: '', draft: createDraft(iskry, DEMO_PROFILE) })
+    expect(res.content).toMatch(/Źródło finansowania prac remontowych/)
+  })
+
+  it('kontrola jakości zawiera ocenę dobrych praktyk ze źródłami', () => {
+    const d = { ...draft, sections: { ...draft.sections, budget: { content: 'Zakup narzędzi 5000 zł', origin: 'user' as const, confirmed: true } } }
+    const q = runQualityCheck(d, o, DEMO_PROFILE).find((i) => i.id === 'practices')!
+    expect(q.status).toBe('do_poprawy')
+    expect(q.fixes.some((f) => f.includes('źródło: Podręcznik PROO'))).toBe(true)
+  })
+})
+
+describe('limity znaków', () => {
+  it('propozycje dla scenariusza demo mieszczą się w limitach sekcji', async () => {
+    for (const id of OPPORTUNITIES.map((o) => o.id)) {
+      const o = getOpportunity(id)!
+      const d = createDraft(o, DEMO_PROFILE)
+      for (const s of SECTIONS) {
+        const res = await demoProvider.draftAnswer({ profile: DEMO_PROFILE, opportunity: o, sectionId: s.id, answer: '', draft: d })
+        expect(res.content.length, `${id}/${s.id}: ${res.content.length}/${s.charLimit}`).toBeLessThanOrEqual(s.charLimit)
+      }
+    }
   })
 })

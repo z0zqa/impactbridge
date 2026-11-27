@@ -3,6 +3,7 @@ import { SECTION_BY_ID } from '@/data/sections'
 import { ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS } from '@/lib/labels'
 import { addMonths, formatMonth, formatPLN } from '@/lib/format'
 import { priorityHits } from '@/lib/matching'
+import { evaluateSectionPractices } from '@/lib/practices'
 import { type AssistantContext, type AssistantProvider, FILL_RE, VERIFY_RE, fill, verify } from './types'
 
 /**
@@ -111,11 +112,17 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       return { content: p.projectTitle || fill('krótki tytuł projektu – co powstanie i dla kogo'), missing: p.projectTitle ? [] : ['tytuł projektu'] }
 
     case 'problem':
+      // Dobre praktyki: wyjaśnij skąd wiesz o problemie i łącz trzy rodzaje źródeł (Podręcznik PROO, s. 15).
       return {
         content: [
           val(p, 'projectProblem', 'opis problemu', m),
           `Problem dotyczy przede wszystkim grupy: ${val(p, 'targetGroups', 'grupa, której dotyczy problem', m).replace(/\.$/, '')}. Występuje w miejscu realizacji projektu: ${val(p, 'projectLocation', 'miejsce realizacji', m)}.`,
-          `Skąd wiemy o problemie: ${fill('źródła wiedzy – np. rozmowy z rodzicami, obserwacje, liczba zgłoszeń, ankieta')}`,
+          [
+            'Skąd wiemy o problemie:',
+            `• Nasze doświadczenie: ${p.activities ? p.activities.replace(/\.$/, '') + '.' : fill('co zaobserwowaliście w swojej dotychczasowej działalności')}`,
+            `• Dane: ${fill('wiarygodne źródło, np. dane gminy, raport, lokalna strategia – tylko jeśli je macie')}`,
+            `• Głos odbiorców: ${fill('rozmowy, konsultacje lub ankieta z mieszkańcami / rodzicami – co mówili')}`,
+          ].join('\n'),
           priority ? `Projekt odpowiada na priorytet programu: „${priority}”.` : `Związek z priorytetami programu: ${fill('który priorytet programu realizuje projekt')}`,
           verify('jeśli podajesz skalę problemu (liczby, odsetki) – wpisz tylko dane, które możesz potwierdzić źródłem'),
         ].join('\n\n'),
@@ -128,30 +135,37 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
         : fill('2–4 cele szczegółowe')
       return {
         content: [
-          `Cel główny:\nCelem głównym projektu jest ${fill('jedno zdanie: jaka zmiana nastąpi dla grupy docelowej')}.`,
+          `Cel główny:\nCelem głównym projektu jest ${fill('jedno zdanie: jaka zmiana nastąpi dla grupy docelowej – odpowiedź na problem z diagnozy')}.`,
           `Podpowiedź z profilu (oczekiwana zmiana): ${val(p, 'projectImpact', 'oczekiwany wpływ', m)}`,
-          `Cele szczegółowe:\n${objectives}`,
+          `Cele szczegółowe (realistyczne, możliwe do sprawdzenia):\n${objectives}`,
         ].join('\n\n'),
         missing: m,
       }
     }
 
-    case 'target':
+    case 'target': {
+      const free = /bezpłatn|darmow|nieodpłatn/i.test([p.projectTitle, p.projectActivities, p.projectBeneficiaries, p.mission].join(' '))
       return {
         content: [
           `Odbiorcy projektu: ${val(p, 'projectBeneficiaries', 'opis beneficjentów', m)}`,
           `Planowana liczba uczestników: ${fill('liczba uczestników – nie podano w profilu')}`,
-          `Rekrutacja: informację o projekcie przekażemy przez ${fill('kanały rekrutacji, np. plakaty na osiedlu, szkoła, grupa mieszkańców w mediach społecznościowych')}. Udział będzie bezpłatny.`,
+          `Rekrutacja: informację o projekcie przekażemy przez ${fill('kanały rekrutacji, np. plakaty na osiedlu, szkoła, grupa mieszkańców w mediach społecznościowych')}.`,
+          `Dostępność: ${free ? 'udział w działaniach jest bezpłatny (zgodnie z opisem projektu). ' : ''}${fill('jak zapewnicie udział osobom z mniejszymi szansami – np. godziny, miejsce, brak opłat, pomoc w dotarciu')}`,
           verify('zasady rekrutacji i ewentualne kryteria pierwszeństwa'),
         ].join('\n\n'),
         missing: m,
       }
+    }
 
     case 'activities': {
       if (!items.length) return { content: fill('lista planowanych działań'), missing: ['planowane działania'] }
-      const list = items.map((x, i) => `${i + 1}. ${cap(x)}\n   Kto odpowiada: ${fill('osoba / rola')} · Częstotliwość lub termin: ${fill('np. raz w tygodniu, 2 godz.')}`).join('\n')
+      // Dobre praktyki: działania w logicznej kolejności, każde odniesione do potrzeby, z metodą i osobą odpowiedzialną (PROO s. 16–17).
+      const list = 'Przy każdym działaniu: na jaką potrzebę z diagnozy odpowiada · metoda i częstotliwość · kto odpowiada (rola).\n' +
+        items.map((x, i) => `${i + 1}. ${cap(x)}\n   ${fill('potrzeba')} · ${fill('metoda i częstotliwość')} · ${fill('rola osoby odpowiedzialnej')}`).join('\n')
+      const hasClosing = items.some((x) => /podsumow|festyn|prezentac|upowszechn|zakończen/i.test(x))
+      const closing = hasClosing ? '' : `\n\n${verify('dobra praktyka: zaplanuj etap podsumowania i podzielenia się rezultatami, jeśli go przewidujecie')}`
       const vol = p.volunteers != null ? `\n\nDziałania będą prowadzone z udziałem wolontariuszy (według profilu: ${p.volunteers} osób).` : ''
-      return { content: list + vol, missing: m }
+      return { content: list + vol + closing, missing: m }
     }
 
     case 'timeline': {
@@ -179,7 +193,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
           `Okres realizacji: ${formatMonth(p.projectStart)} – ${formatMonth(end)} (${N} mies.).`,
           lines.join('\n'),
           fits ? `Projekt kończy się przed najpóźniejszym terminem wskazanym w programie (${formatMonth(o.latestEnd)}).` : verify(`zakończenie projektu wykracza poza termin programu (${formatMonth(o.latestEnd)})`),
-          verify('rozkład działań w czasie jest propozycją – dostosuj go do realnych możliwości zespołu'),
+          verify('rozkład działań w czasie jest propozycją – dostosuj go do realnych możliwości zespołu; czas na działanie nie powinien być ani za krótki, ani sztucznie wydłużony'),
         ].join('\n\n'),
         missing: m,
       }
@@ -188,28 +202,36 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
     case 'results': {
       const lines = items.length ? items.map((x) => `• ${cap(x)}: ${fill('wartość, np. liczba spotkań / uczestników')}`).join('\n') : fill('rezultaty twarde')
       return {
-        content: [`Rezultaty twarde (produkty):\n${lines}`, `Rezultaty miękkie (zmiana społeczna) – na podstawie profilu:\n${val(p, 'projectImpact', 'oczekiwany wpływ', m)}`].join('\n\n'),
+        content: [
+          `Bezpośrednie efekty (produkty):\n${lines}`,
+          `Zmiana społeczna – na podstawie profilu:\n${val(p, 'projectImpact', 'oczekiwany wpływ', m)}`,
+          `Rezultat jakościowy: ${fill('np. wzrost umiejętności uczestników mierzony krótkim testem lub ankietą przed i po zajęciach')}`,
+          `Wykorzystanie rezultatów po projekcie: ${fill('jak efekty posłużą dalszej działalności')}`,
+        ].join('\n\n'),
         missing: m,
       }
     }
 
-    case 'indicators':
+    case 'indicators': {
+      // Dobre praktyki: wskaźnik na każde działanie, wartość bazowa i docelowa, źródło danych, min. jeden jakościowy, bez zakładania 100% (PROO s. 17–19).
+      const rows = [
+        'Dla każdego działania: wskaźnik · wartość bazowa → docelowa (bazowa zwykle 0 przy nowym działaniu) · źródło danych (np. lista obecności, zdjęcia, faktura).',
+        ...(items.length ? items : ['działania projektu']).map((x, i) => `${i + 1}. ${cap(x)}: ${fill('wskaźnik')} · ${fill('bazowa → docelowa')} · ${fill('źródło')}`),
+        `${(items.length || 1) + 1}. Wskaźnik jakościowy – wzrost umiejętności uczestników: ${fill('bazowa → docelowa, realny odsetek')} · źródło: ankieta lub test przed i po zajęciach`,
+      ]
       return {
-        content: [
-          'Wskaźnik · wartość docelowa · źródło weryfikacji',
-          `1. Liczba uczestników działań · ${fill('wartość')} · listy obecności`,
-          `2. Liczba zrealizowanych zajęć / spotkań · ${fill('wartość')} · dziennik zajęć, dokumentacja zdjęciowa`,
-          `3. Odsetek uczestników deklarujących nabycie nowych umiejętności · ${fill('wartość %')} · ankieta na zakończenie projektu`,
-          verify('wartości docelowe muszą być realne i spójne z sekcją „Oczekiwane rezultaty”'),
-        ].join('\n'),
+        content: [...rows, '', verify('wartości docelowe muszą być realne i spójne z sekcją „Oczekiwane rezultaty” – po podpisaniu umowy będą zobowiązaniem')].join('\n'),
         missing: m,
       }
+    }
 
     case 'sustainability':
       return {
         content: [
-          `Po zakończeniu finansowania ${p.name || 'nasza inicjatywa'} planuje kontynuować działania w następujący sposób: ${fill('jak – np. dyżury wolontariuszy, opłaty symboliczne, wsparcie lokalnych partnerów')}.`,
+          `Włączenie rezultatów w stałą działalność: po zakończeniu finansowania ${p.name || 'nasza inicjatywa'} planuje ${fill('jak działania staną się regularne – np. stałe dyżury wolontariuszy')}.`,
           `Za sprzęt i miejsce po zakończeniu projektu będzie odpowiadać: ${fill('osoba lub organizacja')}.`,
+          `Ewaluacja: ${fill('jak ocenicie efekty – np. ankieta wśród uczestników i rodziców na zakończenie')}`,
+          `Upowszechnianie i promocja: ${fill('jak podzielicie się rezultatami – np. media społecznościowe, spotkanie z mieszkańcami')}. Materiały projektu oznaczymy informacją o źródle finansowania zgodnie z wymogami grantodawcy.`,
           verify('prawo do korzystania z miejsca realizacji po zakończeniu projektu'),
           p.mission ? `Kontynuacja wynika z misji inicjatywy: ${p.mission}` : '',
         ].filter(Boolean).join('\n\n'),
@@ -217,12 +239,16 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       }
 
     case 'team': {
+      const firstTime = /nie realizowali|brak doświadczenia|pierwsz/i.test(p.previousProjects) || !p.previousProjects.trim()
       const lines = [
         `Projekt realizuje ${p.name || fill('nazwa organizacji')} (${p.orgType ? ORG_TYPE_LABELS[p.orgType].toLowerCase() : fill('forma prawna')}).`,
-        `Zespół: ${num(p.members, 'liczba członków', m)} członków, ${num(p.volunteers, 'liczba wolontariuszy', m)} wolontariuszy, ${num(p.employees, 'liczba pracowników', m)} pracowników.`,
-        `Podział ról: koordynator – ${fill('imię i nazwisko')}; osoby prowadzące zajęcia – ${fill('imiona i nazwiska')}; rozliczenia – ${fill('osoba')}.`,
-        `Zasoby własne: ${val(p, 'equipment', 'sprzęt i zasoby', m)}`,
-        `Dotychczasowe doświadczenie: ${val(p, 'previousProjects', 'doświadczenie', m)}`,
+        `Zasoby ludzkie: ${num(p.members, 'liczba członków', m)} członków, ${num(p.volunteers, 'liczba wolontariuszy', m)} wolontariuszy, ${num(p.employees, 'liczba pracowników', m)} pracowników.`,
+        `Role w projekcie (nie trzeba podawać nazwisk – wystarczy rola i kwalifikacje):\n• Koordynator – ${fill('doświadczenie i kwalifikacje lub wymagania wobec tej osoby')}\n• Osoby prowadzące zajęcia – ${fill('umiejętności potrzebne do prowadzenia działań')}\n• Rozliczenia i dokumentacja – ${fill('kto i z jakim doświadczeniem')}`,
+        `Zasoby materialne: ${val(p, 'equipment', 'sprzęt i zasoby', m)}`,
+        `Zasoby finansowe: ${p.annualBudget != null ? `roczny budżet ok. ${formatPLN(p.annualBudget)}.` : fill('źródła finansowania działalności, jeśli są')}`,
+        `Współpraca: ${fill('instytucje lub organizacje, z którymi faktycznie współpracujecie – jeśli brak, pomiń')}`,
+        `Doświadczenie: ${val(p, 'previousProjects', 'doświadczenie', m)}${firstTime && p.activities ? ` Doświadczenie przydatne w projekcie: ${p.activities}` : ''}`,
+        `Zarządzanie: decyzje podejmuje ${fill('kto i w jaki sposób, np. zespół na comiesięcznym spotkaniu')}; postęp działań, wskaźników i budżetu będziemy monitorować ${fill('jak i jak często')}.`,
       ]
       if (partnerNeeded) lines.push(`Organizacja partnerska (wnioskodawca): ${fill('nazwa partnera')} ${verify('pisemna zgoda partnera i podział obowiązków')}`)
       return { content: lines.join('\n\n'), missing: m }
@@ -230,34 +256,42 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
 
     case 'budget': {
       const own = p.projectBudget != null && p.fundingNeeded != null ? formatPLN(p.projectBudget - p.fundingNeeded) : fill('wkład własny')
-      const costLines = items.length ? items.map((x) => `• ${cap(x)}: ${fill('kwota')}`).join('\n') : fill('kategorie kosztów')
+      const costLines = items.length ? items.map((x) => `• ${cap(x)}: ${fill('kwota')} – ${fill('uzasadnienie')}`).join('\n') : fill('kategorie kosztów')
       const warnings: string[] = []
       const actLc = p.projectActivities.toLowerCase()
-      if (/remont|adaptac/.test(actLc) && o.ineligibleCosts.some((c) => /remont/i.test(c)))
-        warnings.push(verify('regulamin wskazuje prace remontowe jako koszt niekwalifikowany – sprawdź, czy remont kiosku można sfinansować z innego źródła'))
+      const remontIneligible = /remont|adaptac/.test(actLc) && o.ineligibleCosts.some((c) => /remont/i.test(c))
+      if (remontIneligible) warnings.push(`Źródło finansowania prac remontowych (koszt niekwalifikowany w tym naborze): ${fill('inne źródło, np. środki własne, sponsor, inny grant')}`)
+      else if (/remont|adaptac|moderniz/.test(actLc)) warnings.push(verify('prace remontowe lub adaptacyjne mogą być wydatkiem majątkowym – sprawdź, czy regulamin je dopuszcza i czy wymaga wkładu własnego'))
+      if (['niefinansowy', 'oba'].includes(p.ownContribution)) warnings.push(`Wycena wkładu niefinansowego: ${fill('liczba godzin pracy wolontariuszy × stawka, wartość użyczonego sprzętu wg ceny wynajmu')}. Pracę wolontariuszy udokumentujemy porozumieniami wolontariackimi.`)
       if (o.sectionGuidance.budget) warnings.push(`Wymóg programu: ${o.sectionGuidance.budget}`)
       return {
         content: [
           `Całkowity koszt projektu: ${p.projectBudget != null ? formatPLN(p.projectBudget) : (m.push('budżet całkowity'), fill('budżet całkowity'))}; wnioskowana dotacja: ${p.fundingNeeded != null ? formatPLN(p.fundingNeeded) : (m.push('wnioskowana kwota'), fill('wnioskowana kwota'))}; wkład własny: ${own}${p.ownContributionDetails ? ` (${p.ownContributionDetails.replace(/\.$/, '')})` : ''}.`,
           `Koszty w podziale na działania:\n${costLines}`,
-          `Zgodność z katalogiem kosztów kwalifikowanych: ${verify('porównaj każdą pozycję z listą kosztów kwalifikowanych w regulaminie')}`,
+          `Stawki: ${fill('na jakiej podstawie – np. rozeznanie cenowe, kilka ofert lub cenników')}`,
+          `VAT: ${fill('czy możecie odzyskać VAT – od tego zależy, czy kwoty podajecie brutto czy netto')}`,
           ...warnings,
+          `Zgodność z katalogiem kosztów kwalifikowanych: ${verify('porównaj każdą pozycję z listą kosztów kwalifikowanych w regulaminie i upewnij się, że żaden wydatek nie jest finansowany podwójnie')}`,
         ].join('\n\n'),
         missing: m,
       }
     }
 
-    case 'risks':
+    case 'risks': {
+      // Dobre praktyki: identyfikacja, prawdopodobieństwo, zapobieganie i reakcja (PROO s. 22–23).
+      const r = (n: number, risk: string, prevent: string, react: string) =>
+        `${n}. ${risk}\n   Prawdopodobieństwo: ${fill('niskie / średnie / wysokie')} · Zapobieganie: ${prevent} · Reakcja, jeśli wystąpi: ${react}`
       return {
         content: [
-          '1. Opóźnienie przygotowania miejsca lub zakupów – ograniczanie: rezerwa czasowa w harmonogramie, wcześniejsze zapytania ofertowe.',
-          '2. Niższa niż zakładana frekwencja – ograniczanie: rekrutacja przez kilka kanałów, dopasowanie godzin zajęć do uczestników.',
-          '3. Rezygnacja części wolontariuszy – ograniczanie: lista osób rezerwowych, podział zadań na kilka osób.',
-          '4. Niekorzystna pogoda przy działaniach na zewnątrz – ograniczanie: plan alternatywny w pomieszczeniu.',
+          r(1, 'Opóźnienie przygotowania miejsca lub zakupów', 'rezerwa czasowa w harmonogramie, wcześniejsze zapytania ofertowe', 'przesunięcie zajęć na kolejne tygodnie, tymczasowe zajęcia w innym miejscu'),
+          r(2, 'Niższa niż zakładana frekwencja', 'rekrutacja przez kilka kanałów, godziny dopasowane do uczestników', 'dodatkowa rekrutacja, zmiana terminu zajęć'),
+          r(3, 'Rezygnacja części wolontariuszy', 'podział zadań na kilka osób, lista osób rezerwowych', 'przejęcie zadań przez osoby rezerwowe'),
+          r(4, 'Niekorzystna pogoda przy działaniach na zewnątrz', 'plan alternatywny w pomieszczeniu', 'przeniesienie wydarzenia lub zmiana terminu'),
           `5. ${verify('brak zgody właściciela / zarządcy miejsca realizacji – ustal to przed złożeniem wniosku')}`,
         ].join('\n'),
         missing: m,
       }
+    }
   }
 }
 
@@ -292,6 +326,8 @@ function checkReq(ctx: AssistantContext): FeedbackItem[] {
   if (ans.length > def.charLimit) out.push({ status: 'popraw', label: 'Limit znaków', explanation: `Odpowiedź ma ${ans.length} znaków, limit to ${def.charLimit}.`, suggestion: 'Skróć odpowiedź – usuń powtórzenia i ogólniki.' })
   const nFill = (ans.match(FILL_RE) || []).length
   if (nFill) out.push({ status: 'brak', label: 'Niewypełnione miejsca', explanation: `W odpowiedzi jest ${nFill} znaczników [UZUPEŁNIJ].`, suggestion: 'Zastąp znaczniki prawdziwymi informacjami.' })
+  // Dobre praktyki z poradników dla wnioskodawców (z podaniem źródła).
+  out.push(...evaluateSectionPractices({ ...ctx }))
   return out
 }
 
@@ -364,6 +400,9 @@ function gaps(ctx: AssistantContext): FeedbackItem[] {
   }
 
   if (ans.length > def.charLimit) out.push({ status: 'popraw', label: 'Przekroczony limit znaków', explanation: `${ans.length} / ${def.charLimit} znaków.`, suggestion: 'Skróć odpowiedź.' })
+
+  // Niespełnione dobre praktyki traktujemy jako braki do uzupełnienia.
+  if (ans) out.push(...evaluateSectionPractices({ ...ctx }).filter((f) => f.status !== 'ok'))
 
   if (!out.length) out.push({ status: 'ok', label: 'Nie wykryto braków', explanation: 'Heurystyka demonstracyjna nie znalazła braków. Przeczytaj odpowiedź jeszcze raz przed złożeniem wniosku.' })
   return out
