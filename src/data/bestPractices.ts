@@ -8,7 +8,7 @@ import type { SectionId } from '@/types'
  */
 
 export interface PracticeSource {
-  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus'
+  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie'
   short: string
   title: string
   publisher: string
@@ -18,6 +18,8 @@ export const PRACTICE_SOURCES: Record<PracticeSource['id'], PracticeSource> = {
   proo: { id: 'proo', short: 'Podręcznik PROO 1a 2027', title: 'Podręcznik Wnioskodawcy – Rządowy Program Rozwoju Organizacji Obywatelskich, PROO 1a, edycja 2027', publisher: 'NIW-CRSO' },
   nowefio: { id: 'nowefio', short: 'Webinarium NOWEFIO 2027', title: 'NOWEFIO 2027 – webinarium informacyjne „Jak przygotować dobry wniosek i uniknąć najczęstszych błędów?”', publisher: 'NIW-CRSO' },
   zyrardow: { id: 'zyrardow', short: 'Poradnik finansowy (Żyrardów)', title: 'Praktyczny poradnik dla interesariuszy procesu rewitalizacji Miasta Żyrardowa – planowanie, finansowanie i realizacja przedsięwzięć', publisher: 'Miasto Żyrardów' },
+  ustawa: { id: 'ustawa', short: 'Ustawa o pożytku publicznym', title: 'Ustawa o działalności pożytku publicznego i o wolontariacie – tekst jednolity Dz.U. 2019 poz. 688 (sprawdź aktualny stan prawny)', publisher: 'Sejm RP' },
+  rozporzadzenie: { id: 'rozporzadzenie', short: 'Wzór oferty (rozporządzenie 2018)', title: 'Rozporządzenie Przewodniczącego Komitetu do spraw Pożytku Publicznego z 24.10.2018 w sprawie wzorów ofert, umów i sprawozdań (Dz.U. 2018 poz. 2057)', publisher: 'Przewodniczący Komitetu ds. Pożytku Publicznego' },
   erasmus: { id: 'erasmus', short: 'Erasmus+ Programme Guide 2027', title: 'Erasmus+ Programme Guide 2027 – Small-scale Partnerships, award criteria', publisher: 'Komisja Europejska' },
 }
 
@@ -111,7 +113,7 @@ export const BEST_PRACTICES: BestPractice[] = [
     id: 'res-three-levels', sections: ['results'], automated: true,
     title: 'Efekty bezpośrednie, zmiana społeczna i dalsze wykorzystanie',
     text: 'Opisz bezpośrednie efekty działań, zmianę społeczną, którą chcecie osiągnąć, oraz to, jak wykorzystacie rezultaty po projekcie.',
-    refs: [{ source: 'proo', pages: 's. 17' }],
+    refs: [{ source: 'proo', pages: 's. 17' }, { source: 'rozporzadzenie', pages: 'zał. 1, pole III.5' }],
   },
   {
     id: 'ind-per-activity', sections: ['indicators'], automated: true,
@@ -204,8 +206,8 @@ export const BEST_PRACTICES: BestPractice[] = [
   {
     id: 'bud-inkind', sections: ['budget'], automated: true,
     title: 'Wyceń i udokumentuj wkład niefinansowy',
-    text: 'Pracę wolontariuszy dokumentuje się porozumieniem wolontariackim (dla każdej osoby; przy zaangażowaniu krótszym niż 30 dni – także ubezpieczenie NNW). Wkład rzeczowy wycenia się według cen rynkowych, np. kosztu wynajmu podobnego sprzętu.',
-    refs: [{ source: 'proo', pages: 's. 25' }],
+    text: 'Pracę wolontariuszy dokumentuje się porozumieniem – przy świadczeniach dłuższych niż 30 dni ustawa wymaga formy pisemnej, a przy krótszych korzystający musi zapewnić ubezpieczenie NNW. Niektóre programy (np. PROO) wymagają pisemnego porozumienia z każdym wolontariuszem. Wkład rzeczowy wycenia się według cen rynkowych, np. kosztu wynajmu podobnego sprzętu.',
+    refs: [{ source: 'ustawa', pages: 'art. 44 ust. 4, art. 46 ust. 3' }, { source: 'proo', pages: 's. 25' }],
   },
   {
     id: 'bud-capital', sections: ['budget'], automated: true,
@@ -267,6 +269,31 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Sprawdź kompletność przed wysłaniem',
     text: 'Przed złożeniem sprawdź kompletność wniosku i załączników. Uważnie zaznaczaj oświadczenia – unikaj pomyłek przy pytaniach z zaprzeczeniem.',
     refs: [{ source: 'nowefio', pages: 'slajd „Najważniejsze terminy”' }, { source: 'proo', pages: 's. 30' }],
+  },
+  // ---------- Prawo (ustawa o pożytku publicznym, wzór oferty) ----------
+  {
+    id: 'law-complementarity', sections: ['problem'], automated: true,
+    title: 'Pokaż komplementarność z innymi działaniami',
+    text: 'Wzór oferty prosi w syntetycznym opisie o miejsce realizacji, grupę docelową, sposób rozwiązania jej problemów oraz komplementarność z innymi działaniami Waszymi lub innych podmiotów w okolicy.',
+    refs: [{ source: 'rozporzadzenie', pages: 'zał. 1, pole III.3' }],
+  },
+  {
+    id: 'law-evaluation', sections: ['general'], automated: false,
+    title: 'Wiedz, co ocenia urząd',
+    text: 'Przy ofertach w trybie ustawy organ ocenia m.in. możliwość realizacji, kalkulację kosztów względem zakresu, jakość i kwalifikacje osób oraz uwzględnia wkład rzeczowy i osobowy – w tym pracę wolontariuszy i społeczną pracę członków.',
+    refs: [{ source: 'ustawa', pages: 'art. 15 ust. 1' }],
+  },
+  {
+    id: 'law-not-applicable', sections: ['general'], automated: false,
+    title: '„Nie dotyczy” zamiast pustego pola',
+    text: 'W polach wzoru oferty, które Was nie dotyczą, wpisz „nie dotyczy” lub przekreśl pole – puste pole może zostać uznane za brak.',
+    refs: [{ source: 'rozporzadzenie', pages: 'zał. 1, pouczenie' }],
+  },
+  {
+    id: 'law-informal-paths', sections: ['general'], automated: false,
+    title: 'Grupa nieformalna a prawo',
+    text: 'Grupa nieformalna nie jest organizacją pozarządową w rozumieniu ustawy, dlatego wiele konkursów wymaga partnera. Mieszkańcy mogą jednak bezpośrednio złożyć do gminy wniosek o inicjatywę lokalną.',
+    refs: [{ source: 'ustawa', pages: 'art. 3 ust. 2, art. 19b' }],
   },
 ]
 

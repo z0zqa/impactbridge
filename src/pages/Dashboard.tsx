@@ -3,6 +3,7 @@ import { ArrowRight, Building2, CalendarClock, Check, Circle, Clock3, FileText, 
 import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Progress, ScoreRing } from '@/components/ui'
 import { DemoBanner, EligibilityBadge } from '@/components/domain'
+import { LegalPathways } from '@/components/LegalPathways'
 import { useStore } from '@/store/AppStore'
 import { profileCompletion } from '@/lib/profile'
 import { isMatched } from '@/lib/matching'
@@ -194,6 +195,7 @@ export default function Dashboard() {
               <Link to="/finansowanie" className="mt-2 inline-block text-sm font-medium text-teal-700 hover:underline">Zobacz szczegóły →</Link>
             </Card>
           )}
+          {p && <LegalPathways profile={p} compact />}
           <Card className="p-5 text-sm text-navy-600">
             <p className="flex items-center gap-2 font-semibold text-navy"><Clock3 className="h-4 w-4 text-teal-600" /> Pamiętaj</p>
             <p className="mt-2">Wynik dopasowania to wskazówka, a nie decyzja grantodawcy. Zawsze sprawdź oficjalny regulamin przed złożeniem wniosku.</p>

@@ -94,6 +94,7 @@ const CHECKS: Record<string, (c: PracticeContext) => Result> = {
     if (!conflict) return null
     return has(c.answer, /inne(go)? źród|innych źródeł|współfinans|montaż|z własnych środków|sponsor|zbiórk/)
   },
+  'law-complementarity': (c) => (c.answer.trim() ? has(c.answer, /komplementar|uzupełnia|inne działania|współgra|nie dubluj|w okolicy działa|brak (podobnej|innej) oferty/) : null),
   'logic-order': (c) => {
     const d = c.draft.sections
     const late = ['timeline', 'budget'] as const

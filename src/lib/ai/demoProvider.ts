@@ -123,6 +123,7 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
             `• Dane: ${fill('wiarygodne źródło, np. dane gminy, raport, lokalna strategia – tylko jeśli je macie')}`,
             `• Głos odbiorców: ${fill('rozmowy, konsultacje lub ankieta z mieszkańcami / rodzicami – co mówili')}`,
           ].join('\n'),
+          `Komplementarność: ${fill('jak projekt uzupełnia inne działania w okolicy – Wasze lub innych podmiotów; czego dziś brakuje')}`,
           priority ? `Projekt odpowiada na priorytet programu: „${priority}”.` : `Związek z priorytetami programu: ${fill('który priorytet programu realizuje projekt')}`,
           verify('jeśli podajesz skalę problemu (liczby, odsetki) – wpisz tylko dane, które możesz potwierdzić źródłem'),
         ].join('\n\n'),

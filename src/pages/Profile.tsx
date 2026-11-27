@@ -8,6 +8,7 @@ import { EMPTY_PROFILE, DEMO_PROFILE } from '@/data/demoProfile'
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS, VOIVODESHIPS } from '@/lib/labels'
 import { PROFILE_STEPS, isFilled, profileCompletion, stepCompletion } from '@/lib/profile'
 import { cn, formatMonth, formatPLN } from '@/lib/format'
+import { LAW_SHORT, sphereLabel, spheresForAreas } from '@/data/legal'
 
 const STEP_COUNT = PROFILE_STEPS.length // + podsumowanie
 
@@ -134,7 +135,7 @@ export default function Profile() {
                     {p.orgType === 'grupa_nieformalna' && (
                       <div className="flex gap-2 rounded-xl bg-mint p-3 text-sm text-teal-900 md:col-span-2">
                         <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                        Grupy nieformalne mogą aplikować do części programów samodzielnie, do innych tylko z zarejestrowanym partnerem. Przy każdym naborze pokażemy, która opcja obowiązuje.
+                        Grupa nieformalna nie jest organizacją pozarządową w rozumieniu ustawy o pożytku publicznym (art. 3 ust. 2), dlatego część programów wymaga zarejestrowanego partnera. Przy każdym naborze pokażemy, która opcja obowiązuje – oraz ścieżki dostępne bezpośrednio dla mieszkańców, np. inicjatywę lokalną (art. 19b).
                       </div>
                     )}
                   </>
@@ -248,6 +249,16 @@ function Summary({ p, completion, onEdit, onFind }: { p: OrgProfile; completion:
         </div>
         <Button onClick={onFind} className="shrink-0"><Search className="h-4 w-4" /> Znajdź finansowanie</Button>
       </Card>
+      {p.areas.length > 0 && (
+        <Card className="p-5">
+          <p className="font-semibold text-navy">Sfery pożytku publicznego</p>
+          <p className="mt-0.5 text-sm text-navy-500">Wasze obszary działalności odpowiadają sferom zadań publicznych z art. 4 ust. 1 ustawy. Przyda się to przy wypełnianiu pola „Rodzaj zadania publicznego” w ofertach do samorządu.</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {spheresForAreas(p.areas).map((s) => <li key={s}><Badge tone="sand">pkt {s} – {sphereLabel(s)}</Badge></li>)}
+          </ul>
+          <p className="mt-2 text-[11px] text-navy-400">Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło: {LAW_SHORT}, art. 4 ust. 1.</p>
+        </Card>
+      )}
       {PROFILE_STEPS.map((s, i) => (
         <Card key={s.id}>
           <div className="flex items-center justify-between border-b border-navy-100 px-5 py-3">

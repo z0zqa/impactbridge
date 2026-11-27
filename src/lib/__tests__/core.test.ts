@@ -7,6 +7,9 @@ import { createDraft, draftProgress, runQualityCheck, sectionStatus } from '@/li
 import { SECTIONS } from '@/data/sections'
 import { BEST_PRACTICES } from '@/data/bestPractices'
 import { evaluateSectionPractices } from '@/lib/practices'
+import { evaluatePathways } from '@/lib/legal'
+import { spheresForAreas } from '@/data/legal'
+import { draftToOfferHtml } from '@/lib/offerTemplate'
 
 const op = (id: string) => getOpportunity(id)!
 
@@ -166,5 +169,31 @@ describe('limity znaków', () => {
         expect(res.content.length, `${id}/${s.id}: ${res.content.length}/${s.charLimit}`).toBeLessThanOrEqual(s.charLimit)
       }
     }
+  })
+})
+
+describe('wiedza prawna', () => {
+  it('grupa nieformalna: inicjatywa lokalna dostępna, mały grant tylko przez organizację', () => {
+    const paths = evaluatePathways(DEMO_PROFILE)
+    expect(paths.find((p) => p.id === 'inicjatywa-lokalna')?.fit).toBe('dostepna')
+    expect(paths.find((p) => p.id === 'maly-grant')?.fit).toBe('przez_organizacje')
+  })
+
+  it('fundacja z projektem powyżej 10 000 zł: mały grant tylko dla części projektu', () => {
+    const paths = evaluatePathways({ ...DEMO_PROFILE, orgType: 'fundacja' })
+    expect(paths.find((p) => p.id === 'maly-grant')?.fit).toBe('czesciowo')
+  })
+
+  it('sfery pożytku publicznego wynikają z obszarów profilu', () => {
+    expect(spheresForAreas(['dzieci', 'spolecznosc'])).toEqual(['13', '15'])
+  })
+
+  it('eksport oferty ma sekcje I–VII i nie zaznacza oświadczeń', () => {
+    const o = getOpportunity('aktywne-dziecinstwo')!
+    const html = draftToOfferHtml(createDraft(o, DEMO_PROFILE), o, DEMO_PROFILE)
+    for (const h of ['I. Podstawowe', 'II. Dane oferenta', 'III. Opis zadania', 'IV. Charakterystyka', 'V. Kalkulacja', 'VI. Inne', 'VII. Oświadczenia']) expect(html).toContain(h)
+    expect(html).toContain('☐')
+    expect(html).not.toContain('☑')
+    expect(html).toContain('NIE JEST TO AKTUALNY NABÓR')
   })
 })

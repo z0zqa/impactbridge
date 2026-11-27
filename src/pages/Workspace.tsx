@@ -13,6 +13,8 @@ import { cn, deadlineLabel, formatDate, formatMonth, formatPLN } from '@/lib/for
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS } from '@/lib/labels'
 import type { OrgProfile } from '@/types'
 import { PRACTICE_SOURCES, formatRefs, practicesForSection } from '@/data/bestPractices'
+import { OFFER_FIELD_BY_SECTION } from '@/data/legal'
+import { draftToOfferHtml } from '@/lib/offerTemplate'
 
 type Active = SectionId | 'attachments'
 type Pending = { kind: 'fill' | 'draft'; content: string; missing: string[] } | null
@@ -102,10 +104,11 @@ export default function Workspace() {
     notify(n ? `Uzupełniono ${n} ${n === 1 ? 'pustą sekcję' : 'pustych sekcji'}` : 'Brak pustych sekcji do uzupełnienia', n ? 'ok' : 'info')
   }
 
-  const exportAs = (fmt: 'txt' | 'doc' | 'json') => {
+  const exportAs = (fmt: 'txt' | 'doc' | 'json' | 'oferta') => {
     const base = `wniosek-${slug(d.title)}`
     if (fmt === 'txt') downloadFile(`${base}.txt`, draftToText(d, o, profile!), 'text/plain;charset=utf-8')
     else if (fmt === 'doc') downloadFile(`${base}.doc`, draftToWordHtml(d, o, profile!), 'application/msword')
+    else if (fmt === 'oferta') downloadFile(`oferta-${slug(d.title)}.doc`, draftToOfferHtml(d, o, profile!), 'application/msword')
     else downloadFile(`${base}.json`, JSON.stringify({ draft: d, opportunityId: o.id, isDemo: o.isDemo }, null, 2), 'application/json')
     setExportOpen(false)
     notify('Pobrano plik z wersją roboczą wniosku')
@@ -133,8 +136,9 @@ export default function Workspace() {
             <div className="relative">
               <Button variant="outline" onClick={() => setExportOpen((v) => !v)} aria-expanded={exportOpen}><Download className="h-4 w-4" /> Eksportuj <ChevronDown className="h-3.5 w-3.5" /></Button>
               {exportOpen && (
-                <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-navy-100 bg-white p-1 shadow-pop">
+                <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-navy-100 bg-white p-1 shadow-pop">
                   <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('doc')}>Dokument Word (.doc)</button>
+                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('oferta')}>Układ urzędowej oferty (.doc)<span className="block text-xs text-navy-400">wzór z rozporządzenia, Dz.U. 2018 poz. 2057</span></button>
                   <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('txt')}>Tekst (.txt)</button>
                   <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('json')}>Dane strukturalne (.json)</button>
                 </div>
@@ -316,6 +320,7 @@ function SectionEditor(props: {
           </div>
           <h2 className="mt-1.5 text-lg font-semibold text-navy">{def.title}</h2>
           <p className="mt-1 text-sm text-navy-600">{def.question}</p>
+          <p className="mt-1.5 text-xs text-navy-400" title="Załącznik nr 1 do rozporządzenia z 24.10.2018 (Dz.U. 2018 poz. 2057)">W urzędowym wzorze oferty: <span className="text-navy-600">{OFFER_FIELD_BY_SECTION[sid]}</span></p>
         </div>
 
         <div className="space-y-4 p-5">

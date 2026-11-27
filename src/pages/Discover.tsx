@@ -6,6 +6,7 @@ import { OPPORTUNITIES, FUNDERS, getOpportunity } from '@/data/opportunities'
 import { Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, ScoreRing } from '@/components/ui'
 import { DemoBanner, EligibilityBadge, InformalBadge, OpportunityStatusBadge } from '@/components/domain'
 import { OpportunityCard } from '@/components/OpportunityCard'
+import { LegalPathways } from '@/components/LegalPathways'
 import { useStore } from '@/store/AppStore'
 import { AREA_LABELS, ORG_TYPE_LABELS, VOIVODESHIPS } from '@/lib/labels'
 import { daysUntil, formatDate, formatPLN } from '@/lib/format'
@@ -162,6 +163,7 @@ export default function Discover() {
               <OpportunityCard key={o.id} o={o} m={matches[o.id]} compareSelected={compare.includes(o.id)} onToggleCompare={() => toggleCompare(o.id)} isInformal={p?.orgType === 'grupa_nieformalna'} />
             ))
           )}
+          {p && <LegalPathways profile={p} compact />}
         </div>
       </div>
 
