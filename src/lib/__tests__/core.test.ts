@@ -407,3 +407,62 @@ describe('kolejne formularze: mały grant, EKS, sprawozdanie', () => {
     expect(evaluateRules(form, ctx).find((r) => r.id === 'autor')?.status).toBe('weryfikacja')
   })
 })
+
+describe('mikrodotacja, korekta, uproszczone sprawozdanie', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const base = emptyContent()
+  base.blocks.objectives = { content: '1. Wzrost a\n2. Wzrost b\n3. Wzrost c\n4. Wzrost d', origin: 'user', confirmed: true }
+  base.blocks.activities = { content: '1. Warsztaty naprawy rowerów\n2. Festyn rowerowy', origin: 'user', confirmed: true }
+  const content: ProjectContent = {
+    ...base,
+    budget: [
+      { id: 'a', name: 'Materiały warsztatowe', activity: 'Warsztaty naprawy rowerów', unit: 'kpl.', qty: 15, unitPrice: 50, costType: 'dotacja', justification: '', priceSource: '', actual: 700 },
+      { id: 'b', name: 'Nagłośnienie', activity: 'Festyn rowerowy', unit: 'usł.', qty: 1, unitPrice: 600, costType: 'dotacja', justification: '', priceSource: '' },
+      { id: 'c', name: 'Księgowość', activity: '', unit: 'h', qty: 5, unitPrice: 50, costType: 'wklad_osobowy', justification: '', priceSource: '', category: 'administracyjne' },
+    ],
+  }
+  const ctx = { profile: DEMO_PROFILE, content, opportunity: o }
+
+  it('mikrodotacja: maks. 3 cele i min. 2 działania', () => {
+    const rules = evaluateRules(getForm('mikrodotacja-gmina'), ctx)
+    expect(rules.find((r) => r.id === 'cele')?.status).toBe('blad')
+    expect(rules.find((r) => r.id === 'dzialania')?.status).toBe('ok')
+  })
+
+  it('mikrodotacja: kalkulacja kosztu przy każdym działaniu z pozycji budżetu', () => {
+    const f = allFields(getForm('mikrodotacja-gmina'), o).find((x) => x.id === 'dzialania')!
+    const v = composeField(f, ctx).text
+    expect(v).toContain('1. Warsztaty naprawy rowerów')
+    expect(v).toMatch(/Materiały warsztatowe: 15 kpl\. × 50/)
+    expect(v).toMatch(/Łączny koszt: 750/)
+  })
+
+  it('korekta: suma z dotacji musi równać się przyznanej kwocie', () => {
+    const d = createDraft(o, DEMO_PROFILE)
+    const form = getForm('korekta-2018')
+    expect(evaluateRules(form, ctx, d)[0].status).toBe('weryfikacja')
+    const withAward = { ...d, fields: { 'kwota-przyznana': { mode: 'edited' as const, content: '1 000 zł' } } }
+    expect(evaluateRules(form, ctx, withAward)[0].status).toBe('blad')
+    const ok = { ...d, fields: { 'kwota-przyznana': { mode: 'edited' as const, content: '1350' } } }
+    expect(evaluateRules(form, ctx, ok)[0].status).toBe('ok')
+  })
+
+  it('kosztorys wg wzoru 2018 wydziela koszty administracyjne', () => {
+    const tb = budgetTable('by-activity', ctx)
+    expect(tb.rows.some((r) => r[1] === 'Koszty administracyjne')).toBe(true)
+    expect(tb.rows.find((r) => r[0] === 'II.1')?.[1]).toBe('Księgowość')
+  })
+
+  it('uproszczone sprawozdanie: umowa i wykonanie z podziałem na dotację i inne źródła', () => {
+    const tb = budgetTable('grant-other-actual', ctx)
+    expect(tb.columns.length).toBe(8)
+    expect(tb.rows[0][6]).toContain('700')
+    expect(tb.rows[1][5]).toContain('[UZUPEŁNIJ')
+  })
+
+  it('propozycja celów stosuje formułę i ogranicza się do 3 celów', async () => {
+    const res = await demoProvider.draftAnswer({ profile: DEMO_PROFILE, opportunity: o, sectionId: 'objectives', answer: '', draft: createDraft(o, DEMO_PROFILE) })
+    expect((res.content.match(/^\d+\. /gm) ?? []).length).toBe(3)
+    expect(res.content).toMatch(/wśród .* w okresie .* poprzez/)
+  })
+})

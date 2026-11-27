@@ -282,9 +282,12 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       }
 
     case 'objectives': {
+      // Formuła celu z wniosku o mikrodotację: „Wzrost [czego] wśród [ilu] [kogo] … w okresie … poprzez [działanie]”.
+      const period = p.projectStart && p.projectDurationMonths ? `od ${formatMonth(p.projectStart)} do ${formatMonth(addMonths(p.projectStart, p.projectDurationMonths - 1))}` : fill('okres')
+      const who = p.targetGroups ? p.targetGroups.replace(/\.$/, '').toLowerCase() : fill('kogo')
       const objectives = items.length
-        ? items.slice(0, 4).map((x, i) => `${i + 1}. ${cap(x)} – ${fill('mierzalny efekt i termin')}`).join('\n')
-        : fill('2–4 cele szczegółowe')
+        ? items.slice(0, 3).map((x, i) => `${i + 1}. ${fill('wzrost czego, np. umiejętności, aktywności')} wśród ${fill('ilu')} – ${who} – w okresie ${period} poprzez: ${x.toLowerCase()}`).join('\n')
+        : fill('maks. 3 cele szczegółowe')
       return {
         content: [
           `Cel główny:\nCelem głównym projektu jest ${fill('jedno zdanie: jaka zmiana nastąpi dla grupy docelowej – odpowiedź na problem z diagnozy')}.`,

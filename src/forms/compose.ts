@@ -177,7 +177,7 @@ export function composeField(field: FormField, ctx: FormContext): ComposedField 
   }
   if (field.type === 'budget') {
     const v = field.budgetLayout === 'summary' ? budgetSummary(ctx, field.charLimit) : budgetTableText(field.budgetLayout ?? 'grant-other', ctx)
-    return { text: v, shortened: false, sourceBlocks: ['budget'], missingProfile: [], fullLength: v.length }
+    return { text: v, shortened: false, sourceBlocks: field.budgetLayout === 'activity-calc' ? ['activities', 'budget'] : ['budget'], missingProfile: [], fullLength: v.length }
   }
 
   const parts: string[] = []
@@ -217,7 +217,8 @@ export function budgetTable(layout: NonNullable<FormField['budgetLayout']>, ctx:
   const money = (n: number) => (n ? formatPLN(n) : '—')
   if (layout === 'by-activity') {
     const groups = new Map<string, BudgetLine[]>()
-    for (const l of lines) groups.set(l.activity || 'Bez przypisania do działania', [...(groups.get(l.activity || 'Bez przypisania do działania') ?? []), l])
+    const admin = lines.filter((l) => l.category === 'administracyjne')
+    for (const l of lines.filter((x) => x.category !== 'administracyjne')) groups.set(l.activity || 'Bez przypisania do działania', [...(groups.get(l.activity || 'Bez przypisania do działania') ?? []), l])
     const rows: string[][] = []
     let i = 0
     for (const [act, ls] of groups) {
@@ -225,7 +226,12 @@ export function budgetTable(layout: NonNullable<FormField['budgetLayout']>, ctx:
       rows.push([`I.${i}`, `Działanie: ${act}`, '', '', '', ''])
       ls.forEach((l, j) => rows.push([`I.${i}.${j + 1}`, l.name, l.unit || '—', l.unitPrice != null ? formatPLN(l.unitPrice) : '—', l.qty != null ? String(l.qty) : '—', money(lineTotal(l))]))
     }
-    return { columns: ['Lp.', 'Rodzaj kosztu', 'Miara', 'Koszt jedn.', 'Liczba', 'Wartość'], rows, footer: ['', 'Suma kosztów', '', '', '', money(t.total)] }
+    const sumAct = lines.filter((x) => x.category !== 'administracyjne').reduce((a, l) => a + lineTotal(l), 0)
+    rows.push(['', 'Suma kosztów realizacji zadania', '', '', '', money(sumAct)])
+    rows.push(['II.', 'Koszty administracyjne', '', '', '', ''])
+    admin.forEach((l, j) => rows.push([`II.${j + 1}`, l.name, l.unit || '—', l.unitPrice != null ? formatPLN(l.unitPrice) : '—', l.qty != null ? String(l.qty) : '—', money(lineTotal(l))]))
+    rows.push(['', 'Suma kosztów administracyjnych', '', '', '', money(admin.reduce((a, l) => a + lineTotal(l), 0))])
+    return { columns: ['Lp.', 'Rodzaj kosztu', 'Miara', 'Koszt jedn.', 'Liczba', 'Wartość'], rows, footer: ['', 'Suma wszystkich kosztów realizacji zadania', '', '', '', money(t.total)] }
   }
   if (layout === 'categories') {
     const cats: [NonNullable<BudgetLine['category']>, string][] = [['programowe', 'KOSZTY PROGRAMOWE'], ['administracyjne', 'KOSZTY ADMINISTRACYJNE'], ['pozostale', 'KOSZTY POZOSTAŁE']]
@@ -239,6 +245,16 @@ export function budgetTable(layout: NonNullable<FormField['budgetLayout']>, ctx:
       rows.push(['', `Suma: ${title.toLowerCase()}`, '', '', '', money(sum), money(sg), money(sum - sg)])
     }
     return { columns: ['Lp.', 'Pozycja', 'Jednostka', 'Liczba', 'Koszt jedn.', 'Razem', 'Z grantu', 'Z innych środków'], rows, footer: ['', 'KOSZTY CAŁKOWITE', '', '', '', money(t.total), money(t.grant), money(t.other)] }
+  }
+  if (layout === 'grant-other-actual') {
+    const g = (l: BudgetLine) => (isGrant(l) ? lineTotal(l) : 0)
+    const ga = (l: BudgetLine) => (isGrant(l) ? l.actual ?? 0 : 0)
+    const sum = (f: (l: BudgetLine) => number) => lines.reduce((a, l) => a + f(l), 0)
+    return {
+      columns: ['Lp.', 'Rodzaj wydatku', 'Umowa: wartość', 'Umowa: z dotacji', 'Umowa: z innych źródeł', 'Faktycznie: wartość', 'Faktycznie: z dotacji', 'Faktycznie: z innych źródeł'],
+      rows: lines.map((l, i) => [`${i + 1}.`, `${l.name}${isGrant(l) ? '' : ` (${COST_TYPE_LABELS[l.costType]})`}`, money(lineTotal(l)), money(g(l)), money(lineTotal(l) - g(l)), l.actual != null ? money(l.actual) : fill('kwota'), l.actual != null ? money(ga(l)) : '', l.actual != null ? money(l.actual - ga(l)) : '']),
+      footer: ['', 'Suma wszystkich wydatków', money(t.total), money(t.grant), money(t.other), money(sum((l) => l.actual ?? 0)), money(sum(ga)), money(sum((l) => (l.actual ?? 0) - ga(l)))],
+    }
   }
   if (layout === 'planned-actual') {
     const actualTotal = lines.reduce((a, l) => a + (l.actual ?? 0), 0)
@@ -281,7 +297,25 @@ export function budgetTable(layout: NonNullable<FormField['budgetLayout']>, ctx:
   }
 }
 
+/** Opis działań z kalkulacją kosztów przy każdym działaniu (wzorzec z wniosku o mikrodotację). */
+export function activityCalcText(ctx: FormContext) {
+  const items = (ctx.content.blocks.activities.content || ctx.profile.projectActivities)
+    .split(/\n|;/).map((l) => l.trim()).filter((l) => l && !/^\s{2,}/.test(l))
+    .filter((l) => /^(\d+[.)]|[-•])\s+/.test(l) || !/:/.test(l))
+    .map((l) => l.replace(/^(\d+[.)]|[-•])\s+/, '').trim()).filter((l) => !/^Przy każdym działaniu/.test(l))
+  if (!items.length) return fill('działania z kalkulacją kosztów')
+  const lines = ctx.content.budget
+  const norm = (s: string) => s.toLowerCase().slice(0, 18)
+  return items.map((a, i) => {
+    const ls = lines.filter((l) => l.activity && (norm(l.activity) === norm(a) || a.toLowerCase().includes(l.activity.toLowerCase()) || l.activity.toLowerCase().includes(a.toLowerCase().slice(0, 18))))
+    const calc = ls.length ? ls.map((l) => `${l.name}: ${calcText(l)} = ${lineTotal(l) ? formatPLN(lineTotal(l)) : fill('kwota')}${isGrant(l) ? '' : ` (${COST_TYPE_LABELS[l.costType]})`}`).join('; ') : fill('kalkulacja: ilość × cena jednostkowa – uzupełnij pozycje budżetu dla tego działania')
+    const total = ls.reduce((s, l) => s + lineTotal(l), 0)
+    return `${i + 1}. ${a}\n   Miejsce i termin: ${fill('gdzie i kiedy')} · Liczba odbiorców: ${fill('ile osób')} · Osoba odpowiedzialna: ${fill('rola')}\n   Kalkulacja kosztu: ${calc}${total ? `. Łączny koszt: ${formatPLN(total)}` : ''}`
+  }).join('\n')
+}
+
 export function budgetTableText(layout: NonNullable<FormField['budgetLayout']>, ctx: FormContext) {
+  if (layout === 'activity-calc') return activityCalcText(ctx)
   if (!ctx.content.budget.length) return ''
   const tb = budgetTable(layout, ctx)
   return [tb.columns.join(' | '), ...tb.rows.map((r) => r.join(' | ')), tb.footer.join(' | ')].join('\n')
@@ -291,7 +325,7 @@ export function budgetTableText(layout: NonNullable<FormField['budgetLayout']>, 
 
 export interface RuleResult { id: string; label: string; status: 'ok' | 'blad' | 'weryfikacja'; detail: string }
 
-export function evaluateRules(form: FormTemplate, ctx: FormContext): RuleResult[] {
+export function evaluateRules(form: FormTemplate, ctx: FormContext, d?: ApplicationDraft): RuleResult[] {
   const p = ctx.profile
   const t = budgetTotals(ctx.content.budget)
   return form.rules.map((r) => {
@@ -324,6 +358,22 @@ export function evaluateRules(form: FormTemplate, ctx: FormContext): RuleResult[
         return share > Number(r.value)
           ? { id: r.id, label: r.label, status: 'blad', detail: `Sprzęt i wyposażenie to ${share.toFixed(0)}% kwoty z grantu (limit ${r.value}%).` }
           : { id: r.id, label: r.label, status: 'ok', detail: `Sprzęt i wyposażenie: ${share.toFixed(0)}% kwoty z grantu. Oznacz takie pozycje w budżecie flagą „sprzęt”.` }
+      }
+      case 'maxGoals': {
+        const n = (ctx.content.blocks.objectives.content.match(/^\s*\d+[.)]\s+/gm) ?? []).length
+        if (!n) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Blok „Cele projektu” nie zawiera jeszcze ponumerowanych celów.' }
+        return n > Number(r.value) ? { id: r.id, label: r.label, status: 'blad', detail: `W bloku celów jest ${n} ponumerowanych celów – wybierz najważniejsze.` } : { id: r.id, label: r.label, status: 'ok', detail: `Liczba celów: ${n}.` }
+      }
+      case 'minActivities': {
+        const n = (ctx.content.blocks.activities.content.match(/^\s*\d+[.)]\s+/gm) ?? []).length || (ctx.profile.projectActivities.split(/;|\n/).filter((x) => x.trim()).length)
+        return n < Number(r.value) ? { id: r.id, label: r.label, status: 'blad', detail: `Zaplanowano ${n} działań.` } : { id: r.id, label: r.label, status: 'ok', detail: `Zaplanowano ${n} działań – rekrutacja, promocja i zarządzanie się nie liczą.` }
+      }
+      case 'grantMatchesAward': {
+        const awarded = Number((d?.fields?.['kwota-przyznana']?.content ?? '').replace(/[^\d,.]/g, '').replace(',', '.'))
+        if (!awarded) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Wpisz kwotę przyznanej dotacji w polu „Kwota przyznanej dotacji”.' }
+        return t.grant === awarded
+          ? { id: r.id, label: r.label, status: 'ok', detail: `Suma z dotacji (${formatPLN(t.grant)}) równa się przyznanej kwocie.` }
+          : { id: r.id, label: r.label, status: 'blad', detail: `Suma z dotacji w budżecie: ${formatPLN(t.grant)}, przyznano: ${formatPLN(awarded)}. Zmniejsz pozycje lub ogranicz działania i opisz zmiany w skorygowanym harmonogramie.` }
       }
       case 'authorship':
         return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Treść musi być Waszego autorstwa – propozycje asystenta traktuj jako szkic, który sami przeredagujecie i potwierdzicie.' }

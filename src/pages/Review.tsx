@@ -33,7 +33,7 @@ export default function Review() {
   if (!state.profile) return <div className="py-20 text-center text-navy-500">Uzupełnij <Link to="/profil" className="text-teal-700 underline">profil organizacji</Link>, aby uruchomić kontrolę jakości.</div>
 
   const dc = draftContext(d, state)
-  const rules = evaluateRules(dc.form, dc.ctx)
+  const rules = evaluateRules(dc.form, dc.ctx, d)
   const counts = (Object.keys(META) as QualityStatus[]).map((k) => ({ k, n: items.filter((i) => i.status === k).length }))
 
   return (

@@ -133,6 +133,8 @@ const CHECKS: Record<string, (c: PracticeContext) => Result> = {
   'pat-specific-not-generic': (c) => (c.answer.trim() ? !/kompleksow\w* (analiz|ocen)|najwyższ\w* jakości|szeroko pojęt|w sposób kompleksowy|zgodnie z najlepszymi praktykami|zostanie zapewniona wysoka jakość/.test(clean(c.answer)) : null),
   'pat-durability-anchors': (c) => (c.answer.trim() ? has(c.answer, /misj|statut|cel\w* (naszej|inicjatywy)/) && has(c.answer, /utrzyman|koszt\w* (utrzymania|bieżąc)|pokryjemy|finansowan\w* po|z (darowizn|składek|zbiórek)/) : null),
   'pat-budget-lines': (c) => (c.answer.trim() ? /×|\bx\s*\d|\d\s*x\b|cena jedn|jedn\.:|szt\.|godz\./.test(clean(c.answer)) : null),
+  'pat-goal-formula': (c) => (c.answer.trim() ? has(c.answer, /wzrost|zwiększenie|poprawa|zmniejszenie|spadek|wzrosną|nabędą/) && /\d/.test(clean(c.answer)) && has(c.answer, /poprzez|dzięki/) : null),
+  'pat-results-per-goal': (c) => (c.answer.trim() ? has(c.answer, /\bad \d|cel\w* \d|w odniesieniu do cel/) : null),
   'logic-order': (c) => {
     const d = c.draft.sections
     const late = ['timeline', 'budget'] as const

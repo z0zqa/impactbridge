@@ -8,7 +8,7 @@ import type { SectionId } from '@/types'
  */
 
 export interface PracticeSource {
-  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja' | 'w-lgd' | 'w-interreg-ce' | 'w-interreg-cb' | 'w-dear' | 'w-tehnopol'
+  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja' | 'w-lgd' | 'w-interreg-ce' | 'w-interreg-cb' | 'w-dear' | 'w-tehnopol' | 'w-mikrodotacja' | 'instr-oferta' | 'instr-sprawozdanie'
   short: string
   title: string
   publisher: string
@@ -26,6 +26,9 @@ export const PRACTICE_SOURCES: Record<PracticeSource['id'], PracticeSource> = {
   'w-interreg-cb': { id: 'w-interreg-cb', short: 'Wniosek Interreg CB', title: 'Interreg Central Baltic – formularz dofinansowanego projektu (ochrona Bałtyku, mokradła)', publisher: 'Interreg Central Baltic' },
   'w-dear': { id: 'w-dear', short: 'Wniosek EU DEAR', title: 'Program DEAR Komisji Europejskiej – pełny wniosek dofinansowanego projektu z regrantingiem dla małych organizacji', publisher: 'Komisja Europejska' },
   'w-tehnopol': { id: 'w-tehnopol', short: 'Oferta programu (Estonia)', title: 'Oferta programu rozwoju firm AI 2025–2027 (Estonia, język estoński)', publisher: 'Tallinna Teaduspark Tehnopol' },
+  'w-mikrodotacja': { id: 'w-mikrodotacja', short: 'Wniosek o mikrodotację (gmina)', title: 'Przykładowo wypełniony wniosek o mikrodotację 2024 – program „Małe granty” gminy realizowany przez lokalne stowarzyszenie', publisher: 'Operator programu gminnego' },
+  'instr-oferta': { id: 'instr-oferta', short: 'Instrukcja wypełnienia oferty (gmina)', title: 'Instrukcja wypełnienia oferty realizacji zadania publicznego (wzór 2018) przygotowana przez gminę', publisher: 'Urząd gminy' },
+  'instr-sprawozdanie': { id: 'instr-sprawozdanie', short: 'Instrukcja sprawozdania (gmina)', title: 'Instrukcje wypełniania sprawozdania i uproszczonego sprawozdania z realizacji zadania publicznego', publisher: 'Urząd gminy' },
   erasmus: { id: 'erasmus', short: 'Erasmus+ Programme Guide 2027', title: 'Erasmus+ Programme Guide 2027 – Small-scale Partnerships, award criteria', publisher: 'Komisja Europejska' },
 }
 
@@ -510,6 +513,46 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Pokaż koszt w odniesieniu do rezultatu',
     text: 'Niektóre dofinansowane programy podają, ile kosztuje osiągnięcie konkretnego rezultatu (np. koszt na uczestnika lub na jeden efekt). To pomaga ocenić efektywność kosztową.',
     refs: [{ source: 'w-tehnopol', pages: 'budżet programu' }],
+  },
+  // ---------- Kolejne wzorce: mikrodotacje, instrukcje gminy ----------
+  {
+    id: 'pat-goal-formula', sections: ['objectives'], automated: true,
+    title: 'Cel według wzoru: zmiana · ilu osób · gdzie · kiedy · dzięki czemu',
+    text: 'Cel opisuje pożądaną zmianę, a nie działanie. Praktyczny wzór z wniosku o mikrodotację: „Wzrost [czego] wśród [ilu] [kogo] z [miejscowości] w okresie od … do … poprzez [działanie]”. Najlepiej nie więcej niż 3 cele.',
+    refs: [{ source: 'w-mikrodotacja', pages: 'D.3' }, { source: 'instr-oferta', pages: 'III.3' }],
+    pattern: { from: 'w-mikrodotacja', skeleton: '1. Wzrost [czego, np. umiejętności naprawy rowerów] wśród [ilu] [kogo] z [miejscowości] w okresie od [data] do [data] poprzez [działanie].' },
+  },
+  {
+    id: 'pat-results-per-goal', sections: ['results'], automated: true,
+    title: 'Rezultaty przypisane do celów',
+    text: 'Rezultaty zapisuje się w odniesieniu do każdego celu („Ad 1.”, „Ad 2.”), a obok podaje produkty (ile godzin, warsztatów, zakupów) i mierniki (listy obecności, ankiety, zdjęcia, dokumenty księgowe).',
+    refs: [{ source: 'w-mikrodotacja', pages: 'D.6' }, { source: 'instr-oferta', pages: 'III.5' }],
+    pattern: { from: 'w-mikrodotacja', skeleton: 'Ad 1. Wzrosła [czego] wśród [ilu] [kogo] – miernik: [ankieta, lista obecności]\nProdukty: przeprowadzono [ile] [warsztatów/godzin] dla [ilu] osób; zakupiono [ile] [czego].' },
+  },
+  {
+    id: 'pat-activity-cost', sections: ['activities', 'budget'], automated: false,
+    title: 'Kalkulacja kosztu przy każdym działaniu',
+    text: 'W małych wnioskach koszt pokazuje się przy działaniu: miejsce, termin, liczba odbiorców, osoba odpowiedzialna i kalkulacja (np. 120 km × 5,5 zł/km). Stawkę można uzasadnić wcześniejszym doświadczeniem przy podobnych projektach.',
+    refs: [{ source: 'w-mikrodotacja', pages: 'D.5' }],
+    pattern: { from: 'w-mikrodotacja', skeleton: '[Działanie] – miejsce: [gdzie], termin: [od–do], odbiorcy: [ile osób], odpowiada: [rola]. Kalkulacja: [pozycja] [ilość] × [cena] = [kwota]; [pozycja] … Łączny koszt: [kwota].' },
+  },
+  {
+    id: 'law-subcontracting', sections: ['activities'], automated: false,
+    title: 'Zaznacz część zadania wykonywaną przez inny podmiot',
+    text: 'Jeśli część działania wykona firma lub inna organizacja (podwykonawstwo), trzeba to wskazać przy danym działaniu – wymaga tego wzór oferty i ustawa.',
+    refs: [{ source: 'instr-oferta', pages: 'III.4' }, { source: 'ustawa', pages: 'art. 16 ust. 4' }],
+  },
+  {
+    id: 'pat-title-everywhere', sections: ['title'], automated: false,
+    title: 'Krótki tytuł, który zmieści się na każdej ulotce',
+    text: 'Tytuł z oferty trzeba umieszczać na materiałach promocyjnych i dokumentach finansowych związanych z dotacją – niech będzie krótki i zapadający w pamięć.',
+    refs: [{ source: 'instr-oferta', pages: 'III.1' }],
+  },
+  {
+    id: 'proc-report-coherence', sections: ['general'], automated: false,
+    title: 'Sprawozdanie spójne z ofertą i bez błędów rachunkowych',
+    text: 'Sprawozdanie musi odnosić się do celów, rezultatów, działań i kosztów z oferty, mieścić się w terminie z umowy i nie zawierać błędów rachunkowych. Planuj tak, by dało się to później udokumentować.',
+    refs: [{ source: 'instr-sprawozdanie', pages: 'kryteria kompletności i prawidłowości' }],
   },
 ]
 

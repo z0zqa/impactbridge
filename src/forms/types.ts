@@ -26,6 +26,8 @@ export type BudgetLayout =
   | 'categories'  // koszty programowe / administracyjne / pozostałe z kalkulacją (mały grant)
   | 'planned-actual' // sprawozdanie: koszty zgodnie z umową · faktycznie poniesione
   | 'sources-actual' // sprawozdanie: rozliczenie według źródeł finansowania
+  | 'grant-other-actual' // uproszczone sprawozdanie: umowa i wykonanie, każde z podziałem na dotację i inne źródła
+  | 'activity-calc' // opis działań z kalkulacją kosztów przy każdym działaniu (mikrodotacje)
 
 export interface FormField {
   id: string
@@ -60,7 +62,7 @@ export interface FormSection {
 export interface FormRule {
   id: string
   /** Komunikat pokazywany, gdy reguła nie jest spełniona. */
-  check: 'maxDurationDays' | 'maxGrant' | 'grantRange' | 'maxEquipmentShare' | 'inKindNotFromGrant' | 'grantMatchesRequest' | 'language' | 'authorship'
+  check: 'maxDurationDays' | 'maxGrant' | 'grantRange' | 'maxEquipmentShare' | 'inKindNotFromGrant' | 'grantMatchesRequest' | 'language' | 'authorship' | 'maxGoals' | 'minActivities' | 'grantMatchesAward'
   value?: number | string
   label: string
 }
@@ -71,7 +73,7 @@ export interface FormTemplate {
   short: string
   /** Na podstawie jakiego dokumentu odtworzono strukturę. */
   basedOn: string
-  kind: 'ogolny' | 'online' | 'urzedowy' | 'efs' | 'ue' | 'sprawozdanie'
+  kind: 'ogolny' | 'online' | 'urzedowy' | 'efs' | 'ue' | 'sprawozdanie' | 'korekta'
   /** false = formularz nie zapisuje wersji roboczej (np. Google Forms) – przygotuj odpowiedzi tutaj. */
   draftSaving: boolean
   language: 'pl' | 'en'

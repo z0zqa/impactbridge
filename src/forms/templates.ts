@@ -385,10 +385,119 @@ const SPRAWOZDANIE: FormTemplate = {
   ],
 }
 
-export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, MALY_GRANT, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, SPRAWOZDANIE]
+/** Wniosek o mikrodotację gminną przez operatora – grupy nieformalne składają przez opiekuna (przykładowo wypełniony wniosek 2024). */
+const MIKRODOTACJA: FormTemplate = {
+  id: 'mikrodotacja-gmina', name: 'Wniosek o mikrodotację gminną (operator, także dla grup nieformalnych)', short: 'Mikrodotacja gminna',
+  basedOn: 'Przykładowo wypełniony wniosek o mikrodotację 2024 w programie „Małe granty” gminy realizowanym przez lokalne stowarzyszenie (operatora)',
+  kind: 'online', draftSaving: true, language: 'pl',
+  notes: [
+    'Grupa nieformalna (min. 3 osoby) składa wniosek przez opiekuna – organizację pozarządową; dołącza się umowę o współpracy.',
+    'Cele zapisuje się według wzoru: „Wzrost [czego] wśród [ilu] [kogo] z [miejscowości] w okresie od … do … poprzez [działanie]” – maks. 3 cele.',
+    'Rezultaty przypisuje się do celów („Ad 1.”, „Ad 2.”) i uzupełnia o produkty oraz mierniki.',
+    'Przy każdym działaniu podaje się miejsce, termin, liczbę odbiorców, osobę odpowiedzialną i kalkulację kosztu (ilość × cena).',
+    'Pracę społeczną i wolontariat opisuje się z liczbą godzin i wyceną.',
+  ],
+  rules: [
+    { id: 'cele', check: 'maxGoals', value: 3, label: 'Nie więcej niż 3 cele.' },
+    { id: 'dzialania', check: 'minActivities', value: 2, label: 'Co najmniej 2 działania oprócz rekrutacji, promocji i zarządzania.' },
+    { id: 'grant', check: 'grantMatchesRequest', label: 'Suma kosztów z mikrodotacji powinna odpowiadać wnioskowanej kwocie.' },
+  ],
+  sections: [
+    { id: 'A', title: 'A. Organizacja pozarządowa lub opiekun grupy nieformalnej', fields: [
+      { id: 'opiekun', label: 'Nazwa, forma prawna, adres, NIP, REGON, KRS organizacji lub opiekuna', instruction: 'Grupa nieformalna wpisuje dane organizacji-opiekuna.', type: 'long', required: true, profile: ['name', 'orgType', 'address', 'nip', 'regon', 'registrationNumber'] },
+      { id: 'reprezentacja', label: 'Osoby upoważnione do reprezentacji (imię i nazwisko, telefon, e-mail)', type: 'short', required: true, profile: ['representatives'] },
+    ] },
+    { id: 'B', title: 'B. Grupa nieformalna (min. 3 osoby)', fields: [
+      { id: 'grupa', label: 'Nazwa grupy i skład: imię i nazwisko, adres, telefon, e-mail (lider na pierwszym miejscu)', instruction: 'Dane osobowe wpisujesz samodzielnie – nie przechowujemy ich w profilu.', type: 'manual', required: false },
+    ] },
+    { id: 'C', title: 'C. Krótka informacja o organizacji / grupie', fields: [
+      { id: 'informacja', label: 'Co robicie lub co już zrobiliście? Czy projekt kontynuuje wcześniejsze działania?', instruction: 'Grupa bez wspólnego dorobku opisuje, co dla społeczności zrobili poszczególni członkowie.', type: 'long', required: true, blocks: ['team'] },
+    ] },
+    { id: 'D', title: 'D. Opis zadania', fields: [
+      { id: 'tytul', label: '1. Tytuł projektu', type: 'short', required: true, blocks: ['title'] },
+      { id: 'termin', label: '2. Czas i miejsce realizacji', type: 'dates', required: true },
+      { id: 'cele', label: '3. Zakładane cele projektu (maks. 3)', instruction: 'Wzrost [czego] wśród [ilu] [kogo] z [miejscowości] w okresie od … do … poprzez [działanie].', type: 'long', required: true, blocks: ['objectives'] },
+      { id: 'uczestnicy', label: '4. Kim są uczestnicy i w jakiej liczbie? Dlaczego ta grupa? Jak ich zrekrutujecie?', type: 'long', required: true, blocks: ['target'] },
+      { id: 'dzialania', label: '5. Działania (min. 2) z miejscem, terminem, liczbą odbiorców, osobą odpowiedzialną i kalkulacją kosztów', type: 'budget', budgetLayout: 'activity-calc', required: true },
+      { id: 'rezultaty', label: '6. Rezultaty w odniesieniu do celów, produkty i mierniki', type: 'long', required: true, blocks: ['results', 'indicators'] },
+      { id: 'praca-spoleczna', label: '7. Praca społeczna, wolontariusze, partnerzy – liczba godzin i wycena', type: 'long', required: true, blocks: ['volunteering', 'partners'] },
+      { id: 'promocja', label: '8. Jak będziecie promować projekt? Kto się tym zajmie?', type: 'long', required: true, blocks: ['communication'] },
+    ] },
+    { id: 'E', title: 'E. Oświadczenia', fields: [
+      consent('o-przeznaczenie', 'Środki zostaną wykorzystane zgodnie z przeznaczeniem; w razie odstąpienia lub niewłaściwego wykorzystania zwrócimy mikrodotację z odsetkami.'),
+      consent('o-zysk', 'Projekt nie będzie generował zysku.'),
+      consent('o-dane', 'Przyjmuję do wiadomości zasady przetwarzania danych osobowych.'),
+    ] },
+  ],
+}
+
+/** Uproszczone sprawozdanie z realizacji zadania publicznego (art. 19a) – wzór z rozporządzenia (poz. 2055) z instrukcją. */
+const SPRAWOZDANIE_19A: FormTemplate = {
+  id: 'sprawozdanie-19a', name: 'Uproszczone sprawozdanie z realizacji zadania (art. 19a)', short: 'Sprawozdanie 19a',
+  basedOn: 'Wzór uproszczonego sprawozdania (zał. nr 2 do rozporządzenia z 24.10.2018, Dz.U. 2018 poz. 2055) z instrukcją wypełniania',
+  kind: 'sprawozdanie', draftSaving: true, language: 'pl',
+  notes: [
+    'Sprawozdanie musi być kompletne (wszystkie pola, osiągnięte cele i rezultaty) i prawidłowe: właściwy formularz, termin, podpisy, spójność z ofertą i umową, brak błędów rachunkowych.',
+    'Nie załącza się kopii dokumentów księgowych – muszą być opisane i przechowywane zgodnie z umową.',
+    'Wydatki faktyczne wpisz przy pozycjach budżetu w bazie treści.',
+  ],
+  rules: [],
+  sections: [
+    { id: 'I', title: 'I. Podstawowe informacje', fields: [
+      { id: 'zleceniobiorca', label: '1. Nazwa zleceniobiorcy', type: 'short', required: true, profile: ['name'] },
+      { id: 'krs', label: '2. Numer KRS / innej ewidencji', type: 'short', required: true, profile: ['registrationNumber'] },
+      { id: 'tytul', label: '3. Tytuł zadania publicznego', type: 'short', required: true, blocks: ['title'] },
+      { id: 'umowa', label: '4. Data zawarcia i numer umowy', type: 'manual', required: true },
+      { id: 'termin', label: '5. Termin realizacji (zgodnie z umową)', type: 'manual', required: true },
+    ] },
+    { id: 'II', title: 'II. Opis wykonania zadania', fields: [
+      { id: 'opis', label: '1. Syntetyczny opis wykonanego zadania: osiągnięty cel, miejsce, odbiorcy (liczba, wiek), wykorzystany wkład osobowy i rzeczowy', type: 'long', required: true, reportFrom: 'activities', reference: ['objectives', 'target', 'activities'] },
+      { id: 'rezultaty', label: '2. Osiągnięte rezultaty i sposób ich weryfikacji', type: 'long', required: true, reportFrom: 'indicators', reference: ['indicators', 'results'] },
+    ] },
+    { id: 'III', title: 'III. Zestawienie wydatków', fields: [{ id: 'wydatki', label: 'Wydatki zgodnie z umową i faktycznie poniesione', type: 'budget', budgetLayout: 'grant-other-actual', required: true }] },
+    { id: 'IV', title: 'Oświadczenia', fields: [
+      consent('o-zakres', 'Zadanie zostało zrealizowane wyłącznie w zakresie działalności pożytku publicznego zleceniobiorcy.'),
+      consent('o-prawda', 'Wszystkie informacje w sprawozdaniu są zgodne z aktualnym stanem prawnym i faktycznym.'),
+    ] },
+  ],
+}
+
+/** Korekta oferty po przyznaniu dotacji niższej niż wnioskowana – skorygowany harmonogram i kalkulacja kosztów. */
+const KOREKTA: FormTemplate = {
+  id: 'korekta-2018', name: 'Korekta oferty po przyznaniu niższej dotacji', short: 'Korekta oferty',
+  basedOn: 'Wzór korekty oferty realizacji zadania publicznego (skorygowany opis i kalkulacja kosztów) stosowany przez gminę',
+  kind: 'korekta', draftSaving: true, language: 'pl',
+  notes: [
+    'Gdy przyznana dotacja jest niższa niż wnioskowana, organ prosi o korektę: zaktualizowany harmonogram i kosztorys.',
+    'Zmniejsz pozycje budżetu lub ogranicz zakres działań tak, by suma „z dotacji” równała się przyznanej kwocie – i opisz to w skorygowanym planie.',
+    'Rezultaty powinny odpowiadać nowemu zakresowi – sprawdź blok „Wskaźniki”.',
+  ],
+  rules: [{ id: 'przyznana', check: 'grantMatchesAward', label: 'Suma kosztów z dotacji musi równać się przyznanej kwocie.' }],
+  sections: [
+    { id: 'I', title: 'I. Podstawowe informacje', fields: [
+      { id: 'organ', label: '1. Organ administracji publicznej', type: 'manual', required: true },
+      { id: 'tytul', label: '3. Tytuł zadania publicznego', type: 'short', required: true, blocks: ['title'] },
+      { id: 'oferent', label: '4. Nazwa oferenta', type: 'short', required: true, profile: ['name'] },
+      { id: 'kwota-przyznana', label: 'Kwota przyznanej dotacji (zł)', type: 'manual', required: true },
+    ] },
+    { id: 'II', title: 'II. Skorygowany opis zadania', fields: [
+      { id: 'termin', label: '1. Termin realizacji', type: 'dates', required: true },
+      { id: 'plan', label: '2. Skorygowany plan i harmonogram działań', instruction: 'Nazwa działania, opis, grupa docelowa, termin, zakres realizowany przez podwykonawcę.', type: 'long', required: true, blocks: ['activities', 'timeline'] },
+    ] },
+    { id: 'III', title: 'III. Skorygowana kalkulacja kosztów', fields: [
+      { id: 'kosztorys', label: 'V.A Zestawienie kosztów', type: 'budget', budgetLayout: 'by-activity', required: true },
+      { id: 'zrodla', label: 'V.B Źródła finansowania', type: 'budget', budgetLayout: 'grant-other', required: true },
+    ] },
+  ],
+}
+
+export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, MALY_GRANT, MIKRODOTACJA, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, KOREKTA, SPRAWOZDANIE, SPRAWOZDANIE_19A]
 
 /** Szablony wniosków (bez sprawozdań). */
-export const APPLICATION_FORMS = FORM_TEMPLATES.filter((f) => f.kind !== 'sprawozdanie')
+export const APPLICATION_FORMS = FORM_TEMPLATES.filter((f) => f.kind !== 'sprawozdanie' && f.kind !== 'korekta')
+
+/** Dokumenty po przyznaniu grantu (korekta, sprawozdania). */
+export const FOLLOW_UP_FORMS = FORM_TEMPLATES.filter((f) => f.kind === 'sprawozdanie' || f.kind === 'korekta')
 
 export const getForm = (id: string | undefined) => FORM_TEMPLATES.find((f) => f.id === id) ?? OGOLNY
 

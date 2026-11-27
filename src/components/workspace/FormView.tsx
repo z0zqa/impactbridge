@@ -25,7 +25,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
   onUpdateField: (id: string, st: FieldState | undefined) => void
 }) {
   const need = neededInfo(form, ctx)
-  const rules = evaluateRules(form, ctx)
+  const rules = evaluateRules(form, ctx, d)
   const sections = resolveSections(form, ctx.opportunity)
   const missingCount = need.profile.length + need.emptyBlocks.length + (need.budgetMissing ? 1 : 0)
 
@@ -134,7 +134,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
     return (
       <div className="space-y-2 px-5 py-4">
         {header}
-        <Input value={st?.content ?? ''} onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })} placeholder="Wpisz samodzielnie" />
+        <Input value={st?.content ?? ''} onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })} placeholder="Wpisz samodzielnie" aria-label={f.label} />
       </div>
     )
   }
@@ -142,7 +142,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
   const v = fieldValue(f, d, ctx)
   const len = v.text.length
 
-  if (f.type === 'budget' && f.budgetLayout !== 'summary') {
+  if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc') {
     const tb = budgetTable(f.budgetLayout ?? 'grant-other', ctx)
     return (
       <div className="space-y-2 px-5 py-4">

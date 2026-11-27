@@ -13,6 +13,10 @@
 | EKS – projekty solidarnościowe (ESC30-SOL) | grupy młodych ludzi (także nieformalne), sekcje o grupie, uczeniu się i coachu, **brak kosztorysu – ryczałt miesięczny**, streszczenie po angielsku, oświadczenie o autorstwie treści |
 | EKS – projekty wolontariackie (ESC51-VTJ) | wymaga akredytacji (Quality Label); niemal wyłącznie tabele liczbowe (uczestnicy, dni, podróże) – **świadomie bez szablonu**: tu automatyczna narracja nie pomaga |
 | Uproszczona oferta 19a (wzór urzędowy, Dz.U. 2018 poz. 2055) | potwierdza strukturę szablonu „Oferta 19a” |
+| Mikrodotacja gminna przez operatora (przykładowo wypełniony wniosek 2024) | grupy nieformalne (min. 3 osoby) przez opiekuna-NGO, formuła celu „wzrost … wśród N … w okresie … poprzez …”, maks. 3 cele, rezultaty „Ad 1.” do celów, **kalkulacja kosztu przy każdym działaniu**, godziny pracy społecznej z wyceną |
+| Instrukcja wypełnienia oferty (wzór 2018, gmina) | daty dd/mm/rrrr, opis „gdzie / dla kogo / jak” z liczbą zajęć, rezultaty przypisane do działań, koszty administracyjne jako osobna część, kolumna podwykonawstwa, tytuł na wszystkich materiałach |
+| Korekta oferty (gmina) | **etap po decyzji**: przy niższej dotacji – skorygowany harmonogram i kosztorys zgodne z przyznaną kwotą |
+| Uproszczone sprawozdanie 19a + instrukcja | opis wykonania (cel, miejsce, odbiorcy, wkład osobowy/rzeczowy), rezultaty z weryfikacją, wydatki „umowa / faktycznie” z podziałem na dotację i inne źródła; kryteria kompletności i prawidłowości |
 | Sprawozdanie z wykonania zadania (art. 18 ust. 4) + instrukcja | **etap po grancie**: rezultaty i działania „plan → wykonanie” z przyczynami odstępstw, wydatki „zgodnie z umową / faktycznie poniesione”, rozliczenie według źródeł |
 
 Dodatkowe wnioski z drugiej partii:
@@ -21,6 +25,7 @@ Dodatkowe wnioski z drugiej partii:
 * **Liczby to osobne pola** (odbiorcy, wolontariusze) – przechowujemy je strukturalnie (profil), a nie tylko w tekście.
 * **Cykl życia grantu nie kończy się na wniosku** – sprawozdanie korzysta z tego samego planu (wskaźniki, działania, budżet),
   więc strukturalna baza treści daje wartość także przy rozliczeniu.
+* **Cykl grantu ma co najmniej cztery dokumenty:** wniosek → korekta (gdy przyznano mniej) → sprawozdanie częściowe/końcowe. Wszystkie korzystają z tego samego planu.
 * **Oświadczenia o autorstwie** (EKS) wzmacniają zasadę: asystent podpowiada strukturę i braki, ale treść redaguje i zatwierdza wnioskodawca.
 
 Wspólne jest **znaczenie**, nie **układ**: prawie każdy formularz pyta o problem, cel, odbiorców, działania, rezultaty,
@@ -52,8 +57,9 @@ Szablon formularza (pola, limity, reguły)       ─┘        (src/forms/compos
   i generatorów) oraz dane strukturalne (.json).
 
 Dostępne szablony wniosków: formularz ogólny, formularz online fundacji, mały grant (3–5 tys. zł), uproszczona oferta 19a,
-oferta wg wzoru 2018, wniosek EFS+ (SOWA), wniosek UE Part B, projekt solidarnościowy EKS. Sprawozdanie z wykonania
-zadania publicznego tworzy się z listy wniosków („Przygotuj sprawozdanie”) – szkielet „plan → wykonanie” powstaje z bloków
+oferta wg wzoru 2018, wniosek EFS+ (SOWA), wniosek UE Part B, projekt solidarnościowy EKS, mikrodotacja gminna.
+Dokumenty po decyzji tworzy się z listy wniosków: „Korekta po przyznaniu dotacji” (reguła: suma z dotacji = przyznana kwota)
+oraz „Przygotuj sprawozdanie” (dla oferty 19a – uproszczone sprawozdanie, w pozostałych przypadkach – pełne) – szkielet „plan → wykonanie” powstaje z bloków
 „Wskaźniki” i „Planowane działania”, a wydatki faktyczne wpisuje się przy pozycjach budżetu. Wniosek może zmienić szablon – np. ten sam projekt przygotować jako ofertę 19a do gminy.
 
 ## Jak dodać nowy formularz
