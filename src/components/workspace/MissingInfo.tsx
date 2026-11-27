@@ -74,7 +74,7 @@ export function MissingInfoPanel({ ctx, d, form, onOpen }: { ctx: FormContext; d
  * (z wyjątkiem treści zatwierdzonych lub napisanych przez użytkownika).
  */
 export function InterviewModal({ open, onClose, ctx, d, form, onlyBlock }: { open: boolean; onClose: () => void; ctx: FormContext; d: ApplicationDraft; form?: FormTemplate; onlyBlock?: SectionId }) {
-  const { state, saveAnswers, updateBlocks, notify } = useStore()
+  const { state, saveAnswers, updateBlocks, updateApplication, notify } = useStore()
   const entries = useMemo(() => (open ? collectMissing(ctx, d, form, onlyBlock) : []), [open, ctx, d, form, onlyBlock])
   const [vals, setVals] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -91,6 +91,8 @@ export function InterviewModal({ open, onClose, ctx, d, form, onlyBlock }: { ope
       saveAnswers(entriesMap)
       const answers = { ...(state.content.answers ?? {}), ...Object.fromEntries(filled.map((e) => [e.item.key, { question: e.item.question, answer: vals[e.item.key].trim(), updatedAt: now }])) }
       const keys = new Set(filled.map((e) => e.item.key))
+      // pytania zgłoszone dla pojedynczych pól (np. z wgranego wzoru) – odpowiedź zapisana, pytanie znika z pola
+      updateApplication(d.id, (x) => ({ ...x, fields: Object.fromEntries(Object.entries(x.fields ?? {}).map(([k, st]) => [k, st.missing ? { ...st, missing: st.missing.filter((m) => !keys.has(m.key)) } : st])) }))
       const blocks = (Object.keys(state.content.blocks) as SectionId[]).filter((b) => state.content.blocks[b].missing?.some((m) => keys.has(m.key)))
       const patches: Partial<typeof state.content.blocks> = {}
       let updated = 0, kept = 0

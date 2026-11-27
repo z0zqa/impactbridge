@@ -2,7 +2,7 @@ import type { ApplicationDraft, Opportunity } from '@/types'
 import { FORM_TEMPLATES } from '@/forms/templates'
 import type { FormTemplate } from '@/forms/types'
 import { getProgramme, type DocKind, type ProgrammeRecord } from './programmes'
-import { getLiveForm } from '@/lib/live/adapter'
+import { ensureUploadedForm, getLiveForm, uploadedFormId } from '@/lib/live/adapter'
 
 /**
  * DOPASOWANIE FORMULARZA DO NABORU
@@ -14,6 +14,7 @@ import { getLiveForm } from '@/lib/live/adapter'
 export type FormMatchStatus =
   | 'potwierdzony'  // szablon odpowiada oficjalnemu wzorowi formularza z bazy wiedzy
   | 'odtworzony'    // struktura odtworzona z opisu w oficjalnym poradniku (brak wzoru formularza)
+  | 'wgrany'        // struktura odczytana z wzoru wgranego przez użytkownika i przez niego zatwierdzona
   | 'demo'          // formularz przypisany do fikcyjnego naboru demonstracyjnego
   | 'alternatywny'  // wybrany ręcznie przez użytkownika mimo braku potwierdzenia
   | 'niezgodny'     // wybrany formularz nie pasuje do naboru lub rodzaju dokumentu
@@ -49,8 +50,15 @@ export function expectedForm(o: Opportunity, d?: Pick<ApplicationDraft, 'expecte
   return { formId: o.formId, programme }
 }
 
-export function matchForm(o: Opportunity, d: Pick<ApplicationDraft, 'formId' | 'expectedFormId' | 'docKind' | 'altFormAck' | 'fields'>): FormMatch {
+export function matchForm(o: Opportunity, d: Pick<ApplicationDraft, 'formId' | 'expectedFormId' | 'docKind' | 'altFormAck' | 'fields'> & Partial<Pick<ApplicationDraft, 'id' | 'uploadedForm'>>): FormMatch {
   const { formId: expected, programme } = expectedForm(o, d)
+  // wzór wgrany przez użytkownika – ma pierwszeństwo, bo to użytkownik wskazał formularz grantodawcy
+  if (d.id && d.uploadedForm && d.formId === uploadedFormId(d.id)) {
+    const form = ensureUploadedForm({ id: d.id, uploadedForm: d.uploadedForm })!
+    const warnings = ['Porównaj odczytane pola z oryginałem – odczyt automatyczny może pominąć elementy graficzne, tabele i pola wyboru.']
+    if (expected && expected !== form.id) warnings.push(`Dla tego naboru w bazie wiedzy jest szablon „${formById(expected)?.name ?? expected}”. Upewnij się, że wgrany wzór jest aktualną wersją formularza grantodawcy.`)
+    return { status: 'wgrany', expectedFormId: expected, formId: form.id, reasons: [`Struktura odczytana z wgranego pliku „${d.uploadedForm.source_title}” i zatwierdzona przez Ciebie.`], warnings, sourceDocId: programme?.formDocId ?? null }
+  }
   const selected = d.formId ?? expected
   const docKind: DocKind = d.docKind ?? 'wniosek'
   const reasons: string[] = []
@@ -106,6 +114,7 @@ export function matchForm(o: Opportunity, d: Pick<ApplicationDraft, 'formId' | '
 export const FORM_MATCH_LABELS: Record<FormMatchStatus, string> = {
   potwierdzony: 'Formularz potwierdzony w bazie wiedzy',
   odtworzony: 'Formularz odtworzony z oficjalnego podręcznika',
+  wgrany: 'Wzór formularza wgrany przez Ciebie',
   demo: 'Formularz naboru demonstracyjnego',
   alternatywny: 'Szablon alternatywny (wybrany ręcznie)',
   niezgodny: 'Formularz niezgodny z naborem',

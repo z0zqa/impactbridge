@@ -1,4 +1,4 @@
-import type { Opportunity, OrgType, SectionId } from '@/types'
+import type { ApplicationDraft, Opportunity, OrgType, SectionId, UploadedForm } from '@/types'
 import type { FormField, FormTemplate } from '@/forms/types'
 import type { LiveOpportunity, OfficialForm } from './types'
 import { informalPathOf } from './matching'
@@ -17,7 +17,7 @@ export const getLiveForm = (id: string | undefined) => (id ? liveForms.get(id) :
 
 const BLOCK_RULES: [RegExp, SectionId[]][] = [
   [/tytu|title|nazwa (projektu|zadania)/i, ['title']],
-  [/streszcz|summary|opis (projektu|zadania) w skrócie|krótki opis/i, ['summary']],
+  [/streszcz|summary|opis (projektu|zadania) w skrócie|krótki opis|syntetyczny opis|skrócony opis|opis (projektu|inicjatywy|zadania)\b(?! (potrzeb|problemu|działań|rezultat))/i, ['summary']],
   [/diagnoz|problem|potrzeb|uzasadnien|needs analysis|relevance|rationale/i, ['problem']],
   [/cel(e|u|ów)?\b|objective|aim/i, ['objectives']],
   [/grup\w* docelow|odbiorc|uczestnik|target group|participants/i, ['target']],
@@ -35,12 +35,60 @@ const BLOCK_RULES: [RegExp, SectionId[]][] = [
   [/zarządz|management|monitor/i, ['management']],
 ]
 
+/** Dopasowanie pola formularza do bloku treści projektu (na podstawie etykiety i instrukcji). */
+export function blocksForLabel(text: string): SectionId[] | undefined {
+  // wygrywa pojęcie, które pojawia się najwcześniej w etykiecie („Opis rezultatów realizacji zadania” → rezultaty, nie działania)
+  let best: { at: number; blocks: SectionId[] } | undefined
+  for (const [re, blocks] of BLOCK_RULES) { const m = re.exec(text); if (m && (!best || m.index < best.at)) best = { at: m.index, blocks } }
+  return best?.blocks
+}
+
+/** Identyfikator szablonu z wgranego wzoru – jeden na wniosek. */
+export const uploadedFormId = (draftId: string) => `upload:${draftId}`
+
+/**
+ * Szablon z wgranego wzoru. Pola tekstowe dopasowane do bloków treści składają się z bazy treści projektu;
+ * pozostałe pola tekstowe wypełnia użytkownik lub asystent (propozycja dla konkretnego pola) – nie są pomijane.
+ */
+export function formFromUpload(draftId: string, f: UploadedForm): FormTemplate {
+  const id = uploadedFormId(draftId)
+  const form: FormTemplate = {
+    id, name: `${f.form_title} (wgrany wzór)`, short: 'Wgrany wzór',
+    basedOn: `Wgrany plik: ${f.source_title} (odczytano ${new Date(f.read_at).toLocaleDateString('pl-PL')}${f.method === 'ai' ? ' z pomocą asystenta' : ' na podstawie układu dokumentu'}, pola zatwierdzone przez użytkownika)`,
+    kind: 'online', draftSaving: true, language: f.language,
+    notes: ['Struktura pochodzi z wgranego wzoru i została zatwierdzona przez Ciebie – porównaj z oryginałem przed złożeniem.', 'Pola bez odpowiednika w bazie treści wypełniasz samodzielnie albo prosisz asystenta o propozycję.'],
+    rules: [],
+    sections: f.sections.map((s, si) => ({
+      id: `s${si}`, title: s.title,
+      fields: s.fields.map((fld, fi): FormField => {
+        const text = `${fld.label} ${fld.instruction ?? ''}`
+        const blocks = fld.type === 'long' || fld.type === 'short' ? blocksForLabel(text) : undefined
+        const type = fld.type === 'manual' ? 'short' : fld.type
+        return { id: `u${si}-${fi}`, label: fld.label, instruction: fld.instruction ?? undefined, type: type as FormField['type'], charLimit: fld.char_limit ?? undefined, required: fld.required, blocks, budgetLayout: type === 'budget' ? 'grant-other' : undefined, options: type === 'choice' ? ['Tak', 'Nie'] : undefined }
+      }),
+    })),
+  }
+  liveForms.set(id, form)
+  return form
+}
+
+/** Rejestruje szablon wgranego wzoru (idempotentnie) – wywoływane przy dopasowaniu formularza. */
+export function ensureUploadedForm(d: Pick<ApplicationDraft, 'id' | 'uploadedForm'>) {
+  if (!d.uploadedForm) return undefined
+  const id = uploadedFormId(d.id)
+  const cur = liveForms.get(id) as (FormTemplate & { _src?: UploadedForm }) | undefined
+  if (cur && cur._src === d.uploadedForm) return cur
+  const f = formFromUpload(d.id, d.uploadedForm) as FormTemplate & { _src?: UploadedForm }
+  f._src = d.uploadedForm
+  return f
+}
+
 export function formFromOfficial(o: LiveOpportunity, f: OfficialForm): FormTemplate {
   const id = `live-form:${o.id}`
   const sections = f.sections.map((s, si) => ({
     id: `s${si}`, title: s.title,
     fields: s.fields.map((fld, fi): FormField => {
-      const blocks = fld.type === 'long' || fld.type === 'short' ? BLOCK_RULES.find(([re]) => re.test(`${fld.label} ${fld.instruction ?? ''}`))?.[1] : undefined
+      const blocks = fld.type === 'long' || fld.type === 'short' ? blocksForLabel(`${fld.label} ${fld.instruction ?? ''}`) : undefined
       const type = fld.type === 'budget' ? 'budget' : fld.type === 'choice' ? 'choice' : fld.type === 'consent' ? 'consent' : fld.type === 'amount' ? 'amount' : fld.type === 'dates' ? 'dates' : blocks ? fld.type : 'manual'
       return { id: `f${si}-${fi}`, label: fld.label, instruction: fld.instruction ?? undefined, type: type as FormField['type'], charLimit: fld.char_limit ?? undefined, required: fld.required, blocks, budgetLayout: type === 'budget' ? 'grant-other' : undefined, options: type === 'choice' ? ['Tak', 'Nie'] : undefined }
     }),

@@ -41,7 +41,7 @@ export function htmlToDoc(html, baseUrl) {
   return { title, text, links, published }
 }
 
-function pdfToText(buf) {
+export function pdfToText(buf) {
   return new Promise((resolve) => {
     const tmp = path.join(os.tmpdir(), `ib-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`)
     fs.writeFileSync(tmp, buf)

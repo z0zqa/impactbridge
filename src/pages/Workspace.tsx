@@ -18,6 +18,9 @@ import { FormMatchPanel, RequirementsSheet } from '@/components/knowledge/Requir
 import { useAiStatus } from '@/components/knowledge/AiModeBadge'
 import { DOC_KIND_LABELS } from '@/knowledge/programmes'
 import { saveFile } from '@/lib/files'
+import { FormImportModal } from '@/components/workspace/FormImport'
+import { liveApi, type ParsedForm } from '@/lib/live/api'
+import { uploadedFormId } from '@/lib/live/adapter'
 
 type Tab = 'formularz' | 'wymagania' | 'baza' | 'budzet' | 'sprawozdanie' | 'zalaczniki'
 
@@ -33,6 +36,8 @@ export default function Workspace() {
   const [tab, setTab] = useState<Tab>(initialBlock ? 'baza' : 'formularz')
   const [block, setBlock] = useState<BlockKey>(initialBlock ?? 'title')
   const [exportOpen, setExportOpen] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const [imported, setImported] = useState<{ parsed: ParsedForm; name: string } | null>(null)
   const exportRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!exportOpen) return
@@ -137,14 +142,21 @@ export default function Workspace() {
           {(
             <FormMatchPanel o={o} d={d} match={match}
               onChoose={(formId) => { upd((x) => ({ ...x, formId, altFormAck: { formId, at: new Date().toISOString() } })); notify('Wybrano szablon alternatywny – jest oznaczony w nagłówku i eksporcie', 'info') }}
+              uploading={importing}
+              onRevertUpload={() => { upd((x) => ({ ...x, formId: undefined, uploadedForm: undefined })); notify('Przywrócono szablon naboru. Treść projektu została bez zmian.', 'info') }}
               onUploadOfficial={async (file) => {
+                setImporting(true)
                 try {
-                  const meta = await saveFile(file)
-                  upd((x) => ({ ...x, attachmentItems: { ...(x.attachmentItems ?? {}), [OFFICIAL_FORM_ID]: { status: 'dodany', fileIds: [...(x.attachmentItems?.[OFFICIAL_FORM_ID]?.fileIds ?? []), meta.id], note: 'oficjalny formularz – plik referencyjny' } } }))
-                  notify(`Zapisano „${file.name}” w załącznikach. Szablon pól nie powstaje automatycznie – porównaj go z wybranym szablonem.`, 'info')
-                } catch (e) { notify((e as Error).message, 'warn') }
+                  // kopia pliku w załącznikach (na tym urządzeniu) – do porównania z oryginałem
+                  const meta = await saveFile(file).catch(() => null)
+                  if (meta) upd((x) => ({ ...x, attachmentItems: { ...(x.attachmentItems ?? {}), [OFFICIAL_FORM_ID]: { status: 'dodany', fileIds: [...(x.attachmentItems?.[OFFICIAL_FORM_ID]?.fileIds ?? []), meta.id], note: 'wzór formularza grantodawcy' } } }))
+                  const parsed = await liveApi.parseForm(file)
+                  setImported({ parsed, name: file.name })
+                } catch (e) { notify((e as Error).message, 'warn') } finally { setImporting(false) }
               }} />
           )}
+          <FormImportModal open={!!imported} onClose={() => setImported(null)} parsed={imported?.parsed ?? null} fileName={imported?.name ?? ''}
+            onConfirm={(f) => { upd((x) => ({ ...x, uploadedForm: f, formId: uploadedFormId(x.id) })); setImported(null); notify(`Utworzono szablon z wgranego wzoru (${f.sections.reduce((a, s) => a + s.fields.length, 0)} pól). Dotychczasowa treść projektu została zachowana.`) }} />
           {usable && (
             <FormView form={form} d={d} ctx={ctx} onGoToBlock={goToBlock}
               onUpdateField={(fid, st) => upd((x) => { const fields = { ...(x.fields ?? {}) }; if (st) fields[fid] = st; else delete fields[fid]; return { ...x, fields } })} />

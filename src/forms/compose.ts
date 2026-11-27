@@ -478,6 +478,8 @@ export function fieldInfo(field: FormField, d: ApplicationDraft, ctx: FormContex
     for (const m of ctx.content.blocks[b]?.missing ?? []) if (!missing.some((x) => x.key === m.key)) missing.push(m)
     for (const q of ctx.content.blocks[b]?.verify ?? []) if (!verify.includes(q)) verify.push(q)
   }
+  // pytania zgłoszone przy propozycji asystenta dla tego konkretnego pola (pola bez odpowiednika w bazie treści)
+  for (const m of st?.missing ?? []) if (!missing.some((x) => x.key === m.key)) missing.push(m)
   for (const k of v.missingProfile) missing.push({ key: `profil-${String(k)}`, question: PROFILE_QUESTIONS[k] ?? `${profileLabel(k)} – uzupełnij w profilu organizacji.` })
   for (const m of text.matchAll(/\[UZUPEŁNIJ:\s*([^\]]*)\]/g)) { const key = `pole-${field.id}-${m[1]}`; if (!missing.some((x) => x.key === key)) missing.push({ key, question: questionize(m[1]) }) }
   for (const m of text.matchAll(/\[DO WERYFIKACJI:\s*([^\]]*)\]/g)) if (!verify.includes(m[1].trim())) verify.push(m[1].trim())

@@ -67,3 +67,29 @@ export function blockPatch(kind: 'fill' | 'draft', g: Generated, cur: SectionSta
     verify: mode === 'append' ? Array.from(new Set([...(cur.verify ?? []), ...g.verify])) : g.verify,
   }
 }
+
+/**
+ * Propozycja dla JEDNEGO pola formularza, które nie ma odpowiednika w bazie treści (np. pole z wgranego wzoru).
+ * Model dostaje dokładną treść pytania, instrukcję i limit z formularza, profil, treść projektu i odpowiedzi użytkownika;
+ * brakujące fakty wracają jako pytania (nie jako luki w tekście). Bez modelu AI – zwraca null (nie udajemy propozycji).
+ */
+export async function draftFormField(field: { id: string; label: string; instruction?: string; charLimit?: number }, ctx: { profile: OrgProfile; opportunity: Opportunity; content: ProjectContent; answers: Record<string, AnswerEntry> }): Promise<{ content: string; missing: MissingItem[]; verify: string[] } | null> {
+  const status = await aiStatus()
+  if (status.mode !== 'ai') return null
+  const p = getProgramme(ctx.opportunity.programmeId)
+  const q = `${field.label} ${field.instruction ?? ''}`
+  const official = await search(q, { context: p?.context, filters: { levels: [1, 2] }, limit: 3, perDoc: 2 }).catch(() => null)
+  const hits = official?.sufficient ? official.hits : []
+  const out = await callAi<{ content: string; missing: { question: string; hint?: string }[]; verify: string[]; sources: string[] }>('draft-field', {
+    field: { id: field.id, title: field.label, question: field.instruction ?? field.label, charLimit: field.charLimit },
+    profile: ctx.profile,
+    project: Object.fromEntries(Object.entries(ctx.content.blocks).filter(([, b]) => b.content.trim()).map(([k, b]) => [k, b.content])),
+    answers: Object.values(ctx.answers).map((a) => ({ question: a.question, answer: a.answer })),
+    opportunity: { name: ctx.opportunity.name, isDemo: ctx.opportunity.isDemo, criteria: ctx.opportunity.evaluationCriteria.map((c) => ({ name: c.name, maxPoints: c.maxPoints })) },
+    requirements: hits.map((h) => ({ id: h.chunkId, doc: h.doc.title, page: h.page, text: h.excerpt })),
+    examples: [],
+  })
+  const pr = processDraft(out.content, ctx.answers)
+  const missing = [...pr.missing, ...out.missing.map((m) => ({ key: `pole-${field.id}-${m.question.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, '-').slice(0, 60)}`, question: m.question, hint: m.hint }))]
+  return { content: pr.content, missing, verify: [...pr.verify, ...out.verify] }
+}

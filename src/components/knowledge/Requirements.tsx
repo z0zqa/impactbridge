@@ -120,12 +120,14 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
  * Status formularza dla naboru. Przy braku potwierdzonego formularza użytkownik wybiera: przeszukanie bazy wiedzy,
  * wgranie oficjalnego formularza albo świadomy wybór szablonu alternatywnego (z ostrzeżeniem).
  */
-export function FormMatchPanel({ o, d, match, onChoose, onUploadOfficial }: {
+export function FormMatchPanel({ o, d, match, onChoose, onUploadOfficial, onRevertUpload, uploading }: {
   o: Opportunity
   d: ApplicationDraft
   match: FormMatch
   onChoose: (formId: string, ack: boolean) => void
   onUploadOfficial: (file: File) => void
+  onRevertUpload?: () => void
+  uploading?: boolean
 }) {
   const [choice, setChoice] = useState('')
   const [ack, setAck] = useState(false)
@@ -133,7 +135,13 @@ export function FormMatchPanel({ o, d, match, onChoose, onUploadOfficial }: {
   const follow = d.docKind && d.docKind !== 'wniosek'
   const list = follow ? FOLLOW_UP_FORMS : APPLICATION_FORMS
   const blocking = match.status === 'brak' || match.status === 'niezgodny'
-  const tone = match.status === 'potwierdzony' ? 'teal' : match.status === 'odtworzony' || match.status === 'demo' ? 'sand' : match.status === 'alternatywny' ? 'amber' : 'red'
+  const tone = match.status === 'potwierdzony' || match.status === 'wgrany' ? 'teal' : match.status === 'odtworzony' || match.status === 'demo' ? 'sand' : match.status === 'alternatywny' ? 'amber' : 'red'
+  const uploadInput = (label: string) => (
+    <label className={cn('pressable mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy hover:bg-navy-50', uploading && 'pointer-events-none opacity-60')}>
+      <Upload className="h-4 w-4" /> {uploading ? 'Odczytujemy plik…' : label}
+      <input type="file" className="sr-only" accept=".pdf,.doc,.docx,.odt,.rtf" disabled={uploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadOfficial(f); e.target.value = '' }} />
+    </label>
+  )
   const manual = (
           <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 text-sm">
             <p className="font-medium text-navy">{blocking || match.status === 'alternatywny' ? '3. ' : ''}Wybierz szablon ręcznie</p>
@@ -165,17 +173,27 @@ export function FormMatchPanel({ o, d, match, onChoose, onUploadOfficial }: {
             <Link to={`/wiedza?q=${encodeURIComponent(`formularz wniosku ${p?.programme ?? o.name}`)}${p ? `&program=${p.id}` : ''}`}><Button size="sm" variant="outline" className="mt-2"><FileSearch className="h-4 w-4" /> Szukaj w bazie wiedzy</Button></Link>
           </div>
           <div className="rounded-lg border border-navy-100 p-3 text-sm">
-            <p className="font-medium text-navy">2. Wgraj oficjalny formularz</p>
-            <p className="mt-0.5 text-navy-500">Plik zostanie zapisany w tej przeglądarce jako załącznik referencyjny. Odtworzenie pól z pliku wymaga serwera AI lub ręcznego przeglądu.</p>
-            <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-medium text-navy hover:bg-navy-50">
-              <Upload className="h-4 w-4" /> Wybierz plik
-              <input type="file" className="sr-only" accept=".pdf,.doc,.docx,.odt,.txt" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUploadOfficial(f); e.target.value = '' }} />
-            </label>
+            <p className="font-medium text-navy">2. Wgraj wzór formularza grantodawcy</p>
+            <p className="mt-0.5 text-navy-500">Word (DOCX, DOC, ODT) albo PDF z tekstem. Odczytamy sekcje, pola, limity znaków i instrukcje – przed utworzeniem szablonu zobaczysz podgląd do poprawienia.</p>
+            {uploadInput('Wybierz plik')}
           </div>
           {manual}
         </div>
       )}
-      {!blocking && match.status !== 'alternatywny' && (
+      {match.status === 'wgrany' && onRevertUpload && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {uploadInput('Wgraj nowszą wersję wzoru')}
+          <Button size="sm" variant="ghost" className="mt-2" onClick={onRevertUpload}>Wróć do szablonu naboru</Button>
+        </div>
+      )}
+      {!blocking && match.status !== 'alternatywny' && match.status !== 'wgrany' && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-navy-500">Masz inny wzór formularza (np. nowszą wersję od grantodawcy)? Wgraj go</summary>
+          <p className="mt-1 text-navy-500">Word lub PDF z tekstem. Zobaczysz podgląd pól przed zmianą szablonu – dotychczasowa treść projektu zostaje.</p>
+          {uploadInput('Wgraj wzór formularza')}
+        </details>
+      )}
+      {!blocking && match.status !== 'alternatywny' && match.status !== 'wgrany' && (
         <details className="mt-3 text-sm">
           <summary className="cursor-pointer text-navy-500">Użyj innego szablonu (np. ten sam projekt jako uproszczona oferta 19a w gminie)</summary>
           <div className="mt-2 max-w-md">{manual}</div>

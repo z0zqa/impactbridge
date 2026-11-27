@@ -287,6 +287,8 @@ export interface ApplicationDraft {
   expectedFormId?: string | null
   /** Świadomy wybór szablonu alternatywnego przez użytkownika. */
   altFormAck?: { formId: string; at: string }
+  /** Wzór formularza wgrany przez użytkownika (Word/PDF), odczytany i zatwierdzony w podglądzie. */
+  uploadedForm?: UploadedForm
   /** Wniosek, do którego odnosi się korekta / sprawozdanie. */
   parentId?: string
   /** Zatwierdzony plan z wniosku – punkt odniesienia dla sprawozdania i korekty (kopia z chwili utworzenia). */
@@ -418,6 +420,18 @@ export interface FieldState {
   approvedAt?: string
   /** Pole nie dotyczy tego projektu (decyzja użytkownika). */
   notApplicable?: boolean
+  /** Brakujące informacje zgłoszone przy przygotowaniu propozycji dla tego pola. */
+  missing?: MissingItem[]
+}
+
+/** Struktura wgranego wzoru formularza – sekcje i pola zatwierdzone przez użytkownika. */
+export interface UploadedForm {
+  form_title: string
+  language: 'pl' | 'en'
+  source_title: string
+  read_at: string
+  method: 'ai' | 'reguly'
+  sections: { title: string; fields: { label: string; instruction: string | null; type: 'short' | 'long' | 'amount' | 'dates' | 'choice' | 'consent' | 'budget' | 'manual'; char_limit: number | null; required: boolean; quote: string }[] }[]
 }
 
 /** Odpowiedź na brakujące pytanie – zapisana raz, używana we wszystkich formularzach. */

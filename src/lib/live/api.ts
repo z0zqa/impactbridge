@@ -10,13 +10,24 @@ export class LiveError extends Error {
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response
-  try { r = await fetch(`${BASE}${path}`, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(init?.headers ?? {}) } }) } catch { throw new LiveError('Brak połączenia z serwerem ImpactBridge – wyszukiwanie na żywo jest niedostępne.', 0, 'offline') }
+  try { r = await fetch(`${BASE}${path}`, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(init?.headers ?? {}) } }) } catch { throw new LiveError('Brak połączenia z serwerem ImpactBridge. Sprawdź połączenie z internetem i spróbuj ponownie.', 0, 'offline') }
   const j = (await r.json().catch(() => ({}))) as { error?: string; code?: string } & T
   if (!r.ok) throw new LiveError(j.error ?? `Błąd serwera (${r.status}).`, r.status, j.code)
   return j
 }
 
+export interface ParsedForm { form: Omit<import('@/types').UploadedForm, 'source_title' | 'read_at' | 'method'>; method: 'ai' | 'reguly'; warnings: string[]; stats: { kind: string; chars: number; fields: number } }
+
+const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
+  const r = new FileReader()
+  r.onload = () => resolve(String(r.result).split(',')[1] ?? '')
+  r.onerror = () => reject(new LiveError('Nie udało się odczytać pliku z dysku.', 0))
+  r.readAsDataURL(file)
+})
+
 export const liveApi = {
+  /** Odczyt struktury wgranego wzoru formularza (PDF z tekstem, DOCX, ODT, DOC). Plik nie jest zapisywany na serwerze. */
+  parseForm: async (file: File) => req<ParsedForm>('/forms/parse', { method: 'POST', body: JSON.stringify({ name: file.name, data: await toBase64(file) }) }),
   integrations: () => req<Integrations>('/integrations'),
   search: (query: string, filters: Record<string, unknown>, profile: OrgProfile | null) => req<SearchResponse>('/grants/search', { method: 'POST', body: JSON.stringify({ query, filters, profile }) }),
   list: (status?: string) => req<{ results: LiveOpportunity[] }>(`/grants${status ? `?status=${status}` : ''}`),

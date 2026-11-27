@@ -13,9 +13,11 @@ import { AssistantPanel } from '@/components/live/AssistantPanel'
 import { NUMERIC_PROFILE_KEYS, inlineAnswerable } from '@/forms/questions'
 import { useAiStatus } from '@/components/knowledge/AiModeBadge'
 import { callAi } from '@/lib/ai/server'
-import { cn } from '@/lib/format'
+import { cn, pluralPl } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 import type { BlockKey } from './ContentBase'
+import { blockPatch, draftFormField, generateBlock } from './generation'
+import { blocksUsedBy } from '@/forms/templates'
 
 const STATUS_META: Record<FieldStatus, { label: string; tone: 'teal' | 'red' | 'amber' | 'violet'; icon: typeof CheckCircle2 }> = {
   gotowe: { label: 'Gotowe', tone: 'teal', icon: CheckCircle2 },
@@ -36,6 +38,40 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
   const rules = evaluateRules(form, ctx, d)
   const sections = resolveSections(form, ctx.opportunity)
   const [interview, setInterview] = useState(false)
+  const { state, updateBlocks, notify } = useStore()
+  const ai = useAiStatus()
+  const [filling, setFilling] = useState<string | null>(null)
+  const uploaded = form.id.startsWith('upload:')
+  const fieldsAll = sections.flatMap((s) => s.fields)
+  const freeFields = fieldsAll.filter((f) => (f.type === 'long' || f.type === 'short') && !f.blocks?.length)
+
+  /** „Wypełnij szablon”: bloki treści używane przez formularz (z profilu lub z AI) + propozycje dla pól bez odpowiednika. */
+  async function fillTemplate() {
+    if (!state.profile) { notify('Najpierw uzupełnij profil organizacji.', 'warn'); return }
+    const answers = state.content.answers ?? {}
+    let blocksDone = 0, fieldsDone = 0, skipped = 0
+    try {
+      const used = blocksUsedBy(form).map((x) => x.id).filter((b) => b !== 'budget')
+      const empty = used.filter((b) => !state.content.blocks[b]?.content.trim())
+      const patches: Partial<typeof state.content.blocks> = {}
+      for (const [i, b] of empty.entries()) {
+        setFilling(`Przygotowujemy treść projektu (${i + 1}/${empty.length})…`)
+        const kind = ai.mode === 'ai' ? 'draft' : 'fill'
+        const g = await generateBlock(kind, b, { profile: state.profile, opportunity: ctx.opportunity, draft: d, content: state.content, answers })
+        patches[b] = { ...blockPatch(kind, g, state.content.blocks[b]), missing: g.missing }
+        blocksDone++
+      }
+      if (blocksDone) updateBlocks(patches)
+      const todo = freeFields.filter((f) => !d.fields?.[f.id]?.content?.trim() && !d.fields?.[f.id]?.notApplicable)
+      if (ai.mode !== 'ai') skipped = todo.length
+      else for (const [i, f] of todo.entries()) {
+        setFilling(`Przygotowujemy odpowiedzi w polach (${i + 1}/${todo.length})…`)
+        const r = await draftFormField({ id: f.id, label: f.label, instruction: f.instruction, charLimit: f.charLimit }, { profile: state.profile, opportunity: ctx.opportunity, content: { ...state.content, blocks: { ...state.content.blocks, ...patches } as typeof state.content.blocks }, answers })
+        if (r) { onUpdateField(f.id, { mode: 'edited', content: r.content, missing: r.missing }); fieldsDone++ }
+      }
+      notify([blocksDone ? `Przygotowano ${blocksDone} ${pluralPl(blocksDone, 'blok', 'bloki', 'bloków')} treści` : null, fieldsDone ? `${fieldsDone} ${pluralPl(fieldsDone, 'odpowiedź', 'odpowiedzi', 'odpowiedzi')} w polach` : null, skipped ? `${skipped} ${pluralPl(skipped, 'pole bez odpowiednika w treści projektu czeka', 'pola bez odpowiednika w treści projektu czekają', 'pól bez odpowiednika w treści projektu czeka')} na Twoją odpowiedź (asystent jest teraz niedostępny)` : null].filter(Boolean).join(' · ') || 'Wszystkie pola mają już treść.', skipped ? 'info' : 'ok')
+    } catch (e) { notify((e as Error).message || 'Nie udało się przygotować propozycji – spróbuj ponownie.', 'warn') } finally { setFilling(null) }
+  }
   // jedno źródło prawdy o brakach: pytania (z pól i bloków) + puste bloki + profil + budżet
   const questions = collectMissing(ctx, d, form)
   const profileGaps = need.profile.filter((k) => !questions.some((q) => q.item.key === `profil-${String(k)}`))
@@ -45,6 +81,16 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
   return (
     <div className="space-y-5">
       <InterviewModal open={interview} onClose={() => setInterview(false)} ctx={ctx} d={d} form={form} />
+      {uploaded && (
+        <Card className="flex flex-col gap-3 border-teal-200 p-4 sm:flex-row sm:items-center">
+          <WandSparkles className="h-5 w-5 shrink-0 text-teal-600" />
+          <div className="flex-1 text-sm">
+            <p className="font-medium text-navy">Wypełnij szablon z wgranego wzoru</p>
+            <p className="text-navy-500">{freeFields.length ? `${fieldsAll.length - freeFields.length} pól uzupełni się z treści projektu, ${freeFields.length} wymaga osobnej odpowiedzi${ai.mode === 'ai' ? ' – przygotujemy propozycje' : ' – wpiszesz je sam'}.` : 'Wszystkie pola uzupełnią się z treści projektu i profilu.'} Brakujące fakty zbierzemy jako pytania – nic nie zostanie zmyślone.</p>
+          </div>
+          <Button onClick={fillTemplate} loading={!!filling} disabled={!!filling}>{filling ?? 'Wypełnij szablon'}</Button>
+        </Card>
+      )}
       {/* O formularzu */}
       <Card className="p-5">
         <div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between">
@@ -118,6 +164,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
 function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: ApplicationDraft; ctx: FormContext; onGoToBlock: (k: BlockKey) => void; onUpdate: (st: FieldState | undefined) => void }) {
   const { notify, state, saveProfile } = useStore()
   const [askOpen, setAskOpen] = useState(false)
+  const [drafting, setDrafting] = useState(false)
   const [profileAns, setProfileAns] = useState<Record<string, string>>({})
   const st = d.fields?.[f.id]
   const status = fieldStatus(f, d, ctx)
@@ -172,7 +219,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
     return (
       <div className="space-y-2 px-5 py-4">
         {header}
-        <Input value={st?.content ?? ''} onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })} placeholder="Wpisz samodzielnie" aria-label={f.label} />
+        <Input value={st?.content ?? ''} onChange={(e) => onUpdate({ ...(st?.missing ? { missing: st.missing } : {}), mode: 'edited', content: e.target.value })} placeholder="Wpisz samodzielnie" aria-label={f.label} />
       </div>
     )
   }
@@ -234,7 +281,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
       ) : null}
       <Textarea
         value={v.text}
-        onChange={(e) => onUpdate({ mode: 'edited', content: e.target.value })}
+        onChange={(e) => onUpdate({ ...(st?.missing ? { missing: st.missing } : {}), mode: 'edited', content: e.target.value })}
         className={cn(f.type === 'short' || f.type === 'amount' || f.type === 'number' ? 'min-h-[44px]' : 'min-h-[140px]', status === 'za_dlugie' && 'border-red-300')}
         placeholder={v.sourceBlocks.length ? 'Uzupełnij powiązane bloki w bazie treści albo wpisz odpowiedź tutaj.' : 'Wpisz odpowiedź.'}
         aria-label={f.label}
@@ -247,6 +294,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
             const pk = m.key.replace(/^profil-/, '')
             return <li key={m.key}>
               <span>• {m.question}</span>
+              {st?.missing?.some((x) => x.key === m.key) && <button className="ml-1.5 text-teal-700 underline" onClick={() => onUpdate({ ...st, mode: st.mode ?? 'edited', missing: st.missing!.filter((x) => x.key !== m.key) })}>uwzględnione w tekście</button>}
               {m.key.startsWith('profil-') && inlineAnswerable(pk) && state.profile && (
                 <span className="mt-1 flex gap-1.5 pl-3"><Input className="h-8 max-w-xs text-sm" inputMode={NUMERIC_PROFILE_KEYS.has(pk) ? 'numeric' : undefined} value={profileAns[m.key] ?? ''} onChange={(e) => setProfileAns((a) => ({ ...a, [m.key]: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && saveProfileAnswer(m.key)} aria-label={m.question} /><Button size="sm" variant="outline" onClick={() => saveProfileAnswer(m.key)}>Zapisz</Button></span>
               )}
@@ -273,6 +321,13 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
               notify(r.fits ? `Przeredagowano do ${r.content.length}/${f.charLimit} znaków${r.omitted.length ? ` – pominięto: ${r.omitted.join('; ')}` : ''}. Sprawdź i zatwierdź.` : 'Model nie zmieścił treści w limicie – skróć ręcznie.', r.fits ? 'info' : 'warn')
             } catch (e) { notify((e as Error).message, 'warn') } finally { setRewriting(false) }
           }}><WandSparkles className="h-3.5 w-3.5" /> Przeredaguj do limitu (AI)</Button>}
+          {(f.type === 'long' || f.type === 'short') && !f.blocks?.length && ai.mode === 'ai' && state.profile && <Button size="sm" variant="outline" loading={drafting} onClick={async () => {
+            setDrafting(true)
+            try {
+              const r = await draftFormField({ id: f.id, label: f.label, instruction: f.instruction, charLimit: f.charLimit }, { profile: state.profile!, opportunity: ctx.opportunity, content: state.content, answers: state.content.answers ?? {} })
+              if (r) { onUpdate({ mode: 'edited', content: r.content, missing: r.missing }); notify(r.missing.length ? `Propozycja gotowa. Potrzebujemy jeszcze ${r.missing.length} ${r.missing.length === 1 ? 'informacji' : 'informacji'} – pytania są przy polu.` : 'Propozycja gotowa – przeczytaj ją i zatwierdź pole.', 'info') }
+            } catch (e) { notify((e as Error).message || 'Asystent jest chwilowo niedostępny.', 'warn') } finally { setDrafting(false) }
+          }}><WandSparkles className="h-3.5 w-3.5" /> {v.text.trim() ? 'Przygotuj nową propozycję' : 'Przygotuj propozycję'}</Button>}
           <Button size="sm" variant="ghost" onClick={() => setAskOpen((x) => !x)} aria-expanded={askOpen}><MessageSquareText className="h-3.5 w-3.5" /> Zapytaj asystenta</Button>
           {canApprove && <Button size="sm" variant="soft" onClick={approve}><BadgeCheck className="h-3.5 w-3.5" /> Zatwierdź pole</Button>}
           {approveBlocked && <Button size="sm" variant="soft" disabled title="Najpierw odpowiedz na pytania przy polu"><BadgeCheck className="h-3.5 w-3.5" /> Zatwierdź pole</Button>}

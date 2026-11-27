@@ -77,3 +77,15 @@ Przy każdej pozycji budżetu jest „Opis faktury do tej pozycji” – szkic o
 
 Docelowo szablony mogą powstawać półautomatycznie z dokumentów naboru (parsowanie wzoru wniosku → propozycja
 `FormTemplate` do zatwierdzenia przez redakcję), a mapowanie pól na bloki może sugerować model AI.
+
+## Wgrany wzór formularza (Word / PDF)
+
+Gdy grantodawca ma własny wzór (albo nowszą wersję niż w bazie wiedzy), użytkownik wgrywa plik w zakładce „Formularz” wniosku.
+
+1. **Odczyt tekstu** (`server/forms/extract.mjs`, plik nie jest zapisywany na serwerze): PDF z warstwą tekstową (`pdftotext`), DOCX i ODT (odczyt archiwum bez zależności), DOC/RTF przez LibreOffice (`soffice`). Skany PDF nie są obsługiwane – użytkownik dostaje komunikat.
+2. **Struktura**: z modelem AI – `readForm` (każde pole z cytatem sprawdzanym w tekście dokumentu); bez modelu lub przy błędzie – reguły (`server/forms/parse.mjs`): sekcje (I., CZĘŚĆ A, nagłówki Worda, WIELKIE LITERY, numeracja nadrzędna), pola (1., 2.1, I.1.1., listy numerowane, komórki tabel, pytania), limity znaków, obowiązkowość (*, „jeśli dotyczy”), typ pola, instrukcje i podpunkty, oświadczenia jako jedno pole, kosztorys jako pole budżetu.
+3. **Podgląd** (`FormImportModal`): użytkownik poprawia nazwy, typy, limity, obowiązkowość, kolejność; usuwa i dodaje pola; widzi, skąd pole będzie uzupełniane. Nic nie trafia do wniosku bez zatwierdzenia.
+4. **Szablon** (`formFromUpload`, status dopasowania `wgrany`): pola dopasowane do bloków treści składają się z bazy treści projektu; pozostałe pola tekstowe dostają propozycję asystenta dla konkretnego pytania (`draftFormField`) albo odpowiedź użytkownika. Brakujące fakty wracają jako pytania przy polu i blokują zatwierdzenie.
+5. **Wypełnij szablon** – jedna akcja: puste bloki (z AI albo z profilu) + propozycje dla pól bez odpowiednika (tylko z AI; bez modelu – jasna informacja). Eksport zachowuje kolejność i nazwy pól wgranego wzoru. „Wróć do szablonu naboru” przywraca poprzedni szablon bez utraty treści.
+
+Ograniczenia: tabele w PDF o układzie wielokolumnowym bywają odczytywane z przestawionymi etykietami (do poprawienia w podglądzie); pola wyboru w PDF są rozpoznawane jako tekst.

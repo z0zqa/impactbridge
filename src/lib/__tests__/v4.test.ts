@@ -76,3 +76,49 @@ describe('4.0 – wynik dopasowania nigdy nie jest NaN', () => {
     }
   })
 })
+
+describe('wgrany wzór formularza → szablon wniosku', () => {
+  it('szablon z wgranego wzoru: status „wgrany”, pola dopasowane do bloków, pozostałe do samodzielnej odpowiedzi', async () => {
+    const { uploadedFormId } = await import('@/lib/live/adapter')
+    const { matchForm } = await import('@/knowledge/formMatch')
+    const { draftContext, allFields, fieldInfo } = await import('@/forms')
+    const base = createDraft(o, DEMO_PROFILE)
+    const uploadedForm = {
+      form_title: 'Wniosek o mikrogrant', language: 'pl' as const, source_title: 'wzor.docx', read_at: new Date().toISOString(), method: 'reguly' as const,
+      sections: [{ title: 'II. Opis', fields: [
+        { label: 'Opis problemu, na który odpowiada inicjatywa', instruction: null, type: 'long' as const, char_limit: 1500, required: true, quote: '1. Opis problemu' },
+        { label: 'Dlaczego właśnie Wasza grupa?', instruction: null, type: 'long' as const, char_limit: 800, required: true, quote: '2. Dlaczego' },
+        { label: 'Oświadczenia', instruction: 'dane są zgodne ze stanem faktycznym', type: 'consent' as const, char_limit: null, required: true, quote: 'Oświadczam' },
+      ] }],
+    }
+    const d = { ...base, uploadedForm, formId: uploadedFormId(base.id) }
+    const m = matchForm(o, d)
+    expect(m.status).toBe('wgrany')
+    const state = { version: 1 as const, profile: DEMO_PROFILE, applications: [d], content: emptyContent(), favorites: [], recent: [], demoMode: false, started: true }
+    const c = draftContext(d, state)
+    expect(c.usable).toBe(true)
+    const fields = allFields(c.form, o)
+    expect(fields[0]).toMatchObject({ blocks: ['problem'], charLimit: 1500 })
+    expect(fields[1].blocks).toBeUndefined()
+    expect(fields[1].type).toBe('long')
+    expect(fields[2].type).toBe('consent')
+    // pytanie zgłoszone przy propozycji pola blokuje zatwierdzenie i nie liczy się do postępu
+    const withQ = { ...d, fields: { [fields[1].id]: { mode: 'edited' as const, content: 'Działamy razem od lat.', missing: [{ key: 'pole-x', question: 'Od kiedy działacie razem?' }] } } }
+    expect(fieldInfo(fields[1], withQ, c.ctx).missing.map((x) => x.question)).toContain('Od kiedy działacie razem?')
+    // zmiana treści wzoru (np. nowsza wersja) przebudowuje szablon
+    const d2 = { ...d, uploadedForm: { ...uploadedForm, sections: [{ ...uploadedForm.sections[0], fields: uploadedForm.sections[0].fields.slice(0, 1) }] } }
+    expect(allFields(draftContext(d2, state).form, o)).toHaveLength(1)
+  })
+})
+
+describe('dopasowanie pól wgranego wzoru do bloków treści', () => {
+  it('typowe etykiety polskich formularzy', async () => {
+    const { blocksForLabel } = await import('@/lib/live/adapter')
+    expect(blocksForLabel('Syntetyczny opis zadania (wraz ze wskazaniem miejsca jego realizacji)')).toEqual(['summary'])
+    expect(blocksForLabel('Opis zakładanych rezultatów realizacji zadania publicznego')).toEqual(['results'])
+    expect(blocksForLabel('Opis potrzeb wskazujących na konieczność wykonania zadania')).toEqual(['problem'])
+    expect(blocksForLabel('Krótka charakterystyka Oferenta, jego doświadczenia')).toEqual(['team'])
+    expect(blocksForLabel('Plan i harmonogram działań')).toEqual(['timeline'])
+    expect(blocksForLabel('Organ administracji publicznej')).toBeUndefined()
+  })
+})
