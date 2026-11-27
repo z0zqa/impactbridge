@@ -491,7 +491,66 @@ const KOREKTA: FormTemplate = {
   ],
 }
 
-export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, MALY_GRANT, MIKRODOTACJA, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, KOREKTA, SPRAWOZDANIE, SPRAWOZDANIE_19A]
+/** Erasmus+ – małe partnerstwa (KA210): ten sam formularz w sektorach szkolnym, młodzieżowym, edukacji dorosłych, VET i sporcie. */
+const KA210: FormTemplate = {
+  id: 'erasmus-ka210', name: 'Erasmus+ – małe partnerstwa (KA210, wariant sektora)', short: 'Erasmus+ KA210',
+  basedOn: 'Formularze Small-scale partnerships KA210-SCH (edukacja szkolna) i KA210-YOU (młodzież), Erasmus+ Call 2027 – identyczna struktura w różnych sektorach',
+  kind: 'ue', draftSaving: true, language: 'pl',
+  notes: [
+    'Jeden formularz dla wielu sektorów – wybierz sektor (pole „Sektor”). Pytania są takie same.',
+    'Wymagane są co najmniej dwie organizacje z dwóch różnych krajów programu – partner zagraniczny jest warunkiem formalnym.',
+    'Budżet to ryczałt (lump sum, np. 30 000 lub 60 000 EUR) rozdzielany na działania – przy każdym działaniu trzeba uzasadnić przypisaną kwotę.',
+    'Formularz można wypełnić po polsku, ale streszczenie trzeba też przetłumaczyć na angielski (publikowane na platformie rezultatów).',
+  ],
+  rules: [
+    { id: 'partner', check: 'internationalPartner', label: 'Partnerstwo co najmniej dwóch organizacji z dwóch różnych krajów programu.' },
+    { id: 'lang', check: 'language', value: 'en', label: 'Streszczenie projektu wymaga tłumaczenia na angielski.' },
+    { id: 'autor', check: 'authorship', label: 'Treść wniosku musi być autorstwa wnioskodawcy i partnerów.' },
+  ],
+  sections: [
+    { id: 'kontekst', title: 'Kontekst', fields: [
+      { id: 'sektor', label: 'Sektor (Field)', type: 'choice', options: ['Edukacja szkolna (SCH)', 'Młodzież (YOU)', 'Edukacja dorosłych (ADU)', 'Kształcenie zawodowe (VET)', 'Sport (SPO)'], required: true },
+      { id: 'tytul', label: 'Tytuł projektu', type: 'short', required: true, blocks: ['title'] },
+      { id: 'termin', label: 'Data rozpoczęcia, czas trwania, data zakończenia', type: 'dates', required: true },
+      { id: 'ryczalt', label: 'Kwota ryczałtu (EUR)', instruction: 'Wybierz jedną z kwot ryczałtu dostępnych w Przewodniku po programie.', type: 'manual', required: true },
+      { id: 'priorytety', label: 'Priorytety i tematy', instruction: 'Najważniejszy priorytet, do 2 dodatkowych i do 3 tematów – wybór w systemie.', type: 'manual', required: true },
+    ] },
+    { id: 'opis', title: 'Opis projektu', fields: [
+      { id: 'cele', label: 'Konkretne cele i rezultaty; związek z wybranymi priorytetami', type: 'long', required: true, blocks: ['objectives', 'results'] },
+      { id: 'grupy', label: 'Grupy docelowe i ich zdiagnozowane potrzeby', type: 'long', required: true, blocks: ['target', 'problem'] },
+      { id: 'motywacja', label: 'Motywacja – dlaczego projekt powinien zostać sfinansowany?', type: 'long', required: true, blocks: ['problem'] },
+      { id: 'potrzeby-org', label: 'Jak projekt odpowiada na potrzeby i cele organizacji uczestniczących i grup docelowych?', type: 'long', required: true, blocks: ['objectives', 'team'] },
+      { id: 'korzysci', label: 'Korzyści ze współpracy z partnerami zagranicznymi', type: 'long', required: true, blocks: ['partners'] },
+      { id: 'horyzontalne', label: 'Włączanie i różnorodność, zrównoważony rozwój, wymiar cyfrowy, partycypacja obywatelska', type: 'long', required: true, blocks: ['equality', 'environment', 'community'] },
+    ] },
+    { id: 'partnerstwo', title: 'Organizacje i współpraca', fields: [
+      { id: 'organizacje', label: 'Wnioskodawca i partnerzy (OID, nazwa, kraj, miasto)', instruction: 'Numery OID z systemu rejestracji organizacji.', type: 'manual', required: true },
+      { id: 'jak-powstalo', label: 'Jak powstało partnerstwo i co wnosi każdy partner?', type: 'long', required: true, blocks: ['partners'] },
+      { id: 'zarzadzanie', label: 'Zarządzanie projektem, współpraca i komunikacja między partnerami', type: 'long', required: true, blocks: ['management'] },
+      { id: 'platformy', label: 'Wykorzystanie platform Erasmus+ (np. eTwinning, EPALE, European Youth Portal)', type: 'manual', required: false },
+      { id: 'zadania', label: 'Zadania i obowiązki każdego partnera', type: 'long', required: true, blocks: ['partners', 'team'] },
+    ] },
+    { id: 'dzialania', title: 'Działania', fields: [{ id: 'dzialania', label: 'Szczegóły działań: miejsce, daty, organizacja prowadząca, treść, grupa docelowa, związek z celami, rezultaty, kwota i jej uzasadnienie', type: 'budget', budgetLayout: 'activity-lumpsum', required: true }] },
+    { id: 'wplyw', title: 'Wpływ i kontynuacja', fields: [
+      { id: 'pomiar', label: 'Jak sprawdzicie, czy osiągnęliście cele?', type: 'long', required: true, blocks: ['indicators'] },
+      { id: 'rozwoj', label: 'Wpływ na długofalowy rozwój organizacji; kontynuacja po projekcie', type: 'long', required: true, blocks: ['sustainability'] },
+      { id: 'upowszechnianie', label: 'Upowszechnianie rezultatów – w partnerstwie, lokalnie i szerzej; kto jeszcze skorzysta', type: 'long', required: true, blocks: ['communication'] },
+    ] },
+    { id: 'streszczenie', title: 'Streszczenie (publiczne) – także po angielsku', fields: [
+      { id: 's-cele', label: 'Cele: co chcecie osiągnąć?', type: 'long', required: true, blocks: ['objectives'] },
+      { id: 's-realizacja', label: 'Realizacja: jakie działania?', type: 'long', required: true, blocks: ['activities'] },
+      { id: 's-rezultaty', label: 'Rezultaty: czego oczekujecie?', type: 'long', required: true, blocks: ['results'] },
+    ] },
+    { id: 'warunki', title: 'Warunki złożenia wniosku', fields: [
+      consent('o-wartosci', 'Przestrzegamy wartości UE (art. 2 TUE, art. 21 Karty praw podstawowych).'),
+      consent('o-sankcje', 'Nie podlegamy sankcjom ani środkom ograniczającym UE.'),
+      consent('o-autorstwo', 'Wniosek zawiera oryginalną treść autorstwa wnioskodawcy i partnerów; nikt z zewnątrz nie był opłacany za jego przygotowanie.'),
+      consent('o-dane', 'Przyjmujemy do wiadomości zasady przetwarzania danych.'),
+    ] },
+  ],
+}
+
+export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, MALY_GRANT, MIKRODOTACJA, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, KA210, KOREKTA, SPRAWOZDANIE, SPRAWOZDANIE_19A]
 
 /** Szablony wniosków (bez sprawozdań). */
 export const APPLICATION_FORMS = FORM_TEMPLATES.filter((f) => f.kind !== 'sprawozdanie' && f.kind !== 'korekta')

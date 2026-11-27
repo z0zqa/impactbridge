@@ -28,6 +28,7 @@ export type BudgetLayout =
   | 'sources-actual' // sprawozdanie: rozliczenie według źródeł finansowania
   | 'grant-other-actual' // uproszczone sprawozdanie: umowa i wykonanie, każde z podziałem na dotację i inne źródła
   | 'activity-calc' // opis działań z kalkulacją kosztów przy każdym działaniu (mikrodotacje)
+  | 'activity-lumpsum' // działania z opisem i kwotą ryczałtu przypisaną do działania (Erasmus+ KA210)
 
 export interface FormField {
   id: string
@@ -62,7 +63,7 @@ export interface FormSection {
 export interface FormRule {
   id: string
   /** Komunikat pokazywany, gdy reguła nie jest spełniona. */
-  check: 'maxDurationDays' | 'maxGrant' | 'grantRange' | 'maxEquipmentShare' | 'inKindNotFromGrant' | 'grantMatchesRequest' | 'language' | 'authorship' | 'maxGoals' | 'minActivities' | 'grantMatchesAward'
+  check: 'maxDurationDays' | 'maxGrant' | 'grantRange' | 'maxEquipmentShare' | 'inKindNotFromGrant' | 'grantMatchesRequest' | 'language' | 'authorship' | 'maxGoals' | 'minActivities' | 'grantMatchesAward' | 'internationalPartner'
   value?: number | string
   label: string
 }

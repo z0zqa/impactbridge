@@ -142,7 +142,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
   const v = fieldValue(f, d, ctx)
   const len = v.text.length
 
-  if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc') {
+  if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc' && f.budgetLayout !== 'activity-lumpsum') {
     const tb = budgetTable(f.budgetLayout ?? 'grant-other', ctx)
     return (
       <div className="space-y-2 px-5 py-4">

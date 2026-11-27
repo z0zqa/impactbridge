@@ -49,7 +49,7 @@ Reset danych: *Ustawienia → Usuń wszystkie dane*.
 | Wyszukiwarka + filtry + porównywarka | `src/pages/Discover.tsx` |
 | Przejrzyste dopasowanie i wymogi formalne | `src/lib/matching.ts` |
 | Szczegóły naboru, ulubione | `src/pages/OpportunityDetail.tsx` |
-| Wniosek = formularz naboru (9 szablonów: ogólny, online, mały grant, mikrodotacja gminna, oferta 19a, wzór 2018, EFS+, UE Part B, EKS) + korekta oferty i sprawozdania (pełne i uproszczone), składany z wspólnej bazy treści; limity znaków, tabele budżetu, reguły, „Kopiuj” pole po polu | `src/pages/Workspace.tsx`, `src/forms/`, [`docs/FORMS.md`](docs/FORMS.md) |
+| Wniosek = formularz naboru (10 szablonów: ogólny, online, mały grant, mikrodotacja gminna, oferta 19a, wzór 2018, EFS+, UE Part B, EKS, Erasmus+ KA210 z wariantem sektora) + korekta oferty, sprawozdania (pełne i uproszczone) i opisy faktur, składany z wspólnej bazy treści; limity znaków, tabele budżetu, reguły, „Kopiuj” pole po polu | `src/pages/Workspace.tsx`, `src/forms/`, [`docs/FORMS.md`](docs/FORMS.md) |
 | Baza treści projektu (23 bloki + budżet strukturalny z kategoriami, flagą sprzętu i wydatkami faktycznymi) z asystentem (4 akcje, etykiety źródeł, potwierdzanie propozycji) | `src/components/workspace/ContentBase.tsx`, `src/lib/ai/` |
 | Kontrola jakości | `src/pages/Review.tsx`, `src/lib/application.ts` |
 | Zapisane wnioski i eksport | `src/pages/Applications.tsx` |

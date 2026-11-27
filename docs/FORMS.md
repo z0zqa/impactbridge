@@ -17,6 +17,9 @@
 | Instrukcja wypełnienia oferty (wzór 2018, gmina) | daty dd/mm/rrrr, opis „gdzie / dla kogo / jak” z liczbą zajęć, rezultaty przypisane do działań, koszty administracyjne jako osobna część, kolumna podwykonawstwa, tytuł na wszystkich materiałach |
 | Korekta oferty (gmina) | **etap po decyzji**: przy niższej dotacji – skorygowany harmonogram i kosztorys zgodne z przyznaną kwotą |
 | Uproszczone sprawozdanie 19a + instrukcja | opis wykonania (cel, miejsce, odbiorcy, wkład osobowy/rzeczowy), rezultaty z weryfikacją, wydatki „umowa / faktycznie” z podziałem na dotację i inne źródła; kryteria kompletności i prawidłowości |
+| Erasmus+ KA210-SCH i KA210-YOU (małe partnerstwa) | **ten sam formularz w różnych sektorach** (szkoły, młodzież, dorośli, VET, sport); partner zagraniczny obowiązkowy; ryczałt rozdzielany na działania z opisem treści, grupy, związku z celami, rezultatów i uzasadnieniem kwoty; streszczenie po angielsku |
+| Przykładowy opis faktury (gmina) | **etap realizacji**: każdy dokument opisany – umowa, zadanie, przeznaczenie, podział finansowania (dotacja / środki własne / poza zadaniem), VAT, podpisy merytoryczny i rachunkowy, data zapłaty |
+| Sprawozdanie i uproszczone sprawozdanie (wzory .docx) | potwierdzają strukturę szablonów sprawozdań |
 | Sprawozdanie z wykonania zadania (art. 18 ust. 4) + instrukcja | **etap po grancie**: rezultaty i działania „plan → wykonanie” z przyczynami odstępstw, wydatki „zgodnie z umową / faktycznie poniesione”, rozliczenie według źródeł |
 
 Dodatkowe wnioski z drugiej partii:
@@ -25,7 +28,9 @@ Dodatkowe wnioski z drugiej partii:
 * **Liczby to osobne pola** (odbiorcy, wolontariusze) – przechowujemy je strukturalnie (profil), a nie tylko w tekście.
 * **Cykl życia grantu nie kończy się na wniosku** – sprawozdanie korzysta z tego samego planu (wskaźniki, działania, budżet),
   więc strukturalna baza treści daje wartość także przy rozliczeniu.
-* **Cykl grantu ma co najmniej cztery dokumenty:** wniosek → korekta (gdy przyznano mniej) → sprawozdanie częściowe/końcowe. Wszystkie korzystają z tego samego planu.
+* **Cykl grantu to wiele dokumentów o różnej formie:** wniosek → korekta (gdy przyznano mniej) → opisy faktur w trakcie realizacji → sprawozdanie częściowe/końcowe. Wszystkie korzystają z tego samego planu i budżetu.
+* **Formy różnią się też technicznie:** formularz online bez wersji roboczej, generator/portal (EU, SOWA), plik Word do wypełnienia „w białych polach”, PDF, opis nanoszony na fakturę. Dlatego eksport jest „pole po polu”, w układzie dokumentu (.doc) i jako dane (.json).
+* **Jeden formularz może obsługiwać wiele programów** (KA210 w pięciu sektorach) – szablon może mieć wariant zamiast kopii.
 * **Oświadczenia o autorstwie** (EKS) wzmacniają zasadę: asystent podpowiada strukturę i braki, ale treść redaguje i zatwierdza wnioskodawca.
 
 Wspólne jest **znaczenie**, nie **układ**: prawie każdy formularz pyta o problem, cel, odbiorców, działania, rezultaty,
@@ -57,9 +62,11 @@ Szablon formularza (pola, limity, reguły)       ─┘        (src/forms/compos
   i generatorów) oraz dane strukturalne (.json).
 
 Dostępne szablony wniosków: formularz ogólny, formularz online fundacji, mały grant (3–5 tys. zł), uproszczona oferta 19a,
-oferta wg wzoru 2018, wniosek EFS+ (SOWA), wniosek UE Part B, projekt solidarnościowy EKS, mikrodotacja gminna.
+oferta wg wzoru 2018, wniosek EFS+ (SOWA), wniosek UE Part B, projekt solidarnościowy EKS, mikrodotacja gminna, Erasmus+ KA210 (z wyborem sektora).
 Dokumenty po decyzji tworzy się z listy wniosków: „Korekta po przyznaniu dotacji” (reguła: suma z dotacji = przyznana kwota)
-oraz „Przygotuj sprawozdanie” (dla oferty 19a – uproszczone sprawozdanie, w pozostałych przypadkach – pełne) – szkielet „plan → wykonanie” powstaje z bloków
+oraz „Przygotuj sprawozdanie” (dla oferty 19a – uproszczone sprawozdanie, w pozostałych przypadkach – pełne).
+Przy każdej pozycji budżetu jest „Opis faktury do tej pozycji” – szkic opisu dokumentu księgowego z podziałem finansowania
+(dla wkładu niefinansowego – informacja, jak go dokumentować zamiast faktury) – szkielet „plan → wykonanie” powstaje z bloków
 „Wskaźniki” i „Planowane działania”, a wydatki faktyczne wpisuje się przy pozycjach budżetu. Wniosek może zmienić szablon – np. ten sam projekt przygotować jako ofertę 19a do gminy.
 
 ## Jak dodać nowy formularz

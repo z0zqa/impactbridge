@@ -143,7 +143,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
         <div className="min-w-0 space-y-4">
           {!profile && <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><Info className="h-4 w-4" /> Brak profilu organizacji – akcje asystenta są niedostępne.</div>}
           {active === 'budget-lines' ? (
-            <BudgetEditor lines={content.budget} onChange={setBudget} profile={profile} />
+            <BudgetEditor lines={content.budget} onChange={setBudget} profile={profile} title={content.blocks.title.content.trim() || profile?.projectTitle || ''} funder={opportunity.funder} />
           ) : (
             <SectionEditor
               key={active}

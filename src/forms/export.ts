@@ -39,7 +39,7 @@ export function formToText(form: FormTemplate, d: ApplicationDraft, ctx: FormCon
 export function formToHtml(form: FormTemplate, d: ApplicationDraft, ctx: FormContext) {
   const body = resolveSections(form, ctx.opportunity).map((sec) => {
     const fields = sec.fields.map((f) => {
-      if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc' && ctx.content.budget.length) {
+      if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc' && f.budgetLayout !== 'activity-lumpsum' && ctx.content.budget.length) {
         const tb = budgetTable(f.budgetLayout ?? 'grant-other', ctx)
         return `<p><b>${esc(f.label)}</b></p><table><tr>${tb.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${tb.rows.map((r) => `<tr>${r.map((c) => `<td>${mark(c)}</td>`).join('')}</tr>`).join('')}<tr>${tb.footer.map((c) => `<td><b>${esc(c)}</b></td>`).join('')}</tr></table>`
       }

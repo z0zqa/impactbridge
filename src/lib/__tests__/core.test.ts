@@ -13,6 +13,7 @@ import { formToHtml, formToText } from '@/forms/export'
 import { getForm, formProgress, composeField, evaluateRules, neededInfo, fieldStatus, budgetTable, allFields, shorten } from '@/forms'
 import type { ProjectContent } from '@/types'
 import { skeletonToDraft } from '@/components/PatternBox'
+import { invoiceDescription } from '@/lib/invoice'
 
 const op = (id: string) => getOpportunity(id)!
 
@@ -464,5 +465,36 @@ describe('mikrodotacja, korekta, uproszczone sprawozdanie', () => {
     const res = await demoProvider.draftAnswer({ profile: DEMO_PROFILE, opportunity: o, sectionId: 'objectives', answer: '', draft: createDraft(o, DEMO_PROFILE) })
     expect((res.content.match(/^\d+\. /gm) ?? []).length).toBe(3)
     expect(res.content).toMatch(/wśród .* w okresie .* poprzez/)
+  })
+})
+
+describe('Erasmus+ KA210 i opis faktury', () => {
+  const o = getOpportunity('aktywne-dziecinstwo')!
+  const base = emptyContent()
+  base.blocks.activities = { content: '1. Wizyta studyjna\n2. Warsztaty naprawy rowerów', origin: 'user', confirmed: true }
+  const content: ProjectContent = { ...base, budget: [{ id: 'a', name: 'Podróże', activity: 'Wizyta studyjna', unit: 'os.', qty: 4, unitPrice: 1500, costType: 'dotacja', justification: '', priceSource: '' }] }
+  const ctx = { profile: DEMO_PROFILE, content, opportunity: o }
+
+  it('KA210: jeden szablon, wybór sektora i warunek partnera zagranicznego', () => {
+    const form = getForm('erasmus-ka210')
+    const sektor = allFields(form, o).find((f) => f.id === 'sektor')!
+    expect(sektor.options).toEqual(expect.arrayContaining(['Edukacja szkolna (SCH)', 'Młodzież (YOU)']))
+    expect(evaluateRules(form, ctx).find((r) => r.id === 'partner')?.status).toBe('blad')
+  })
+
+  it('KA210: przy działaniu kwota z budżetu i pola wymagane przez formularz', () => {
+    const f = allFields(getForm('erasmus-ka210'), o).find((x) => x.id === 'dzialania')!
+    const v = composeField(f, ctx).text
+    expect(v).toContain('Działanie 1: Wizyta studyjna')
+    expect(v).toMatch(/6\s?000\s?zł wg pozycji budżetu/)
+    expect(v).toContain('Jak działanie przybliża do celów projektu')
+  })
+
+  it('opis faktury: podział finansowania z pozycji budżetu, wkład niefinansowy bez faktury', () => {
+    const txt = invoiceDescription(content.budget[0], { title: 'Kiosk', orgName: 'Pracownia', funder: 'Fundacja X' })
+    expect(txt).toMatch(/z dotacji: \[UZUPEŁNIJ: kwota z tej faktury\] \(w budżecie tej pozycji: 6\s?000\s?zł\)/)
+    expect(txt).toContain('[UZUPEŁNIJ: numer umowy]')
+    const inkind = invoiceDescription({ ...content.budget[0], costType: 'wklad_osobowy' }, { title: 'K', orgName: 'P' })
+    expect(inkind).toContain('nie dokumentuje się jej fakturą')
   })
 })

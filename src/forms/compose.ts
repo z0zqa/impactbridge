@@ -177,7 +177,7 @@ export function composeField(field: FormField, ctx: FormContext): ComposedField 
   }
   if (field.type === 'budget') {
     const v = field.budgetLayout === 'summary' ? budgetSummary(ctx, field.charLimit) : budgetTableText(field.budgetLayout ?? 'grant-other', ctx)
-    return { text: v, shortened: false, sourceBlocks: field.budgetLayout === 'activity-calc' ? ['activities', 'budget'] : ['budget'], missingProfile: [], fullLength: v.length }
+    return { text: v, shortened: false, sourceBlocks: field.budgetLayout === 'activity-calc' || field.budgetLayout === 'activity-lumpsum' ? ['activities', 'budget'] : ['budget'], missingProfile: [], fullLength: v.length }
   }
 
   const parts: string[] = []
@@ -314,8 +314,31 @@ export function activityCalcText(ctx: FormContext) {
   }).join('\n')
 }
 
+/** Działania z opisem wymaganym w Erasmus+ KA210 i kwotą przypisaną do działania (z pozycji budżetu). */
+export function activityLumpSumText(ctx: FormContext) {
+  const items = (ctx.content.blocks.activities.content || ctx.profile.projectActivities)
+    .split(/\n|;/).map((l) => l.trim()).filter((l) => l && /^(\d+[.)]|[-•])\s+/.test(l) || (l && !/:/.test(l) && !/^Przy każdym/.test(l)))
+    .map((l) => l.replace(/^(\d+[.)]|[-•])\s+/, '').trim()).filter((l) => l && !/^Przy każdym działaniu/.test(l))
+  if (!items.length) return fill('działania projektu')
+  const lines = ctx.content.budget
+  return items.map((a, i) => {
+    const ls = lines.filter((l) => l.activity && (a.toLowerCase().includes(l.activity.toLowerCase()) || l.activity.toLowerCase().includes(a.toLowerCase().slice(0, 18))))
+    const total = ls.reduce((s, l) => s + lineTotal(l), 0)
+    return [
+      `Działanie ${i + 1}: ${a}`,
+      `   Miejsce i termin: ${fill('miejsce, daty')} · Organizacja prowadząca: ${fill('która organizacja')}`,
+      `   Treść: ${fill('co dokładnie się wydarzy')}`,
+      `   Grupa docelowa i odbiorcy rezultatów: ${fill('kto uczestniczy, kto skorzysta')}`,
+      `   Jak działanie przybliża do celów projektu: ${fill('związek z celami')}`,
+      `   Oczekiwane rezultaty: ${fill('rezultaty działania')}`,
+      `   Kwota przypisana do działania i sposób jej ustalenia: ${total ? `${formatPLN(total)} wg pozycji budżetu (${ls.map((l) => `${l.name}: ${calcText(l)}`).join('; ')}) – przelicz na EUR` : fill('kwota w EUR i sposób wyliczenia')}`,
+    ].join('\n')
+  }).join('\n\n')
+}
+
 export function budgetTableText(layout: NonNullable<FormField['budgetLayout']>, ctx: FormContext) {
   if (layout === 'activity-calc') return activityCalcText(ctx)
+  if (layout === 'activity-lumpsum') return activityLumpSumText(ctx)
   if (!ctx.content.budget.length) return ''
   const tb = budgetTable(layout, ctx)
   return [tb.columns.join(' | '), ...tb.rows.map((r) => r.join(' | ')), tb.footer.join(' | ')].join('\n')
@@ -374,6 +397,10 @@ export function evaluateRules(form: FormTemplate, ctx: FormContext, d?: Applicat
         return t.grant === awarded
           ? { id: r.id, label: r.label, status: 'ok', detail: `Suma z dotacji (${formatPLN(t.grant)}) równa się przyznanej kwocie.` }
           : { id: r.id, label: r.label, status: 'blad', detail: `Suma z dotacji w budżecie: ${formatPLN(t.grant)}, przyznano: ${formatPLN(awarded)}. Zmniejsz pozycje lub ogranicz działania i opisz zmiany w skorygowanym harmonogramie.` }
+      }
+      case 'internationalPartner': {
+        const partners = ctx.content.blocks.partners.content
+        return { id: r.id, label: r.label, status: /\[UZUPEŁNIJ|nie dotyczy/i.test(partners) || !partners.trim() ? 'blad' : 'weryfikacja', detail: !partners.trim() || /nie dotyczy/i.test(partners) ? 'Blok „Partnerstwo” nie wskazuje partnera z innego kraju – bez niego wniosek jest niekwalifikowalny.' : 'Potwierdź, że partner pochodzi z innego kraju programu i ma numer OID.' }
       }
       case 'authorship':
         return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Treść musi być Waszego autorstwa – propozycje asystenta traktuj jako szkic, który sami przeredagujecie i potwierdzicie.' }

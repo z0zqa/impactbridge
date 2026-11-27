@@ -8,7 +8,7 @@ import type { SectionId } from '@/types'
  */
 
 export interface PracticeSource {
-  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja' | 'w-lgd' | 'w-interreg-ce' | 'w-interreg-cb' | 'w-dear' | 'w-tehnopol' | 'w-mikrodotacja' | 'instr-oferta' | 'instr-sprawozdanie'
+  id: 'proo' | 'nowefio' | 'zyrardow' | 'erasmus' | 'ustawa' | 'rozporzadzenie' | 'decyzja' | 'w-lgd' | 'w-interreg-ce' | 'w-interreg-cb' | 'w-dear' | 'w-tehnopol' | 'w-mikrodotacja' | 'instr-oferta' | 'instr-sprawozdanie' | 'instr-faktura'
   short: string
   title: string
   publisher: string
@@ -29,6 +29,7 @@ export const PRACTICE_SOURCES: Record<PracticeSource['id'], PracticeSource> = {
   'w-mikrodotacja': { id: 'w-mikrodotacja', short: 'Wniosek o mikrodotację (gmina)', title: 'Przykładowo wypełniony wniosek o mikrodotację 2024 – program „Małe granty” gminy realizowany przez lokalne stowarzyszenie', publisher: 'Operator programu gminnego' },
   'instr-oferta': { id: 'instr-oferta', short: 'Instrukcja wypełnienia oferty (gmina)', title: 'Instrukcja wypełnienia oferty realizacji zadania publicznego (wzór 2018) przygotowana przez gminę', publisher: 'Urząd gminy' },
   'instr-sprawozdanie': { id: 'instr-sprawozdanie', short: 'Instrukcja sprawozdania (gmina)', title: 'Instrukcje wypełniania sprawozdania i uproszczonego sprawozdania z realizacji zadania publicznego', publisher: 'Urząd gminy' },
+  'instr-faktura': { id: 'instr-faktura', short: 'Przykładowy opis faktury (gmina)', title: 'Przykładowy opis faktury / rachunku do zadania publicznego finansowanego z dotacji gminy', publisher: 'Urząd gminy' },
   erasmus: { id: 'erasmus', short: 'Erasmus+ Programme Guide 2027', title: 'Erasmus+ Programme Guide 2027 – Small-scale Partnerships, award criteria', publisher: 'Komisja Europejska' },
 }
 
@@ -553,6 +554,12 @@ export const BEST_PRACTICES: BestPractice[] = [
     title: 'Sprawozdanie spójne z ofertą i bez błędów rachunkowych',
     text: 'Sprawozdanie musi odnosić się do celów, rezultatów, działań i kosztów z oferty, mieścić się w terminie z umowy i nie zawierać błędów rachunkowych. Planuj tak, by dało się to później udokumentować.',
     refs: [{ source: 'instr-sprawozdanie', pages: 'kryteria kompletności i prawidłowości' }],
+  },
+  {
+    id: 'proc-invoice', sections: ['budget'], automated: false,
+    title: 'Planuj budżet tak, by dało się go udokumentować',
+    text: 'Każdą fakturę opisuje się: której umowy i zadania dotyczy, na co był wydatek, ile z dotacji, ile ze środków własnych, czy VAT jest kosztem, plus podpisy merytoryczny i rachunkowy. Nazwy pozycji budżetu powinny dać się jednoznacznie dopasować do przyszłych faktur.',
+    refs: [{ source: 'instr-faktura', pages: 'wzór opisu' }],
   },
 ]
 
