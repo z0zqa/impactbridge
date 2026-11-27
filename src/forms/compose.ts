@@ -1,4 +1,4 @@
-import type { ApplicationDraft, BudgetLine, Opportunity, OrgProfile, ProjectContent, SectionId } from '@/types'
+import type { ApplicationDraft, BudgetLine, MissingItem, Opportunity, OrgProfile, ProjectContent, SectionId } from '@/types'
 import type { FormField, FormSection, FormTemplate } from './types'
 import { FORM_TEMPLATES } from './templates'
 import { SECTION_BY_ID } from '@/data/sections'
@@ -6,6 +6,7 @@ import { ORG_TYPE_LABELS } from '@/lib/labels'
 import { spheresForAreas, sphereLabel } from '@/data/legal'
 import { addMonths, formatMonth, formatPLN } from '@/lib/format'
 import { fill } from '@/lib/ai/types'
+import { condense } from '@/lib/condense'
 
 export interface FormContext {
   profile: OrgProfile
@@ -89,34 +90,18 @@ function budgetSummary(ctx: FormContext, limit?: number) {
     `Kluczowe pozycje: ${grantLines.map((l) => `${l.name} – ${lineTotal(l) ? formatPLN(lineTotal(l)) : fill('kwota')}`).join('; ') || fill('pozycje z dotacji')}.`,
     t.other ? `Wkład własny i inne źródła: ${formatPLN(t.other)}.` : '',
   ].filter(Boolean)
-  return shorten(parts.join(' '), limit).text
+  return condense(parts.join(' '), limit).text
 }
 
-// ---------- Skracanie ----------
+// ---------- Dopasowanie do limitu ----------
 
 /**
- * Tryb demonstracyjny skraca przez obcięcie całych akapitów i zdań (nie streszcza).
- * Prawdziwy model AI mógłby streszczać – wynik i tak wymaga przeczytania przez człowieka.
+ * Zgodność wsteczna: dawniej skracaliśmy przez obcinanie. Teraz kondensujemy całe zdania (lib/condense) –
+ * nigdy nie tniemy w połowie zdania; gdy kondensacja nie wystarcza, pole ma status „za długie”.
  */
 export function shorten(text: string, limit?: number): { text: string; shortened: boolean } {
-  if (!limit || text.length <= limit) return { text, shortened: false }
-  const paras = text.split(/\n{2,}/)
-  let out = ''
-  for (const para of paras) {
-    const candidate = out ? `${out}\n\n${para}` : para
-    if (candidate.length <= limit) { out = candidate; continue }
-    // dotnij akapit do pełnych zdań
-    const room = limit - (out ? out.length + 2 : 0)
-    if (room > 80) {
-      const sentences = para.match(/[^.!?\n]+[.!?]?(\s+|$)/g) ?? [para]
-      let part = ''
-      for (const s of sentences) { if ((part + s).length > room) break; part += s }
-      if (part.trim()) out = out ? `${out}\n\n${part.trim()}` : part.trim()
-    }
-    break
-  }
-  if (!out) out = text.slice(0, limit).replace(/\s+\S*$/, '')
-  return { text: out, shortened: true }
+  const r = condense(text, limit)
+  return { text: r.text, shortened: r.condensed }
 }
 
 // ---------- Sprawozdanie: plan → wykonanie ----------
@@ -138,7 +123,10 @@ export function reportSkeleton(from: SectionId, ctx: FormContext) {
 
 export interface ComposedField {
   text: string
+  /** Treść skondensowano (usunięto zdania), by zmieścić się w limicie. */
   shortened: boolean
+  /** Zdania pominięte przy kondensacji. */
+  omitted?: string[]
   /** Bloki, z których pochodzi treść (do nawigacji i statusów). */
   sourceBlocks: SectionId[]
   missingProfile: (keyof OrgProfile)[]
@@ -195,8 +183,8 @@ export function composeField(field: FormField, ctx: FormContext): ComposedField 
     parts.push(field.headings?.[i] ? `${field.headings[i]}:\n${c}` : c)
   })
   const full = parts.join('\n\n')
-  const s = shorten(full, field.charLimit)
-  return { text: s.text, shortened: s.shortened, sourceBlocks: field.blocks ?? [], missingProfile: missing, fullLength: full.length }
+  const s = condense(full, field.charLimit)
+  return { text: s.text, shortened: s.condensed && s.text !== full, omitted: s.omitted, sourceBlocks: field.blocks ?? [], missingProfile: missing, fullLength: full.length }
 }
 
 /** Wartość pola: ręczna edycja ma pierwszeństwo przed składaniem automatycznym. */
@@ -432,6 +420,7 @@ export function fieldStatus(field: FormField, d: ApplicationDraft, ctx: FormCont
   if (field.type === 'budget' && !v.text.trim()) return field.required ? 'uzupelnienia' : 'gotowe'
   if (!v.text.trim()) return field.required ? 'uzupelnienia' : 'gotowe'
   if (/\[UZUPEŁNIJ:/.test(v.text)) return 'uzupelnienia'
+  if (!v.edited && v.sourceBlocks.some((b) => ctx.content.blocks[b]?.missing?.length)) return 'uzupelnienia'
   if (field.charLimit && v.text.length > field.charLimit) return 'za_dlugie'
   if (v.shortened) return 'weryfikacji'
   if (/\[DO WERYFIKACJI:/.test(v.text)) return 'weryfikacji'
@@ -439,12 +428,95 @@ export function fieldStatus(field: FormField, d: ApplicationDraft, ctx: FormCont
   return 'gotowe'
 }
 
+// ---------- Statusy pól (6) i postęp liczony z faktycznych wartości ----------
+
+export type FieldState6 = 'puste' | 'z_profilu' | 'propozycja_ai' | 'weryfikacja' | 'zatwierdzone' | 'nie_dotyczy'
+
+export const FIELD_STATE_LABELS: Record<FieldState6, string> = {
+  puste: 'Puste',
+  z_profilu: 'Uzupełniono z profilu',
+  propozycja_ai: 'Propozycja AI',
+  weryfikacja: 'Wymaga weryfikacji',
+  zatwierdzone: 'Zatwierdzone przez użytkownika',
+  nie_dotyczy: 'Nie dotyczy',
+}
+
+/** Sygnatura treści – zatwierdzenie traci ważność, gdy treść pola się zmieni. */
+export function textHash(t: string) {
+  let h = 5381
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0
+  return (h >>> 0).toString(36)
+}
+
+export interface FieldInfo {
+  state: FieldState6
+  text: string
+  /** Brakujące informacje (pytania z bloków źródłowych, dane profilu, pozostawione znaczniki). */
+  missing: MissingItem[]
+  verify: string[]
+  reasons: string[]
+  tooLong: boolean
+  condensed: boolean
+  omitted: string[]
+}
+
+export function fieldInfo(field: FormField, d: ApplicationDraft, ctx: FormContext): FieldInfo {
+  const st = d.fields?.[field.id]
+  const base: Omit<FieldInfo, 'state'> = { text: '', missing: [], verify: [], reasons: [], tooLong: false, condensed: false, omitted: [] }
+  if (st?.notApplicable) return { ...base, state: 'nie_dotyczy' }
+  if (field.type === 'consent') return { ...base, state: st?.checked ? 'zatwierdzone' : 'puste', reasons: st?.checked ? [] : ['Oświadczenie zaznacza wyłącznie użytkownik.'] }
+  if (field.type === 'choice') return { ...base, state: st?.choice ? 'zatwierdzone' : 'puste', text: st?.choice ?? '' }
+  // pole ręczne wypełnia wyłącznie użytkownik – wpisanie wartości jest jego decyzją
+  if (field.type === 'manual') return { ...base, text: st?.content ?? '', state: st?.content?.trim() ? 'zatwierdzone' : 'puste' }
+  const v = fieldValue(field, d, ctx)
+  const text = v.text
+  const missing: MissingItem[] = []
+  const verify: string[] = []
+  const blocks = v.edited ? [] : v.sourceBlocks
+  for (const b of blocks) {
+    for (const m of ctx.content.blocks[b]?.missing ?? []) if (!missing.some((x) => x.key === m.key)) missing.push(m)
+    for (const q of ctx.content.blocks[b]?.verify ?? []) if (!verify.includes(q)) verify.push(q)
+  }
+  for (const k of v.missingProfile) missing.push({ key: `profil-${String(k)}`, question: `Uzupełnij w profilu: ${profileLabel(k)}` })
+  for (const m of text.matchAll(/\[UZUPEŁNIJ:\s*([^\]]*)\]/g)) { const key = `pole-${field.id}-${m[1]}`; if (!missing.some((x) => x.key === key)) missing.push({ key, question: m[1].trim() }) }
+  for (const m of text.matchAll(/\[DO WERYFIKACJI:\s*([^\]]*)\]/g)) if (!verify.includes(m[1].trim())) verify.push(m[1].trim())
+  const tooLong = !!field.charLimit && text.length > field.charLimit
+  const info = { ...base, text, missing, verify, tooLong, condensed: v.shortened, omitted: v.omitted ?? [] }
+  if (!text.trim()) return { ...info, state: 'puste' }
+  if (st?.approvedHash && st.approvedHash === textHash(text)) return { ...info, state: 'zatwierdzone' }
+  const reasons: string[] = []
+  if (tooLong) reasons.push(`Przekroczony limit: ${text.length}/${field.charLimit} znaków – przeredaguj treść (nie obcinamy jej automatycznie).`)
+  if (v.shortened) reasons.push('Treść skondensowano do limitu – sprawdź, czy nie wypadło nic ważnego.')
+  if (verify.length) reasons.push(`Do potwierdzenia: ${verify.length}.`)
+  if (missing.length) reasons.push(`Brakujące informacje: ${missing.length}.`)
+  if (v.edited) reasons.push('Treść wpisana ręcznie – zatwierdź pole, gdy będzie gotowe.')
+  const origins = blocks.map((b) => ctx.content.blocks[b]?.origin).filter(Boolean)
+  const fromAi = origins.includes('ai')
+  const onlyProfile = !v.edited && (blocks.length ? origins.every((o) => o === 'profile') : true)
+  const state: FieldState6 = tooLong || v.shortened || verify.length || v.edited ? 'weryfikacja' : fromAi ? 'propozycja_ai' : onlyProfile ? 'z_profilu' : 'weryfikacja'
+  return { ...info, state, reasons }
+}
+
 export function formProgress(form: FormTemplate, d: ApplicationDraft, ctx: FormContext) {
   const fields = allFields(form, ctx.opportunity)
   const statuses = fields.map((f) => fieldStatus(f, d, ctx))
+  const infos = fields.map((f) => fieldInfo(f, d, ctx))
   const count = (s: FieldStatus) => statuses.filter((x) => x === s).length
-  const done = count('gotowe')
-  return { total: fields.length, done, fill: count('uzupelnienia'), verify: count('weryfikacji'), tooLong: count('za_dlugie'), decision: count('decyzja'), pct: Math.round((done / Math.max(1, fields.length)) * 100) }
+  const c6 = (s: FieldState6) => infos.filter((x) => x.state === s).length
+  const approved = c6('zatwierdzone') + c6('nie_dotyczy')
+  const missingKeys = new Set(infos.flatMap((i) => i.missing.map((m) => m.key)))
+  return {
+    total: fields.length, done: count('gotowe'), fill: count('uzupelnienia'), verify: count('weryfikacji'), tooLong: count('za_dlugie'), decision: count('decyzja'),
+    /** Postęp = pola zatwierdzone przez użytkownika lub oznaczone „nie dotyczy”. */
+    pct: Math.round((approved / Math.max(1, fields.length)) * 100),
+    approved,
+    empty: c6('puste'),
+    fromProfile: c6('z_profilu'),
+    aiDrafts: c6('propozycja_ai'),
+    awaitingVerification: c6('weryfikacja'),
+    awaitingInput: infos.filter((i) => i.missing.length || (i.state === 'puste')).length,
+    missingQuestions: missingKeys.size,
+  }
 }
 
 // ---------- Agregacja: czego potrzebujesz do tego formularza ----------
@@ -461,7 +533,7 @@ export function neededInfo(form: FormTemplate, ctx: FormContext): NeededInfo {
   const profile = Array.from(new Set(fields.flatMap((f) => missingProfile(f, ctx.profile))))
   const blocks = Array.from(new Set(fields.flatMap((f) => f.blocks ?? [])))
   const emptyBlocks = blocks.filter((b) => !ctx.content.blocks[b]?.content.trim())
-  const incompleteBlocks = blocks.filter((b) => /\[UZUPEŁNIJ:/.test(ctx.content.blocks[b]?.content ?? ''))
+  const incompleteBlocks = blocks.filter((b) => /\[UZUPEŁNIJ:/.test(ctx.content.blocks[b]?.content ?? '') || !!ctx.content.blocks[b]?.missing?.length)
   const budgetMissing = fields.some((f) => f.type === 'budget') && !ctx.content.budget.length
   return { profile, emptyBlocks, incompleteBlocks, budgetMissing }
 }

@@ -1,0 +1,78 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Gauge, SearchCheck } from 'lucide-react'
+import { Badge, Card } from '@/components/ui'
+import { DIMENSION_LABELS, FINDING_LABELS, indicativeRubric, type Dimension, type Finding, type FindingStatus } from '@/lib/review'
+import type { ProgrammeRecord } from '@/knowledge/programmes'
+import { getDocument, locate } from '@/knowledge/search'
+import type { SourceRef } from '@/knowledge/types'
+import { cn } from '@/lib/format'
+
+const TONE: Record<FindingStatus, 'teal' | 'amber' | 'red' | 'violet'> = { spelniono: 'teal', wymaga_poprawy: 'amber', brak_informacji: 'red', wymaga_potwierdzenia: 'violet' }
+
+function useSources(findings: Finding[]) {
+  const [refs, setRefs] = useState<Record<string, { ref: SourceRef | null; title: string }>>({})
+  const key = findings.map((f) => f.source?.join('|')).join(';')
+  useEffect(() => {
+    let alive = true
+    const uniq = Array.from(new Set(findings.filter((f) => f.source).map((f) => f.source!.join('|'))))
+    Promise.all(uniq.map(async (k) => { const [d, q] = k.split('|'); return [k, { ref: await locate(d, q), title: (await getDocument(d))?.title ?? d }] as const })).then((x) => alive && setRefs(Object.fromEntries(x)))
+    return () => { alive = false }
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  return refs
+}
+
+/** Recenzja A–H: każde ustalenie z polem, problemem, uzasadnieniem, wymogiem, rekomendacją i źródłem. */
+export function ReviewerPanel({ findings, programme }: { findings: Finding[]; programme?: ProgrammeRecord }) {
+  const refs = useSources(findings)
+  const rubric = useMemo(() => indicativeRubric(findings, programme), [findings, programme])
+  const dims = Object.keys(DIMENSION_LABELS) as Dimension[]
+  const counts = (Object.keys(FINDING_LABELS) as FindingStatus[]).map((s) => ({ s, n: findings.filter((f) => f.status === s).length }))
+  return (
+    <div className="space-y-4">
+      <Card className="p-5">
+        <p className="flex items-center gap-2 font-semibold text-navy"><SearchCheck className="h-5 w-5 text-teal-600" /> Recenzja merytoryczna (A–H)</p>
+        <p className="mt-1 text-sm text-navy-500">Reguły sprawdzające treść wniosku względem wymagań z bazy wiedzy. Ustalenia „Spełniono” oznaczają brak wykrytych braków – nie zastępują oceny eksperta.</p>
+        <div className="mt-3 flex flex-wrap gap-2">{counts.map(({ s, n }) => <Badge key={s} tone={TONE[s]}>{FINDING_LABELS[s]}: {n}</Badge>)}</div>
+      </Card>
+
+      {rubric && (
+        <Card className="p-5">
+          <p className="flex items-center gap-2 font-semibold text-navy"><Gauge className="h-5 w-5 text-teal-600" /> Orientacyjna samoocena według kryteriów programu</p>
+          <table className="mt-3 w-full text-sm">
+            <thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">Kryterium</th><th>Orientacyjnie</th><th>Maks.</th><th>Próg</th></tr></thead>
+            <tbody className="divide-y divide-navy-50">
+              {rubric.rows.map((r) => <tr key={r.name} className={cn(r.belowThreshold && 'text-red-700')}><td className="py-1.5 pr-2">{r.name}</td><td>{r.indicative ?? '—'}</td><td>{r.maxPoints ?? 'brak wagi'}</td><td>{r.minPoints ?? '—'}{r.belowThreshold ? ' ⚠' : ''}</td></tr>)}
+            </tbody>
+            <tfoot><tr className="border-t border-navy-200 font-semibold"><td className="py-1.5">Razem (kryteria z wagami)</td><td>{rubric.total}</td><td>{rubric.max}</td><td>{programme?.minTotalPoints ?? '—'}</td></tr></tfoot>
+          </table>
+          <p className="mt-2 text-xs text-navy-500">{rubric.note}</p>
+        </Card>
+      )}
+
+      {dims.map((dim) => {
+        const fs = findings.filter((f) => f.dimension === dim)
+        if (!fs.length) return null
+        return (
+          <Card key={dim}>
+            <div className="border-b border-navy-100 px-5 py-3"><p className="font-semibold text-navy">{DIMENSION_LABELS[dim]}</p></div>
+            <ul className="divide-y divide-navy-100">
+              {fs.map((f, i) => {
+                const src = f.source ? refs[f.source.join('|')] : undefined
+                return (
+                  <li key={i} className="px-5 py-3.5 text-sm">
+                    <div className="flex flex-wrap items-center gap-2"><Badge tone={TONE[f.status]}>{FINDING_LABELS[f.status]}</Badge><span className="font-medium text-navy">{f.field}</span></div>
+                    <p className="mt-1 text-navy-700"><b>Problem:</b> {f.problem}</p>
+                    {f.why && <p className="text-navy-600"><b>Dlaczego to ważne:</b> {f.why}</p>}
+                    <p className="text-navy-600"><b>Wymóg:</b> {f.requirement}</p>
+                    {f.status !== 'spelniono' && <p className="text-navy-600"><b>Rekomendacja:</b> {f.recommendation}</p>}
+                    {f.source && <p className="mt-1 text-xs text-navy-400">Źródło: {src ? `${src.title}${src.ref ? `, ${src.ref.page != null ? `str. ${src.ref.page}` : 'bez numeracji stron'} – „${f.source[1]}”` : ' – nie odnaleziono cytatu w indeksie'}` : 'wyszukiwanie…'}</p>}
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+        )
+      })}
+    </div>
+  )
+}

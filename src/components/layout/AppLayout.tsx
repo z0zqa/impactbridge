@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle } from 'lucide-react'
+import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 
@@ -10,6 +10,7 @@ const NAV = [
   { to: '/finansowanie', label: 'Znajdź finansowanie', icon: Search },
   { to: '/wnioski', label: 'Moje wnioski', icon: FileText },
   { to: '/asystent', label: 'Asystent AI', icon: Sparkles },
+  { to: '/wiedza', label: 'Baza wiedzy', icon: Library },
   { to: '/ustawienia', label: 'Ustawienia', icon: Settings },
 ]
 

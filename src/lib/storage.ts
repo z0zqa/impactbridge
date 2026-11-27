@@ -1,4 +1,5 @@
 import type { ApplicationDraft, OrgProfile, ProjectContent } from '@/types'
+import type { KbDocument } from '@/knowledge/types'
 
 /**
  * Warstwa przechowywania danych.
@@ -17,6 +18,8 @@ export interface PersistedState {
   demoMode: boolean
   /** Użytkownik przeszedł ekran powitalny. */
   started: boolean
+  /** Poprawki metadanych dokumentów bazy wiedzy wprowadzone w panelu administratora. */
+  kbOverrides?: Record<string, Partial<KbDocument>>
 }
 
 export interface DataRepository {

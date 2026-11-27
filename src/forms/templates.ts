@@ -550,7 +550,50 @@ const KA210: FormTemplate = {
   ],
 }
 
-export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, ONLINE, MALY_GRANT, MIKRODOTACJA, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, KA210, KOREKTA, SPRAWOZDANIE, SPRAWOZDANIE_19A]
+/**
+ * PROO 1a (edycja 2027) – rubryki odtworzone ze spisu treści i opisu w Podręczniku Wnioskodawcy (NIW-CRSO).
+ * W bazie wiedzy nie ma wzoru formularza z Systemu Obsługi Dotacji – limity znaków nie są znane, więc ich nie podajemy.
+ */
+const PROO_1A: FormTemplate = {
+  id: 'proo-1a', name: 'PROO 1a – wniosek (rubryki z Podręcznika Wnioskodawcy 2027)', short: 'PROO 1a',
+  basedOn: 'Podręcznik Wnioskodawcy PROO 1a – edycja 2027 (NIW-CRSO): rozdz. III – opis potrzeb, działania, rezultaty i wskaźniki, charakterystyka oferenta, budżet',
+  kind: 'urzedowy', draftSaving: true, language: 'pl',
+  notes: [
+    'Wniosek składa się wyłącznie w Systemie Obsługi Dotacji (SOD) – tu przygotowujesz treści do przeklejenia.',
+    'Struktura odtworzona z opisu w podręczniku, nie z wzoru formularza: porównaj nazwy pól i limity w SOD.',
+    'Dotacja PROO 1a wspiera rozwój instytucjonalny organizacji – diagnoza dotyczy potrzeb organizacji, nie tylko odbiorców.',
+  ],
+  rules: [
+    { id: 'zakres', check: 'grantRange', value: '30000-50000', label: 'Ścieżka 1: dotacja od 30 000 zł do 50 000 zł (Podręcznik, rozdz. 6.1).' },
+    { id: 'grant', check: 'grantMatchesRequest', label: 'Suma kosztów „z dotacji” powinna odpowiadać wnioskowanej kwocie.' },
+  ],
+  sections: [
+    { id: '1', title: '1. Opis potrzeb Wnioskodawcy (diagnoza)', fields: [
+      { id: 'diagnoza', label: '1. Opis potrzeb Wnioskodawcy – własna wiedza, dane, opinie otoczenia/interesariuszy', instruction: 'Kryterium 1 – diagnoza sytuacji (25 pkt).', type: 'long', required: true, blocks: ['problem'] },
+    ] },
+    { id: '2', title: '2. Działania i ich uzasadnienie', fields: [
+      { id: 'dzialania', label: '2. Działania i ich uzasadnienie', instruction: 'Jakie działania zostaną podjęte w ramach dotacji i dlaczego – w terminie realizacji zadania.', type: 'long', required: true, blocks: ['objectives', 'activities'], headings: ['Cele', 'Działania'] },
+      { id: 'harmonogram', label: 'Harmonogram działań', type: 'long', required: true, blocks: ['timeline'] },
+    ] },
+    { id: '3', title: '3. Rezultaty', fields: [
+      { id: 'rezultaty', label: '3.1. Opis rezultatów', instruction: 'Kryterium 3 – wpływ na interesariuszy i organizację (20 pkt).', type: 'long', required: true, blocks: ['results', 'sustainability'], headings: ['Rezultaty', 'Trwałość'] },
+      { id: 'wskazniki', label: '3.2. Wskaźniki rezultatu (wartość docelowa, sposób monitorowania)', type: 'long', required: true, blocks: ['indicators'] },
+    ] },
+    { id: '4', title: '4. Promocja wsparcia udzielonego w ramach PROO', fields: [
+      { id: 'promocja', label: '4. Promocja wsparcia', type: 'long', required: false, blocks: ['communication'] },
+    ] },
+    { id: '5', title: '5. Charakterystyka oferenta', fields: [
+      { id: 'doswiadczenie', label: '5.1. Informacja o wcześniejszej działalności oferenta', type: 'long', required: true, blocks: ['team'] },
+      { id: 'zarzadzanie', label: '5.3. Zarządzanie realizacją zaplanowanych działań (w tym ryzyka)', instruction: 'Kryterium 4 – wykonalność (20 pkt).', type: 'long', required: true, blocks: ['management', 'risks'], headings: ['Zarządzanie', 'Ryzyka'] },
+    ] },
+    { id: '6', title: '6. Budżet', fields: [
+      { id: 'kosztorys', label: '6.3. Budżet realizacji zadania', instruction: 'Kryterium 5 – zasadność wydatków (10 pkt).', type: 'budget', budgetLayout: 'by-activity', required: true },
+      { id: 'uzasadnienie', label: 'Uzasadnienie kosztów', type: 'long', required: true, blocks: ['budget'] },
+    ] },
+  ],
+}
+
+export const FORM_TEMPLATES: FormTemplate[] = [OGOLNY, PROO_1A, ONLINE, MALY_GRANT, MIKRODOTACJA, OFERTA_19A, OFERTA_2018, EFS, UE, ESC30, KA210, KOREKTA, SPRAWOZDANIE, SPRAWOZDANIE_19A]
 
 /** Szablony wniosków (bez sprawozdań). */
 export const APPLICATION_FORMS = FORM_TEMPLATES.filter((f) => f.kind !== 'sprawozdanie' && f.kind !== 'korekta')

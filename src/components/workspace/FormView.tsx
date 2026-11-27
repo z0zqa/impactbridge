@@ -4,7 +4,13 @@ import { AlertTriangle, CheckCircle2, ClipboardList, Copy, FileWarning, Hand, In
 import type { ApplicationDraft, FieldState, SectionId } from '@/types'
 import type { FormField, FormTemplate } from '@/forms/types'
 import { Badge, Button, Card, Input, Textarea } from '@/components/ui'
-import { blockTitle, budgetTable, evaluateRules, fieldStatus, fieldValue, neededInfo, profileLabel, resolveSections, type FieldStatus, type FormContext } from '@/forms/compose'
+import { blockTitle, budgetTable, evaluateRules, fieldInfo, fieldStatus, fieldValue, FIELD_STATE_LABELS, neededInfo, profileLabel, resolveSections, textHash, type FieldState6, type FieldStatus, type FormContext } from '@/forms/compose'
+import { MissingInfoPanel, InterviewModal } from './MissingInfo'
+import { SourcesPanel } from '@/components/knowledge/SourcesPanel'
+import { getProgramme } from '@/knowledge/programmes'
+import { BadgeCheck, Ban, ListX, WandSparkles } from 'lucide-react'
+import { useAiStatus } from '@/components/knowledge/AiModeBadge'
+import { callAi } from '@/lib/ai/server'
 import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 import type { BlockKey } from './ContentBase'
@@ -28,9 +34,12 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
   const rules = evaluateRules(form, ctx, d)
   const sections = resolveSections(form, ctx.opportunity)
   const missingCount = need.profile.length + need.emptyBlocks.length + (need.budgetMissing ? 1 : 0)
+  const [interview, setInterview] = useState(false)
 
   return (
     <div className="space-y-5">
+      <MissingInfoPanel ctx={ctx} d={d} form={form} onOpen={() => setInterview(true)} />
+      <InterviewModal open={interview} onClose={() => setInterview(false)} ctx={ctx} d={d} form={form} />
       {/* O formularzu */}
       <Card className="p-5">
         <div className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between">
@@ -58,7 +67,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
             <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Puste bloki treści:</span>{need.emptyBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="red" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
           )}
           {need.incompleteBlocks.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Bloki z lukami [UZUPEŁNIJ]:</span>{need.incompleteBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="amber" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
+            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Bloki z brakującymi informacjami:</span>{need.incompleteBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="amber" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
           )}
           {need.budgetMissing && <div className="flex items-center gap-1.5"><span className="text-navy-500">Budżet:</span><button onClick={() => onGoToBlock('budget-lines')}><Badge tone="red">brak pozycji budżetu</Badge></button></div>}
         </div>
@@ -94,7 +103,12 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
   const st = d.fields?.[f.id]
   const status = fieldStatus(f, d, ctx)
   const M = STATUS_META[status]
+  const info = fieldInfo(f, d, ctx)
+  const S = STATE_META[info.state]
   const [copied, setCopied] = useState(false)
+  const programme = getProgramme(ctx.opportunity.programmeId)
+  const ai = useAiStatus()
+  const [rewriting, setRewriting] = useState(false)
 
   const header = (
     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -102,9 +116,14 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
         <p className="font-medium text-navy">{f.label}{f.required && <span className="text-teal-600"> *</span>}</p>
         {f.instruction && <p className="mt-0.5 text-sm text-navy-500">{f.instruction}</p>}
       </div>
-      <Badge tone={M.tone} icon={<M.icon className="h-3.5 w-3.5" />}>{M.label}</Badge>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge tone={S.tone} icon={<S.icon className="h-3.5 w-3.5" />}>{FIELD_STATE_LABELS[info.state]}</Badge>
+        {!f.required && info.state !== 'nie_dotyczy' && <button className="text-xs text-navy-400 underline" onClick={() => onUpdate({ ...(st ?? { mode: 'auto' }), notApplicable: true })}>Nie dotyczy</button>}
+        {info.state === 'nie_dotyczy' && <button className="text-xs text-teal-700 underline" onClick={() => onUpdate({ ...(st ?? { mode: 'auto' }), notApplicable: false })}>Przywróć pole</button>}
+      </div>
     </div>
   )
+  if (info.state === 'nie_dotyczy') return <div className="px-5 py-4 opacity-70">{header}</div>
 
   if (f.type === 'consent') {
     return (
@@ -141,6 +160,8 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
 
   const v = fieldValue(f, d, ctx)
   const len = v.text.length
+  const approve = () => onUpdate({ ...(st ?? { mode: 'auto' }), approvedHash: textHash(v.text), approvedAt: new Date().toISOString() })
+  const canApprove = v.text.trim() && !info.tooLong && info.state !== 'zatwierdzone'
 
   if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc' && f.budgetLayout !== 'activity-lumpsum') {
     const tb = budgetTable(f.budgetLayout ?? 'grant-other', ctx)
@@ -187,17 +208,49 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
         placeholder={v.sourceBlocks.length ? 'Uzupełnij powiązane bloki w bazie treści albo wpisz odpowiedź tutaj.' : 'Wpisz odpowiedź.'}
         aria-label={f.label}
       />
+      {(info.missing.length > 0 || info.reasons.length > 0) && (
+        <div className="rounded-lg border border-navy-100 bg-canvas/60 p-2.5 text-xs text-navy-600">
+          {info.reasons.map((r) => <p key={r}>• {r}</p>)}
+          {info.missing.length > 0 && <p className="mt-1 flex items-start gap-1"><ListX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /><span><b>Brakuje:</b> {info.missing.slice(0, 4).map((m) => m.question).join(' · ')}{info.missing.length > 4 ? ` · …(+${info.missing.length - 4})` : ''}</span></p>}
+        </div>
+      )}
+      {info.omitted.length > 0 && v.shortened && (
+        <details className="rounded-lg border border-amber-200 bg-amber-50/50 px-3 py-2 text-xs text-amber-900">
+          <summary className="cursor-pointer font-medium">Pominięto przy kondensacji ({info.omitted.length} {info.omitted.length === 1 ? 'zdanie' : 'zdań'}) – rozwiń, by sprawdzić</summary>
+          <ul className="mt-1 space-y-0.5">{info.omitted.map((o) => <li key={o}>– {o}</li>)}</ul>
+        </details>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        {f.charLimit && <span className={cn('text-xs', len > f.charLimit ? 'font-semibold text-red-600' : 'text-navy-400')}>{len} / {f.charLimit} znaków</span>}
-        {v.shortened && <Badge tone="amber" icon={<Scissors className="h-3 w-3" />}>Skrócono automatycznie z {v.fullLength} znaków – sprawdź, czy nic ważnego nie wypadło</Badge>}
-        {status === 'za_dlugie' && <Badge tone="red" icon={<FileWarning className="h-3 w-3" />}>Skróć odpowiedź</Badge>}
+        {f.charLimit && <span className={cn('text-xs', len > f.charLimit ? 'font-semibold text-red-600' : 'text-navy-400')}>{len} / {f.charLimit} znaków · {len > f.charLimit ? `przekroczono o ${len - f.charLimit}` : `pozostało ${f.charLimit - len}`}</span>}
+        {v.shortened && <Badge tone="amber" icon={<Scissors className="h-3 w-3" />}>Skondensowano z {v.fullLength} znaków (usunięto całe zdania, bez obcinania)</Badge>}
+        {status === 'za_dlugie' && <Badge tone="red" icon={<FileWarning className="h-3 w-3" />}>Przeredaguj, aby zmieścić się w limicie</Badge>}
         <div className="ml-auto flex gap-1.5">
+          {info.tooLong && f.charLimit && ai.mode === 'ai' && <Button size="sm" variant="outline" loading={rewriting} onClick={async () => {
+            setRewriting(true)
+            try {
+              const r = await callAi<{ content: string; omitted: string[]; fits: boolean; warnings: string[] }>('condense', { text: v.text, limit: f.charLimit })
+              onUpdate({ mode: 'edited', content: r.content })
+              notify(r.fits ? `Przeredagowano do ${r.content.length}/${f.charLimit} znaków${r.omitted.length ? ` – pominięto: ${r.omitted.join('; ')}` : ''}. Sprawdź i zatwierdź.` : 'Model nie zmieścił treści w limicie – skróć ręcznie.', r.fits ? 'info' : 'warn')
+            } catch (e) { notify((e as Error).message, 'warn') } finally { setRewriting(false) }
+          }}><WandSparkles className="h-3.5 w-3.5" /> Przeredaguj do limitu (AI)</Button>}
+          {canApprove && <Button size="sm" variant="soft" onClick={approve}><BadgeCheck className="h-3.5 w-3.5" /> Zatwierdź pole</Button>}
+          {info.state === 'zatwierdzone' && <Button size="sm" variant="ghost" onClick={() => onUpdate({ ...(st ?? { mode: 'auto' }), approvedHash: undefined, approvedAt: undefined })}>Cofnij zatwierdzenie</Button>}
           {v.edited && <Button size="sm" variant="ghost" onClick={() => onUpdate(undefined)}><RotateCcw className="h-3.5 w-3.5" /> Przywróć z bazy</Button>}
           <Button size="sm" variant="outline" onClick={async () => {
             try { await navigator.clipboard.writeText(v.text); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { notify('Nie udało się skopiować – zaznacz tekst ręcznie', 'warn') }
           }}><Copy className="h-3.5 w-3.5" /> {copied ? 'Skopiowano' : 'Kopiuj'}</Button>
         </div>
       </div>
+      {f.type === 'long' && <SourcesPanel title="Źródła i podstawa odpowiedzi" query={`${f.label} ${f.instruction ?? ''}`} context={programme?.context} />}
     </div>
   )
+}
+
+const STATE_META: Record<FieldState6, { tone: 'teal' | 'red' | 'amber' | 'violet' | 'blue' | 'neutral'; icon: typeof CheckCircle2 }> = {
+  puste: { tone: 'red', icon: AlertTriangle },
+  z_profilu: { tone: 'blue', icon: UserRound },
+  propozycja_ai: { tone: 'violet', icon: Hand },
+  weryfikacja: { tone: 'amber', icon: ShieldAlert },
+  zatwierdzone: { tone: 'teal', icon: CheckCircle2 },
+  nie_dotyczy: { tone: 'neutral', icon: Ban },
 }

@@ -10,6 +10,9 @@ import { runQualityCheck, withContent, type QualityStatus } from '@/lib/applicat
 import { draftContext, evaluateRules } from '@/forms'
 import { cn } from '@/lib/format'
 import { GENERAL_PRACTICES, formatRefs } from '@/data/bestPractices'
+import { reviewApplication } from '@/lib/review'
+import { ReviewerPanel } from '@/components/knowledge/Reviewer'
+import { AiModeBadge } from '@/components/knowledge/AiModeBadge'
 
 const META: Record<QualityStatus, { label: string; icon: typeof CheckCircle2; cls: string; bg: string; ring: string }> = {
   kompletne: { label: 'Kompletne', icon: CheckCircle2, cls: 'text-teal-700', bg: 'bg-teal-50', ring: 'border-teal-200' },
@@ -35,12 +38,13 @@ export default function Review() {
   const dc = draftContext(d, state)
   const rules = evaluateRules(dc.form, dc.ctx, d)
   const counts = (Object.keys(META) as QualityStatus[]).map((k) => ({ k, n: items.filter((i) => i.status === k).length }))
+  const review = reviewApplication(dc.form, d, dc.ctx)
 
   return (
     <div>
       <Link to={`/wnioski/${d.id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Wróć do edycji wniosku</Link>
       <PageHeader
-        eyebrow={<DemoBanner compact />}
+        eyebrow={o.isDemo ? <DemoBanner compact /> : <Badge tone="mint">Nabór z bazy wiedzy</Badge>}
         title="Kontrola jakości wniosku"
         description={<>„{d.title}” · {o.name}. Sprawdzamy kompletność i spójność wniosku z kryteriami programu.</>}
         actions={<Link to={`/wnioski/${d.id}`}><Button><PencilLine className="h-4 w-4" /> Popraw wniosek</Button></Link>}
@@ -48,8 +52,12 @@ export default function Review() {
 
       <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-white p-3.5 text-sm text-navy-600">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />
-        <p>To <b>pomocnicza, automatyczna kontrola</b> oparta na prostych regułach (tryb demonstracyjny). Nie jest oficjalną oceną grantodawcy, nie przyznaje punktów i nie gwarantuje otrzymania dofinansowania. Ostateczną decyzję o treści wniosku podejmujesz Ty.</p>
+        <p className="flex-1">To <b>pomocnicza, automatyczna kontrola</b> oparta na regułach i dokumentach z bazy wiedzy. Nie jest oficjalną oceną grantodawcy i nie gwarantuje dofinansowania. Ewentualna punktacja jest orientacyjna i liczona tylko według wag potwierdzonych w dokumentach programu.</p>
+        <AiModeBadge />
       </div>
+
+      <div className="mb-6"><ReviewerPanel findings={review.findings} programme={review.programme} /></div>
+      <p className="mb-3 text-sm font-semibold text-navy">Kontrola kompletności sekcji</p>
 
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {counts.map(({ k, n }) => {
@@ -67,7 +75,7 @@ export default function Review() {
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-semibold text-navy">Formularz: {dc.form.name}</p>
-            <p className="text-sm text-navy-500">Pola gotowe {dc.progress.done}/{dc.progress.total} · do uzupełnienia {dc.progress.fill} · do weryfikacji {dc.progress.verify} · za długie {dc.progress.tooLong} · do Twojej decyzji (wybory, oświadczenia) {dc.progress.decision}</p>
+            <p className="text-sm text-navy-500">Zatwierdzone {dc.progress.approved}/{dc.progress.total} · z profilu {dc.progress.fromProfile} · propozycje AI {dc.progress.aiDrafts} · do weryfikacji {dc.progress.awaitingVerification} · czeka na dane {dc.progress.awaitingInput} · za długie {dc.progress.tooLong}</p>
           </div>
           <Link to={`/wnioski/${d.id}`}><Button variant="outline" size="sm">Przejdź do formularza</Button></Link>
         </div>

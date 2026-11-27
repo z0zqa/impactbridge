@@ -6,6 +6,12 @@ import { Button, Card, Modal } from '@/components/ui'
 import { SectionStatusDot } from '@/components/domain'
 import { useStore } from '@/store/AppStore'
 import { assistant } from '@/lib/ai'
+import { processDraft } from '@/lib/ai/markers'
+import { blockPatch, generateBlock, type Generated } from './generation'
+import { InterviewModal } from './MissingInfo'
+import { NEUTRAL_OPPORTUNITY } from '@/data/opportunities'
+import { DEMO_PROFILE } from '@/data/demoProfile'
+import type { SourceRef } from '@/knowledge/types'
 import { sectionStatus, withContent } from '@/lib/application'
 import type { FormTemplate } from '@/forms/types'
 import { allFields } from '@/forms/compose'
@@ -15,7 +21,7 @@ import { SectionEditor } from './Editors'
 import { BudgetEditor } from './BudgetEditor'
 
 export type BlockKey = SectionId | 'budget-lines'
-type Pending = { kind: 'fill' | 'draft'; content: string; missing: string[] } | null
+type Pending = { kind: 'fill' | 'draft'; g: Generated } | null
 
 /**
  * BAZA TREŚCI PROJEKTU – wspólna dla wszystkich wniosków.
@@ -34,8 +40,11 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
   const view = withContent(draft, content)
   const [busy, setBusy] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending>(null)
-  const [lastMissing, setLastMissing] = useState<string[]>([])
   const [showProfile, setShowProfile] = useState(false)
+  const [interview, setInterview] = useState(false)
+  const [lastSources, setLastSources] = useState<Partial<Record<SectionId, SourceRef[]>>>({})
+  const answers = content.answers ?? {}
+  const genCtx = { profile: profile ?? DEMO_PROFILE, opportunity, draft: view, content, answers }
 
   const fieldsByBlock = new Map<SectionId, string[]>()
   if (form) for (const f of allFields(form, opportunity)) for (const b of f.blocks ?? []) fieldsByBlock.set(b, [...(fieldsByBlock.get(b) ?? []), f.label])
@@ -47,23 +56,25 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
     if (active === 'budget-lines' || !profile) return
     setBusy(kind)
     try {
-      const res = kind === 'fill' ? await assistant.fillFromProfile(ctx(active)) : await assistant.draftAnswer(ctx(active))
-      setLastMissing(res.missing)
-      if (!res.content) return notify(res.missing[0] ?? 'Brak danych w profilu dla tej sekcji', 'warn')
-      if (content.blocks[active].content.trim()) setPending({ kind, ...res })
-      else apply(kind, res.content, 'replace')
+      const g = await generateBlock(kind, active, genCtx)
+      setLastSources((s) => ({ ...s, [active]: g.sources }))
+      if (!g.content && !g.missing.length) return notify('Brak danych w profilu dla tej sekcji', 'warn')
+      if (content.blocks[active].content.trim()) setPending({ kind, g })
+      else apply(kind, g, 'replace')
+    } catch (e) {
+      notify(`${(e as Error).message} Spróbuj ponownie lub użyj trybu demonstracyjnego.`, 'warn')
     } finally {
       setBusy(null)
     }
   }
 
-  function apply(kind: 'fill' | 'draft', text: string, mode: 'replace' | 'append') {
+  function apply(kind: 'fill' | 'draft', g: Generated, mode: 'replace' | 'append') {
     if (active === 'budget-lines') return
-    const cur = content.blocks[active]
-    const next = mode === 'append' && cur.content.trim() ? `${cur.content.trimEnd()}\n\n${text}` : text
-    updateBlock(active, { content: next, origin: kind === 'fill' ? (mode === 'append' && cur.origin === 'ai' ? 'ai' : 'profile') : 'ai', confirmed: false, feedback: undefined })
+    updateBlock(active, blockPatch(kind, g, content.blocks[active], mode))
     setPending(null)
-    notify(kind === 'fill' ? 'Uzupełniono z profilu' : 'Wstawiono propozycję odpowiedzi – sprawdź ją i uzupełnij braki', kind === 'fill' ? 'ok' : 'info')
+    const miss = g.missing.length
+    const label = kind === 'fill' ? 'Uzupełniono z profilu' : g.mode === 'ai' ? 'Wstawiono propozycję modelu AI' : 'Wstawiono propozycję (szablon demonstracyjny)'
+    notify(miss ? `${label} – ${miss} ${miss === 1 ? 'informacja wymaga' : 'informacji wymaga'} uzupełnienia (panel „Brakujące informacje”).` : `${label}. Sprawdź treść przed zatwierdzeniem.`, miss ? 'info' : 'ok')
   }
 
   async function runCheck(kind: 'wymagania' | 'braki') {
@@ -81,19 +92,25 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
   async function bulk(kind: 'fill' | 'draft') {
     if (!profile) return
     setBusy('bulk-' + kind)
-    let n = 0
+    let n = 0, needInput = 0, failed = 0
     const patches: Partial<typeof content.blocks> = {}
-    for (const s of [...CORE_SECTIONS, ...EXTRA_SECTIONS]) {
-      if (content.blocks[s.id].content.trim() || !usedByForm(s.id)) continue
-      const res = kind === 'fill' ? await assistant.fillFromProfile(ctx(s.id, '')) : await assistant.draftAnswer(ctx(s.id, ''))
-      if (res.content) {
-        patches[s.id] = { ...content.blocks[s.id], content: res.content, origin: kind === 'fill' ? 'profile' : 'ai', confirmed: false, updatedAt: new Date().toISOString() }
-        n++
+    try {
+      for (const s of [...CORE_SECTIONS, ...EXTRA_SECTIONS]) {
+        if (content.blocks[s.id].content.trim() || !usedByForm(s.id)) continue
+        try {
+          const g = await generateBlock(kind, s.id, genCtx)
+          if (!g.content && !g.missing.length) continue
+          patches[s.id] = blockPatch(kind, g, content.blocks[s.id])
+          n++
+          if (g.missing.length) needInput++
+        } catch { failed++ }
       }
+    } finally {
+      updateBlocks(patches)
+      setBusy(null)
     }
-    updateBlocks(patches)
-    setBusy(null)
-    notify(n ? `Uzupełniono ${n} ${n === 1 ? 'pusty blok' : 'pustych bloków'}` : 'Brak pustych bloków do uzupełnienia', n ? 'ok' : 'info')
+    const what = kind === 'fill' ? 'uzupełnień z profilu' : 'propozycji odpowiedzi'
+    notify(n ? `Przygotowano ${n} ${what} — ${needInput} ${needInput === 1 ? 'wymaga' : 'wymagają'} uzupełnienia${failed ? `; ${failed} nie udało się przygotować` : ''}.` : failed ? `Nie udało się przygotować ${failed} bloków.` : 'Brak pustych bloków do uzupełnienia', n ? (needInput ? 'info' : 'ok') : 'info')
   }
 
   const NavItem = ({ id, title, n }: { id: SectionId; title: string; n?: number }) => {
@@ -152,7 +169,8 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
               profile={profile}
               guidance={opportunity.sectionGuidance[active]}
               busy={busy}
-              lastMissing={lastMissing}
+              sources={lastSources[active]}
+              onInterview={() => setInterview(true)}
               showProfile={showProfile}
               setShowProfile={setShowProfile}
               usedIn={fieldsByBlock.get(active)}
@@ -164,8 +182,9 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
               onGaps={() => runCheck('braki')}
               onInsertSkeleton={(text) => {
                 const cur = content.blocks[active]
-                updateBlock(active, { content: cur.content.trim() ? `${cur.content.trimEnd()}\n\n${text}` : text, origin: cur.content.trim() ? cur.origin : 'ai', confirmed: false })
-                notify('Wstawiono szkielet – zastąp znaczniki [UZUPEŁNIJ] prawdziwymi informacjami', 'info')
+                const p = processDraft(text, answers)
+                updateBlock(active, { content: cur.content.trim() ? `${cur.content.trimEnd()}\n\n${p.content}` : p.content, origin: cur.content.trim() ? cur.origin : 'ai', confirmed: false, missing: [...(cur.missing ?? []), ...p.missing.filter((m) => !(cur.missing ?? []).some((x) => x.key === m.key))], verify: Array.from(new Set([...(cur.verify ?? []), ...p.verify])) })
+                notify(p.missing.length ? `Wstawiono szkielet – ${p.missing.length} pytań czeka w panelu „Brakujące informacje”` : 'Wstawiono szkielet', 'info')
               }}
               criteria={opportunity.evaluationCriteria.filter((c) => c.sections.includes(active))}
             />
@@ -174,10 +193,12 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
       </div>
 
       <Modal open={!!pending} onClose={() => setPending(null)} title="Blok zawiera już treść"
-        footer={<><Button variant="ghost" onClick={() => setPending(null)}>Anuluj</Button><Button variant="outline" onClick={() => pending && apply(pending.kind, pending.content, 'append')}>Dopisz na końcu</Button><Button onClick={() => pending && apply(pending.kind, pending.content, 'replace')}>Zastąp treść</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setPending(null)}>Anuluj</Button><Button variant="outline" onClick={() => pending && apply(pending.kind, pending.g, 'append')}>Dopisz na końcu</Button><Button onClick={() => pending && apply(pending.kind, pending.g, 'replace')}>Zastąp treść</Button></>}>
         <p className="mb-3 text-sm text-navy-600">Czy zastąpić obecną treść, czy dopisać nową na końcu? Pamiętaj, że blok jest wspólny dla wszystkich wniosków. Podgląd:</p>
-        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-canvas p-3 font-sans text-sm text-navy-700">{pending?.content}</pre>
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-canvas p-3 font-sans text-sm text-navy-700">{pending?.g.content}</pre>
+        {pending && pending.g.missing.length > 0 && <p className="mt-2 text-xs text-navy-500">Brakujące informacje ({pending.g.missing.length}) trafią do panelu „Brakujące informacje”.</p>}
       </Modal>
+      <InterviewModal open={interview} onClose={() => setInterview(false)} ctx={{ profile: profile ?? DEMO_PROFILE, content, opportunity: opportunity ?? NEUTRAL_OPPORTUNITY }} d={view} form={form} onlyBlock={active === 'budget-lines' ? undefined : active} />
     </div>
   )
 }

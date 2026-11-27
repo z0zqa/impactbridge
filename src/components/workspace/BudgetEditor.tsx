@@ -12,7 +12,7 @@ const splitItems = (s: string) => s.split(/[;\n]+/).map((x) => x.trim().replace(
  * Budżet w postaci strukturalnej – jedna lista pozycji, z której formularze budują własne układy
  * (opis do 1000 znaków, kosztorys „z dotacji / z innych źródeł”, koszty według działań, wydatki ogółem / dofinansowanie).
  */
-export function BudgetEditor({ lines, onChange, profile, title = '', funder }: { lines: BudgetLine[]; onChange: (l: BudgetLine[]) => void; profile: OrgProfile | null; title?: string; funder?: string }) {
+export function BudgetEditor({ lines, onChange, profile, title = '', funder, onInvoice, heading = 'Pozycje budżetu' }: { lines: BudgetLine[]; onChange: (l: BudgetLine[]) => void; profile: OrgProfile | null; title?: string; funder?: string; onInvoice?: (l: BudgetLine) => void; heading?: string }) {
   const [invoiceFor, setInvoiceFor] = useState<BudgetLine | null>(null)
   const t = budgetTotals(lines)
   const set = (id: string, patch: Partial<BudgetLine>) => onChange(lines.map((l) => (l.id === id ? { ...l, ...patch } : l)))
@@ -29,7 +29,7 @@ export function BudgetEditor({ lines, onChange, profile, title = '', funder }: {
     <Card>
       <div className="border-b border-navy-100 p-5">
         <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">Budżet – pozycje</span>
-        <h2 className="mt-1 text-lg font-semibold text-navy">Pozycje budżetu</h2>
+        <h2 className="mt-1 text-lg font-semibold text-navy">{heading}</h2>
         <p className="mt-1 text-sm text-navy-600">Wpisz koszty raz – każdy formularz pokaże je we własnym układzie. Nie wpisujemy kwot za Ciebie: ceny ustal na podstawie ofert lub cenników.</p>
       </div>
       <div className="space-y-3 p-5">
@@ -62,7 +62,7 @@ export function BudgetEditor({ lines, onChange, profile, title = '', funder }: {
               <label className="md:col-span-4"><span className="text-xs text-navy-400">Źródło ceny</span><Input value={l.priceSource} onChange={(e) => set(l.id, { priceSource: e.target.value })} placeholder="np. oferta sklepu, cennik" /></label>
               <label className="md:col-span-11"><span className="text-xs text-navy-400">Uzasadnienie – co obejmuje i dlaczego jest niezbędne</span><Input value={l.justification} onChange={(e) => set(l.id, { justification: e.target.value })} /></label>
               <div className="flex items-end md:col-span-1"><Button variant="ghost" size="icon" onClick={() => onChange(lines.filter((x) => x.id !== l.id))} aria-label="Usuń pozycję"><Trash2 className="h-4 w-4 text-red-600" /></Button></div>
-              <div className="md:col-span-12"><Button variant="ghost" size="sm" onClick={() => setInvoiceFor(l)}><Receipt className="h-3.5 w-3.5" /> Opis faktury do tej pozycji</Button></div>
+              <div className="md:col-span-12"><Button variant="ghost" size="sm" onClick={() => (onInvoice ? onInvoice(l) : setInvoiceFor(l))}><Receipt className="h-3.5 w-3.5" /> Opis faktury do tej pozycji</Button></div>
             </div>
           </div>
         ))}
@@ -78,7 +78,7 @@ export function BudgetEditor({ lines, onChange, profile, title = '', funder }: {
         </div>
         <Modal open={!!invoiceFor} onClose={() => setInvoiceFor(null)} title="Opis faktury / rachunku" wide
           footer={<><Button variant="ghost" onClick={() => setInvoiceFor(null)}>Zamknij</Button><Button onClick={() => { if (invoiceFor) navigator.clipboard?.writeText(invoiceDescription(invoiceFor, { title, orgName: profile?.name ?? '', funder })).catch(() => {}) }}><Copy className="h-4 w-4" /> Kopiuj</Button></>}>
-          <p className="mb-2 text-xs text-navy-500">Szkic na podstawie przykładowego wzoru opisu faktury stosowanego przez gminę. Dokładny wzór określa Twoja umowa – opis nanosi się na dokument i podpisują go osoby uprawnione.</p>
+          <p className="mb-2 text-xs text-navy-500">Szkic na podstawie przykładowego wzoru opisu faktury stosowanego przez gminę. Dokładny wzór określa Twoja umowa. Oświadczenia o dostawie, zapłacie i sprawdzeniu dokumentu dodajesz w zakładce „Budżet” wniosku po ich potwierdzeniu.</p>
           <pre className="whitespace-pre-wrap rounded-lg bg-canvas p-3 font-sans text-sm text-navy-700">{invoiceFor ? invoiceDescription(invoiceFor, { title, orgName: profile?.name ?? '', funder }) : ''}</pre>
         </Modal>
         {mismatch && <p className="text-sm text-red-700">Suma „z dotacji” ({formatPLN(t.grant)}) różni się od wnioskowanej kwoty w profilu ({formatPLN(profile!.fundingNeeded)}).</p>}

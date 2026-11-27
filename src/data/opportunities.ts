@@ -1,5 +1,6 @@
 import type { Opportunity } from '@/types'
 import { isoFromToday, monthFromToday } from '@/lib/format'
+import { KB_OPPORTUNITIES } from '@/knowledge/adapter'
 
 /**
  * ⚠️ WSZYSTKIE NABORY PONIŻEJ SĄ FIKCYJNE.
@@ -338,7 +339,9 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
 ]
 
-export const getOpportunity = (id: string) => OPPORTUNITIES.find((o) => o.id === id)
+/** Nabory demonstracyjne oraz nabory zbudowane z rekordów programów w bazie wiedzy (id z prefiksem „kb:”). */
+export const getOpportunity = (id: string) => OPPORTUNITIES.find((o) => o.id === id) ?? KB_OPPORTUNITIES.find((o) => o.id === id)
+export { KB_OPPORTUNITIES }
 
 export const FUNDERS = Array.from(new Set(OPPORTUNITIES.map((o) => o.funder))).sort()
 

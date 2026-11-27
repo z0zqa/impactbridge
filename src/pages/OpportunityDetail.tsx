@@ -8,6 +8,8 @@ import { MatchExplanation } from '@/components/MatchExplanation'
 import { useStore } from '@/store/AppStore'
 import { APPLICANT_MODE_LABELS, AREA_LABELS, ORG_TYPE_LABELS } from '@/lib/labels'
 import { cn, deadlineLabel, formatDate, formatMonth, formatPLN } from '@/lib/format'
+import { RequirementsSheet } from '@/components/knowledge/Requirements'
+import { matchForm, FORM_MATCH_LABELS } from '@/knowledge/formMatch'
 
 export default function OpportunityDetail() {
   const { id = '' } = useParams()
@@ -41,6 +43,42 @@ export default function OpportunityDetail() {
       <Sparkles className="h-4 w-4" /> {existing ? 'Kontynuuj wniosek' : 'Przygotuj wniosek'}
     </Button>
   )
+
+  const confirmModal = (
+    <Modal open={confirm} onClose={() => setConfirm(false)} title="Niespełnione wymogi obowiązkowe"
+        footer={<><Button variant="ghost" onClick={() => setConfirm(false)}>Anuluj</Button><Button onClick={start}>Utwórz szkic mimo to</Button></>}>
+        <p className="text-sm text-navy-600">Na podstawie profilu ten nabór ma niespełnione wymogi obowiązkowe:</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-700">{m?.checks.filter((c) => c.status === 'niespelnione' && c.mandatory).map((c) => <li key={c.id}>{c.label}: {c.detail}</li>)}</ul>
+        <p className="mt-3 text-sm text-navy-600">Możesz przygotować szkic (np. aby wykorzystać go później), ale w obecnej formie wniosek prawdopodobnie zostanie odrzucony formalnie.</p>
+      </Modal>
+  )
+
+  if (o.programmeId) {
+    const fm = matchForm(o, { formId: undefined, expectedFormId: undefined, docKind: 'wniosek', altFormAck: undefined, fields: {} })
+    return (
+      <div>
+        <Link to="/finansowanie" className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Wszystkie nabory</Link>
+        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2"><Badge tone="mint">Baza wiedzy – dane z dokumentów</Badge><OpportunityStatusBadge status={o.status} /><Badge tone={fm.status === 'brak' ? 'red' : 'sand'}>{FORM_MATCH_LABELS[fm.status]}</Badge></div>
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-navy md:text-[28px]">{o.name}</h1>
+            <p className="mt-1 text-sm text-navy-500">{o.funder}</p>
+          </div>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+          <RequirementsSheet o={o} />
+          <div className="space-y-4">
+            <Card className="p-5">
+              {m ? <><div className="flex items-center gap-3"><ScoreRing value={m.score} /><EligibilityBadge value={m.eligibility} /></div><div className="mt-3"><MatchExplanation m={m} compact /></div></> : <p className="text-sm text-navy-500">Uzupełnij profil, aby ocenić dopasowanie.</p>}
+              <div className="mt-4">{cta}</div>
+              <p className="mt-2 text-xs text-navy-500">{closed ? 'Nabór zakończony lub historyczny – rekord służy jako przykład struktury.' : 'Przed złożeniem sprawdź aktualny regulamin u grantodawcy.'}</p>
+            </Card>
+          </div>
+        </div>
+        {confirmModal}
+      </div>
+    )
+  }
 
   return (
     <div>
@@ -196,12 +234,7 @@ export default function OpportunityDetail() {
         </aside>
       </div>
 
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Niespełnione wymogi obowiązkowe"
-        footer={<><Button variant="ghost" onClick={() => setConfirm(false)}>Anuluj</Button><Button onClick={start}>Utwórz szkic mimo to</Button></>}>
-        <p className="text-sm text-navy-600">Na podstawie profilu ten nabór ma niespełnione wymogi obowiązkowe:</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-700">{m?.checks.filter((c) => c.status === 'niespelnione' && c.mandatory).map((c) => <li key={c.id}>{c.label}: {c.detail}</li>)}</ul>
-        <p className="mt-3 text-sm text-navy-600">Możesz przygotować szkic (np. aby wykorzystać go później), ale w obecnej formie wniosek prawdopodobnie zostanie odrzucony formalnie.</p>
-      </Modal>
+      {confirmModal}
     </div>
   )
 }

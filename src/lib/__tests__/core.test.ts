@@ -339,7 +339,8 @@ describe('szablony formularzy – każdy formularz jest inny', () => {
   it('eksport pole po polu zawiera limity i statusy', () => {
     const txt = formToText(getForm('online-fundacja'), d, ctx)
     expect(txt).toMatch(/\/3000 znaków/)
-    expect(txt).toContain('DO ZAZNACZENIA SAMODZIELNIE')
+    expect(txt).toContain('[PUSTE]')
+    expect(txt).toContain('do zaznaczenia samodzielnie')
   })
 
   it('ręczna edycja pola ma pierwszeństwo przed składaniem z bazy', () => {
@@ -490,10 +491,11 @@ describe('Erasmus+ KA210 i opis faktury', () => {
     expect(v).toContain('Jak działanie przybliża do celów projektu')
   })
 
-  it('opis faktury: podział finansowania z pozycji budżetu, wkład niefinansowy bez faktury', () => {
+  it('opis faktury: budżet jako odniesienie, brak niepotwierdzonych oświadczeń, wkład niefinansowy bez faktury', () => {
     const txt = invoiceDescription(content.budget[0], { title: 'Kiosk', orgName: 'Pracownia', funder: 'Fundacja X' })
-    expect(txt).toMatch(/z dotacji: \[UZUPEŁNIJ: kwota z tej faktury\] \(w budżecie tej pozycji: 6\s?000\s?zł\)/)
-    expect(txt).toContain('[UZUPEŁNIJ: numer umowy]')
+    expect(txt).toMatch(/w budżecie: 6\s?000\s?zł/)
+    expect(txt).toContain('umową nr …………')
+    expect(txt).not.toMatch(/dostarczon|zapłacono|sprawdzono|kwalifikowaln/i)
     const inkind = invoiceDescription({ ...content.budget[0], costType: 'wklad_osobowy' }, { title: 'K', orgName: 'P' })
     expect(inkind).toContain('nie dokumentuje się jej fakturą')
   })

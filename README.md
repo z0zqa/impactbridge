@@ -6,7 +6,8 @@ ImpactBridge to MVP aplikacji, która pomaga małym NGO, grupom nieformalnym i i
 znaleźć pasujące nabory, zrozumieć wymogi formalne i przygotować mocniejszy wniosek grantowy z pomocą asystenta.
 
 > ⚠️ **Wersja demonstracyjna.** Wszystkie nabory i grantodawcy są fikcyjni („DANE DEMONSTRACYJNE – NIE JEST TO AKTUALNY NABÓR”).
-> Asystent działa na przejrzystych szablonach – **nie jest połączony z modelem AI**. Dane zapisują się tylko w przeglądarce (localStorage).
+> Bez serwera AI asystent działa na przejrzystych szablonach (tryb demonstracyjny, oznaczony w UI). Z `ANTHROPIC_API_KEY` ustawionym na serwerze (`npm run server`) propozycje, odpowiedzi z bazy wiedzy i przeredagowanie do limitu przygotowuje model AI. Dane zapisują się tylko w przeglądarce (localStorage, pliki w IndexedDB).
+> Programy z **bazy wiedzy** (PROO, NOWEFIO, Erasmus+ KA210, EKS, art. 19a) pochodzą z dokumentów źródłowych – każdy fakt ma cytat i stronę; to nie są ogłoszenia naborów.
 
 ## Uruchomienie
 
@@ -18,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Inne polecenia: `npm run build` (build produkcyjny do `dist/`, działa jako statyczna strona), `npm test` (testy logiki), `npm run typecheck`.
+Inne polecenia: `npm run build` (build produkcyjny do `dist/`, działa jako statyczna strona), `npm test` (testy logiki i akceptacyjne), `npm run typecheck`, `npm run server` (serwer AI, port 8787), `npm start` (build + serwer), `npm run build:knowledge` (przebudowa indeksu bazy wiedzy).
 
 ## Scenariusz na prezentację (ok. 5 min)
 
@@ -33,7 +34,7 @@ Czworo sąsiadów chce zamienić nieużywany kiosk w darmową pracownię rowerow
    - *Zielona Mobilność* – trafny temat (rower!), ale grupy nieformalne nie mogą aplikować → „wysoki wynik ≠ kwalifikowalność”.
    - Zaznacz 2–3 nabory → „Porównaj”.
 4. **Szczegóły naboru** → „Przygotuj wniosek”.
-5. **Wniosek** – zakładka *Formularz* pokazuje pola formularza naboru i listę brakujących informacji. W zakładce *Baza treści projektu*: „Uzupełnij z profilu”, „Przygotuj propozycję odpowiedzi”, „Wskaż braki”, „Sprawdź wymagania”, „Propozycje dla pustych bloków w formularzu”, pozycje budżetu. Wróć do *Formularza* – pola są złożone automatycznie, z limitami i przyciskiem „Kopiuj”. Zmień formularz na „Uproszczona oferta (art. 19a)” – ten sam projekt w innym układzie, z regułą 90 dni.
+5. **Wniosek** – zakładka *Formularz* pokazuje pola formularza naboru i listę brakujących informacji. W zakładce *Baza treści projektu*: „Uzupełnij z profilu”, „Przygotuj propozycję odpowiedzi”, „Wskaż braki”, „Sprawdź wymagania”, „Propozycje dla pustych bloków w formularzu”, pozycje budżetu. Wróć do *Formularza* – pola są złożone automatycznie, z limitami i przyciskiem „Kopiuj”. W panelu formularza rozwiń „Użyj innego szablonu” i wybierz „Uproszczona oferta (art. 19a)” – ten sam projekt w innym układzie, z regułą 90 dni, oznaczony jako szablon alternatywny. Braki zbiera panel „Brakujące informacje” → „Odpowiedz na brakujące pytania”; zatwierdzaj pola przyciskiem „Zatwierdź pole”.
 6. Rozwiń „Dobre praktyki z poradników” przy sekcji – każda wskazówka ma źródło i stronę.
 7. **Sprawdź jakość wniosku** – kompletne / wymaga poprawy / brak informacji / wymaga weryfikacji, z wyjaśnieniem i propozycją poprawek.
 8. **Moje wnioski** – postęp, termin, eksport (.doc / .txt / .json), usuwanie. Odśwież stronę – wszystko zostaje.
@@ -53,7 +54,8 @@ Reset danych: *Ustawienia → Usuń wszystkie dane*.
 | Baza treści projektu (23 bloki + budżet strukturalny z kategoriami, flagą sprzętu i wydatkami faktycznymi) z asystentem (4 akcje, etykiety źródeł, potwierdzanie propozycji) | `src/components/workspace/ContentBase.tsx`, `src/lib/ai/` |
 | Kontrola jakości | `src/pages/Review.tsx`, `src/lib/application.ts` |
 | Zapisane wnioski i eksport | `src/pages/Applications.tsx` |
-| Kontekst prawny: ścieżki ustawowe (inicjatywa lokalna, mały grant, inicjatywa własna), sfery pożytku publicznego, eksport w układzie urzędowej oferty | `src/data/legal.ts`, `src/lib/legal.ts`, `src/lib/offerTemplate.ts`, [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) |
+| Kontekst prawny: ścieżki ustawowe (inicjatywa lokalna, mały grant, inicjatywa własna), sfery pożytku publicznego | `src/data/legal.ts`, `src/lib/legal.ts`, [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) |
+| Baza wiedzy (32 dokumenty, 14 kategorii, poziomy wiarygodności, wyszukiwanie ze stronami, panel `#/wiedza`), rekordy programów, dopasowanie formularzy, braki i bank odpowiedzi, recenzja A–H, walidacja budżetu i korekta kwoty, sprawozdania plan/wykonanie, opisy faktur z potwierdzeniami, załączniki, serwer AI | [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) |
 | Wzorce z 5 dofinansowanych wniosków – szkielety odpowiedzi „Wstaw szkielet”, poprawione szablony, sprawdzenia | `src/data/bestPractices.ts` (`pat-*`), `src/components/PatternBox.tsx`, [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) |
 | Baza dobrych praktyk z poradników (PROO, NOWEFIO, Erasmus+, poradnik finansowy) – szablony, sprawdzanie, lista kontrolna | `src/data/bestPractices.ts`, `src/lib/practices.ts`, [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) |
 

@@ -1,4 +1,7 @@
-import type { ApplicationDraft, Opportunity, OrgProfile, ProjectContent, SectionId, SectionState, SectionStatus } from '@/types'
+import type { ApplicationDraft, MissingItem, Opportunity, OrgProfile, ProjectContent, SectionId, SectionState, SectionStatus } from '@/types'
+import { processDraft } from './ai/markers'
+import { expectedForm } from '@/knowledge/formMatch'
+import { getProgramme } from '@/knowledge/programmes'
 import { SECTIONS, SECTION_BY_ID } from '@/data/sections'
 import { FILL_RE, VERIFY_RE } from './ai/types'
 import { uid, formatPLN } from './format'
@@ -13,7 +16,23 @@ export const emptyContent = (): ProjectContent => ({ blocks: emptyBlocks(), budg
 
 /** Uzupełnia brakujące bloki (np. po dodaniu nowych typów bloków). */
 export function normalizeContent(c: Partial<ProjectContent> | undefined): ProjectContent {
-  return { blocks: { ...emptyBlocks(), ...(c?.blocks ?? {}) }, budget: c?.budget ?? [], updatedAt: c?.updatedAt }
+  const answers = c?.answers ?? {}
+  const blocks = { ...emptyBlocks(), ...(c?.blocks ?? {}) }
+  // migracja: znaczniki [UZUPEŁNIJ]/[DO WERYFIKACJI] ze starszych wersji przenosimy do listy braków
+  for (const id of Object.keys(blocks) as SectionId[]) {
+    const b = blocks[id]
+    if (/\[(UZUPEŁNIJ|DO WERYFIKACJI):/.test(b.content)) {
+      const p = processDraft(b.content, answers)
+      blocks[id] = { ...b, content: p.content, missing: mergeMissing(b.missing, p.missing), verify: Array.from(new Set([...(b.verify ?? []), ...p.verify])) }
+    }
+  }
+  return { blocks, budget: c?.budget ?? [], answers, updatedAt: c?.updatedAt }
+}
+
+export function mergeMissing(a: MissingItem[] | undefined, b: MissingItem[]) {
+  const out = [...(a ?? [])]
+  for (const m of b) if (!out.some((x) => x.key === m.key)) out.push(m)
+  return out
 }
 
 /** Widok szkicu ze wspólną treścią projektu – używany przez kontrolę jakości, asystenta i eksport. */
@@ -26,13 +45,18 @@ export function createDraft(o: Opportunity, p: OrgProfile): ApplicationDraft {
     const onlyInformal = /grup nieformalnych|grupy nieformalnej/i.test(d.note ?? '') || /grupy nieformalnej/i.test(d.name)
     attachments[d.id] = onlyInformal && p.orgType && p.orgType !== 'grupa_nieformalna' ? 'nie_dotyczy' : 'brak'
   }
-  return { id: uid(), opportunityId: o.id, title: p.projectTitle || o.name, createdAt: now, updatedAt: now, sections: emptyBlocks(), attachments, partnerNote: '', formId: o.formId, fields: {} }
+  const { formId } = expectedForm(o)
+  const programme = getProgramme(o.programmeId)
+  const fields: ApplicationDraft['fields'] = {}
+  // sektor wynika z naboru (np. KA210-YOU) – to fakt z dokumentu naboru, nie deklaracja użytkownika
+  if (formId === 'erasmus-ka210' && programme?.sector) fields.sektor = { mode: 'edited', choice: programme.sector === 'młodzież' ? 'Młodzież (YOU)' : 'Edukacja szkolna (SCH)' }
+  return { id: uid(), opportunityId: o.id, title: p.projectTitle || o.name, createdAt: now, updatedAt: now, sections: emptyBlocks(), attachments, partnerNote: '', formId: formId ?? undefined, expectedFormId: formId, docKind: 'wniosek', fields }
 }
 
 export function sectionStatus(s: SectionState): SectionStatus {
   const c = s.content.trim()
-  if (!c || HAS_FILL.test(c)) return 'wymaga_uzupelnienia'
-  if (HAS_VERIFY.test(c) || (s.origin === 'ai' && !s.confirmed)) return 'wymaga_weryfikacji'
+  if (!c || HAS_FILL.test(c) || s.missing?.length) return 'wymaga_uzupelnienia'
+  if (HAS_VERIFY.test(c) || s.verify?.length || (s.origin === 'ai' && !s.confirmed)) return 'wymaga_weryfikacji'
   return 'gotowe'
 }
 const HAS_FILL = /\[UZUPEŁNIJ:/

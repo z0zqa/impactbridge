@@ -16,6 +16,9 @@ import type { OrgProfile } from '@/types'
 import { PRACTICE_SOURCES, practicesForSection } from '@/data/bestPractices'
 import { blockReuse } from '@/forms/compose'
 import { FORM_TEMPLATES } from '@/forms/templates'
+import type { SourceRef } from '@/knowledge/types'
+import { SourcesPanel } from '@/components/knowledge/SourcesPanel'
+import { MessageSquareText } from 'lucide-react'
 
 const FORM_COUNT = FORM_TEMPLATES.length
 
@@ -43,7 +46,8 @@ export function SectionEditor(props: {
   profile: OrgProfile | null
   guidance?: string
   busy: string | null
-  lastMissing: string[]
+  sources?: SourceRef[]
+  onInterview: () => void
   showProfile: boolean
   setShowProfile: (v: boolean) => void
   onChange: (v: string) => void
@@ -129,8 +133,21 @@ export function SectionEditor(props: {
             <Button variant="outline" size="sm" className="h-auto min-h-9 whitespace-normal py-2" onClick={props.onGaps} loading={busy === 'braki'} disabled={disabled}><SearchCheck className="h-4 w-4 shrink-0" /> Wskaż braki</Button>
           </div>
 
-          {props.lastMissing.length > 0 && s.content && (
-            <p className="text-xs text-navy-500">Brakujące w profilu dane: {props.lastMissing.join(', ')}.</p>
+          {(s.missing?.length ?? 0) > 0 && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 font-medium text-amber-900"><AlertTriangle className="h-4 w-4" /> Brakujące informacje w tym bloku ({s.missing!.length})</p>
+                <Button size="sm" variant="outline" onClick={props.onInterview}><MessageSquareText className="h-4 w-4" /> Odpowiedz na brakujące pytania</Button>
+              </div>
+              <ul className="mt-1.5 space-y-0.5 text-navy-700">{s.missing!.slice(0, 6).map((m) => <li key={m.key}>• {m.question}{m.hint ? <span className="text-navy-400"> – {m.hint}</span> : null}</li>)}{s.missing!.length > 6 && <li className="text-navy-400">…i {s.missing!.length - 6} więcej</li>}</ul>
+              <p className="mt-1 text-xs text-navy-500">Fragmenty bez tych informacji pominięto w propozycji – po odpowiedzi propozycja zostanie przygotowana ponownie.</p>
+            </div>
+          )}
+          {(s.verify?.length ?? 0) > 0 && (
+            <div className="rounded-lg border border-navy-100 bg-white p-3 text-sm">
+              <p className="flex items-center gap-1.5 font-medium text-amber-800"><ShieldAlert className="h-4 w-4" /> Do potwierdzenia ({s.verify!.length})</p>
+              <ul className="mt-1 space-y-0.5 text-navy-600">{s.verify!.map((v) => <li key={v}>• {v}</li>)}</ul>
+            </div>
           )}
 
           {/* Edytor */}
@@ -162,6 +179,7 @@ export function SectionEditor(props: {
         </div>
       </Card>
 
+      <SourcesPanel title="Źródła i podstawa odpowiedzi" refs={props.sources?.length ? props.sources : undefined} query={props.sources?.length ? undefined : `${def.title} ${def.question}`} />
       {s.feedback && <FeedbackPanel kind={s.feedback.kind} items={s.feedback.items} />}
     </>
   )

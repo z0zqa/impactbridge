@@ -9,6 +9,8 @@ import { downloadFile, slug } from '@/lib/application'
 import { draftContext } from '@/forms'
 import { formToHtml, formToText } from '@/forms/export'
 import { cn, daysUntil, deadlineLabel, formatDate } from '@/lib/format'
+import { FORM_MATCH_LABELS } from '@/knowledge/formMatch'
+import { DOC_KIND_LABELS } from '@/knowledge/programmes'
 
 export default function Applications() {
   const { state, deleteApplication, createReport, notify } = useStore()
@@ -31,13 +33,13 @@ export default function Applications() {
           {apps.map((a) => {
             const o = getOpportunity(a.opportunityId)
             if (!o) return null
-            const { form, ctx, progress: pr } = draftContext(a, state)
+            const { form, ctx, progress: pr, match, usable } = draftContext(a, state)
             const days = daysUntil(o.deadline)
             return (
               <Card key={a.id} className="p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2"><DemoBanner compact /><OpportunityStatusBadge status={o.status} /><Badge tone="neutral">Wersja robocza</Badge><Badge tone="sand">{form.short}</Badge></div>
+                    <div className="flex flex-wrap items-center gap-2">{o.isDemo ? <DemoBanner compact /> : <Badge tone="mint">Baza wiedzy</Badge>}<OpportunityStatusBadge status={o.status} /><Badge tone="neutral">{DOC_KIND_LABELS[a.docKind ?? 'wniosek']}</Badge>{usable ? <Badge tone={match.status === 'alternatywny' ? 'amber' : 'sand'}>{form.short}{match.status === 'alternatywny' ? ' · szablon alternatywny' : ''}</Badge> : <Badge tone="red">{FORM_MATCH_LABELS[match.status]}</Badge>}</div>
                     <Link to={`/wnioski/${a.id}`} className="mt-2 block text-[17px] font-semibold text-navy hover:text-teal-700">{a.title}</Link>
                     <p className="text-sm text-navy-500">{o.name} · {o.funder}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-navy-600">
@@ -46,20 +48,20 @@ export default function Applications() {
                     </div>
                   </div>
                   <div className="w-full md:w-60">
-                    <div className="mb-1 flex justify-between text-sm"><span className="text-navy-500">Gotowość formularza</span><b className="text-navy">{pr.pct}%</b></div>
-                    <Progress value={pr.pct} />
-                    <p className="mt-1.5 text-xs text-navy-500">Pola gotowe {pr.done}/{pr.total} · do uzupełnienia {pr.fill} · do weryfikacji {pr.verify} · do Twojej decyzji {pr.decision}</p>
+                    <div className="mb-1 flex justify-between text-sm"><span className="text-navy-500">Zatwierdzone pola</span><b className="text-navy">{usable ? `${pr.pct}%` : '—'}</b></div>
+                    <Progress value={usable ? pr.pct : 0} />
+                    <p className="mt-1.5 text-xs text-navy-500">{usable ? <>Zatwierdzone {pr.approved}/{pr.total} · z profilu {pr.fromProfile} · propozycje AI {pr.aiDrafts} · do weryfikacji {pr.awaitingVerification} · czeka na dane {pr.awaitingInput}</> : 'Wybierz formularz, aby liczyć postęp.'}</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-navy-100 pt-4">
                   <Link to={`/wnioski/${a.id}`}><Button size="sm"><PencilLine className="h-4 w-4" /> Kontynuuj edycję</Button></Link>
                   <Link to={`/wnioski/${a.id}/ocena`}><Button size="sm" variant="outline"><ClipboardCheck className="h-4 w-4" /> Kontrola jakości</Button></Link>
-                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.doc`, formToHtml(form, a, ctx), 'application/msword'); notify('Pobrano dokument Word') }} disabled={!state.profile}><Download className="h-4 w-4" /> Word</Button>
-                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.txt`, formToText(form, a, ctx), 'text/plain;charset=utf-8'); notify('Pobrano plik tekstowy') }} disabled={!state.profile}><Download className="h-4 w-4" /> Tekst</Button>
-                  {form.kind !== 'sprawozdanie' && form.kind !== 'korekta' && (
+                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.doc`, formToHtml(form, a, ctx), 'application/msword'); notify('Pobrano dokument Word') }} disabled={!state.profile || !usable}><Download className="h-4 w-4" /> Word</Button>
+                  <Button size="sm" variant="outline" onClick={() => { downloadFile(`wniosek-${slug(a.title)}.txt`, formToText(form, a, ctx), 'text/plain;charset=utf-8'); notify('Pobrano plik tekstowy') }} disabled={!state.profile || !usable}><Download className="h-4 w-4" /> Tekst</Button>
+                  {(a.docKind ?? 'wniosek') === 'wniosek' && (
                     <>
-                      <Button size="sm" variant="ghost" onClick={() => { const r = createReport(a.id, 'korekta-2018'); notify('Utworzono szkic korekty – dopasuj budżet do przyznanej kwoty', 'info'); nav(`/wnioski/${r.id}`) }}><Scale className="h-4 w-4" /> Korekta po przyznaniu dotacji</Button>
-                      <Button size="sm" variant="ghost" onClick={() => { const r = createReport(a.id, form.id === 'oferta-19a' ? 'sprawozdanie-19a' : 'sprawozdanie-18'); notify('Utworzono szkic sprawozdania – plan z wniosku jest punktem wyjścia', 'info'); nav(`/wnioski/${r.id}`) }}><FileBarChart className="h-4 w-4" /> Przygotuj sprawozdanie</Button>
+                      <Button size="sm" variant="ghost" onClick={() => { const r = createReport(a.id, 'korekta'); notify('Utworzono szkic korekty – plan wniosku zapisano jako punkt odniesienia', 'info'); nav(`/wnioski/${r.id}`) }}><Scale className="h-4 w-4" /> Korekta po przyznaniu dotacji</Button>
+                      <Button size="sm" variant="ghost" onClick={() => { const r = createReport(a.id, 'sprawozdanie'); notify('Utworzono szkic sprawozdania – wpisz wartości faktyczne (plan jest tylko odniesieniem)', 'info'); nav(`/wnioski/${r.id}`) }}><FileBarChart className="h-4 w-4" /> Przygotuj sprawozdanie</Button>
                     </>
                   )}
                   <Button size="sm" variant="danger" className="ml-auto" onClick={() => setToDelete(a.id)}><Trash2 className="h-4 w-4" /> Usuń</Button>

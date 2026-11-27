@@ -36,7 +36,9 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   components.push({
     id: 'tematyka', label: 'Dopasowanie tematyczne', points: themePts, max: 40,
     explanation:
-      p.areas.length === 0
+      o.unknown?.includes('tematyka')
+        ? 'Rekord z bazy wiedzy nie ma przypisanych obszarów tematycznych – oceń zgodność z priorytetami programu samodzielnie.'
+        : p.areas.length === 0
         ? 'Nie wybrano obszarów działalności w profilu.'
         : overlap.length
           ? `Wspólne obszary: ${overlap.map((a) => AREA_LABELS[a]).join(', ')}${kwHits.length ? `; zbieżne słowa kluczowe w opisie projektu: ${kwHits.length}` : ''}.`
@@ -52,6 +54,9 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   if (!p.orgType) {
     checks.push({ id: 'legal', label: 'Forma prawna wnioskodawcy', status: 'do_weryfikacji', mandatory: true, detail: 'Nie podano formy prawnej w profilu – nie można ocenić, czy możecie aplikować.', source: 'profil' })
     nextSteps.push('Uzupełnij formę prawną w profilu organizacji.')
+  } else if (!entry && o.unknown?.includes('wnioskodawcy')) {
+    legalPts = 10
+    checks.push({ id: 'legal', label: 'Forma prawna wnioskodawcy', status: 'do_weryfikacji', mandatory: true, detail: 'Dokumenty w bazie wiedzy nie określają uprawnionych wnioskodawców – sprawdź regulamin lub przewodnik programu.', source: 'regulamin' })
   } else if (!entry || entry.mode === 'not_eligible') {
     checks.push({ id: 'legal', label: 'Forma prawna wnioskodawcy', status: 'niespelnione', mandatory: true, detail: `Forma „${ORG_TYPE_LABELS[p.orgType]}” nie jest uprawniona do składania wniosków w tym naborze.${entry?.note ? ' ' + entry.note : ''}`, source: 'regulamin' })
   } else if (entry.mode === 'with_partner') {
@@ -67,7 +72,10 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
 
   // ---------- 3. Geografia (15) ----------
   let geoPts = 0
-  if (o.geography.scope === 'cała Polska') {
+  if (o.unknown?.includes('geografia')) {
+    geoPts = 7
+    checks.push({ id: 'geo', label: 'Obszar realizacji', status: 'do_weryfikacji', mandatory: true, detail: o.geography.note || 'Brak informacji o obszarze w bazie wiedzy.', source: 'regulamin' })
+  } else if (o.geography.scope === 'cała Polska') {
     geoPts = 15
     checks.push({ id: 'geo', label: 'Obszar realizacji', status: 'spelnione', mandatory: true, detail: 'Nabór obejmuje całą Polskę.', source: 'regulamin' })
   } else if (!p.voivodeship) {
@@ -87,7 +95,10 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   let amountPts = 0
   const need = p.fundingNeeded
   const range = `${formatPLN(o.minGrant)} – ${formatPLN(o.maxGrant)}`
-  if (need == null || need <= 0) {
+  if (o.unknown?.includes('kwota')) {
+    amountPts = 7
+    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: o.currency === 'EUR' ? `Kwoty programu są w EUR (${o.maxGrant ? `do ${o.maxGrant.toLocaleString('pl-PL')} EUR` : 'brak zakresu'}) – aplikacja nie przelicza walut; porównaj budżet samodzielnie.` : 'Dokumenty w bazie wiedzy nie podają zakresu kwot – sprawdź ogłoszenie naboru.', source: 'regulamin' })
+  } else if (need == null || need <= 0) {
     amountPts = 7
     checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: `Zakres dotacji: ${range}. Nie podano potrzebnej kwoty w profilu.`, source: 'profil + regulamin' })
     nextSteps.push('Określ w profilu, jakiej kwoty dofinansowania potrzebujecie.')
@@ -109,7 +120,10 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   // ---------- 5. Harmonogram i termin (10) ----------
   let timePts = 0
   const days = daysUntil(o.deadline)
-  if (o.status === 'zamkniety' || days < 0) {
+  if (o.unknown?.includes('termin') && o.status !== 'zamkniety') {
+    timePts += 3
+    checks.push({ id: 'deadline', label: 'Termin naboru', status: 'do_weryfikacji', mandatory: true, detail: 'Dokumenty w bazie wiedzy nie podają terminu naboru – sprawdź ogłoszenie.', source: 'regulamin' })
+  } else if (o.status === 'zamkniety' || days < 0) {
     checks.push({ id: 'deadline', label: 'Termin naboru', status: 'niespelnione', mandatory: true, detail: 'Nabór jest zamknięty. Obserwuj kolejne edycje.', source: 'regulamin' })
   } else if (o.status === 'planowany') {
     timePts += 5
@@ -120,7 +134,10 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
     checks.push({ id: 'deadline', label: 'Termin naboru', status: 'spelnione', mandatory: true, detail: `Nabór otwarty, pozostało ${days} dni.${days < 14 ? ' Mało czasu na przygotowanie wniosku.' : ''}`, source: 'regulamin' })
   }
   const dur = p.projectDurationMonths
-  if (dur == null || dur <= 0) {
+  if (o.unknown?.includes('czas')) {
+    timePts += 2
+    checks.push({ id: 'duration', label: 'Okres realizacji projektu', status: 'do_weryfikacji', mandatory: true, detail: 'Dokumenty w bazie wiedzy nie określają dopuszczalnego czasu realizacji.', source: 'regulamin' })
+  } else if (dur == null || dur <= 0) {
     timePts += 2
     checks.push({ id: 'duration', label: 'Okres realizacji projektu', status: 'do_weryfikacji', mandatory: true, detail: `Dopuszczalny czas realizacji: ${o.minDurationMonths}–${o.maxDurationMonths} mies. Nie podano czasu trwania projektu.`, source: 'profil + regulamin' })
   } else if (dur < o.minDurationMonths || dur > o.maxDurationMonths) {

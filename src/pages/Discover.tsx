@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Columns3, Filter, Info, RotateCcw, Search, X } from 'lucide-react'
 import type { Area, OrgType, Voivodeship } from '@/types'
-import { OPPORTUNITIES, FUNDERS, getOpportunity } from '@/data/opportunities'
+import { OPPORTUNITIES, FUNDERS, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
+import { BookOpen } from 'lucide-react'
 import { Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, ScoreRing } from '@/components/ui'
 import { DemoBanner, EligibilityBadge, InformalBadge, OpportunityStatusBadge } from '@/components/domain'
 import { OpportunityCard } from '@/components/OpportunityCard'
@@ -163,6 +164,18 @@ export default function Discover() {
               <OpportunityCard key={o.id} o={o} m={matches[o.id]} compareSelected={compare.includes(o.id)} onToggleCompare={() => toggleCompare(o.id)} isInformal={p?.orgType === 'grupa_nieformalna'} />
             ))
           )}
+          <Card className="p-5">
+            <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Programy opisane w bazie wiedzy</p>
+            <p className="mt-1 text-sm text-navy-500">Rekordy zbudowane z dokumentów źródłowych (nie fikcyjne). Brakujące dane są oznaczone „do weryfikacji” – to nie są ogłoszenia naborów.</p>
+            <ul className="mt-3 divide-y divide-navy-100">
+              {KB_OPPORTUNITIES.filter((o) => f.showClosed || o.status !== 'zamkniety').map((o) => (
+                <li key={o.id} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <Link to={`/finansowanie/${o.id}`} className="text-sm font-medium text-navy hover:text-teal-700">{o.name}</Link>
+                  <span className="flex shrink-0 items-center gap-2">{matches[o.id] && <EligibilityBadge value={matches[o.id].eligibility} />}{o.status === 'zamkniety' && <span className="text-xs text-navy-400">zakończony</span>}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
           {p && <LegalPathways profile={p} compact />}
         </div>
       </div>

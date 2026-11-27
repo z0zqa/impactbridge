@@ -152,6 +152,12 @@ export interface Opportunity {
   sourceUrl: string
   sourceDocuments: { name: string; url: string }[]
   lastVerified: string // ISO date
+  /** Rekord programu z bazy wiedzy, z którego zbudowano nabór (zamiast danych demonstracyjnych). */
+  programmeId?: string
+  /** Pola, których nie ma w dokumentach bazy wiedzy – dopasowanie oznacza je „do weryfikacji”. */
+  unknown?: ('kwota' | 'termin' | 'czas' | 'geografia' | 'wnioskodawcy' | 'tematyka')[]
+  /** Waluta kwot (domyślnie PLN). */
+  currency?: 'PLN' | 'EUR'
 }
 
 // ---------- Dopasowanie ----------
@@ -231,7 +237,20 @@ export interface SectionState {
   /** Użytkownik potwierdził, że treść jest zgodna z prawdą (wymagane dla propozycji AI). */
   confirmed: boolean
   feedback?: { kind: 'wymagania' | 'braki'; items: FeedbackItem[]; at: string }
+  /** Informacje, których zabrakło przy przygotowaniu propozycji (pytania – nie znaczniki w tekście). */
+  missing?: MissingItem[]
+  /** Elementy do potwierdzenia (np. dane liczbowe, zgoda partnera). */
+  verify?: string[]
   updatedAt?: string
+}
+
+export interface MissingItem {
+  key: string
+  question: string
+  /** Podpowiedź (np. przykłady z szablonu). */
+  hint?: string
+  /** true = odpowiedź zastępuje całe zdanie (pytanie typu „dokończ zdanie”). */
+  sentence?: boolean
 }
 
 export type AttachmentStatus = 'gotowy' | 'brak' | 'nie_dotyczy'
@@ -258,6 +277,94 @@ export interface ApplicationDraft {
   reviewedAt?: string
   /** Lista kontrolna przed złożeniem (id praktyki → odhaczone). */
   checklist?: Record<string, boolean>
+  /** Rodzaj dokumentu: wniosek, korekta, sprawozdanie, rozliczenie… (domyślnie wniosek). */
+  docKind?: import('@/knowledge/programmes').DocKind
+  /** Formularz przewidziany dla tego dokumentu (null = brak potwierdzonego formularza). */
+  expectedFormId?: string | null
+  /** Świadomy wybór szablonu alternatywnego przez użytkownika. */
+  altFormAck?: { formId: string; at: string }
+  /** Wniosek, do którego odnosi się korekta / sprawozdanie. */
+  parentId?: string
+  /** Zatwierdzony plan z wniosku – punkt odniesienia dla sprawozdania i korekty (kopia z chwili utworzenia). */
+  planSnapshot?: PlanSnapshot
+  /** Dane sprawozdania: plan vs wykonanie (wartości faktyczne wpisuje wyłącznie użytkownik). */
+  report?: ReportData
+  /** Przyznana kwota i scenariusze dostosowania budżetu. */
+  award?: AwardState
+  /** Opisy dokumentów księgowych. */
+  invoices?: InvoiceDraft[]
+  /** Załączniki: status i powiązane pliki. */
+  attachmentItems?: Record<string, AttachmentItem>
+}
+
+export interface PlanSnapshot {
+  takenAt: string
+  sourceApplicationId: string
+  sourceTitle: string
+  blocks: Partial<Record<SectionId, string>>
+  budget: BudgetLine[]
+  fundingRequested: number | null
+}
+
+export interface ReportResultRow {
+  id: string
+  name: string
+  /** Z planu – tylko do odczytu. */
+  baseline: string
+  target: string
+  /** Wpisuje użytkownik – nigdy nie kopiujemy wartości planowanych. */
+  actual: string
+  method: string
+  evidence: string
+  deviation: string
+}
+
+export interface ReportActivityRow {
+  id: string
+  name: string
+  status: '' | 'zrealizowane' | 'czesciowo' | 'niezrealizowane'
+  description: string
+  deviation: string
+}
+
+export interface ReportData {
+  period: string
+  results: ReportResultRow[]
+  activities: ReportActivityRow[]
+}
+
+export interface AwardState {
+  awarded: number | null
+  /** Wersja robocza budżetu po korekcie – stosowana dopiero po zatwierdzeniu. */
+  revision: BudgetLine[] | null
+  /** Budżet sprzed korekty (zachowany po zatwierdzeniu). */
+  originalBudget: BudgetLine[] | null
+  appliedAt?: string
+  scenario?: 'scale' | 'own' | 'remove' | 'mixed' | ''
+  notes?: string
+}
+
+export interface InvoiceDraft {
+  id: string
+  budgetLineId: string
+  number: string
+  date: string
+  seller: string
+  grossAmount: number | null
+  grantAmount: number | null
+  otherAmount: number | null
+  agreementNo: string
+  activity: string
+  confirmations: { delivered: boolean; paid: boolean; paidDate: string; checkedMerit: boolean; checkedFormal: boolean; eligible: boolean }
+}
+
+export type AttachmentState = 'wymagany' | 'opcjonalny' | 'dodany' | 'brak' | 'wymaga_aktualizacji' | 'nie_dotyczy'
+
+export interface AttachmentItem {
+  status: AttachmentState
+  /** Identyfikatory plików w lokalnym magazynie (IndexedDB). */
+  fileIds: string[]
+  note?: string
 }
 
 export type SectionStatus = 'gotowe' | 'wymaga_uzupelnienia' | 'wymaga_weryfikacji'
@@ -289,6 +396,8 @@ export interface BudgetLine {
 export interface ProjectContent {
   blocks: Record<SectionId, SectionState>
   budget: BudgetLine[]
+  /** Bank odpowiedzi na brakujące informacje (klucz = identyfikator pytania). */
+  answers?: Record<string, AnswerEntry>
   updatedAt?: string
 }
 
@@ -298,4 +407,16 @@ export interface FieldState {
   content?: string
   choice?: string
   checked?: boolean
+  /** Użytkownik zatwierdził treść pola (sygnatura treści w chwili zatwierdzenia). */
+  approvedHash?: string
+  approvedAt?: string
+  /** Pole nie dotyczy tego projektu (decyzja użytkownika). */
+  notApplicable?: boolean
+}
+
+/** Odpowiedź na brakujące pytanie – zapisana raz, używana we wszystkich formularzach. */
+export interface AnswerEntry {
+  question: string
+  answer: string
+  updatedAt: string
 }

@@ -10,6 +10,7 @@ import Workspace from '@/pages/Workspace'
 import Review from '@/pages/Review'
 import Applications from '@/pages/Applications'
 import Assistant from '@/pages/Assistant'
+import KnowledgeBase from './pages/KnowledgeBase'
 import Settings from '@/pages/Settings'
 import ContentBasePage from '@/pages/ContentBasePage'
 
@@ -29,6 +30,7 @@ function Routed() {
         <Route path="/wnioski/:id/ocena" element={<Review />} />
         <Route path="/asystent" element={<Assistant />} />
         <Route path="/baza" element={<ContentBasePage />} />
+        <Route path="/wiedza" element={<KnowledgeBase />} />
         <Route path="/ustawienia" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

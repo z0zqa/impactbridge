@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+/**
+ * ImpactBridge – bezpieczny serwer AI.
+ *
+ *   ANTHROPIC_API_KEY=… node server/index.mjs        (port: PORT, domyślnie 8787)
+ *
+ * - Klucz API wyłącznie w zmiennej środowiskowej serwera – nigdy w kodzie frontendu.
+ * - Bez klucza serwer działa: /api/health zwraca ai:false, a aplikacja przechodzi w jawny tryb demonstracyjny.
+ * - Każde zadanie ma osobny prompt i schemat (structured outputs); odpowiedź jest walidowana przed zwrotem.
+ * - Logi zawierają tylko nazwę zadania, czas i status – bez treści wniosków i danych osobowych.
+ * - Serwuje też zbudowaną aplikację z katalogu dist/ (jeden proces w produkcji).
+ */
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import Anthropic from '@anthropic-ai/sdk'
+import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
+import { SYSTEM_BASE, TASKS, keepKnownIds, unsupportedNumbers } from './tasks.mjs'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const DIST = path.resolve(here, '../dist')
+const PORT = Number(process.env.PORT ?? 8787)
+const MODEL = process.env.IMPACTBRIDGE_MODEL ?? 'claude-opus-5-5'
+const HAS_KEY = !!process.env.ANTHROPIC_API_KEY
+const client = HAS_KEY ? new Anthropic() : null
+const MAX_BODY = 1024 * 1024
+
+const log = (o) => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }))
+
+function send(res, status, body, headers = {}) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers })
+  res.end(JSON.stringify(body))
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0
+    const chunks = []
+    req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(Object.assign(new Error('Za duże zapytanie'), { status: 413 })); req.destroy() } else chunks.push(c) })
+    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')) } catch { reject(Object.assign(new Error('Nieprawidłowy JSON'), { status: 400 })) } })
+    req.on('error', reject)
+  })
+}
+
+/** Walidacja i porządkowanie wyniku modelu przed zwróceniem do aplikacji. */
+function postValidate(task, out, input) {
+  if (task === 'draft-field') {
+    const sources = keepKnownIds(out.sources, input)
+    const nums = unsupportedNumbers(out.content, { profile: input.profile, project: input.project, answers: input.answers, requirements: input.requirements, field: input.field })
+    const verify = [...out.verify, ...nums.map((n) => `Liczba „${n}” nie występuje w danych projektu ani w źródłach – potwierdź ją lub usuń.`)]
+    const limit = input.field?.charLimit
+    if (limit && out.content.length > limit) verify.push(`Treść ma ${out.content.length} znaków przy limicie ${limit} – użyj „Przeredaguj do limitu”.`)
+    return { ...out, sources, verify }
+  }
+  if (task === 'kb-answer') {
+    const citations = keepKnownIds(out.citations, input)
+    return citations.length ? { ...out, citations } : { answer: '', citations: [], sufficient: false }
+  }
+  if (task === 'condense') {
+    const fits = out.content.length <= Number(input.limit)
+    const nums = unsupportedNumbers(out.content, { text: input.text })
+    return { ...out, fits, warnings: nums.map((n) => `Liczba „${n}” nie występowała w tekście źródłowym.`) }
+  }
+  if (task === 'review-application') return { findings: out.findings.map((f) => ({ ...f, sources: keepKnownIds(f.sources, input) })) }
+  if (task === 'budget-support') return { ...out, issues: out.issues.map((i) => ({ ...i, sources: keepKnownIds(i.sources, input) })) }
+  if (task === 'check-eligibility') return { checks: out.checks.map((c) => ({ ...c, sources: keepKnownIds(c.sources, input) })) }
+  if (task === 'analyze-opportunity') return { ...out, sources: keepKnownIds(out.sources, input) }
+  return out
+}
+
+async function runTask(task, input) {
+  const def = TASKS[task]
+  const response = await client.beta.messages.parse({
+    model: MODEL,
+    max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: def.effort, format: betaZodOutputFormat(def.schema) },
+    system: [{ type: 'text', text: `${SYSTEM_BASE}\n\n${def.instructions}`, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: `Input (JSON):\n${JSON.stringify(input)}` }],
+  })
+  if (response.stop_reason === 'refusal') throw Object.assign(new Error('Model odmówił wykonania zadania. Spróbuj przeformułować treść lub skorzystaj z trybu demonstracyjnego.'), { status: 422 })
+  if (response.stop_reason === 'max_tokens') throw Object.assign(new Error('Odpowiedź modelu była zbyt długa i została przerwana. Spróbuj dla mniejszego zakresu.'), { status: 502 })
+  if (!response.parsed_output) throw Object.assign(new Error('Model zwrócił odpowiedź w nieoczekiwanym formacie.'), { status: 502 })
+  return postValidate(task, response.parsed_output, input)
+}
+
+function errorStatus(e) {
+  if (e instanceof Anthropic.AuthenticationError) return [500, 'Serwer AI ma nieprawidłowy klucz API.']
+  if (e instanceof Anthropic.RateLimitError) return [429, 'Przekroczono limit zapytań do modelu AI – spróbuj za chwilę.']
+  if (e instanceof Anthropic.BadRequestError) return [502, 'Model AI odrzucił zapytanie.']
+  if (e instanceof Anthropic.APIConnectionError) return [503, 'Brak połączenia z dostawcą modelu AI.']
+  if (e instanceof Anthropic.APIError) return [502, `Błąd dostawcy modelu AI (${e.status ?? 'nieznany'}).`]
+  return [e.status ?? 500, e.status ? e.message : 'Wewnętrzny błąd serwera AI.']
+}
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
+function serveStatic(req, res) {
+  if (!fs.existsSync(DIST)) return send(res, 404, { error: 'Brak zbudowanej aplikacji (npm run build).' })
+  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  const file = path.normalize(path.join(DIST, url === '/' ? 'index.html' : url))
+  if (!file.startsWith(DIST)) return send(res, 403, { error: 'Zabroniony adres' })
+  const target = fs.existsSync(file) && fs.statSync(file).isFile() ? file : path.join(DIST, 'index.html')
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(target)] ?? 'application/octet-stream' })
+  fs.createReadStream(target).pipe(res)
+}
+
+export const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x')
+  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY, model: HAS_KEY ? MODEL : null, tasks: Object.keys(TASKS) })
+  const m = url.pathname.match(/^\/api\/ai\/([a-z-]+)$/)
+  if (m) {
+    const task = m[1]
+    const started = Date.now()
+    if (req.method !== 'POST') return send(res, 405, { error: 'Użyj metody POST.' })
+    if (!TASKS[task]) return send(res, 404, { error: 'Nieznane zadanie AI.' })
+    if (!HAS_KEY) return send(res, 503, { error: 'Serwer działa bez klucza API – aplikacja korzysta z trybu demonstracyjnego.' })
+    try {
+      const input = await readBody(req)
+      const out = await runTask(task, input)
+      log({ task, ms: Date.now() - started, status: 200 })
+      return send(res, 200, out)
+    } catch (e) {
+      const [status, message] = errorStatus(e)
+      log({ task, ms: Date.now() - started, status, error: e?.constructor?.name })
+      return send(res, status, { error: message })
+    }
+  }
+  if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Nie znaleziono.' })
+  return serveStatic(req, res)
+})
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  server.listen(PORT, () => log({ msg: `ImpactBridge server :${PORT}`, ai: HAS_KEY, model: HAS_KEY ? MODEL : null }))
+}

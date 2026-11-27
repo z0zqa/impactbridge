@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { ApplicationDraft, BudgetLine, MatchResult, OrgProfile, SectionId, SectionState } from '@/types'
+import type { AnswerEntry, ApplicationDraft, BudgetLine, MatchResult, OrgProfile, SectionId, SectionState } from '@/types'
+import type { KbDocument } from '@/knowledge/types'
+import { setKbOverrides } from '@/knowledge/search'
+import { followUpForm } from '@/knowledge/formMatch'
+import { initReport, takePlanSnapshot } from '@/lib/report'
 import { localRepository, type PersistedState } from '@/lib/storage'
-import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
+import { OPPORTUNITIES, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
 import { matchAll } from '@/lib/matching'
 import { createDraft, emptyContent, normalizeContent } from '@/lib/application'
@@ -19,8 +23,11 @@ interface AppStore {
   toggleFavorite: (id: string) => void
   markViewed: (id: string) => void
   createApplication: (opportunityId: string) => ApplicationDraft
-  /** Sprawozdanie do istniejącego wniosku – ten sam nabór, formularz sprawozdania. */
-  createReport: (applicationId: string, formId?: string) => ApplicationDraft
+  /** Korekta lub sprawozdanie do istniejącego wniosku – ten sam nabór, plan skopiowany z wniosku. */
+  createReport: (applicationId: string, kind?: 'sprawozdanie' | 'korekta') => ApplicationDraft
+  /** Zapis odpowiedzi na brakujące pytania (bank odpowiedzi wspólny dla wszystkich formularzy). */
+  saveAnswers: (entries: Record<string, { question: string; answer: string }>) => void
+  setKbOverride: (docId: string, patch: Partial<KbDocument> | null) => void
   updateApplication: (id: string, updater: (d: ApplicationDraft) => ApplicationDraft) => void
   deleteApplication: (id: string) => void
   /** Zmiana bloku wspólnej treści projektu. */
@@ -53,6 +60,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localRepository.save(state)
   }, [state])
+  // poprawki metadanych z panelu bazy wiedzy wpływają na wyszukiwanie i filtrowanie
+  setKbOverrides(state.kbOverrides ?? {})
 
   const notify = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
     const id = ++toastId.current
@@ -61,7 +70,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const profile = state.profile
-  const matches = useMemo(() => (profile ? matchAll(profile, OPPORTUNITIES) : {}), [profile])
+  const matches = useMemo(() => (profile ? matchAll(profile, [...OPPORTUNITIES, ...KB_OPPORTUNITIES]) : {}), [profile])
 
   const store: AppStore = {
     state,
@@ -85,14 +94,37 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setState((s) => ({ ...s, applications: [d, ...s.applications] }))
       return d
     },
-    createReport: (applicationId, formId = 'sprawozdanie-18') => {
+    createReport: (applicationId, kind = 'sprawozdanie') => {
       const src = state.applications.find((a) => a.id === applicationId)!
       const o = getOpportunity(src.opportunityId)!
-      const prefix = formId === 'korekta-2018' ? 'Korekta' : 'Sprawozdanie'
-      const d = { ...createDraft(o, state.profile ?? DEMO_PROFILE), title: `${prefix} – ${src.title}`, formId, attachments: {} }
+      const expected = followUpForm(src.formId ?? o.formId, kind)
+      const planSnapshot = takePlanSnapshot(src, state.content, state.profile)
+      const d: ApplicationDraft = {
+        ...createDraft(o, state.profile ?? DEMO_PROFILE),
+        title: `${kind === 'korekta' ? 'Korekta' : 'Sprawozdanie'} – ${src.title}`,
+        formId: expected ?? undefined, expectedFormId: expected, docKind: kind === 'korekta' ? 'korekta' : 'sprawozdanie_koncowe',
+        parentId: src.id, planSnapshot, attachments: {},
+        report: kind === 'sprawozdanie' ? initReport(planSnapshot, state.profile) : undefined,
+        award: src.award ? { ...src.award } : undefined,
+      }
       setState((s) => ({ ...s, applications: [d, ...s.applications] }))
       return d
     },
+    saveAnswers: (entries) => setState((s) => {
+      const now = new Date().toISOString()
+      const answers: Record<string, AnswerEntry> = { ...(s.content.answers ?? {}) }
+      for (const [k, v] of Object.entries(entries)) {
+        if (v.answer.trim()) answers[k] = { question: v.question, answer: v.answer.trim(), updatedAt: now }
+        else delete answers[k]
+      }
+      return { ...s, content: { ...s.content, answers, updatedAt: now } }
+    }),
+    setKbOverride: (docId, patch) => setState((s) => {
+      const o = { ...(s.kbOverrides ?? {}) }
+      if (patch) o[docId] = { ...(o[docId] ?? {}), ...patch }
+      else delete o[docId]
+      return { ...s, kbOverrides: o }
+    }),
     updateApplication: (id, updater) =>
       setState((s) => ({ ...s, applications: s.applications.map((a) => (a.id === id ? { ...updater(a), updatedAt: new Date().toISOString() } : a)) })),
     deleteApplication: (id) => setState((s) => ({ ...s, applications: s.applications.filter((a) => a.id !== id) })),
