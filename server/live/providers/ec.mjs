@@ -15,8 +15,10 @@ function budget(meta) {
     const rows = Object.values(b.budgetTopicActionMap ?? {}).flat()
     const mins = rows.map((r) => r.minContribution).filter((x) => typeof x === 'number' && x > 0)
     const maxs = rows.map((r) => r.maxContribution).filter((x) => typeof x === 'number' && x > 0)
-    return { min: mins.length ? Math.min(...mins) : null, max: maxs.length ? Math.max(...maxs) : null, raw: rows[0] ? `budżet tematu: ${rows[0].budgetYearMap ? JSON.stringify(rows[0].budgetYearMap) : '—'}; min. wkład UE: ${rows[0].minContribution ?? '—'}; maks. wkład UE: ${rows[0].maxContribution ?? '—'}` : null }
-  } catch { return { min: null, max: null, raw: null } }
+    const callBudget = rows.reduce((a, r) => a + Object.values(r.budgetYearMap ?? {}).reduce((x, y) => x + (Number(y) || 0), 0), 0) || null
+    const expected = rows.map((r) => r.expectedGrants).find((x) => typeof x === 'number') ?? null
+    return { callBudget, expected, min: mins.length ? Math.min(...mins) : null, max: maxs.length ? Math.max(...maxs) : null, raw: rows[0] ? `budżet tematu: ${rows[0].budgetYearMap ? JSON.stringify(rows[0].budgetYearMap) : '—'}; min. wkład UE: ${rows[0].minContribution ?? '—'}; maks. wkład UE: ${rows[0].maxContribution ?? '—'}` : null }
+  } catch { return { callBudget: null, expected: null, min: null, max: null, raw: null } }
 }
 
 export function mapEcResult(r) {
@@ -36,6 +38,18 @@ export function mapEcResult(r) {
   const status = STATUS[first(m.status)] ?? null
   if (status) evidence.status = apiQuote('status (API portalu)', `${first(m.status)} → ${status}`)
   const day = (iso) => (iso ? iso.slice(0, 10) : null)
+  const actionTypes = (m.typesOfAction ?? []).join(', ')
+  const family = /^(HORIZON|DIGITAL|EIC|EDF|CEF|I3|EURATOM|RFCS|EISMEA|SMP)/.test(id ?? '') || /Research and Innovation|Innovation Action|Coordination and Support|Deployment/i.test(actionTypes) ? 'badania_innowacje'
+    : /^(ERASMUS|ESC)/.test(id ?? '') ? 'edukacja_mlodziez' : /^CERV|^JUST|^AMIF/.test(id ?? '') ? 'spoleczenstwo_obywatelskie' : /^LIFE/.test(id ?? '') ? 'srodowisko' : /^CREA/.test(id ?? '') ? 'kultura' : /SPORT/.test(id ?? '') ? 'sport' : 'inne'
+  const consortiumText = `${conditions} ${description}`.match(/[^.]*(at least (two|three|four|2|3|4) (independent )?(legal )?(entities|applicants|organisations|partners)|consortium (must|composed|of at least)|minimum (two|three|2|3) (organisations|entities|partners))[^.]*\./i)?.[0] ?? null
+  const callProfile = {
+    summary: description.slice(0, 900) || null,
+    family, action_types: actionTypes || null,
+    requires_consortium: !!consortiumText, consortium_evidence: consortiumText,
+    call_budget: b.callBudget, call_budget_currency: b.callBudget ? 'EUR' : null, expected_grants: b.expected,
+    project_min: b.min, project_max: b.max,
+    tags: m.tags ?? [],
+  }
   return {
     programme_name: PROGRAMMES.find(([re]) => re.test(id ?? ''))?.[1] ?? 'Program UE (Funding & Tenders)',
     call_name: first(m.title) ?? r.summary, call_reference: id, institution: 'Komisja Europejska / agencja wykonawcza',
@@ -45,7 +59,7 @@ export function mapEcResult(r) {
     opening_date: startRaw ? `${day(startRaw)}T00:00:00.000Z` : null,
     grant_min: b.min, grant_max: b.max, currency: b.min != null || b.max != null ? 'EUR' : null,
     official_source_url: url, application_form_url: url, submission_method: 'Elektronicznie przez Funding & Tenders Portal (konto EU Login).',
-    api_status: status, conditions, description, evidence,
+    api_status: status, conditions, description, evidence, call_profile: callProfile,
     documents: [{ type: 'ogloszenie', title: 'Strona tematu w Funding & Tenders Portal', url }],
   }
 }

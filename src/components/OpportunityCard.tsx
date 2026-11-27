@@ -32,7 +32,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
           {m && (
             <div className="hidden flex-col items-center gap-1 sm:flex">
               <ScoreRing value={m.score} />
-              <span className="text-[10px] font-medium uppercase tracking-wide text-navy-400">trafność</span>
+              <span className="text-[10px] font-medium uppercase tracking-wide text-navy-400">dopasowanie</span>
             </div>
           )}
           <div className="min-w-0 flex-1">

@@ -35,7 +35,7 @@
 ANTHROPIC_API_KEY=… npm run server
 ```
 
-- Klucz wyłącznie w zmiennej środowiskowej serwera. Bez klucza `/api/health` zwraca `ai:false` i aplikacja działa w jawnym trybie demonstracyjnym.
+- Klucz wyłącznie w zmiennej środowiskowej serwera. Bez klucza `/api/health` zwraca `ai:false`; użytkownik widzi krótką informację tylko przy próbie użycia funkcji AI, a szczegóły są w panelu administratora.
 - Osobne zadania (`server/tasks.mjs`): draft-field, kb-answer, condense, review-application, analyze-opportunity, identify-form, check-eligibility, budget-support, report-assist, classify-document – każde z własnym promptem i schematem (structured outputs przez `client.beta.messages.parse`).
 - Model `claude-opus-5-5` (zmiana: `IMPACTBRIDGE_MODEL`), z włączonym serwerowym fallbackiem przy odmowie (`fallbacks: "default"`).
 - Walidacja wyjścia: cytaty tylko z przekazanych fragmentów, liczby spoza danych oznaczane do weryfikacji, kontrola limitu znaków, obsługa odmowy/limitów/błędów dostawcy.

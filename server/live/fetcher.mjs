@@ -86,7 +86,7 @@ export function createFetcher({ db, fetchImpl = fetch, cacheTtlMs = 6 * 3600e3 }
             if (key === 'user-agent') applies = v === '*' || /impactbridge/i.test(v)
             else if (applies && (key === 'disallow' || key === 'allow') && v) rules.push({ allow: key === 'allow', path: v })
           }
-        } else if (r.status === 401 || r.status === 403) rules = [{ allow: false, path: '/' }]
+        } else if (r.status >= 500) rules = [{ allow: false, path: '/' }] // RFC 9309: 5xx = wstrzymaj; 4xx = brak ograniczeń
       } catch { rules = [] }
       robotsCache.set(u.origin, rules)
     }

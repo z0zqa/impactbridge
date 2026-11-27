@@ -6,7 +6,7 @@ import { cn } from '@/lib/format'
 
 export function DemoBanner({ compact, className }: { compact?: boolean; className?: string }) {
   return (
-    <div className={cn('inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 font-semibold uppercase tracking-wide text-amber-900', compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]', className)}>
+    <div className={cn('inline-flex items-center gap-1.5 rounded-md border border-sand-200 bg-sand font-medium text-navy-700', compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs', className)}>
       <FlaskConical className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
       {DEMO_BANNER}
     </div>

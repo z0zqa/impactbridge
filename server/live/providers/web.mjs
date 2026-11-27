@@ -10,7 +10,7 @@ export function createBraveProvider({ apiKey = process.env.BRAVE_SEARCH_API_KEY,
     reason: apiKey ? null : 'Brak zmiennej BRAVE_SEARCH_API_KEY na serwerze.',
     async search(q, { count = 10, lang = 'pl' } = {}) {
       if (!apiKey) throw Object.assign(new Error('Wyszukiwarka Brave nie jest skonfigurowana.'), { code: 'search_unavailable' })
-      const u = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}&search_lang=${lang}&country=${lang === 'pl' ? 'pl' : 'all'}`
+      const u = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}&search_lang=${lang}&country=${lang === 'pl' ? 'pl' : 'all'}&freshness=py`
       const res = await fetchImpl(u, { headers: { 'X-Subscription-Token': apiKey, Accept: 'application/json' } })
       if (res.status === 429) throw Object.assign(new Error('Przekroczono limit zapytań wyszukiwarki.'), { code: 'rate_limited' })
       if (!res.ok) throw new Error(`Brave Search: HTTP ${res.status}`)

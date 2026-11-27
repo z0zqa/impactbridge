@@ -25,13 +25,34 @@ import { createLiveService } from './live/service.mjs'
 import { createLiveAi } from './live/ai.mjs'
 import { warsawToIso } from './live/extract.mjs'
 import { handleLive, integrationsStatus } from './live/routes.mjs'
+import { logEvent, recentEvents, lastSuccess } from './live/diagnostics.mjs'
+import crypto from 'node:crypto'
+
+/** Panel diagnostyczny tylko dla administratorów: nagłówek X-Admin-Token zgodny z ADMIN_TOKEN. */
+function isAdmin(req) {
+  const want = process.env.ADMIN_TOKEN
+  const got = req.headers['x-admin-token']
+  if (!want || typeof got !== 'string' || got.length !== want.length) return false
+  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))
+}
+function adminDiagnostics(live) {
+  const db = live.db.raw
+  const env = ['ANTHROPIC_API_KEY', 'BRAVE_SEARCH_API_KEY', 'ADMIN_TOKEN', 'IMPACTBRIDGE_MODEL', 'IMPACTBRIDGE_DB', 'LIVE_DIRECT_SOURCES', 'SEARCH_PROVIDER', 'IMPACTBRIDGE_ANTHROPIC_BASE_URL', 'NODE_USE_ENV_PROXY'].map((k) => ({ name: k, set: !!process.env[k] }))
+  let database
+  try {
+    database = { ok: true, opportunities: db.prepare('SELECT status, COUNT(*) AS n FROM funding_opportunities GROUP BY status').all(), sources: db.prepare('SELECT COUNT(*) AS n FROM sources').get().n, versions: db.prepare('SELECT COUNT(*) AS n FROM opportunity_versions').get().n, lastChecked: db.prepare('SELECT MAX(last_checked_at) AS t FROM funding_opportunities').get().t, cachedPages: db.prepare('SELECT COUNT(*) AS n FROM page_cache').get().n }
+  } catch (e) { database = { ok: false, error: e.message } }
+  const searches = db.prepare('SELECT search_timestamp, diagnostics FROM search_history ORDER BY search_timestamp DESC LIMIT 15').all().map((r) => ({ at: r.search_timestamp, ...JSON.parse(r.diagnostics ?? '{}') }))
+  return { server: { node: process.version, port: PORT, apiBase: '/api', model: MODEL }, integrations: live.status(), env, database, knowledge: { indexPath: 'public/knowledge/manifest.json', present: fs.existsSync(path.resolve(here, '../public/knowledge/manifest.json')) }, lastSuccess, events: recentEvents(), searches }
+}
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(here, '../dist')
 const PORT = Number(process.env.PORT ?? 8787)
 const MODEL = process.env.IMPACTBRIDGE_MODEL ?? 'claude-opus-5-5'
 const HAS_KEY = !!process.env.ANTHROPIC_API_KEY
-const client = HAS_KEY ? new Anthropic() : null
+// baseURL podany jawnie: zmienna ANTHROPIC_BASE_URL bywa ustawiona w środowiskach narzędziowych i nie może przekierować ruchu aplikacji
+const client = HAS_KEY ? new Anthropic({ baseURL: process.env.IMPACTBRIDGE_ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com' }) : null
 const MAX_BODY = 1024 * 1024
 const DIRECT = process.env.LIVE_DIRECT_SOURCES !== '0'
 
@@ -131,13 +152,19 @@ function serveStatic(req, res) {
 export function createAppServer(live = createLiveDeps()) {
  return http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x')
-  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY, model: HAS_KEY ? MODEL : null, tasks: Object.keys(TASKS), integrations: live.status() })
+  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY })
+  if (url.pathname === '/api/admin/diagnostics') {
+    if (!process.env.ADMIN_TOKEN) return send(res, 403, { error: 'Panel administratora nie jest skonfigurowany (ustaw ADMIN_TOKEN na serwerze).' })
+    if (!isAdmin(req)) return send(res, 401, { error: 'Brak uprawnień.' })
+    return send(res, 200, adminDiagnostics(live))
+  }
   try {
     if (await handleLive(req, res, url, { ...live, send, readBody })) return
   } catch (e) {
     const [st, message] = errorStatus(e)
     log({ route: url.pathname, status: st, error: e?.constructor?.name })
-    return send(res, st, { error: message })
+    logEvent('api', 'error', `${url.pathname}: ${e?.message ?? e}`)
+    return send(res, st, { error: st >= 500 ? 'Coś poszło nie tak. Spróbuj ponownie za chwilę.' : message })
   }
   const m = url.pathname.match(/^\/api\/ai\/([a-z-]+)$/)
   if (m) {
@@ -145,7 +172,7 @@ export function createAppServer(live = createLiveDeps()) {
     const started = Date.now()
     if (req.method !== 'POST') return send(res, 405, { error: 'Użyj metody POST.' })
     if (!TASKS[task]) return send(res, 404, { error: 'Nieznane zadanie AI.' })
-    if (!HAS_KEY) return send(res, 503, { error: 'Serwer działa bez klucza API – aplikacja korzysta z trybu demonstracyjnego.' })
+    if (!HAS_KEY) return send(res, 503, { code: 'ai_unavailable', error: 'Ta funkcja asystenta jest teraz niedostępna. Spróbuj ponownie później.' })
     try {
       const input = await readBody(req)
       const out = await runTask(task, input)

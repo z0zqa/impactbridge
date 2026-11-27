@@ -6,7 +6,7 @@ import { followUpForm } from '@/knowledge/formMatch'
 import { initReport, takePlanSnapshot } from '@/lib/report'
 import type { LiveOpportunity } from '@/lib/live/types'
 import { liveToOpportunity } from '@/lib/live/adapter'
-import { localRepository, type PersistedState } from '@/lib/storage'
+import { DEFAULT_PREFS, activeWorkspace, localRepository, sampleRepository, setActiveWorkspace, type PersistedState, type Preferences, type Workspace } from '@/lib/storage'
 import { OPPORTUNITIES, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
 import { matchAll } from '@/lib/matching'
@@ -16,6 +16,10 @@ interface Toast { id: number; text: string; tone: 'ok' | 'info' | 'warn' }
 
 interface AppStore {
   state: PersistedState
+  /** Konto użytkownika albo przykładowy projekt (oddzielne dane). */
+  workspace: Workspace
+  enterSample: () => void
+  exitSample: () => void
   matches: Record<string, MatchResult>
   hasProfile: boolean
   saveProfile: (p: OrgProfile) => void
@@ -40,16 +44,26 @@ interface AppStore {
   updateBlock: (id: SectionId, patch: Partial<SectionState>) => void
   updateBlocks: (patches: Partial<Record<SectionId, SectionState>>) => void
   setBudget: (lines: BudgetLine[]) => void
+  setPrefs: (patch: Partial<Preferences>) => void
   toasts: Toast[]
   notify: (text: string, tone?: Toast['tone']) => void
 }
 
 const INITIAL: PersistedState = { version: 1, profile: null, applications: [], content: emptyContent(), favorites: [], recent: [], demoMode: false, started: false }
 
+const freshSample = (): PersistedState => ({ ...INITIAL, content: emptyContent(), profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true })
+/** Przykładowy projekt (pracownia rowerowa) – w osobnym magazynie, nigdy w danych użytkownika. */
+function sampleState(): PersistedState {
+  const s = sampleRepository.load()
+  return s ? { ...INITIAL, ...s, content: normalizeContent(s.content) } : freshSample()
+}
+
 const Ctx = createContext<AppStore | null>(null)
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const [workspace, setWorkspace] = useState<Workspace>(() => activeWorkspace())
   const [state, setState] = useState<PersistedState>(() => {
+    if (activeWorkspace() === 'sample') return sampleState()
     const loaded = localRepository.load()
     if (!loaded) return INITIAL
     // Migracja: dawniej treść była zapisana w każdym szkicu – przenosimy najnowszą do wspólnej bazy treści.
@@ -65,8 +79,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const toastId = useRef(0)
 
   useEffect(() => {
-    localRepository.save(state)
-  }, [state])
+    ;(workspace === 'sample' ? sampleRepository : localRepository).save(state)
+  }, [state, workspace])
   // poprawki metadanych z panelu bazy wiedzy wpływają na wyszukiwanie i filtrowanie
   setKbOverrides(state.kbOverrides ?? {})
 
@@ -77,19 +91,32 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const profile = state.profile
-  const matches = useMemo(() => (profile ? matchAll(profile, [...OPPORTUNITIES, ...KB_OPPORTUNITIES]) : {}), [profile])
+  // fikcyjne nabory tylko w przykładowym projekcie
+  const matches = useMemo(() => (profile ? matchAll(profile, workspace === 'sample' ? [...OPPORTUNITIES, ...KB_OPPORTUNITIES] : KB_OPPORTUNITIES) : {}), [profile, workspace])
 
   const store: AppStore = {
     state,
+    workspace,
+    enterSample: () => {
+      localRepository.save(state)
+      setActiveWorkspace('sample'); setWorkspace('sample'); setState(sampleState())
+    },
+    exitSample: () => {
+      sampleRepository.save(state)
+      setActiveWorkspace('user'); setWorkspace('user')
+      const loaded = localRepository.load()
+      setState(loaded ? { ...INITIAL, ...loaded, content: normalizeContent(loaded.content) } : INITIAL)
+    },
     matches,
     hasProfile: !!profile,
     toasts,
     notify,
     saveProfile: (p) => setState((s) => ({ ...s, profile: { ...p, updatedAt: new Date().toISOString() } })),
-    loadDemo: () => setState({ ...INITIAL, content: emptyContent(), profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true }),
+    setPrefs: (patch) => setState((s) => ({ ...s, prefs: { ...DEFAULT_PREFS, ...s.prefs, ...patch } })),
+    loadDemo: () => { localRepository.save(state); setActiveWorkspace('sample'); setWorkspace('sample'); setState(freshSample()) },
     startEmpty: () => setState({ ...INITIAL, content: emptyContent(), started: true }),
     resetAll: () => {
-      localRepository.clear()
+      ;(workspace === 'sample' ? sampleRepository : localRepository).clear()
       setState({ ...INITIAL, content: emptyContent() })
     },
     toggleFavorite: (id) =>

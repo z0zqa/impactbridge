@@ -185,7 +185,7 @@ describe('TEST 9 – brak kluczy API', () => {
     const st = integrationsStatus({ hasAi: false, model: 'x', web: [brave, claude], ec: null, directEnabled: false })
     expect(st.live).toBe(false); expect(st.ai.connected).toBe(false)
   })
-  it('API: wyszukiwanie bez źródeł → 503; Copilot bez AI → jawny tryb „bez_ai”; analiza i formularz → 503', async () => {
+  it('API: wyszukiwanie bez źródeł → 503; asystent bez AI → fragmenty źródeł zamiast udawanej odpowiedzi; analiza i formularz → 503', async () => {
     const db = openDb(':memory:')
     const calls = []
     const send = (_res, status, body) => calls.push({ status, body })
@@ -194,7 +194,7 @@ describe('TEST 9 – brak kluczy API', () => {
     await handleLive({ method: 'POST', headers: {}, socket: {} }, res, new URL('http://x/api/grants/search'), ctx)
     expect(calls.at(-1).status).toBe(503); expect(calls.at(-1).body.code).toBe('search_unavailable')
     await handleLive({ method: 'POST', headers: {}, socket: {} }, res, new URL('http://x/api/copilot'), ctx)
-    expect(calls.at(-1).body.mode).toBe('bez_ai')
+    expect(calls.at(-1).body.mode).toBe('zrodla')
     const rec = db.upsertOpportunity({ dedupe_key: 'k1', programme_name: 'P', call_name: 'C', official_source_url: 'https://x', status: 'OPEN', verification_status: 'zweryfikowany' })
     await handleLive({ method: 'POST', headers: {}, socket: {} }, res, new URL(`http://x/api/grants/${rec.id}/eligibility`), ctx)
     expect(calls.at(-1).body.code).toBe('ai_unavailable')

@@ -62,7 +62,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
       if (content.blocks[active].content.trim()) setPending({ kind, g })
       else apply(kind, g, 'replace')
     } catch (e) {
-      notify(`${(e as Error).message} Spróbuj ponownie lub użyj trybu demonstracyjnego.`, 'warn')
+      notify(`${(e as Error).message} Spróbuj ponownie za chwilę.`, 'warn')
     } finally {
       setBusy(null)
     }
@@ -73,7 +73,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
     updateBlock(active, blockPatch(kind, g, content.blocks[active], mode))
     setPending(null)
     const miss = g.missing.length
-    const label = kind === 'fill' ? 'Uzupełniono z profilu' : g.mode === 'ai' ? 'Wstawiono propozycję modelu AI' : 'Wstawiono propozycję (szablon demonstracyjny)'
+    const label = kind === 'fill' ? 'Uzupełniono z profilu' : g.mode === 'ai' ? 'Wstawiono propozycję modelu AI' : 'Wstawiono propozycję na podstawie profilu – uzupełnij szczegóły'
     notify(miss ? `${label} – ${miss} ${miss === 1 ? 'informacja wymaga' : 'informacji wymaga'} uzupełnienia (panel „Brakujące informacje”).` : `${label}. Sprawdź treść przed zatwierdzeniem.`, miss ? 'info' : 'ok')
   }
 

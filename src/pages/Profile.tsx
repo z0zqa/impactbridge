@@ -13,7 +13,7 @@ import { LAW_SHORT, sphereLabel, spheresForAreas } from '@/data/legal'
 const STEP_COUNT = PROFILE_STEPS.length // + podsumowanie
 
 export default function Profile() {
-  const { state, saveProfile, notify } = useStore()
+  const { state, saveProfile, notify, workspace } = useStore()
   const nav = useNavigate()
   const [p, setP] = useState<OrgProfile>(() => ({ ...EMPTY_PROFILE, ...(state.profile ?? {}) }))
   const [step, setStep] = useState(() => (state.profile ? STEP_COUNT : 0))
@@ -45,7 +45,7 @@ export default function Profile() {
     if (PROFILE_STEPS[step].id === 'resources') patch.ownContributionDetails = DEMO_PROFILE.ownContributionDetails
     setP((prev) => ({ ...prev, ...patch }))
     setDirty(true)
-    notify('Wstawiono przykładowe dane scenariusza demo', 'info')
+    notify('Wstawiono dane przykładowego projektu', 'info')
   }
 
   const current = PROFILE_STEPS[step]
@@ -100,7 +100,7 @@ export default function Profile() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">Krok {step + 1} z {STEP_COUNT}</p>
                   <h2 className="mt-0.5 text-lg font-semibold text-navy">{current.title}</h2>
                 </div>
-                <Button variant="soft" size="sm" onClick={fillDemoStep}><Wand2 className="h-4 w-4" /> Wstaw przykładowe dane (demo)</Button>
+                {workspace === 'sample' && <Button variant="soft" size="sm" onClick={fillDemoStep}><Wand2 className="h-4 w-4" /> Wstaw dane przykładowego projektu</Button>}
               </div>
               <div className="grid gap-5 p-5 md:grid-cols-2">
                 {current.id === 'basic' && (

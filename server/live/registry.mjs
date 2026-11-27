@@ -38,7 +38,7 @@ export const SOURCES = [
   { id: 'ngo-pl', name: 'NGO.pl – serwis funduszy (agregator)', category: 'aggregator', official: false, reliability: 3, country: 'PL',
     domains: ['ngo.pl'], kind: 'search', note: 'Serwis blokuje automatyczne pobieranie stron (HTTP 403) – odkrywanie tylko przez wyszukiwarkę; nabór zawsze weryfikujemy u grantodawcy.' },
   { id: 'agregatory', name: 'Inne serwisy informacyjne dla NGO (agregatory, wiadomości)', category: 'aggregator', official: false, reliability: 3, country: 'PL',
-    domains: ['fundusze-ue.pl', 'funduszeue.info', 'granty.pl', 'mojafirma', 'eurodesk.pl'], kind: 'search' },
+    domains: ['fundusze-ue.pl', 'funduszeue.info', 'granty.pl', 'grantowo.pl', 'grantbot.pl', 'grantona.pl', 'jakdzialacspolecznie.pl', 'my3miasto.pl', 'mojafirma', 'eurodesk.pl', 'dotacje', 'fundusze.ngo.pl', 'portalsamorzadowy.pl', 'facebook.com', 'linkedin.com'], kind: 'search' },
 ]
 
 /** Źródło rejestru, do którego należy adres (najdłuższe dopasowanie domeny). */

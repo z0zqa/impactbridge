@@ -12,7 +12,6 @@ import { cn } from '@/lib/format'
 import { GENERAL_PRACTICES, formatRefs } from '@/data/bestPractices'
 import { reviewApplication } from '@/lib/review'
 import { ReviewerPanel } from '@/components/knowledge/Reviewer'
-import { AiModeBadge } from '@/components/knowledge/AiModeBadge'
 
 const META: Record<QualityStatus, { label: string; icon: typeof CheckCircle2; cls: string; bg: string; ring: string }> = {
   kompletne: { label: 'Kompletne', icon: CheckCircle2, cls: 'text-teal-700', bg: 'bg-teal-50', ring: 'border-teal-200' },
@@ -53,7 +52,6 @@ export default function Review() {
       <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-white p-3.5 text-sm text-navy-600">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />
         <p className="flex-1">To <b>pomocnicza, automatyczna kontrola</b> oparta na regułach i dokumentach z bazy wiedzy. Nie jest oficjalną oceną grantodawcy i nie gwarantuje dofinansowania. Ewentualna punktacja jest orientacyjna i liczona tylko według wag potwierdzonych w dokumentach programu.</p>
-        <AiModeBadge />
       </div>
 
       <div className="mb-6"><ReviewerPanel findings={review.findings} programme={review.programme} /></div>

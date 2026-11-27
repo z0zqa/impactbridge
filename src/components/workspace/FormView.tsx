@@ -8,7 +8,9 @@ import { blockTitle, budgetTable, evaluateRules, fieldInfo, fieldStatus, fieldVa
 import { MissingInfoPanel, InterviewModal } from './MissingInfo'
 import { SourcesPanel } from '@/components/knowledge/SourcesPanel'
 import { getProgramme } from '@/knowledge/programmes'
-import { BadgeCheck, Ban, ListX, WandSparkles } from 'lucide-react'
+import { BadgeCheck, Ban, ListX, MessageSquareText, WandSparkles } from 'lucide-react'
+import { AssistantPanel } from '@/components/live/AssistantPanel'
+import { NUMERIC_PROFILE_KEYS, inlineAnswerable } from '@/forms/questions'
 import { useAiStatus } from '@/components/knowledge/AiModeBadge'
 import { callAi } from '@/lib/ai/server'
 import { cn } from '@/lib/format'
@@ -99,7 +101,9 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
 }
 
 function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: ApplicationDraft; ctx: FormContext; onGoToBlock: (k: BlockKey) => void; onUpdate: (st: FieldState | undefined) => void }) {
-  const { notify } = useStore()
+  const { notify, state, saveProfile } = useStore()
+  const [askOpen, setAskOpen] = useState(false)
+  const [profileAns, setProfileAns] = useState<Record<string, string>>({})
   const st = d.fields?.[f.id]
   const status = fieldStatus(f, d, ctx)
   const M = STATUS_META[status]
@@ -161,7 +165,19 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
   const v = fieldValue(f, d, ctx)
   const len = v.text.length
   const approve = () => onUpdate({ ...(st ?? { mode: 'auto' }), approvedHash: textHash(v.text), approvedAt: new Date().toISOString() })
-  const canApprove = v.text.trim() && !info.tooLong && info.state !== 'zatwierdzone'
+  // pole z brakującymi informacjami nie może zostać zatwierdzone – postęp nie liczy niekompletnych pól
+  const canApprove = v.text.trim() && !info.tooLong && info.missing.length === 0 && info.state !== 'zatwierdzone'
+  const approveBlocked = !!v.text.trim() && info.missing.length > 0 && info.state !== 'zatwierdzone'
+  const saveProfileAnswer = (key: string) => {
+    const k = key.replace(/^profil-/, '')
+    const raw = profileAns[key]?.trim()
+    if (!raw || !state.profile || !inlineAnswerable(k)) return
+    const value = NUMERIC_PROFILE_KEYS.has(k) ? Math.max(0, Number(raw.replace(/\s/g, '').replace(',', '.'))) : raw
+    if (typeof value === 'number' && !Number.isFinite(value)) { notify('Wpisz liczbę.', 'warn'); return }
+    saveProfile({ ...state.profile, [k]: value })
+    setProfileAns((a) => ({ ...a, [key]: '' }))
+    notify('Zapisano w profilu organizacji – odpowiedź trafi też do innych wniosków.')
+  }
 
   if (f.type === 'budget' && f.budgetLayout !== 'summary' && f.budgetLayout !== 'activity-calc' && f.budgetLayout !== 'activity-lumpsum') {
     const tb = budgetTable(f.budgetLayout ?? 'grant-other', ctx)
@@ -211,7 +227,16 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
       {(info.missing.length > 0 || info.reasons.length > 0) && (
         <div className="rounded-lg border border-navy-100 bg-canvas/60 p-2.5 text-xs text-navy-600">
           {info.reasons.map((r) => <p key={r}>• {r}</p>)}
-          {info.missing.length > 0 && <p className="mt-1 flex items-start gap-1"><ListX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /><span><b>Brakuje:</b> {info.missing.slice(0, 4).map((m) => m.question).join(' · ')}{info.missing.length > 4 ? ` · …(+${info.missing.length - 4})` : ''}</span></p>}
+          {info.missing.length > 0 && <p className="mt-1 flex items-start gap-1 font-medium text-navy"><ListX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" /> Żeby dokończyć to pole, potrzebujemy od Was:</p>}
+          {info.missing.length > 0 && <ul className="mt-1 space-y-1.5">{info.missing.slice(0, 5).map((m) => {
+            const pk = m.key.replace(/^profil-/, '')
+            return <li key={m.key}>
+              <span>• {m.question}</span>
+              {m.key.startsWith('profil-') && inlineAnswerable(pk) && state.profile && (
+                <span className="mt-1 flex gap-1.5 pl-3"><Input className="h-8 max-w-xs text-sm" inputMode={NUMERIC_PROFILE_KEYS.has(pk) ? 'numeric' : undefined} value={profileAns[m.key] ?? ''} onChange={(e) => setProfileAns((a) => ({ ...a, [m.key]: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && saveProfileAnswer(m.key)} aria-label={m.question} /><Button size="sm" variant="outline" onClick={() => saveProfileAnswer(m.key)}>Zapisz</Button></span>
+              )}
+            </li>
+          })}{info.missing.length > 5 && <li className="text-navy-400">…i {info.missing.length - 5} więcej – użyj „Uzupełnij brakujące informacje”.</li>}</ul>}
         </div>
       )}
       {info.omitted.length > 0 && v.shortened && (
@@ -233,7 +258,9 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
               notify(r.fits ? `Przeredagowano do ${r.content.length}/${f.charLimit} znaków${r.omitted.length ? ` – pominięto: ${r.omitted.join('; ')}` : ''}. Sprawdź i zatwierdź.` : 'Model nie zmieścił treści w limicie – skróć ręcznie.', r.fits ? 'info' : 'warn')
             } catch (e) { notify((e as Error).message, 'warn') } finally { setRewriting(false) }
           }}><WandSparkles className="h-3.5 w-3.5" /> Przeredaguj do limitu (AI)</Button>}
+          <Button size="sm" variant="ghost" onClick={() => setAskOpen((x) => !x)} aria-expanded={askOpen}><MessageSquareText className="h-3.5 w-3.5" /> Zapytaj asystenta</Button>
           {canApprove && <Button size="sm" variant="soft" onClick={approve}><BadgeCheck className="h-3.5 w-3.5" /> Zatwierdź pole</Button>}
+          {approveBlocked && <Button size="sm" variant="soft" disabled title="Najpierw odpowiedz na pytania przy polu"><BadgeCheck className="h-3.5 w-3.5" /> Zatwierdź pole</Button>}
           {info.state === 'zatwierdzone' && <Button size="sm" variant="ghost" onClick={() => onUpdate({ ...(st ?? { mode: 'auto' }), approvedHash: undefined, approvedAt: undefined })}>Cofnij zatwierdzenie</Button>}
           {v.edited && <Button size="sm" variant="ghost" onClick={() => onUpdate(undefined)}><RotateCcw className="h-3.5 w-3.5" /> Przywróć z bazy</Button>}
           <Button size="sm" variant="outline" onClick={async () => {
@@ -241,6 +268,13 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
           }}><Copy className="h-3.5 w-3.5" /> {copied ? 'Skopiowano' : 'Kopiuj'}</Button>
         </div>
       </div>
+      {approveBlocked && <p className="text-xs text-amber-700">Pole można zatwierdzić dopiero po uzupełnieniu brakujących informacji – nie liczymy go do postępu.</p>}
+      {askOpen && (
+        <AssistantPanel title={`Asystent – ${f.label}`}
+          context={{ page: 'wniosek', opportunityId: ctx.opportunity.liveId, field: { label: f.label, text: v.text, limit: f.charLimit } }}
+          presets={['Popraw tę odpowiedź', 'Wyjaśnij, czego brakuje', 'Sprawdź zgodność z kryteriami', ...(f.charLimit && v.text.length > f.charLimit ? [`Skróć do ${f.charLimit} znaków`] : [])]}
+          onApplyText={(t) => { onUpdate({ mode: 'edited', content: t }); notify('Wstawiono poprawioną wersję – przeczytaj ją i zatwierdź pole.', 'info') }} />
+      )}
       {f.type === 'long' && <SourcesPanel title="Źródła i podstawa odpowiedzi" query={`${f.label} ${f.instruction ?? ''}`} context={programme?.context} />}
     </div>
   )

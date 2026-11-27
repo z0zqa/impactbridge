@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LiveOpportunity } from '@/lib/live/types'
-import { matchLive } from '@/lib/live/matching'
+import { matchLive, rankMatches, NO_DATA } from '@/lib/live/matching'
 import { liveToOpportunity } from '@/lib/live/adapter'
 import { DEMO_PROFILE } from '@/data/demoProfile'
 import { createDraft } from '@/lib/application'
@@ -16,29 +16,60 @@ const base = (p: Partial<LiveOpportunity>): LiveOpportunity => ({
   created_at: '2026-11-27T12:00:00Z', updated_at: '2026-11-27T12:00:00Z', ...p,
 })
 
-describe('TEST 7 – pracownia rowerowa: trafność, warunki formalne, braki', () => {
-  it('wyjaśnia trafność, wskazuje FAIL kwoty (35 000 > 20 000) i nie pozwala trafności go „nadrobić”', () => {
-    const m = matchLive(base({}), DEMO_PROFILE)
-    expect(m.why.join(' ')).toMatch(/edukacja|dzieci/i)
-    expect(m.conditions.find((c) => c.id === 'status_prawny')!.result).toBe('PASS')
-    expect(m.conditions.find((c) => c.id === 'kwota')!.result).toBe('FAIL')
-    expect(m.eligibility).toBe('FAIL')
-    expect(m.summary).toMatch(/niespełniony warunek obowiązkowy/)
-    expect(m.relevance).toBeGreaterThan(40)
-    expect(m.informalPath).toBe('direct')
+const FX = { rate: 4.4673, date: '2026-11-27', table: '231/A/NBP/2026', source: 'NBP' }
+const BIKE = { ...DEMO_PROFILE, fundingNeeded: 35000 }
+
+describe('4.0 TEST 1 – fałszywe dopasowanie (Cyfrowa Europa, cyberbezpieczeństwo)', () => {
+  const cyber = base({ id: 'opp_cyber', programme_name: 'Cyfrowa Europa', call_name: 'Enhancing the NCC Network', call_reference: 'DIGITAL-ECCC-2027-DEPLOY-CYBER-11-NCC', institution: 'Komisja Europejska', country: 'UE',
+    themes: ['Cybersecurity', 'Digital skills', 'education', 'community'], eligible_applicants: [], informal_groups: { mode: 'unknown', evidence: null }, grant_min: 1500000, grant_max: 5000000, currency: 'EUR',
+    source_metadata: { call_profile: { family: 'badania_innowacje', action_types: 'DIGITAL Simple Grants', summary: 'Strengthening national coordination centres for cybersecurity, supporting the community of cybersecurity experts and education in cybersecurity skills.', project_min: 1500000, project_max: 5000000, requires_consortium: true } } })
+  const m = matchLive(cyber, BIKE, FX)
+  it('jest niedostępny: rodzaj projektu, skala (min. 1,5 mln EUR ≈ 6,7 mln zł) i status prawny', () => {
+    expect(m.recommendation).toBe('niedostepny')
+    expect(m.relevance).toBeNull()
+    const failed = m.conditions.filter((c) => c.result === 'FAIL').map((c) => c.id)
+    expect(failed).toEqual(expect.arrayContaining(['typ_projektu', 'kwota', 'status_prawny', 'konsorcjum']))
+    expect(m.conditions.find((c) => c.id === 'kwota')!.detail).toMatch(/1\s?500\s?000 EUR \(ok\. 6\s?700\s?950 zł\).*kursie NBP 4\.4673/)
+    expect(m.summary).toMatch(/^Nie dla tego projektu/)
   })
-  it('brak danych → UNKNOWN z listą braków; grupa nieformalna ≠ stowarzyszenie', () => {
-    const m = matchLive(base({ grant_min: null, grant_max: null, informal_groups: { mode: 'unknown', evidence: null }, eligible_applicants: [] }), DEMO_PROFILE)
+  it('w rankingu ląduje za małym grantem lokalnym', () => {
+    const local = base({ id: 'opp_local', source_metadata: { call_profile: { family: 'male_granty_lokalne', summary: 'Mikrogranty dla inicjatyw lokalnych i sąsiedzkich: edukacja dzieci, wolontariat, ekologia.' } }, grant_max: 40000 })
+    const ranked = rankMatches([{ o: cyber, m }, { o: local, m: matchLive(local, BIKE, FX) }])
+    expect(ranked[0].o.id).toBe('opp_local')
+    expect(ranked[0].m.recommendation).toBe('polecany')
+  })
+})
+
+describe('TEST 7 / 4.0 TEST 2 – pracownia rowerowa: trafność, warunki formalne, braki', () => {
+  it('mały grant lokalny dla grup nieformalnych: polecany, wyjaśnienie i kwota', () => {
+    const m = matchLive(base({ grant_max: 40000, source_metadata: { call_profile: { family: 'male_granty_lokalne', summary: 'Granty dla inicjatyw lokalnych i sąsiedzkich: edukacja dzieci, wolontariat, ekologia, naprawa i ponowne użycie.' } } }), BIKE, FX)
+    expect(m.recommendation).toBe('polecany')
+    expect(m.relevance).toBeGreaterThan(60)
+    expect(m.why.join(' ')).toMatch(/dzieci|lokaln/)
+    expect(m.why.join(' ')).toMatch(/Grupy nieformalne mogą aplikować bezpośrednio/)
+  })
+  it('kwota przekracza maksimum → niedostępny, bez wyniku trafności', () => {
+    const m = matchLive(base({}), BIKE)
+    expect(m.conditions.find((c) => c.id === 'kwota')!.result).toBe('FAIL')
+    expect(m.recommendation).toBe('niedostepny')
+    expect(m.relevance).toBeNull()
+  })
+  it('brak danych → niepotwierdzone warunki z listą braków; grupa nieformalna ≠ stowarzyszenie', () => {
+    const m = matchLive(base({ grant_min: null, grant_max: null, informal_groups: { mode: 'unknown', evidence: null }, eligible_applicants: [] }), BIKE)
     expect(m.conditions.find((c) => c.id === 'status_prawny')!.result).toBe('UNKNOWN')
-    expect(m.conditions.find((c) => c.id === 'kwota')!.result).toBe('UNKNOWN')
     expect(m.eligibility).toBe('UNKNOWN')
     expect(m.missing.join(' ')).toMatch(/grupy nieformalne/)
-    const ngoOnly = matchLive(base({ informal_groups: { mode: 'registered_only', evidence: 'Grupy nieformalne nie mogą składać wniosków.' }, eligible_applicants: ['fundacje', 'stowarzyszenia'] }), DEMO_PROFILE)
-    expect(ngoOnly.conditions.find((c) => c.id === 'status_prawny')!.result).toBe('FAIL')
-    expect(matchLive(base({ informal_groups: { mode: 'registered_only', evidence: '' }, eligible_applicants: ['fundacje', 'stowarzyszenia'] }), { ...DEMO_PROFILE, orgType: 'stowarzyszenie' }).conditions.find((c) => c.id === 'status_prawny')!.result).toBe('PASS')
+    const ngoOnly = base({ informal_groups: { mode: 'registered_only', evidence: 'Grupy nieformalne nie mogą składać wniosków.' }, eligible_applicants: ['fundacje', 'stowarzyszenia'], grant_max: 40000 })
+    expect(matchLive(ngoOnly, BIKE).conditions.find((c) => c.id === 'status_prawny')!.result).toBe('FAIL')
+    expect(matchLive(ngoOnly, { ...BIKE, orgType: 'stowarzyszenie' }).conditions.find((c) => c.id === 'status_prawny')!.result).toBe('PASS')
   })
-  it('nabór zamknięty → FAIL „Nabór dostępny”', () => {
-    expect(matchLive(base({ status: 'CLOSED' }), DEMO_PROFILE).conditions[0].result).toBe('FAIL')
+  it('brak opisu programu → komunikat o braku danych zamiast liczby', () => {
+    const m = matchLive(base({ programme_name: 'P', call_name: 'X', themes: [], grant_max: 40000 }), BIKE)
+    expect(m.relevance).toBeNull()
+    expect(m.thematic.explanation).toBe(NO_DATA)
+  })
+  it('nabór zamknięty → warunek „Nabór dostępny” niespełniony', () => {
+    expect(matchLive(base({ status: 'CLOSED' }), BIKE).conditions[0].result).toBe('FAIL')
   })
 })
 

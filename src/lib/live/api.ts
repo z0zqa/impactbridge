@@ -29,18 +29,29 @@ export const liveApi = {
   saved: () => req<{ saved: { funding_opportunity_id: string; saved_at: string; user_notes: string | null; opportunity: LiveOpportunity }[]; alerts: { funding_opportunity_id: string; created_at: string; kind: string; message: string }[] }>('/saved'),
   searches: () => req<{ searches: { id: string; search_query: string; filters: Record<string, unknown>; search_timestamp: string; discovered_opportunity_ids: string[] }[] }>('/searches'),
   link: (id: string, applicationId: string) => req<{ ok: boolean; version: number | null }>(`/grants/${id}/link`, { method: 'POST', body: JSON.stringify({ applicationId }) }),
-  copilot: (question: string, profile: OrgProfile | null, opportunityIds: string[], kb: { id: string; doc: string; page: number | null; text: string }[]) =>
-    req<CopilotAnswer>('/copilot', { method: 'POST', body: JSON.stringify({ question, profile, opportunityIds, kb }) }),
+  assistant: (question: string, profile: OrgProfile | null, context: AssistantContextPayload, kb: KbPassage[] = [], opportunityIds: string[] = []) =>
+    req<AssistantAnswer>('/assistant', { method: 'POST', body: JSON.stringify({ question, profile, context, kb, opportunityIds }) }),
 }
 
-export interface CopilotAnswer {
-  mode: 'ai' | 'bez_ai'
+export interface KbPassage { id: string; doc: string; page: number | null; text: string }
+export interface DocPassage { id: string; doc: string; url: string; type: string; page: number | null; text: string }
+export interface AssistantContextPayload { page: string; opportunityId?: string; field?: { label: string; text: string; limit?: number | null } }
+
+export interface AssistantAnswer {
+  mode: 'ai' | 'zrodla' | 'popraw' | 'niedostepny'
   message?: string
+  passages?: DocPassage[]
+  focusId?: string | null
+  text?: string
+  changes?: string[]
+  questions?: string[]
+  warnings?: string[]
+  field?: string
   facts?: { text: string; source_ids: string[] }[]
   interpretations?: string[]
   missing_information?: string[]
   uncertainty?: string
   no_reliable_information?: boolean
-  records: Partial<LiveOpportunity>[]
-  kb?: { id: string; doc: string; page: number | null; text: string }[]
+  records?: Partial<LiveOpportunity>[]
+  kb?: KbPassage[]
 }

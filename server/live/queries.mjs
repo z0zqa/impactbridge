@@ -33,12 +33,15 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const informal = /grup\p{L}*\s+nieformaln|nie\s+mamy\s+(osobowości|rejestracji|stowarzyszenia)|niezarejestrowan|bez\s+(osobowości\s+prawnej|rejestracji)|sąsiad\p{L}*\s+bez/iu.test(text) || profile.orgType === 'grupa_nieformalna'
   const region = filters.voivodeship || profile.voivodeship || null
   const plKeys = concepts.slice(0, 4).map((c) => c.pl)
+  const y = new Date().getFullYear()
+  const specific = concepts.filter((c) => !['lokalne', 'edukacja'].includes(c.id)).map((c) => c.pl)
   const pl = [
-    `nabór wniosków grant ${plKeys.slice(0, 3).join(' ')} ${new Date().getFullYear()}`,
-    `konkurs dotacje organizacje pozarządowe ${plKeys.slice(0, 2).join(' ')}`,
-    informal ? `granty dla grup nieformalnych ${plKeys[0] ?? 'inicjatywy lokalne'}` : null,
-    region ? `otwarty konkurs ofert województwo ${region} ${plKeys[0] ?? ''}` : null,
-    concepts.some((c) => c.id === 'mobilnosc' || c.id === 'gospodarka-obiegu') ? 'grant pracownia naprawy rowerów edukacja ekologiczna' : null,
+    `nabór wniosków ${y} ${y + 1} konkurs grantowy ${plKeys.slice(0, 3).join(' ')}`,
+    informal ? `granty dla grup nieformalnych ${y} nabór ${plKeys[0] ?? 'inicjatywy lokalne'}` : `konkurs dotacje organizacje pozarządowe ${y} ${plKeys.slice(0, 2).join(' ')}`,
+    `mikrogranty inicjatywy lokalne ${y} ${specific[0] ?? plKeys[0] ?? ''}`,
+    `regulamin konkursu grantowego ${y} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'} ${plKeys[0] ?? ''}`,
+    region ? `otwarty konkurs ofert ${y} województwo ${region} ${plKeys[0] ?? ''}` : null,
+    concepts.some((c) => c.id === 'mobilnosc' || c.id === 'gospodarka-obiegu') ? `grant ${y} edukacja ekologiczna rowerowa naprawa dzieci` : null,
   ].filter(Boolean).map((q) => q.replace(/\s+/g, ' ').trim())
   const enKeys = concepts.slice(0, 4).map((c) => c.en)
   const en = enKeys.length ? [enKeys.slice(0, 3).join(' '), enKeys.slice(0, 2).join(' ') + ' civil society'] : ['civil society organisations']

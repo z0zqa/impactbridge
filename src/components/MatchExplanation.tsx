@@ -11,7 +11,7 @@ export function MatchExplanation({ m, compact }: { m: MatchResult; compact?: boo
   return (
     <div className={cn('grid gap-5', compact ? 'md:grid-cols-2' : 'lg:grid-cols-2')}>
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-navy"><ListChecks className="h-4 w-4 text-teal-600" /> 1. Wynik trafności: {m.score}/100</p>
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-navy"><ListChecks className="h-4 w-4 text-teal-600" /> 1. Dopasowanie do projektu: {m.score}/100</p>
         <div className="space-y-2.5">
           {m.components.map((c) => (
             <div key={c.id}>
@@ -21,7 +21,7 @@ export function MatchExplanation({ m, compact }: { m: MatchResult; compact?: boo
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-navy-400">Wynik pokazuje trafność naboru względem profilu. Nie jest oceną kwalifikowalności ani gwarancją otrzymania dofinansowania.</p>
+        <p className="mt-3 text-xs leading-relaxed text-navy-400">Dopasowanie do projektu pokazuje, na ile nabór odpowiada Waszemu profilowi. Nie jest oceną kwalifikowalności ani prognozą decyzji grantodawcy.</p>
       </div>
       <div className="space-y-4 text-sm">
         <Block icon={<Lightbulb className="h-4 w-4 text-teal-600" />} title="2. Dlaczego ten nabór jest istotny" items={m.relevanceReasons.length ? m.relevanceReasons : ['Niewielka zbieżność z profilem.']} />

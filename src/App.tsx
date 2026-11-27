@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppStoreProvider, useStore } from '@/store/AppStore'
 import { AppLayout } from '@/components/layout/AppLayout'
 import Welcome from '@/pages/Welcome'
@@ -9,33 +9,36 @@ import OpportunityDetail from '@/pages/OpportunityDetail'
 import Workspace from '@/pages/Workspace'
 import Review from '@/pages/Review'
 import Applications from '@/pages/Applications'
-import Assistant from '@/pages/Assistant'
-import KnowledgeBase from './pages/KnowledgeBase'
-import LiveSearch from './pages/LiveSearch'
-import LiveGrantDetail from './pages/LiveGrantDetail'
-import Copilot from './pages/Copilot'
+import KnowledgeBase from '@/pages/KnowledgeBase'
+import LiveSearch from '@/pages/LiveSearch'
+import LiveGrantDetail from '@/pages/LiveGrantDetail'
+import GrantAssistant from '@/pages/GrantAssistant'
 import Settings from '@/pages/Settings'
 import ContentBasePage from '@/pages/ContentBasePage'
+import AdminDiagnostics from '@/pages/AdminDiagnostics'
 
 function Routed() {
-  const { state } = useStore()
-  // Pierwsze wejście: ekran powitalny (scenariusz demo lub pusty profil).
+  const { state, workspace } = useStore()
+  const loc = useLocation()
+  // panel administratora – osobna, chroniona strona (bez nawigacji użytkownika)
+  if (loc.pathname.startsWith('/admin')) return <AdminDiagnostics />
   if (!state.started) return <Welcome />
   return (
     <AppLayout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/profil" element={<Profile />} />
-        <Route path="/finansowanie" element={<Discover />} />
+        <Route path="/finansowanie" element={<LiveSearch />} />
         <Route path="/finansowanie/:id" element={<OpportunityDetail />} />
+        <Route path="/granty" element={<Navigate to="/finansowanie" replace />} />
+        <Route path="/granty/:id" element={<LiveGrantDetail />} />
+        {workspace === 'sample' && <Route path="/przyklady/nabory" element={<Discover />} />}
         <Route path="/wnioski" element={<Applications />} />
         <Route path="/wnioski/:id" element={<Workspace />} />
         <Route path="/wnioski/:id/ocena" element={<Review />} />
-        <Route path="/asystent" element={<Assistant />} />
+        <Route path="/asystent" element={<GrantAssistant />} />
+        <Route path="/copilot" element={<Navigate to="/asystent" replace />} />
         <Route path="/baza" element={<ContentBasePage />} />
-        <Route path="/granty" element={<LiveSearch />} />
-        <Route path="/granty/:id" element={<LiveGrantDetail />} />
-        <Route path="/copilot" element={<Copilot />} />
         <Route path="/wiedza" element={<KnowledgeBase />} />
         <Route path="/ustawienia" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

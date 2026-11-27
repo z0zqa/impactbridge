@@ -198,7 +198,7 @@ export function FeedbackPanel({ kind, items }: { kind: 'wymagania' | 'braki'; it
     <Card>
       <div className="flex items-center justify-between border-b border-navy-100 px-5 py-3">
         <p className="flex items-center gap-1.5 font-semibold text-navy">{kind === 'wymagania' ? <ListChecks className="h-4 w-4 text-teal-600" /> : <SearchCheck className="h-4 w-4 text-teal-600" />}{kind === 'wymagania' ? 'Sprawdzenie wymagań' : 'Wykryte braki'}</p>
-        <span className="text-xs text-navy-400">{ok}/{items.length} w porządku · heurystyka demonstracyjna</span>
+        <span className="text-xs text-navy-400">{ok}/{items.length} w porządku · ocena automatyczna – sprawdź ręcznie</span>
       </div>
       <ul className="divide-y divide-navy-100 px-5">
         {items.map((it, i) => {

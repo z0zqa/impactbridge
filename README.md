@@ -5,13 +5,22 @@
 ImpactBridge to MVP aplikacji, która pomaga małym NGO, grupom nieformalnym i inicjatywom oddolnym w Polsce:
 znaleźć pasujące nabory, zrozumieć wymogi formalne i przygotować mocniejszy wniosek grantowy z pomocą asystenta.
 
-> ⚠️ **Wersja demonstracyjna.** Wszystkie nabory i grantodawcy są fikcyjni („DANE DEMONSTRACYJNE – NIE JEST TO AKTUALNY NABÓR”).
-> Bez serwera AI asystent działa na przejrzystych szablonach (tryb demonstracyjny, oznaczony w UI). Z `ANTHROPIC_API_KEY` ustawionym na serwerze (`npm run server`) propozycje, odpowiedzi z bazy wiedzy i przeredagowanie do limitu przygotowuje model AI. Dane zapisują się tylko w przeglądarce (localStorage, pliki w IndexedDB).
-> Programy z **bazy wiedzy** (PROO, NOWEFIO, Erasmus+ KA210, EKS, art. 19a) pochodzą z dokumentów źródłowych – każdy fakt ma cytat i stronę; to nie są ogłoszenia naborów.
+> Dane użytkownika (profil, wnioski) zapisują się na urządzeniu (w przeglądarce); synchronizacji między urządzeniami jeszcze nie ma.
+> Programy z **bazy wiedzy** (PROO, NOWEFIO, Erasmus+ KA210, EKS, art. 19a) pochodzą z dokumentów źródłowych – każdy fakt ma cytat i stronę.
+> **Przykładowy projekt** (sąsiedzka pracownia rowerowa, fikcyjne nabory) jest opcjonalny („Wypróbuj na przykładowym projekcie”) i działa w osobnym magazynie danych – nigdy nie miesza się z kontem użytkownika ani z prawdziwymi wynikami.
+
+## Wersja 4.0 – najważniejsze
+
+- **Nawigacja:** Dashboard · Profil organizacji · Znajdź finansowanie · Asystent grantowy · Moje wnioski · Baza wiedzy · Ustawienia.
+- **Znajdź finansowanie** – prawdziwe nabory z oficjalnych źródeł (API Funding & Tenders KE, NIW-CRSO, wyszukiwarka Brave przez serwer), statusy Otwarty / Zapowiedziany / Zamknięty / Anulowany / Niezweryfikowany. Dopasowanie ma **bramki obowiązkowe** (status prawny, lokalizacja, typ projektu, skala kwoty, konsorcjum, partnerstwo, termin, wkład) w stanach Spełniony / Niespełniony / Niepotwierdzony i cztery wymiary (formalny, tematyczny, finansowy, operacyjny). Wynik to „Dopasowanie do projektu”, nigdy „szansa na dofinansowanie”. Kwoty w EUR przeliczane po średnim kursie NBP (źródło i data przy kwocie). Budżet programu ≠ kwota na projekt.
+- **Asystent grantowy** – zna profil, wybrany nabór, fragmenty regulaminu, pole wniosku i bazę wiedzy; odpowiedzi ze „Źródła i podstawa odpowiedzi”. Bez potwierdzenia: „Nie znaleziono potwierdzenia tej informacji w dostępnych źródłach.” Gdy model AI jest niedostępny, pokazuje krótką informację i fragmenty oficjalnych dokumentów.
+- **Wnioski** – naturalne pytania o brakujące dane (z odpowiedzią zapisywaną w profilu), „Zapytaj asystenta” przy każdym polu, kontrola spójności (liczby uczestników, czas trwania), pole z brakami nie może zostać zatwierdzone i nie liczy się do postępu.
+- **Dashboard** – gotowość organizacji, „Co warto zrobić teraz” (terminy wg preferencji przypomnień, niepotwierdzone warunki, partner, braki w profilu, błędy budżetu, załączniki, formularz), najlepiej dopasowane nabory.
+- **Bez komunikatów technicznych** dla użytkownika. Szczegóły (dostawcy, zmienne, błędy, dziennik) – w panelu administratora `/#/admin`, chronionym tokenem `ADMIN_TOKEN`.
 
 ## Aktualne granty (na żywo)
 
-„Znajdź aktualne granty” wyszukuje prawdziwe nabory w oficjalnych źródłach (API Funding & Tenders Komisji Europejskiej, strony programów NIW-CRSO, opcjonalnie wyszukiwarka internetowa), weryfikuje terminy i status (OPEN/UPCOMING/CLOSED/UNVERIFIED/CANCELLED) na podstawie dowodów, zapisuje je w bazie SQLite z historią wersji i dopasowuje do profilu (warunki PASS/FAIL/UNKNOWN osobno od trafności). Grant Copilot odpowiada na pytania ze źródłami. Szczegóły i wymagania API: [`docs/LIVE_SEARCH.md`](docs/LIVE_SEARCH.md), konfiguracja: `.env.example`.
+Szczegóły wyszukiwania, weryfikacji i wymagań API: [`docs/LIVE_SEARCH.md`](docs/LIVE_SEARCH.md), konfiguracja: `.env.example`.
 
 ## Uruchomienie
 
@@ -29,9 +38,9 @@ Inne polecenia: `npm run build` (build produkcyjny do `dist/`, działa jako stat
 
 Czworo sąsiadów chce zamienić nieużywany kiosk w darmową pracownię rowerową dla dzieci (potrzebują ok. 35 000 zł, są grupą nieformalną).
 
-1. **Ekran powitalny** → „Zacznij od pustego profilu” i w każdym kroku „Wstaw przykładowe dane (demo)” – albo „Uruchom scenariusz demo” (gotowy profil).
+1. **Ekran powitalny** → „Wypróbuj na przykładowym projekcie” (osobna przestrzeń z gotowym profilem i fikcyjnymi naborami) – albo „Utwórz profil” dla własnej organizacji.
 2. **Profil organizacji** – 4 kroki + podsumowanie, wskaźnik kompletności.
-3. **Znajdź finansowanie** – lista z wynikiem trafności i *osobną* oceną wymogów formalnych. Warto pokazać:
+3. **Przykładowe nabory** (`/#/przyklady/nabory`, tylko w przykładowym projekcie) – lista z dopasowaniem do projektu i *osobną* oceną wymogów formalnych. Warto pokazać:
    - *Aktywne Dzieciństwo* – wysoka trafność, ale grupa nieformalna potrzebuje partnera,
    - *Sąsiedzka Przestrzeń* – grupa może aplikować samodzielnie (nabór planowany),
    - *Lokalne Iskry* – kwota 35 000 zł przekracza maksimum, a projekt jest za długi,

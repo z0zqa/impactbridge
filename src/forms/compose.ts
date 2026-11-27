@@ -7,6 +7,7 @@ import { spheresForAreas, sphereLabel } from '@/data/legal'
 import { addMonths, formatMonth, formatPLN } from '@/lib/format'
 import { fill } from '@/lib/ai/types'
 import { condense } from '@/lib/condense'
+import { PROFILE_QUESTIONS, questionize } from './questions'
 
 export interface FormContext {
   profile: OrgProfile
@@ -477,13 +478,14 @@ export function fieldInfo(field: FormField, d: ApplicationDraft, ctx: FormContex
     for (const m of ctx.content.blocks[b]?.missing ?? []) if (!missing.some((x) => x.key === m.key)) missing.push(m)
     for (const q of ctx.content.blocks[b]?.verify ?? []) if (!verify.includes(q)) verify.push(q)
   }
-  for (const k of v.missingProfile) missing.push({ key: `profil-${String(k)}`, question: `Uzupełnij w profilu: ${profileLabel(k)}` })
-  for (const m of text.matchAll(/\[UZUPEŁNIJ:\s*([^\]]*)\]/g)) { const key = `pole-${field.id}-${m[1]}`; if (!missing.some((x) => x.key === key)) missing.push({ key, question: m[1].trim() }) }
+  for (const k of v.missingProfile) missing.push({ key: `profil-${String(k)}`, question: PROFILE_QUESTIONS[k] ?? `${profileLabel(k)} – uzupełnij w profilu organizacji.` })
+  for (const m of text.matchAll(/\[UZUPEŁNIJ:\s*([^\]]*)\]/g)) { const key = `pole-${field.id}-${m[1]}`; if (!missing.some((x) => x.key === key)) missing.push({ key, question: questionize(m[1]) }) }
   for (const m of text.matchAll(/\[DO WERYFIKACJI:\s*([^\]]*)\]/g)) if (!verify.includes(m[1].trim())) verify.push(m[1].trim())
   const tooLong = !!field.charLimit && text.length > field.charLimit
   const info = { ...base, text, missing, verify, tooLong, condensed: v.shortened, omitted: v.omitted ?? [] }
   if (!text.trim()) return { ...info, state: 'puste' }
-  if (st?.approvedHash && st.approvedHash === textHash(text)) return { ...info, state: 'zatwierdzone' }
+  // pole z brakującymi informacjami nie liczy się jako zatwierdzone, nawet jeśli wcześniej je zatwierdzono
+  if (st?.approvedHash && st.approvedHash === textHash(text) && !missing.length) return { ...info, state: 'zatwierdzone' }
   const reasons: string[] = []
   if (tooLong) reasons.push(`Przekroczony limit: ${text.length}/${field.charLimit} znaków – przeredaguj treść (nie obcinamy jej automatycznie).`)
   if (v.shortened) reasons.push('Treść skondensowano do limitu – sprawdź, czy nie wypadło nic ważnego.')

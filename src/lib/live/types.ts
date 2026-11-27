@@ -53,12 +53,29 @@ export interface LiveOpportunity {
   last_checked_at: string | null
   field_evidence: Record<string, Evidence> | null
   form_structure: OfficialForm | null
+  source_metadata?: { recipe?: unknown; provider?: string; call_profile?: CallProfile } | null
   stale?: boolean
   sources?: LiveSource[]
   alerts?: { created_at: string; kind: string; message: string }[]
   relevance_hits?: number
   created_at: string
   updated_at: string
+}
+
+export interface CallProfile {
+  summary?: string | null
+  family?: string
+  action_types?: string | null
+  programme?: string | null
+  requires_consortium?: boolean
+  consortium_evidence?: string | null
+  call_budget?: number | null
+  call_budget_currency?: string | null
+  programme_budget_note?: string | null
+  expected_grants?: number | null
+  project_min?: number | null
+  project_max?: number | null
+  tags?: string[]
 }
 
 export interface OfficialForm {

@@ -39,6 +39,21 @@ function relevance(rec, interp) {
   return interp.concepts.filter((c) => hay.includes(c.pl.split(' ')[0].slice(0, 6)) || hay.includes(c.en.split(' ')[0].slice(0, 6).toLowerCase())).length
 }
 
+/** Profil wezwania dla strony naboru: opis, rodzina programu, skala, wymogi partnerstwa, budżet programu (osobno od kwot na projekt). */
+function pageCallProfile(doc, x, programme) {
+  const text = doc.text ?? ''
+  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 60 && !/cookies|newsletter|przetwarzanie|RODO/i.test(l))
+  const allocation = text.match(/[^.\n]*(alokacj\w*|wysokość\s+środków|łączna\s+kwota\s+środków|budżet\s+(programu|konkursu))[^.\n]*\d[^.\n]*/i)?.[0]?.trim() ?? null
+  const small = (x.grant_max != null && x.grant_max <= 60000) || /(mikrogrant|mały\s+grant|małe\s+granty|inicjatyw\w*\s+lokaln|grup\p{L}*\s+nieformaln)/iu.test(text)
+  return {
+    summary: lines.slice(0, 3).join(' ').slice(0, 900) || null,
+    family: small ? 'male_granty_lokalne' : /niw\.gov\.pl/.test(doc.url) ? 'spoleczenstwo_obywatelskie' : 'inne',
+    programme: programme ?? null,
+    requires_consortium: /(konsorcj|partner\w*\s+zagraniczn|minimum\s+two\s+organisations)/i.test(x.partnership ?? ''), consortium_evidence: x.partnership ?? null,
+    programme_budget_note: allocation, project_min: x.grant_min ?? null, project_max: x.grant_max ?? null,
+  }
+}
+
 export function createLiveService({ db, fetcher, ec, web = [], ai = null, sources = SOURCES, now = () => new Date() }) {
   const crawlSources = sources.filter((s) => s.kind === 'crawl')
 
@@ -57,7 +72,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     // status z oficjalnego API ma pierwszeństwo przed brakiem dat, ale termin w przeszłości zawsze zamyka nabór
     if (rec.api_status && st.status !== 'CLOSED' && st.status !== 'CANCELLED') { st.status = rec.api_status; st.reason = `${st.reason} Status w oficjalnym API portalu: ${rec.api_status}.` }
     const full = { ...base, status: st.status, verification_status: st.verification_status, status_reason: st.reason, source_metadata: meta }
-    delete full.api_status; delete full.description; delete full.conditions; delete full.deadline_date_only; delete full.rows; delete full.evidence; delete full.cancelled; delete full.closed
+    delete full.api_status; delete full.call_profile; delete full.description; delete full.conditions; delete full.deadline_date_only; delete full.rows; delete full.evidence; delete full.cancelled; delete full.closed
     full.dedupe_key = dedupeKey(full)
     delete full.dedupe_hint
     const res = db.upsertOpportunity(full)
@@ -66,9 +81,9 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     return res.id
   }
 
-  const obsFromDoc = (doc, data, { primary = false, type } = {}) => {
+  const obsFromDoc = (doc, data, { primary = false, type, official } = {}) => {
     const src = sourceForUrl(doc.url, sources)
-    return { url: doc.url, title: doc.title || doc.url, official: !!src?.official, primary, type: type ?? (/pdf/i.test(doc.contentType ?? '') ? 'dokument' : 'strona'), published: doc.published, data, hash: hash(doc.text), excerpt: (doc.text ?? '').slice(0, 600) }
+    return { url: doc.url, title: doc.title || doc.url, official: official ?? !!src?.official, primary, type: type ?? (/pdf/i.test(doc.contentType ?? '') ? 'dokument' : 'strona'), published: doc.published, data, hash: hash(doc.text), excerpt: (doc.text ?? '').slice(0, 600) }
   }
 
   /** Uzupełnia dane strony naboru dokumentami (ogłoszenie, regulamin) – maks. 2 PDF na nabór. */
@@ -88,7 +103,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     return out
   }
 
-  async function recordsFromPage(doc, { fresh = false } = {}) {
+  async function recordsFromPage(doc, { fresh = false, official } = {}) {
     let x = extractFromDocument(doc)
     if (ai?.extract) x = await ai.extract(doc, x).catch(() => x)
     if (!looksLikeCall(doc, x)) return []
@@ -109,12 +124,12 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       for (const row of x.rows) {
         const rowData = { ...x, deadline: row.deadline, opening_date: row.opening, evidence: { ...x.evidence, deadline: { quote: row.evidence, url: doc.url }, opening_date: { quote: row.evidence, url: doc.url } } }
         const rec = { ...common, dedupe_hint: `${new URL(doc.url).host}#${doc.url.match(/nasze-programy\/([^/]+)/)?.[1] ?? ''}#${row.name}`, call_name: `${row.name}${programme && /edycja (20\d{2})/.test(programme) && !/20\d{2}/.test(row.name) ? ` (${programme.match(/edycja (20\d{2})/)[1]})` : ''}`, call_reference: null }
-        ids.push(persist(rec, [obsFromDoc(doc, rowData, { primary: true }), ...docsObs], { recipe: { kind: 'page', url: doc.url, row: row.name }, provider: 'rejestr' }))
+        ids.push(persist(rec, [obsFromDoc(doc, rowData, { primary: true, official }), ...docsObs.map((o) => (official ? { ...o, official } : o))], { recipe: { kind: 'page', url: doc.url, row: row.name, official }, provider: official ? 'organizator' : 'rejestr', call_profile: pageCallProfile(doc, rowData, programme) }))
       }
     } else {
       const t = doc.title?.split(/\s[-|–]\s/)[0]
       const rec = { ...common, call_name: !t || GENERIC_CALL.test(t.trim()) ? programme : t, call_reference: x.call_reference }
-      ids.push(persist(rec, [obsFromDoc(doc, x, { primary: true }), ...docsObs], { recipe: { kind: 'page', url: doc.url }, provider: 'rejestr' }))
+      ids.push(persist(rec, [obsFromDoc(doc, x, { primary: true, official }), ...docsObs.map((o) => (official ? { ...o, official } : o))], { recipe: { kind: 'page', url: doc.url, official }, provider: official ? 'organizator' : 'rejestr', call_profile: pageCallProfile(doc, x, programme) }))
     }
     return ids
   }
@@ -122,22 +137,35 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
   function persistEc(r) {
     const observation = { url: r.official_source_url, title: `Funding & Tenders: ${r.call_reference}`, official: true, primary: true, type: 'api', data: { deadline: r.deadline, opening_date: r.opening_date, grant_min: r.grant_min, grant_max: r.grant_max, evidence: r.evidence }, excerpt: (r.conditions || r.description || '').slice(0, 600) }
     const informal = /informal groups? of young people/i.test(r.conditions + r.description) ? { mode: /not eligible|not to be considered/i.test(r.conditions + r.description) ? 'registered_only' : 'with_partner', evidence: (r.conditions + ' ' + r.description).match(/[^.]*informal groups?[^.]*\./i)?.[0] ?? null } : { mode: 'unknown', evidence: null }
-    return persist({ ...r, informal_groups: informal, eligible_applicants: [], eligibility_rules: r.conditions ? [r.conditions.slice(0, 1500)] : [], eligible_costs: [], ineligible_costs: [], required_documents: [], themes: [...new Set([...r.themes, ...findThemes(r.description ?? '')])] }, [observation], { recipe: { kind: 'ec', reference: r.call_reference }, provider: 'ec-ft' })
+    return persist({ ...r, informal_groups: informal, eligible_applicants: [], eligibility_rules: r.conditions ? [r.conditions.slice(0, 1500)] : [], eligible_costs: [], ineligible_costs: [], required_documents: [], themes: r.themes }, [observation], { recipe: { kind: 'ec', reference: r.call_reference }, provider: 'ec-ft', call_profile: r.call_profile })
+  }
+
+  /** Strona organizatora spoza rejestru: nie agregator, a regulamin/ogłoszenie/formularz są na tej samej domenie (lub to sam dokument PDF). */
+  function organizerPage(doc, x) {
+    const src = sourceForUrl(doc.url, sources)
+    if (src?.category === 'aggregator' || src?.official === false) return false
+    const host = new URL(doc.url).host
+    if (/pdf/i.test(doc.contentType ?? '') || /\.pdf($|\?)/i.test(doc.url)) return /(regulamin|ogłoszeni|ogloszenie|nabór|konkurs)/i.test(doc.text.slice(0, 3000))
+    return x.documents.some((d) => { try { return new URL(d.url).host === host && ['regulamin', 'ogloszenie', 'formularz'].includes(d.type) } catch { return false } })
   }
 
   async function fromWebResult(item, diag) {
     const doc = await fetcher.get(item.url)
     if (!doc.text) { diag.errors.push({ url: item.url, error: doc.error ?? `http_${doc.status}` }); return [] }
     const src = sourceForUrl(doc.url, sources)
-    if (src?.official || /\.gov\.pl|europa\.eu|bip\./.test(doc.url)) return recordsFromPage(doc)
-    // agregator / nieznana domena: szukamy linku do oficjalnego źródła (jeden krok) i weryfikujemy tam
-    const officialLinks = doc.links.filter((l) => sourceForUrl(l.href, sources)?.official || /\.gov\.pl\/|europa\.eu\//.test(l.href)).slice(0, 2)
+    if (src?.official || /\.gov\.pl|europa\.eu|bip\./.test(doc.url)) return recordsFromPage(doc, { official: true })
     const aggData = extractFromDocument(doc)
-    const aggObs = obsFromDoc(doc, aggData, { type: 'agregator' })
+    if (organizerPage(doc, aggData)) return recordsFromPage(doc, { official: true })
+    // agregator / nieznana domena: szukamy linku do źródła grantodawcy (jeden krok) i weryfikujemy tam
+    const host = new URL(doc.url).host
+    const officialLinks = doc.links.filter((l) => { try { const h = new URL(l.href).host; return h !== host && (sourceForUrl(l.href, sources)?.official || /\.gov\.pl\/|europa\.eu\//.test(l.href) || (sourceForUrl(l.href, sources)?.category !== 'aggregator' && /(nabor|konkurs|regulamin|grant|dotacj|program)/i.test(l.href + ' ' + l.text))) } catch { return false } }).slice(0, 3)
+    const aggObs = obsFromDoc(doc, aggData, { type: 'agregator', official: false })
     for (const l of officialLinks) {
       const od = await fetcher.get(l.href)
       if (!od.text) continue
-      const ids = await recordsFromPage(od)
+      const isOfficial = sourceForUrl(od.url, sources)?.official || /\.gov\.pl|europa\.eu|bip\./.test(od.url) || organizerPage(od, extractFromDocument(od))
+      if (!isOfficial) continue
+      const ids = await recordsFromPage(od, { official: true })
       for (const id of ids) {
         const rec = db.getOpportunity(id)
         db.upsertSource(id, { source_type: 'agregator', source_title: doc.title, source_url: doc.url, official: false, source_reliability: 3, publication_date: doc.published, extracted_content_reference: doc.text.slice(0, 600) })
@@ -182,8 +210,9 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     for (const w of connected) {
       try {
         const results = []
-        for (const q of interp.queries.pl.slice(0, 3)) results.push(...await w.search(q))
-        const uniq = [...new Map(results.map((r) => [r.url, r])).values()].slice(0, 10)
+        for (const q of interp.queries.pl.slice(0, 4)) results.push(...await w.search(q))
+        // najpierw strony spoza znanych agregatorów (organizatorzy, urzędy), potem agregatory
+        const uniq = [...new Map(results.map((r) => [r.url, r])).values()].sort((a, b) => (sourceForUrl(a.url, sources)?.category === 'aggregator' ? 1 : 0) - (sourceForUrl(b.url, sources)?.category === 'aggregator' ? 1 : 0)).slice(0, 12)
         for (const r of uniq) for (const id of await fromWebResult(r, diag)) ids.add(id)
         diag.providers.push(w.label)
       } catch (e) { diag.errors.push({ provider: w.label, error: e.message }) }
@@ -212,7 +241,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       } else if (recipe?.kind === 'page') {
         const doc = await fetcher.get(recipe.url, { fresh: true })
         if (!doc.text) throw new Error(`Nie udało się pobrać strony (${doc.error ?? doc.status}).`)
-        await recordsFromPage(doc, { fresh: true })
+        await recordsFromPage(doc, { fresh: true, official: recipe.official })
       } else throw new Error('Brak informacji, jak odświeżyć ten rekord.')
       const after = db.getOpportunity(id)
       const changed = db.versions(id)[0]?.changed_fields ?? []
@@ -224,7 +253,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     }
   }
 
-  return { search, verify, withMeta, recordsFromPage, persistEc, fetchDoc: (u) => fetcher.get(u, { fresh: true }) }
+  return { search, verify, withMeta, recordsFromPage, persistEc, fetcher, fetchDoc: (u) => fetcher.get(u, { fresh: true }) }
 }
 
 export { verifyEvidence }

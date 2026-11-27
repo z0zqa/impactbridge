@@ -118,15 +118,15 @@ export default function Discover() {
   return (
     <div>
       <PageHeader
-        title="Znajdź finansowanie"
-        description="Nabory dopasowane do profilu Twojej organizacji. Wynik trafności i ocena wymogów formalnych są pokazywane osobno – wysoki wynik nie oznacza, że możesz aplikować."
+        title="Przykładowe nabory"
+        description="Fikcyjne nabory przykładowego projektu – służą wyłącznie do wypróbowania aplikacji. Nie są to prawdziwe możliwości finansowania."
         eyebrow={<DemoBanner />}
       />
 
       {!p && (
         <Card className="mb-5 flex flex-col gap-3 border-amber-200 bg-amber-50/60 p-4 sm:flex-row sm:items-center">
           <Info className="h-5 w-5 shrink-0 text-amber-700" />
-          <p className="flex-1 text-sm text-amber-900">Nie masz jeszcze profilu – widzisz listę naborów bez dopasowania. Wypełnij profil, aby zobaczyć wynik trafności i wymogi formalne.</p>
+          <p className="flex-1 text-sm text-amber-900">Nie masz jeszcze profilu – widzisz listę naborów bez dopasowania. Wypełnij profil, aby zobaczyć dopasowanie do projektu i warunki formalne.</p>
           <Link to="/profil"><Button size="sm">Uzupełnij profil</Button></Link>
         </Card>
       )}
@@ -138,7 +138,7 @@ export default function Discover() {
         </div>
         <div className="flex gap-2">
           <Select value={f.sort} onChange={(e) => set('sort', e.target.value as Filters['sort'])} className="w-auto min-w-[190px]" aria-label="Sortowanie">
-            {p && <option value="score">Sortuj: trafność</option>}
+            {p && <option value="score">Sortuj: dopasowanie do projektu</option>}
             <option value="deadline">Sortuj: najbliższy termin</option>
             <option value="amount">Sortuj: najwyższa kwota</option>
           </Select>
@@ -206,7 +206,7 @@ function CompareModal({ ids, open, onClose }: { ids: string[]; open: boolean; on
   const ops = ids.map(getOpportunity).filter(Boolean) as NonNullable<ReturnType<typeof getOpportunity>>[]
   const rows: [string, (o: (typeof ops)[number]) => React.ReactNode][] = [
     ['Status', (o) => <OpportunityStatusBadge status={o.status} />],
-    ['Trafność', (o) => (matches[o.id] ? <ScoreRing value={matches[o.id].score} size={44} /> : '—')],
+    ['Dopasowanie do projektu', (o) => (matches[o.id] ? <ScoreRing value={matches[o.id].score} size={44} /> : '—')],
     ['Wymogi formalne', (o) => (matches[o.id] ? <EligibilityBadge value={matches[o.id].eligibility} /> : '—')],
     ['Grupa nieformalna', (o) => (matches[o.id] ? <InformalBadge mode={matches[o.id].informalGroup.mode} /> : '—')],
     ['Kwota dotacji', (o) => `${formatPLN(o.minGrant)} – ${formatPLN(o.maxGrant)}`],

@@ -28,7 +28,7 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
 
   // ---------- 1. Tematyka (40) ----------
   const overlap = p.areas.filter((a) => o.areas.includes(a))
-  const areaPts = p.areas.length === 0 ? 0 : Math.min(1, overlap.length / Math.min(3, o.areas.length)) * 28
+  const areaPts = p.areas.length === 0 || o.areas.length === 0 ? 0 : Math.min(1, overlap.length / Math.min(3, o.areas.length)) * 28
   const text = projectText(p)
   const kwHits = o.keywords.filter((k) => text.includes(norm(k)))
   const kwPts = Math.min(1, kwHits.length / 4) * 12

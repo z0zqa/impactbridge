@@ -1,17 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library, Radar, MessagesSquare } from 'lucide-react'
+import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/profil', label: 'Profil organizacji', icon: Building2 },
-  { to: '/granty', label: 'Znajdź aktualne granty', icon: Radar },
-  { to: '/copilot', label: 'Grant Copilot', icon: MessagesSquare },
-  { to: '/finansowanie', label: 'Nabory demo i programy', icon: Search },
+  { to: '/finansowanie', label: 'Znajdź finansowanie', icon: Search },
+  { to: '/asystent', label: 'Asystent grantowy', icon: Sparkles },
   { to: '/wnioski', label: 'Moje wnioski', icon: FileText },
-  { to: '/asystent', label: 'Asystent AI', icon: Sparkles },
   { to: '/wiedza', label: 'Baza wiedzy', icon: Library },
   { to: '/ustawienia', label: 'Ustawienia', icon: Settings },
 ]
@@ -57,13 +55,15 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+/** Dyskretna informacja tylko w przykładowym projekcie – z powrotem do własnego konta. */
 function SidebarFooter() {
+  const { workspace, exitSample } = useStore()
+  if (workspace !== 'sample') return null
   return (
-    <div className="mt-auto space-y-3 rounded-xl bg-white/5 p-3 text-xs text-navy-200">
-      <div className="flex items-center gap-1.5 font-semibold text-amber-200">
-        <FlaskConical className="h-3.5 w-3.5" /> Wersja demonstracyjna
-      </div>
-      <p className="leading-relaxed">Nabory są fikcyjne. Asystent działa na szablonach – bez połączenia z modelem AI. Dane zapisywane są tylko w tej przeglądarce.</p>
+    <div className="mt-auto rounded-xl bg-white/5 p-3 text-xs text-navy-200">
+      <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Przykładowy projekt</p>
+      <p className="mt-1 leading-relaxed">Oglądasz przykładowe dane. Twoje konto pozostaje bez zmian.</p>
+      <button onClick={exitSample} className="mt-2 font-medium text-white underline">Wróć do swojego konta</button>
     </div>
   )
 }

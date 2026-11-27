@@ -14,11 +14,11 @@ import { matchForm } from '@/knowledge/formMatch'
  * Ocena punktowa jest wyłącznie orientacyjna i liczona tylko dla kryteriów z wagami potwierdzonymi w dokumentach.
  */
 
-export type Dimension = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
+export type Dimension = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I'
 export type FindingStatus = 'spelniono' | 'wymaga_poprawy' | 'brak_informacji' | 'wymaga_potwierdzenia'
 
 export const DIMENSION_LABELS: Record<Dimension, string> = {
-  A: 'A. Diagnoza problemu', B: 'B. Cele', C: 'C. Działania i wykonalność', D: 'D. Grupa docelowa', E: 'E. Rezultaty i wskaźniki', F: 'F. Budżet', G: 'G. Trwałość', H: 'H. Zgodność z programem',
+  A: 'A. Diagnoza problemu', B: 'B. Cele', C: 'C. Działania i wykonalność', D: 'D. Grupa docelowa', E: 'E. Rezultaty i wskaźniki', F: 'F. Budżet', G: 'G. Trwałość', H: 'H. Zgodność z programem', I: 'I. Spójność wniosku',
 }
 export const FINDING_LABELS: Record<FindingStatus, string> = {
   spelniono: 'Spełniono', wymaga_poprawy: 'Wymaga poprawy', brak_informacji: 'Brak informacji', wymaga_potwierdzenia: 'Wymaga potwierdzenia',
@@ -155,7 +155,66 @@ export function reviewApplication(form: FormTemplate, d: ApplicationDraft, ctx: 
     const empty = c.sections.filter((s) => !B(s as SectionId))
     if (empty.length) f({ dimension: 'H', field: `Kryterium: ${c.name}`, status: 'brak_informacji', problem: `Puste bloki związane z kryterium: ${empty.join(', ')}.`, why: `Kryterium${c.maxPoints ? ` (${c.maxPoints} pkt)` : ''} będzie oceniane na podstawie tych treści.`, requirement: c.name, recommendation: 'Uzupełnij bloki w bazie treści.' })
   }
+  // I. Spójność między sekcjami (liczby uczestników, czas trwania)
+  for (const x of consistencyFindings(ctx, d)) f(x)
   return { findings: out, programme }
+}
+
+// ---------- Spójność wniosku ----------
+
+const PEOPLE = '(?:uczestnik\\p{L}*|dzieci|dziec\\p{L}*|osób|osoby|odbiorc\\p{L}*|młodzież\\p{L}*|młodych|senior\\p{L}*|mieszkańc\\p{L}*|kobiet|rodzin|rodziców|uczniów|beneficjent\\p{L}*)'
+const PEOPLE_RE = new RegExp(`(\\d{1,5})\\s*(?:\\p{L}+\\s+){0,2}?${PEOPLE}`, 'giu')
+const PEOPLE_RE2 = new RegExp(`(?:liczba|liczbę)\\s+${PEOPLE}[^\\d\\n]{0,40}?(\\d{1,5})`, 'giu')
+
+/** Liczby uczestników wymienione w tekście (np. „20 dzieci”, „liczba uczestników: 30”). */
+export function participantNumbers(text: string): number[] {
+  const out: number[] = []
+  for (const m of text.matchAll(PEOPLE_RE)) { const n = Number(m[1]); if (n > 0) out.push(n) }
+  for (const m of text.matchAll(PEOPLE_RE2)) { const n = Number(m[1]); if (n > 0) out.push(n) }
+  return out
+}
+
+export interface ConsistencySource { label: string; value: number }
+
+/**
+ * Wykrywa niespójności między sekcjami: liczba uczestników w grupie docelowej, rezultatach, wskaźnikach,
+ * streszczeniu i profilu oraz czas trwania projektu (profil ↔ harmonogram). Nie poprawia treści sama –
+ * wskazuje rozbieżność i proponuje korektę.
+ */
+export function consistencyFindings(ctx: FormContext, d?: ApplicationDraft): Finding[] {
+  const { content, profile: p } = ctx
+  const out: Finding[] = []
+  const sources: ConsistencySource[] = []
+  const blockLabel: Partial<Record<SectionId, string>> = { summary: 'streszczenie', target: 'grupa docelowa', results: 'rezultaty', indicators: 'wskaźniki', activities: 'działania' }
+  for (const id of Object.keys(blockLabel) as SectionId[]) {
+    const nums = participantNumbers(content.blocks[id]?.content ?? '')
+    if (nums.length) sources.push({ label: blockLabel[id]!, value: Math.max(...nums) })
+  }
+  for (const [fid, st] of Object.entries(d?.fields ?? {})) {
+    if (st?.mode !== 'edited' || !st.content) continue
+    const nums = participantNumbers(st.content)
+    if (nums.length) sources.push({ label: `pole „${fid}”`, value: Math.max(...nums) })
+  }
+  if (p.projectParticipants != null && p.projectParticipants > 0) sources.push({ label: 'profil organizacji', value: p.projectParticipants })
+  const distinct = Array.from(new Set(sources.map((x) => x.value)))
+  if (distinct.length > 1) {
+    const ref = p.projectParticipants ?? sources.find((x) => x.label === 'grupa docelowa')?.value ?? sources[0].value
+    out.push({
+      dimension: 'I', field: 'Liczba uczestników', block: 'target', status: 'wymaga_poprawy',
+      problem: `Różne liczby uczestników w sekcjach: ${sources.map((x) => `${x.label} – ${x.value}`).join('; ')}.`,
+      why: 'Oceniający porównują liczby między sekcjami. Rozbieżność podważa wiarygodność wniosku i utrudnia rozliczenie wskaźników.',
+      requirement: 'Ta sama liczba uczestników w grupie docelowej, rezultatach, wskaźnikach i streszczeniu.',
+      recommendation: `Ujednolić liczbę (np. ${ref}) we wszystkich sekcjach. Jeśli różnica jest zamierzona (np. ${Math.min(...distinct)} dzieci i dodatkowo rodzice), wyjaśnij to w opisie grupy docelowej.`,
+    })
+  } else if (sources.length > 1) {
+    out.push({ dimension: 'I', field: 'Liczba uczestników', block: 'target', status: 'spelniono', problem: `Liczba uczestników (${distinct[0]}) jest taka sama we wszystkich sekcjach.`, why: '', requirement: 'Spójne liczby w całym wniosku.', recommendation: 'Sprawdź jeszcze budżet (np. liczba posiłków, materiałów).' })
+  }
+  const tl = content.blocks.timeline?.content ?? ''
+  const months = [...tl.matchAll(/(\d{1,2})\s*(?:miesi\p{L}*|mies\.)/giu)].map((m) => Number(m[1]))
+  if (p.projectDurationMonths && months.length && !months.includes(p.projectDurationMonths) && Math.max(...months) !== p.projectDurationMonths) {
+    out.push({ dimension: 'I', field: 'Czas trwania projektu', block: 'timeline', status: 'wymaga_poprawy', problem: `W profilu projekt trwa ${p.projectDurationMonths} mies., a w harmonogramie: ${Array.from(new Set(months)).join(', ')} mies.`, why: 'Okres realizacji musi być jednakowy w całym wniosku i zgodny z regulaminem naboru.', requirement: 'Jednakowy czas realizacji w profilu, harmonogramie i budżecie.', recommendation: 'Popraw harmonogram albo czas trwania w profilu.' })
+  }
+  return out
 }
 
 // ---------- Orientacyjna samoocena (tylko wagi z dokumentów) ----------

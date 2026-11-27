@@ -2,8 +2,10 @@ import { LiveDashboard } from '@/components/live/LiveDashboard'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Building2, CalendarClock, Check, Circle, Clock3, FileText, Handshake, Search, Sparkles, Star } from 'lucide-react'
 import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Progress, ScoreRing } from '@/components/ui'
-import { DemoBanner, EligibilityBadge } from '@/components/domain'
+import type { Opportunity } from '@/types'
+import { NextSteps } from '@/components/NextSteps'
+import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState, Progress, ScoreRing } from '@/components/ui'
+import { EligibilityBadge } from '@/components/domain'
 import { LegalPathways } from '@/components/LegalPathways'
 import { useStore } from '@/store/AppStore'
 import { profileCompletion } from '@/lib/profile'
@@ -12,15 +14,18 @@ import { draftContext } from '@/forms'
 import { cn, daysUntil, deadlineLabel, formatPLN, formatShortDate } from '@/lib/format'
 
 export default function Dashboard() {
-  const { state, matches } = useStore()
+  const { state, matches, workspace } = useStore()
+  const sample = workspace === 'sample'
   const p = state.profile
   const comp = profileCompletion(p)
-  const matched = OPPORTUNITIES.filter((o) => matches[o.id] && isMatched(matches[o.id]))
-  const withPartner = matched.filter((o) => matches[o.id].informalGroup.mode === 'with_partner' && p?.orgType === 'grupa_nieformalna').length
+  // fikcyjne nabory wyłącznie w przykładowym projekcie
+  const pool = sample ? OPPORTUNITIES : []
+  const visible = (o: Opportunity | undefined): o is Opportunity => !!o && (sample || !o.isDemo)
+  const matched = pool.filter((o) => matches[o.id] && isMatched(matches[o.id]))
 
   const deadlineIds = new Set([...matched.map((o) => o.id), ...state.favorites, ...state.applications.map((a) => a.opportunityId)])
-  const upcoming = OPPORTUNITIES.filter((o) => deadlineIds.has(o.id) && daysUntil(o.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 4)
-  const recent = state.recent.map(getOpportunity).filter(Boolean).slice(0, 4) as typeof OPPORTUNITIES
+  const upcoming = [...deadlineIds].map(getOpportunity).filter(visible).filter((o) => !o.unknown?.includes('termin') && daysUntil(o.deadline) >= 0).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 4)
+  const recent = state.recent.map(getOpportunity).filter(visible).slice(0, 4)
   const drafts = [...state.applications].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
 
   const anyContent = state.applications.length > 0 && Object.values(state.content.blocks).some((s) => s.content.trim())
@@ -53,34 +58,26 @@ export default function Dashboard() {
         <Link to="/finansowanie"><Button size="lg"><Search className="h-4 w-4" /> Znajdź finansowanie</Button></Link>
       </div>
 
-      {/* Statystyki */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
         <Card className="p-5">
-          <div className="flex items-center justify-between"><p className="text-sm font-medium text-navy-500">Profil organizacji</p><Building2 className="h-4 w-4 text-navy-300" /></div>
+          <div className="flex items-center justify-between"><p className="text-sm font-medium text-navy-500">Gotowość organizacji</p><Building2 className="h-4 w-4 text-navy-300" /></div>
           <p className="mt-2 text-3xl font-semibold text-navy">{comp.pct}%</p>
           <Progress value={comp.pct} className="mt-2" />
-          <Link to="/profil" className="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">{comp.missingRequired.length ? `Uzupełnij ${comp.missingRequired.length} wymaganych pól →` : 'Zobacz profil →'}</Link>
+          <p className="mt-2 text-xs text-navy-500">{!p ? 'Nie masz jeszcze profilu.' : comp.missingRequired.length ? `Brakuje: ${comp.missingRequired.slice(0, 3).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingRequired.length > 3 ? '…' : ''}` : 'Profil zawiera wszystkie potrzebne informacje.'}</p>
+          <Link to="/profil" className="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">{p ? 'Zobacz profil →' : 'Utwórz profil →'}</Link>
+          <div className="mt-4 border-t border-navy-100 pt-3 text-sm text-navy-600">
+            <p className="flex items-center gap-2"><FileText className="h-4 w-4 text-navy-300" /> Wnioski w przygotowaniu: <b className="text-navy">{state.applications.length}</b></p>
+            {upcoming[0] && <p className="mt-1 flex items-center gap-2"><CalendarClock className="h-4 w-4 text-navy-300" /> Najbliższy termin: <b className={cn(daysUntil(upcoming[0].deadline) < 14 ? 'text-amber-700' : 'text-navy')}>{daysUntil(upcoming[0].deadline)} dni</b></p>}
+          </div>
         </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between"><p className="text-sm font-medium text-navy-500">Dopasowane nabory</p><Sparkles className="h-4 w-4 text-navy-300" /></div>
-          <p className="mt-2 text-3xl font-semibold text-navy">{p ? matched.length : '—'}<span className="ml-1 text-base font-normal text-navy-400">/ {OPPORTUNITIES.length}</span></p>
-          <p className="mt-2 text-xs text-navy-500">{p ? `Trafność ≥ 50 i brak niespełnionych wymogów obowiązkowych.${withPartner ? ` ${withPartner} wymaga partnera.` : ''}` : 'Uzupełnij profil, aby zobaczyć dopasowanie.'}</p>
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between"><p className="text-sm font-medium text-navy-500">Najbliższy termin</p><CalendarClock className="h-4 w-4 text-navy-300" /></div>
-          {upcoming[0] ? (
-            <>
-              <p className={cn('mt-2 text-3xl font-semibold', daysUntil(upcoming[0].deadline) < 14 ? 'text-amber-700' : 'text-navy')}>{daysUntil(upcoming[0].deadline)} <span className="text-base font-normal text-navy-400">dni</span></p>
-              <p className="mt-2 truncate text-xs text-navy-500">{upcoming[0].name}</p>
-            </>
-          ) : <p className="mt-2 text-sm text-navy-400">Brak obserwowanych terminów</p>}
-        </Card>
-        <Card className="p-5">
-          <div className="flex items-center justify-between"><p className="text-sm font-medium text-navy-500">Wersje robocze</p><FileText className="h-4 w-4 text-navy-300" /></div>
-          <p className="mt-2 text-3xl font-semibold text-navy">{state.applications.length}</p>
-          <Link to="/wnioski" className="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">Moje wnioski →</Link>
-        </Card>
+        <NextSteps />
       </div>
+
+      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <Sparkles className="h-5 w-5 shrink-0 text-teal-600" />
+        <p className="flex-1 text-sm text-navy-600">Zapytaj asystenta grantowego: <span className="text-navy-500">„Jakie granty pasują do naszego projektu?” · „Czy możemy złożyć wniosek jako grupa nieformalna?” · „Czego brakuje w naszym wniosku?”</span></p>
+        <Link to="/asystent"><Button size="sm" variant="outline">Otwórz asystenta</Button></Link>
+      </Card>
 
       <LiveDashboard />
 
@@ -98,7 +95,8 @@ export default function Dashboard() {
               ) : (
                 <ul className="divide-y divide-navy-100">
                   {drafts.map((a) => {
-                    const o = getOpportunity(a.opportunityId)!
+                    const o = getOpportunity(a.opportunityId)
+                    if (!visible(o)) return null
                     const pr = draftContext(a, state).progress
                     return (
                       <li key={a.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4">
@@ -119,8 +117,7 @@ export default function Dashboard() {
           {/* Najbliższe terminy */}
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <div><CardTitle>Nadchodzące terminy</CardTitle><p className="text-xs text-navy-400">Dopasowane, ulubione i nabory z wnioskami</p></div>
-              <DemoBanner compact className="hidden sm:inline-flex" />
+              <div><CardTitle>Nadchodzące terminy</CardTitle><p className="text-xs text-navy-400">Zapisane nabory i nabory, do których przygotowujesz wnioski</p></div>
             </CardHeader>
             <CardContent>
               {upcoming.length === 0 ? <p className="text-sm text-navy-400">Brak terminów do wyświetlenia.</p> : (
@@ -138,7 +135,7 @@ export default function Dashboard() {
                           <p className="text-xs text-navy-500">{formatPLN(o.minGrant)} – {formatPLN(o.maxGrant)} · {deadlineLabel(o.deadline)}{o.status === 'planowany' ? ' · nabór planowany' : ''}</p>
                         </div>
                         {state.favorites.includes(o.id) && <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-label="Ulubiony" />}
-                        {matches[o.id] && <ScoreRing value={matches[o.id].score} size={40} />}
+                        {sample && matches[o.id] && <ScoreRing value={matches[o.id].score} size={40} />}
                       </li>
                     )
                   })}
@@ -157,7 +154,7 @@ export default function Dashboard() {
                     <Link key={o.id} to={`/finansowanie/${o.id}`} className="rounded-xl border border-navy-100 p-3.5 transition-colors hover:border-teal-200 hover:bg-mint/40">
                       <p className="font-medium text-navy">{o.name}</p>
                       <p className="mt-0.5 text-xs text-navy-500">{o.funder}</p>
-                      {matches[o.id] && <EligibilityBadge value={matches[o.id].eligibility} className="mt-2" />}
+                      {sample && matches[o.id] && <EligibilityBadge value={matches[o.id].eligibility} className="mt-2" />}
                     </Link>
                   ))}
                 </div>
@@ -186,7 +183,7 @@ export default function Dashboard() {
               </ol>
             </CardContent>
           </Card>
-          {p?.orgType === 'grupa_nieformalna' && (
+          {sample && p?.orgType === 'grupa_nieformalna' && (
             <Card className="p-5">
               <p className="flex items-center gap-2 font-semibold text-navy"><Handshake className="h-4 w-4 text-violet-600" /> Jesteście grupą nieformalną</p>
               <ul className="mt-3 space-y-2 text-sm text-navy-600">
@@ -194,15 +191,14 @@ export default function Dashboard() {
                 <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-violet-500 text-violet-500" /><span>Z organizacją partnerską: <b>{OPPORTUNITIES.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'with_partner').length}</b></span></li>
                 <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-navy-300 text-navy-300" /><span>Niedostępne: <b>{OPPORTUNITIES.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'not_eligible').length}</b></span></li>
               </ul>
-              <p className="mt-2 text-xs text-navy-400">Otwarte i planowane nabory w bazie demo.</p>
+              <p className="mt-2 text-xs text-navy-400">Przykładowe (fikcyjne) nabory.</p>
               <Link to="/finansowanie" className="mt-2 inline-block text-sm font-medium text-teal-700 hover:underline">Zobacz szczegóły →</Link>
             </Card>
           )}
           {p && <LegalPathways profile={p} compact />}
           <Card className="p-5 text-sm text-navy-600">
             <p className="flex items-center gap-2 font-semibold text-navy"><Clock3 className="h-4 w-4 text-teal-600" /> Pamiętaj</p>
-            <p className="mt-2">Wynik dopasowania to wskazówka, a nie decyzja grantodawcy. Zawsze sprawdź oficjalny regulamin przed złożeniem wniosku.</p>
-            <Badge tone="amber" className="mt-3">Wszystkie nabory w wersji demo są fikcyjne</Badge>
+            <p className="mt-2">Dopasowanie do projektu to wskazówka, a nie decyzja grantodawcy. Zawsze sprawdź oficjalny regulamin przed złożeniem wniosku.</p>
           </Card>
         </div>
       </div>

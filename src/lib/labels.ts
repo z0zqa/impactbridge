@@ -49,4 +49,4 @@ export const APPLICANT_MODE_LABELS: Record<ApplicantMode, string> = {
   not_eligible: 'Nie może aplikować',
 }
 
-export const DEMO_BANNER = 'DANE DEMONSTRACYJNE – NIE JEST TO AKTUALNY NABÓR'
+export const DEMO_BANNER = 'Przykładowy nabór (fikcyjny)'

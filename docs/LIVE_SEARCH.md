@@ -26,8 +26,10 @@ aplikacja ◄── /api/grants/* ──► dopasowanie PASS/FAIL/UNKNOWN + traf
 | Funkcja | Wymaga | Bez tego |
 |---|---|---|
 | Oficjalne źródła z rejestru (API KE, strony NIW) | dostęp do internetu z serwera | brak wyszukiwania na żywo (jawny komunikat) |
-| Wyszukiwanie w całym internecie | `BRAVE_SEARCH_API_KEY` lub `ANTHROPIC_API_KEY` | przeszukiwany jest tylko rejestr; UI pokazuje „niepołączone” |
-| Ekstrakcja AI, analityk kwalifikowalności, Grant Copilot, odczyt formularza | `ANTHROPIC_API_KEY` | ekstrakcja i dopasowanie regułowe; Copilot w trybie „bez AI” (rekordy z bazy, bez udawanej odpowiedzi) |
+| Wyszukiwanie w całym internecie | `BRAVE_SEARCH_API_KEY` lub `ANTHROPIC_API_KEY` | przeszukiwany jest tylko rejestr; użytkownik widzi jedynie zakres przeszukanych źródeł |
+| Ekstrakcja AI, analityk kwalifikowalności, Asystent grantowy, poprawianie tekstu, odczyt formularza | `ANTHROPIC_API_KEY` | ekstrakcja i dopasowanie regułowe; asystent pokazuje krótką informację i fragmenty oficjalnych dokumentów (bez udawanej odpowiedzi) |
+| Panel administratora `/#/admin` | `ADMIN_TOKEN` | panel niedostępny (403) |
+| Przeliczanie EUR → PLN | dostęp do api.nbp.pl | kwoty w EUR bez przeliczenia, bramka kwoty „Niepotwierdzony” |
 
 Uruchomienie: `npm start` (build + serwer na porcie 8787). Za proxy: `NODE_USE_ENV_PROXY=1 npm run server`.
 
@@ -38,3 +40,14 @@ Wpis w `server/live/registry.mjs`: `kind: 'crawl'` (strony startowe + wzorzec li
 ## Testy
 
 `server/live/live.test.mjs` – lokalne strony testowe (tylko w teście): grupy nieformalne, termin i status, wygasły nabór, nieistniejący grant, konflikt agregator/oficjalne, odświeżenie z wersjonowaniem, robots.txt, rozdzielenie użytkowników, brak kluczy, odrzucanie dowodów spoza dokumentu, odczyt formularza. `src/lib/live/__tests__/live.test.ts` – dopasowanie i wniosek z oficjalnego formularza.
+
+
+## Wersja 4.0 – kolejność i dopasowanie
+
+1. Oficjalne rejestry (API Funding & Tenders KE) → 2. oficjalne strony instytucji z rejestru (NIW-CRSO) → 3. wyszukiwarka Brave (4 zapytania PL, `freshness=py`, agregatory na końcu) → 4. pobranie, ekstrakcja z dowodami, weryfikacja statusu, deduplikacja, dopasowanie. Strona z wyszukiwarki jest uznawana za oficjalną, gdy to domena rządowa/UE/BIP albo strona organizatora z własnym regulaminem/ogłoszeniem; w przeciwnym razie sprawdzane są maks. 3 linki wychodzące; agregator bez potwierdzenia zostaje „Niezweryfikowany”. robots.txt zgodnie z RFC 9309 (4xx = brak ograniczeń, 5xx = wstrzymanie).
+
+Dopasowanie (`src/lib/live/matching.ts`): bramki obowiązkowe – termin, status prawny (grupa nieformalna w programach UE → niespełniony: wymagana osoba prawna z PIC), lokalizacja, typ projektu (badania/innowacje vs projekt lokalny), kwota (min. powyżej 1,5× potrzeby = niewłaściwa skala; potrzeba powyżej maks.), konsorcjum, partnerstwo, czas, wkład. Niespełniona bramka → „Nie dla tego projektu” bez liczby. Brak danych → „Brak wystarczających danych do oceny dopasowania.”
+
+Asystent (`POST /api/assistant`): kontekst `{page, opportunityId, field}`; do odpowiedzi dobierane są fragmenty regulaminu/ogłoszenia/FAQ naboru (`server/live/passages.mjs`) i bazy wiedzy. Tryby: `ai`, `zrodla` (bez modelu – fragmenty dokumentów), `popraw` (poprawa pola z ostrzeżeniem o liczbach spoza tekstu), `niedostepny`.
+
+Diagnostyka (`GET /api/admin/diagnostics`, nagłówek `X-Admin-Token`): stan integracji, zmienne (tylko nazwy i czy ustawione), baza, indeks wiedzy, ostatnie wyszukiwania z błędami, dziennik zdarzeń.

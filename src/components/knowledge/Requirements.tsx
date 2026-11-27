@@ -42,7 +42,7 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
     return (
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-2"><ClipboardList className="h-5 w-5 text-teal-600" /><p className="font-semibold text-navy">Wymagania naboru</p><DemoBanner compact /></div>
-        <p className="mt-2 text-sm text-navy-600">To nabór demonstracyjny – wymagania są fikcyjne i nie mają źródeł w bazie wiedzy.</p>
+        <p className="mt-2 text-sm text-navy-600">To przykładowy (fikcyjny) nabór – wymagania są wymyślone i nie mają źródeł w bazie wiedzy.</p>
         <dl className="mt-3 grid gap-2 text-sm md:grid-cols-2">
           <div><dt className="text-navy-400">Kwota dotacji</dt><dd>{formatPLN(o.minGrant)} – {formatPLN(o.maxGrant)}</dd></div>
           <div><dt className="text-navy-400">Termin</dt><dd>{formatDate(o.deadline)}</dd></div>

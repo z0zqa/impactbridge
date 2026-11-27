@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Bike, Building2, CheckCircle2, FileSearch, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Bike, Building2, FileSearch, ShieldCheck, Sparkles } from 'lucide-react'
 import { Logo } from '@/components/layout/AppLayout'
 import { Button, Card } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
@@ -23,8 +23,8 @@ export default function Welcome() {
             </p>
             <ul className="mt-6 space-y-2.5 text-sm text-navy-600">
               {[
-                [FileSearch, 'Dopasowanie naborów z jawnym uzasadnieniem i osobną oceną wymogów formalnych'],
-                [Sparkles, 'Asystent wniosku, który nie wymyśla faktów i oznacza braki'],
+                [FileSearch, 'Aktualne nabory z oficjalnych źródeł – z jasnym wyjaśnieniem, czy możecie aplikować'],
+                [Sparkles, 'Asystent grantowy, który opiera się na dokumentach naboru i nie wymyśla faktów'],
                 [ShieldCheck, 'Kontrola jakości wniosku przed wysłaniem – bez automatycznego składania'],
               ].map(([Icon, text], i) => {
                 const I = Icon as typeof FileSearch
@@ -36,35 +36,24 @@ export default function Welcome() {
           </div>
 
           <div className="space-y-4">
-            <Card className="p-5">
+            <Card className="p-6">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-teal-700"><Bike className="h-5 w-5" /></div>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-teal-700"><Building2 className="h-5 w-5" /></div>
                 <div className="flex-1">
-                  <p className="font-semibold text-navy">Scenariusz demonstracyjny</p>
-                  <p className="mt-1 text-sm text-navy-500">
-                    Czworo sąsiadów chce zamienić nieużywany kiosk w darmową pracownię rowerową dla dzieci. Potrzebują ok. 35 000 zł i nie wiedzą, czy mogą aplikować jako grupa nieformalna.
-                  </p>
-                  <Button className="mt-4 w-full sm:w-auto" onClick={() => { loadDemo(); nav('/') }}>
-                    Uruchom scenariusz demo <ArrowRight className="h-4 w-4" />
+                  <p className="font-semibold text-navy">Zacznij od profilu organizacji</p>
+                  <p className="mt-1 text-sm text-navy-500">Cztery krótkie kroki: kim jesteście, co chcecie zrobić, ile potrzebujecie i gdzie działacie. Na tej podstawie dopasujemy nabory i przygotujemy wniosek.</p>
+                  <Button className="mt-4 w-full sm:w-auto" onClick={() => { startEmpty(); nav('/profil') }}>
+                    Utwórz profil <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
             </Card>
-            <Card className="p-5">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand text-navy-700"><Building2 className="h-5 w-5" /></div>
-                <div className="flex-1">
-                  <p className="font-semibold text-navy">Utwórz profil swojej inicjatywy</p>
-                  <p className="mt-1 text-sm text-navy-500">Przejdź przez 4 krótkie kroki. W każdym kroku możesz też wstawić przykładowe dane.</p>
-                  <Button variant="outline" className="mt-4 w-full sm:w-auto" onClick={() => { startEmpty(); nav('/profil') }}>
-                    Zacznij od pustego profilu
-                  </Button>
-                </div>
+            <div className="flex items-start gap-3 rounded-xl border border-navy-100 bg-white/60 p-4">
+              <Bike className="mt-0.5 h-5 w-5 shrink-0 text-navy-400" />
+              <div className="flex-1 text-sm text-navy-600">
+                <p>Chcesz najpierw zobaczyć, jak to działa? Otwórz przykładowy projekt sąsiedzkiej pracowni rowerowej. Jest oddzielony od Twoich danych, a jego nabory są fikcyjne.</p>
+                <button className="mt-2 font-medium text-teal-700 underline-offset-2 hover:underline" onClick={() => { loadDemo(); nav('/') }}>Wypróbuj na przykładowym projekcie</button>
               </div>
-            </Card>
-            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              Wersja demonstracyjna: wszystkie nabory są fikcyjne, a asystent działa na szablonach (bez modelu AI). Dane zapisują się wyłącznie w Twojej przeglądarce.
             </div>
           </div>
         </div>

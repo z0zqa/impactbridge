@@ -6,9 +6,11 @@ import { useStore } from '@/store/AppStore'
 import { liveApi, LiveError } from '@/lib/live/api'
 import type { LiveOpportunity, SearchResponse } from '@/lib/live/types'
 import { INFORMAL_LABELS, STATUS_LABELS } from '@/lib/live/types'
-import { matchLive } from '@/lib/live/matching'
+import { matchLive, rankMatches, type Fx } from '@/lib/live/matching'
+import { KB_OPPORTUNITIES } from '@/data/opportunities'
+import { BookOpen, FlaskConical } from 'lucide-react'
 import { GrantCard } from '@/components/live/GrantCard'
-import { EligBadge, IntegrationBanner, LiveStatusBadge, fmtAmount, fmtDate, useIntegrations } from '@/components/live/shared'
+import { CoverageNote, EligBadge, LiveStatusBadge, RecBadge, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { VOIVODESHIPS, ORG_TYPE_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/format'
 
@@ -16,9 +18,11 @@ type Mode = 'opis' | 'filtry'
 const DEFAULT_FILTERS = { country: 'PL', voivodeship: '', applicant: '', topic: '', targetGroup: '', minAmount: '', maxAmount: '', deadlineBefore: '', programmeType: '', scope: 'wszystkie', ownContribution: '', status: 'otwarte' }
 
 export default function LiveSearch() {
-  const { state, notify } = useStore()
+  const { state, notify, workspace } = useStore()
   const profile = state.profile
-  const { integrations, error: intError } = useIntegrations()
+  const { capabilities, offline } = useCapabilities()
+  const [fx, setFx] = useState<Fx | null>(null)
+  const [showWeak, setShowWeak] = useState(false)
   const [mode, setMode] = useState<Mode>('opis')
   const [query, setQuery] = useState(() => (profile ? [profile.projectProblem, profile.projectActivities, profile.fundingNeeded ? `Potrzebujemy ok. ${profile.fundingNeeded} zł.` : '', profile.orgType === 'grupa_nieformalna' ? 'Jesteśmy grupą nieformalną.' : ''].filter(Boolean).join(' ') : ''))
   const [f, setF] = useState({ ...DEFAULT_FILTERS, voivodeship: profile?.voivodeship ?? '', applicant: profile?.orgType ?? '' })
@@ -33,6 +37,7 @@ export default function LiveSearch() {
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
 
   useEffect(() => {
+    fetch(`${((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')}/fx/eur`).then((r) => r.json()).then((j) => j.rate && setFx(j)).catch(() => {})
     liveApi.list().then((r) => setStored(r.results)).catch(() => {})
     liveApi.saved().then((r) => setSaved(new Set(r.saved.map((s) => s.funding_opportunity_id)))).catch(() => {})
     liveApi.searches().then((r) => setHistory(r.searches)).catch(() => {})
@@ -47,7 +52,8 @@ export default function LiveSearch() {
       setQueries({ pl: out.interpretation.queries.pl.join('\n'), en: out.interpretation.queries.en.join('\n') })
       setStored((s) => [...out.results, ...s.filter((x) => !out.results.some((y) => y.id === x.id))])
       liveApi.searches().then((r) => setHistory(r.searches)).catch(() => {})
-      notify(`Znaleziono ${out.results.length} naborów w źródłach: ${out.diagnostics.providers.join(', ') || '—'}`, out.results.length ? 'ok' : 'info')
+      const good = out.results.map((o) => matchLive(o, profile, fx)).filter((m) => m.recommendation === 'polecany' || m.recommendation === 'do_sprawdzenia').length
+      notify(good ? `Znaleźliśmy ${good} ${good === 1 ? 'nabór pasujący' : 'nabory pasujące'} do projektu.` : 'Nie znaleźliśmy naborów dobrze pasujących do projektu – sprawdź też słabsze dopasowania.', good ? 'ok' : 'info')
     } catch (e) {
       setError(e instanceof LiveError ? e.message : 'Nie udało się wykonać wyszukiwania.')
     } finally { setBusy(false) }
@@ -55,19 +61,22 @@ export default function LiveSearch() {
 
   const list = useMemo(() => {
     const base = res ? res.results : stored
-    return base
-      .map((o) => ({ o, m: matchLive(o, profile) }))
+    return rankMatches(base
+      .map((o) => ({ o, m: matchLive(o, profile, fx) }))
       .filter(({ o }) => (f.status === 'otwarte' ? o.status === 'OPEN' || o.status === 'UPCOMING' : f.status === 'zweryfikowane' ? o.status !== 'UNVERIFIED' : true))
       .filter(({ o }) => !f.maxAmount || o.grant_min == null || o.currency === 'EUR' || o.grant_min <= Number(f.maxAmount))
       .filter(({ o }) => !f.minAmount || o.grant_max == null || o.currency === 'EUR' || o.grant_max >= Number(f.minAmount))
       .filter(({ o }) => !f.deadlineBefore || !o.deadline || o.deadline.slice(0, 10) <= f.deadlineBefore)
       .filter(({ o }) => f.scope === 'wszystkie' || (f.scope === 'krajowy' ? o.country === 'PL' : o.country === 'UE'))
       .filter(({ o }) => !f.ownContribution || (f.ownContribution === 'brak' ? /nie jest wymagany/.test(o.own_contribution ?? '') : true))
-      .sort((a, b) => (a.m.eligibility === 'FAIL' ? 1 : 0) - (b.m.eligibility === 'FAIL' ? 1 : 0) || b.m.relevance - a.m.relevance)
-  }, [res, stored, profile, f])
+    )
+  }, [res, stored, profile, f, fx])
 
   const informal = profile?.orgType === 'grupa_nieformalna'
-  const groups = informal ? (['direct', 'with_partner', 'unknown', 'registered_only', 'other_entity'] as const).map((k) => ({ k, items: list.filter((x) => x.m.informalPath === k) })) : null
+  const good = list.filter((x) => x.m.recommendation === 'polecany' || x.m.recommendation === 'do_sprawdzenia')
+  const weak = list.filter((x) => x.m.recommendation === 'slabe' || x.m.recommendation === 'brak_danych')
+  const unavailable = list.filter((x) => x.m.recommendation === 'niedostepny')
+  const shownGood = good.slice(0, 8)
   const toggleSave = async (id: string) => {
     try { if (saved.has(id)) { await liveApi.unsave(id); saved.delete(id) } else { await liveApi.save(id); saved.add(id) } setSaved(new Set(saved)) } catch (e) { notify((e as Error).message, 'warn') }
   }
@@ -81,8 +90,8 @@ export default function LiveSearch() {
 
   return (
     <div>
-      <PageHeader title="Znajdź aktualne granty" description="Wyszukiwanie prawdziwych naborów w oficjalnych źródłach (Komisja Europejska, NIW-CRSO i inne źródła z rejestru) z weryfikacją terminów i statusu. Wyniki nie są danymi demonstracyjnymi." />
-      <IntegrationBanner integrations={integrations} error={intError} />
+      <PageHeader title="Znajdź finansowanie" description="Opisz projekt, a znajdziemy aktualne nabory, sprawdzimy terminy w oficjalnych źródłach i ocenimy, czy możecie aplikować." />
+      <CoverageNote capabilities={capabilities} offline={offline} />
 
       <Card className="mb-5 p-5">
         <div className="mb-3 flex gap-1 rounded-lg bg-canvas p-1" role="tablist">
@@ -109,8 +118,8 @@ export default function LiveSearch() {
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Select value={f.status} onChange={(e) => set('status', e.target.value)} className="w-56" aria-label="Status naborów"><option value="otwarte">Otwarte i zapowiedziane</option><option value="zweryfikowane">Wszystkie zweryfikowane</option><option value="wszystkie">Wszystkie (też zamknięte i niezweryfikowane)</option></Select>
-          <Button onClick={() => run()} loading={busy} disabled={!integrations?.live}><Search className="h-4 w-4" /> Szukaj rzeczywistych naborów</Button>
-          {busy && <span className="text-sm text-navy-500">Pobieranie i weryfikacja oficjalnych stron może potrwać do 1–2 minut…</span>}
+          <Button onClick={() => run()} loading={busy} disabled={offline || capabilities?.liveSearch === false}><Search className="h-4 w-4" /> Szukaj rzeczywistych naborów</Button>
+          {busy && <span className="text-sm text-navy-500">Sprawdzamy oficjalne strony i dokumenty naborów – to może potrwać 1–3 minuty…</span>}
         </div>
         {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       </Card>
@@ -128,27 +137,51 @@ export default function LiveSearch() {
               <Button size="sm" variant="outline" className="mt-2" onClick={() => run({ pl: queries.pl.split('\n').filter(Boolean), en: queries.en.split('\n').filter(Boolean) })}>Szukaj ponownie z tymi zapytaniami</Button>
             </details>
           )}
-          <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.join(', ') || 'brak'}{res.diagnostics.unavailable.length ? ` · niedostępne: ${res.diagnostics.unavailable.map((u) => u.provider).join(', ')}` : ''}{res.diagnostics.errors.length ? ` · błędy pobierania: ${res.diagnostics.errors.length}` : ''}</p>
+          <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.map((x) => x.replace(/^API /, '').replace(/ \(KE\)/, ' – Komisja Europejska').replace('Brave Search API', 'wyszukiwarka internetowa')).join(', ') || 'brak'}.</p>
         </Card>
       )}
 
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-sm text-navy-500">{list.length} {list.length === 1 ? 'nabór' : 'naborów'} {res ? 'z tego wyszukiwania' : 'w bazie naborów (wcześniej odnalezione)'} · filtr: {f.status === 'otwarte' ? 'otwarte i zapowiedziane' : f.status}</p>
+        <p className="text-sm text-navy-500">{res ? 'Wyniki wyszukiwania' : 'Nabory sprawdzone wcześniej'}: {good.length} pasujących{weak.length ? ` · ${weak.length} słabiej dopasowanych` : ''}{unavailable.length ? ` · ${unavailable.length} niedostępnych dla projektu` : ''}</p>
       </div>
+      {informal && good.length > 0 && <p className="mb-3 text-sm text-violet-900">Jesteście grupą nieformalną: przy każdym naborze piszemy, czy możecie aplikować bezpośrednio, przez organizację-patrona, czy potrzebna jest rejestracja.</p>}
 
       {list.length === 0 ? (
-        <Card className="p-6 text-center text-sm text-navy-500">{res ? 'Nie znaleziono naborów spełniających kryteria w przeszukanych źródłach. Nie podstawiamy przykładowych wyników – zmień opis, filtry albo pokaż też zamknięte nabory.' : 'Uruchom wyszukiwanie, aby znaleźć aktualne nabory.'}</Card>
-      ) : groups ? (
-        <div className="space-y-6">
-          {groups.filter((g) => g.items.length).map((g) => (
-            <section key={g.k}>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-navy-500">{INFORMAL_LABELS[g.k]} ({g.items.length})</h2>
-              {g.k === 'with_partner' && <p className="mb-2 text-sm text-navy-600">Przed szukaniem partnera sprawdź w regulaminie: kto może być patronem/partnerem, czy partner podpisuje umowę i rozlicza dotację, czy może pobierać opłatę i czy grupa musi mieć określoną liczbę członków.</p>}
-              <div className="space-y-4">{g.items.map(card)}</div>
-            </section>
-          ))}
+        <Card className="p-6 text-center text-sm text-navy-500">{res ? 'W sprawdzonych źródłach nie ma teraz naborów spełniających kryteria. Zmień opis lub filtry – nie pokazujemy przykładowych wyników zamiast prawdziwych.' : 'Opisz projekt i kliknij „Szukaj rzeczywistych naborów”.'}</Card>
+      ) : (
+        <div className="space-y-4">
+          {good.length === 0 && <Card className="p-5 text-sm text-navy-600">Żaden ze znalezionych naborów nie pasuje dobrze do projektu. Poniżej słabsze dopasowania i nabory niedostępne – z wyjaśnieniem dlaczego.</Card>}
+          {shownGood.map(card)}
+          {good.length > shownGood.length && <p className="text-sm text-navy-500">…i {good.length - shownGood.length} kolejnych pasujących naborów (zawęź opis lub filtry).</p>}
+          {weak.length > 0 && (
+            <div>
+              <Button variant="ghost" size="sm" onClick={() => setShowWeak((v) => !v)}>{showWeak ? 'Ukryj' : 'Pokaż'} słabsze dopasowania ({weak.length})</Button>
+              {showWeak && <div className="mt-3 space-y-4">{weak.map(card)}</div>}
+            </div>
+          )}
+          {unavailable.length > 0 && (
+            <details className="rounded-xl border border-navy-100 bg-white p-4">
+              <summary className="cursor-pointer text-sm font-medium text-navy">Nie dla tego projektu ({unavailable.length}) – nabory z niespełnionym warunkiem obowiązkowym</summary>
+              <ul className="mt-3 divide-y divide-navy-100 text-sm">{unavailable.map(({ o, m }) => (
+                <li key={o.id} className="py-2"><Link to={`/granty/${o.id}`} className="font-medium text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link> <LiveStatusBadge s={o.status} /><p className="text-navy-600">{m.conditions.filter((c) => c.result === 'FAIL').map((c) => `${c.label}: ${c.detail}`).join(' · ')}</p></li>
+              ))}</ul>
+            </details>
+          )}
         </div>
-      ) : <div className="space-y-4">{list.map(card)}</div>}
+      )}
+
+      <Card className="mt-6 p-5">
+        <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Programy opisane w bazie wiedzy</p>
+        <p className="mt-1 text-sm text-navy-500">Zasady programów (np. PROO, NOWEFIO, Erasmus+, mały grant z art. 19a) na podstawie oficjalnych dokumentów. To opis programów, nie aktualne ogłoszenia – terminy sprawdzaj w wynikach wyszukiwania.</p>
+        <ul className="mt-3 grid gap-2 md:grid-cols-2">{KB_OPPORTUNITIES.filter((o) => o.status !== 'zamkniety').map((o) => <li key={o.id}><Link to={`/finansowanie/${o.id}`} className="text-sm font-medium text-teal-800 hover:underline">{o.name}</Link></li>)}</ul>
+      </Card>
+      {workspace === 'sample' && (
+        <Card className="mt-4 border-dashed p-5">
+          <p className="flex items-center gap-2 font-semibold text-navy"><FlaskConical className="h-5 w-5 text-amber-600" /> Przykładowe nabory (fikcyjne)</p>
+          <p className="mt-1 text-sm text-navy-500">Widoczne tylko w przykładowym projekcie – pokazują, jak działa dopasowanie. Nie są prawdziwymi naborami.</p>
+          <Link to="/przyklady/nabory"><Button size="sm" variant="outline" className="mt-2">Zobacz przykładowe nabory</Button></Link>
+        </Card>
+      )}
 
       {history.length > 0 && (
         <Card className="mt-6 p-5">
@@ -173,9 +206,10 @@ export default function LiveSearch() {
 function CompareButton({ items }: { items: { o: LiveOpportunity; m: ReturnType<typeof matchLive> }[] }) {
   const [open, setOpen] = useState(false)
   const rows: [string, (x: (typeof items)[number]) => React.ReactNode][] = [
+    ['Ocena', ({ m }) => <RecBadge r={m.recommendation} />],
     ['Status', ({ o }) => <LiveStatusBadge s={o.status} />], ['Instytucja', ({ o }) => o.institution ?? '—'], ['Kwota', ({ o }) => fmtAmount(o)], ['Termin', ({ o }) => fmtDate(o.deadline)],
     ['Wnioskodawcy', ({ o }) => (o.eligible_applicants ?? []).join(', ') || 'brak danych'], ['Grupy nieformalne', ({ o, m }) => INFORMAL_LABELS[m.informalPath === 'nie_dotyczy' ? (o.informal_groups?.mode ?? 'unknown') : m.informalPath]],
-    ['Kwalifikowalność', ({ m }) => <EligBadge r={m.eligibility} prefix="Wynik" />], ['Trafność', ({ m }) => `${m.relevance}/100`], ['Wkład własny', ({ o }) => o.own_contribution ?? 'brak danych'], ['Sposób składania', ({ o }) => o.submission_method ?? 'brak danych'],
+    ['Kwalifikowalność', ({ m }) => <EligBadge r={m.eligibility} prefix="Wynik" />], ['Dopasowanie do projektu', ({ m }) => (m.relevance != null ? `${m.relevance}/100` : '—')], ['Wkład własny', ({ o }) => o.own_contribution ?? 'brak danych'], ['Sposób składania', ({ o }) => o.submission_method ?? 'brak danych'],
   ]
   return (
     <>
@@ -185,7 +219,7 @@ function CompareButton({ items }: { items: { o: LiveOpportunity; m: ReturnType<t
           <thead><tr><th className="w-36" />{items.map(({ o }) => <th key={o.id} className="px-2 py-1 text-left align-top"><Link to={`/granty/${o.id}`} className="font-semibold text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link></th>)}</tr></thead>
           <tbody className="divide-y divide-navy-100">{rows.map(([label, f]) => <tr key={label}><td className="py-2 pr-2 text-xs font-medium uppercase tracking-wide text-navy-400">{label}</td>{items.map((x) => <td key={x.o.id} className="px-2 py-2 align-top text-navy-700">{f(x)}</td>)}</tr>)}</tbody>
         </table></div>
-        <p className="mt-3 text-xs text-navy-500">Statusy: {Object.values(STATUS_LABELS).join(' / ')}. Trafność nie jest prawdopodobieństwem dofinansowania.</p>
+        <p className="mt-3 text-xs text-navy-500">Statusy: {Object.values(STATUS_LABELS).join(' / ')}. Dopasowanie do projektu opisuje zgodność z naborem – nie jest prognozą decyzji grantodawcy.</p>
       </Modal>
     </>
   )

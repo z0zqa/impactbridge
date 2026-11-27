@@ -7,7 +7,8 @@ import { loadManifest, locate, search, type SearchResult } from '@/knowledge/sea
 import { CATEGORY_LABELS, LEVEL_LABELS, NO_SOURCE_MESSAGE, VALIDITY_LABELS, type DocCategory, type KbDocument, type KbManifest, type SourceRef } from '@/knowledge/types'
 import { PROGRAMMES, getProgramme } from '@/knowledge/programmes'
 import { SourceItem, type ResolvedSource } from '@/components/knowledge/SourcesPanel'
-import { AiModeBadge, useAiStatus } from '@/components/knowledge/AiModeBadge'
+import { useAiStatus } from '@/components/knowledge/AiModeBadge'
+import { PracticesLibrary } from '@/components/PracticesLibrary'
 import { callAi } from '@/lib/ai/server'
 import { cn } from '@/lib/format'
 
@@ -80,7 +81,7 @@ export default function KnowledgeBase() {
 
   return (
     <div>
-      <PageHeader title="Baza wiedzy" description="Dokumenty źródłowe, z których korzysta ImpactBridge: regulaminy, przewodniki, wzory formularzy, akty prawne i przykłady. Każda odpowiedź asystenta wskazuje dokument, stronę i fragment." actions={<AiModeBadge withRules={false} />} />
+      <PageHeader title="Baza wiedzy" description="Dokumenty źródłowe, z których korzysta ImpactBridge: regulaminy, przewodniki, wzory formularzy, akty prawne i przykłady. Każda odpowiedź asystenta wskazuje dokument, stronę i fragment." />
       {error && <Card className="mb-4 border-red-200 p-4 text-sm text-red-700">{error}</Card>}
 
       {/* Pytanie do bazy wiedzy */}
@@ -196,6 +197,12 @@ export default function KnowledgeBase() {
           ))}
         </ul>
       </Card>
+
+      <details className="mt-6 rounded-2xl border border-navy-100 bg-white p-4">
+        <summary className="cursor-pointer font-semibold text-navy">Dobre praktyki pisania wniosków</summary>
+        <p className="mt-1 text-sm text-navy-500">Wskazówki z poradników i zwycięskich wniosków – każda ze wskazaniem źródła. Przykłady traktuj jako wzór struktury, nie gotowy tekst.</p>
+        <div className="mt-4"><PracticesLibrary /></div>
+      </details>
 
       <Modal open={!!editing} onClose={() => setEditing(null)} title="Edycja metadanych dokumentu" wide
         footer={<><Button variant="ghost" onClick={() => setEditing(null)}>Anuluj</Button><Button onClick={() => { if (editing) { setKbOverride(editing.id, draft); notify('Zapisano metadane – wyszukiwanie uwzględnia zmiany') } setEditing(null) }}>Zapisz</Button></>}>

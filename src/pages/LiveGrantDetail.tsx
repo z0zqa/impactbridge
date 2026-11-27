@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, BellRing, FileText, History, Loader2, MessageSquareText, ShieldCheck, Sparkles, Star } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, BellRing, FileText, History, Loader2, ShieldCheck, Sparkles, Star } from 'lucide-react'
 import { Badge, Button, Card, ScoreRing } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
 import { liveApi } from '@/lib/live/api'
 import type { LiveOpportunity } from '@/lib/live/types'
 import { INFORMAL_LABELS } from '@/lib/live/types'
 import { matchLive } from '@/lib/live/matching'
-import { ELIG_META, EligBadge, IntegrationBanner, LiveStatusBadge, SourceButtons, fmtAmount, fmtDate, useIntegrations } from '@/components/live/shared'
+import { COND_META, EligBadge, LiveStatusBadge, RecBadge, SourceButtons, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
+import { AssistantPanel } from '@/components/live/AssistantPanel'
+import { Modal } from '@/components/ui'
+import { NO_DATA, type Fx } from '@/lib/live/matching'
+import { ClipboardList, ListChecks, PlayCircle, SearchCheck } from 'lucide-react'
 import { cn } from '@/lib/format'
 
 const FIELD_LABELS: Record<string, string> = {
@@ -20,7 +24,9 @@ export default function LiveGrantDetail() {
   const { id = '' } = useParams()
   const nav = useNavigate()
   const { state, notify, createApplicationFromLive, updateLiveSnapshot, updateApplication } = useStore()
-  const { integrations, error: intError } = useIntegrations()
+  const { capabilities } = useCapabilities()
+  const [fx, setFx] = useState<Fx | null>(null)
+  const [docsOpen, setDocsOpen] = useState(false)
   const [o, setO] = useState<LiveOpportunity | null>(null)
   const [versions, setVersions] = useState<Awaited<ReturnType<typeof liveApi.get>>['versions']>([])
   const [log, setLog] = useState<Awaited<ReturnType<typeof liveApi.get>>['log']>([])
@@ -44,6 +50,7 @@ export default function LiveGrantDetail() {
     } catch (e) { setRefreshNote(`Nie udało się odświeżyć: ${(e as Error).message}`); return null } finally { setChecking(false) }
   }
 
+  useEffect(() => { fetch(`${((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')}/fx/eur`).then((r) => r.json()).then((j) => j.rate && setFx(j)).catch(() => {}) }, [])
   useEffect(() => {
     let alive = true
     load().then(() => { if (alive) void verify() }).catch((e) => alive && setError((e as Error).message)) // weryfikacja przy każdym otwarciu
@@ -53,7 +60,8 @@ export default function LiveGrantDetail() {
 
   if (error) return <div className="py-16 text-center text-navy-500">{error} <Link to="/granty" className="text-teal-700 underline">Wróć do wyszukiwania</Link></div>
   if (!o) return <div className="flex items-center justify-center gap-2 py-16 text-navy-500"><Loader2 className="h-5 w-5 animate-spin" /> Wczytywanie naboru…</div>
-  const m = matchLive(o, state.profile)
+  const m = matchLive(o, state.profile, fx)
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const existing = state.applications.find((a) => a.opportunityId === `live:${o.id}`)
 
   async function start() {
@@ -63,7 +71,7 @@ export default function LiveGrantDetail() {
       const r = await verify() // ponowna weryfikacja przed generowaniem wniosku
       let fresh = r?.opportunity ?? o!
       if (fresh.status === 'CLOSED' || fresh.status === 'CANCELLED') { notify('Nabór jest zamknięty lub unieważniony – wniosek nie zostanie utworzony.', 'warn'); return }
-      if (integrations?.ai.connected && !fresh.form_structure) {
+      if (capabilities?.assistant && !fresh.form_structure) {
         try { const f = await liveApi.form(fresh.id); fresh = { ...fresh, form_structure: f.form } } catch (e) { notify(`${(e as Error).message}`, 'warn') }
       }
       const d = createApplicationFromLive(fresh)
@@ -77,15 +85,31 @@ export default function LiveGrantDetail() {
   return (
     <div>
       <Link to="/granty" className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Znajdź aktualne granty</Link>
-      <IntegrationBanner integrations={integrations} error={intError} />
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2"><LiveStatusBadge s={o.status} /><EligBadge r={m.eligibility} />{o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">Rozbieżne źródła</Badge>}<Badge tone="neutral">Nabór rzeczywisty (nie dane demonstracyjne)</Badge></div>
+          <div className="flex flex-wrap items-center gap-2"><RecBadge r={m.recommendation} /><LiveStatusBadge s={o.status} /><EligBadge r={m.eligibility} />{o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">Rozbieżne źródła</Badge>}</div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-navy">{o.call_name ?? o.programme_name}</h1>
           <p className="text-sm text-navy-500">{o.programme_name}{o.call_reference ? ` · ${o.call_reference}` : ''} · {o.institution}</p>
         </div>
         <Button variant="outline" onClick={async () => { try { if (saved) await liveApi.unsave(o.id); else await liveApi.save(o.id); setSaved(!saved) } catch (e) { notify((e as Error).message, 'warn') } }} aria-pressed={saved}><Star className={cn('h-4 w-4', saved && 'fill-amber-400 text-amber-500')} /> {saved ? 'Zapisany' : 'Zapisz nabór'}</Button>
       </div>
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => scrollTo('warunki')}><SearchCheck className="h-4 w-4" /> Sprawdź, czy możemy aplikować</Button>
+        <Button variant="outline" onClick={() => scrollTo('asystent')}><ListChecks className="h-4 w-4" /> Wyjaśnij warunki naboru</Button>
+        <Button variant="outline" onClick={() => setDocsOpen(true)}><ClipboardList className="h-4 w-4" /> Przygotuj listę dokumentów</Button>
+        <Button onClick={start} loading={starting} disabled={!state.profile || o.status === 'CLOSED' || o.status === 'CANCELLED' || m.recommendation === 'niedostepny'}><PlayCircle className="h-4 w-4" /> {existing ? 'Kontynuuj wniosek' : 'Rozpocznij wniosek'}</Button>
+      </div>
+      <Modal open={docsOpen} onClose={() => setDocsOpen(false)} title="Dokumenty do przygotowania" wide>
+        <p className="text-sm text-navy-600">Lista z oficjalnych źródeł naboru. Przeczytaj regulamin – może wymagać dodatkowych załączników, których nie udało się automatycznie odczytać.</p>
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {(o.required_documents ?? []).map((d) => <li key={d}>☐ {d}</li>)}
+          {(o.documents ?? []).filter((d) => ['formularz', 'regulamin', 'ogloszenie', 'instrukcja', 'faq', 'kryteria'].includes(d.type)).map((d) => <li key={d.url}>☐ {d.type === 'formularz' ? 'Wypełnij: ' : 'Przeczytaj: '}<a href={d.url} target="_blank" rel="noreferrer" className="text-teal-700 underline">{d.title}</a></li>)}
+          {m.informalPath === 'with_partner' && <li>☐ Porozumienie z organizacją-patronem / partnerem (zgodnie z regulaminem)</li>}
+          {o.submission_method && <li className="text-navy-600">Sposób złożenia: {o.submission_method}</li>}
+        </ul>
+        {!(o.required_documents ?? []).length && !(o.documents ?? []).length && <p className="mt-2 text-sm text-navy-500">W źródłach nie znaleziono listy dokumentów – sprawdź ogłoszenie naboru.</p>}
+      </Modal>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
@@ -161,24 +185,24 @@ export default function LiveGrantDetail() {
         </div>
 
         <div className="space-y-4">
-          <Card className="p-5">
-            <div className="flex items-center gap-3"><ScoreRing value={m.relevance} /><div><EligBadge r={m.eligibility} /><p className="mt-1 text-xs text-navy-500">Trafność to nie prawdopodobieństwo dofinansowania.</p></div></div>
+          <Card className="p-5" id="warunki">
+            <div className="flex items-center gap-3">{m.relevance != null ? <ScoreRing value={m.relevance} /> : null}<div><RecBadge r={m.recommendation} /><p className="mt-1 text-xs text-navy-500">{m.relevance != null ? 'Dopasowanie do projektu (0–100) – nie jest prognozą decyzji grantodawcy.' : m.recommendation === 'niedostepny' ? 'Bez oceny dopasowania – warunek obowiązkowy niespełniony.' : NO_DATA}</p></div></div>
             <p className="mt-3 text-sm text-navy-700">{m.summary}</p>
-            <ul className="mt-3 space-y-1.5 text-sm">{m.conditions.map((c) => { const M = ELIG_META[c.result]; return <li key={c.id} className="flex gap-2"><M.icon className={cn('mt-0.5 h-4 w-4 shrink-0', c.result === 'PASS' ? 'text-teal-600' : c.result === 'FAIL' ? 'text-red-600' : 'text-amber-500')} /><span><b className="text-navy">{c.label}{c.mandatory ? '' : ' (dodatkowe)'}:</b> <span className="text-navy-600">{c.detail}</span></span></li> })}</ul>
-            <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-navy">Jak policzono trafność</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.parts.map((p) => <li key={p.id}>{p.label}: {p.points}/{p.max} – {p.explanation}</li>)}</ul></details>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-navy-400">Warunki obowiązkowe</p>
+            <ul className="mt-1 space-y-1.5 text-sm">{m.conditions.map((c) => { const M = COND_META[c.result]; return <li key={c.id} className="flex gap-2"><M.icon className={cn('mt-0.5 h-4 w-4 shrink-0', c.result === 'PASS' ? 'text-teal-600' : c.result === 'FAIL' ? 'text-red-600' : 'text-amber-500')} /><span><b className="text-navy">{c.label}{c.mandatory ? '' : ' (dodatkowo)'}</b> <span className={cn('text-xs font-semibold', c.result === 'PASS' ? 'text-teal-700' : c.result === 'FAIL' ? 'text-red-700' : 'text-amber-700')}>{M.label}</span><span className="block text-navy-600">{c.detail}</span></span></li> })}</ul>
+            {m.parts.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-navy">Jak policzono dopasowanie</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.parts.map((p) => <li key={p.id}>{p.label}: {p.points}/{p.max} – {p.explanation}</li>)}</ul></details>}
             <Button className="mt-4 w-full" size="lg" onClick={start} loading={starting} disabled={!state.profile || o.status === 'CLOSED' || o.status === 'CANCELLED'}><Sparkles className="h-4 w-4" /> {existing ? 'Kontynuuj wniosek' : 'Przygotuj wniosek'}</Button>
             <p className="mt-2 text-xs text-navy-500">Przed utworzeniem wniosku nabór jest ponownie weryfikowany. Wniosek nie jest składany automatycznie.</p>
           </Card>
-          <Card className="p-5">
-            <p className="font-semibold text-navy">Analiza AI kwalifikowalności</p>
-            {!integrations?.ai.connected ? <p className="mt-1 text-sm text-navy-500">Niedostępna – serwer nie ma klucza modelu AI. Powyżej działa ocena regułowa.</p> : (
-              <>
-                <Button size="sm" variant="outline" className="mt-2" loading={aiBusy} onClick={async () => { setAiBusy(true); try { setAi(await liveApi.eligibility(o.id, state.profile)) } catch (e) { notify((e as Error).message, 'warn') } finally { setAiBusy(false) } }}>Przeanalizuj z AI</Button>
-                {ai && <ul className="mt-3 space-y-1.5 text-sm">{ai.conditions.map((c, i) => <li key={i}><Badge tone={c.result === 'PASS' ? 'teal' : c.result === 'FAIL' ? 'red' : 'amber'}>{c.result}</Badge> <b>{c.label}</b> – {c.detail}{c.quote && <span className="block text-xs text-navy-500">„{c.quote}”</span>}</li>)}{ai.missing_information.map((x) => <li key={x} className="text-navy-500">• Brakuje: {x}</li>)}</ul>}
-              </>
-            )}
-          </Card>
-          <Link to={`/copilot?grant=${o.id}`}><Button variant="secondary" className="w-full"><MessageSquareText className="h-4 w-4" /> Zapytaj Grant Copilot o ten nabór</Button></Link>
+          {capabilities?.assistant && (
+            <Card className="p-5">
+              <p className="font-semibold text-navy">Szczegółowa analiza warunków</p>
+              <p className="mt-1 text-xs text-navy-500">Asystent sprawdzi warunki na podstawie dokumentów naboru i Waszego profilu.</p>
+              <Button size="sm" variant="outline" className="mt-2" loading={aiBusy} onClick={async () => { setAiBusy(true); try { setAi(await liveApi.eligibility(o.id, state.profile)) } catch { notify('Analiza jest chwilowo niedostępna – powyżej masz ocenę warunków.', 'warn') } finally { setAiBusy(false) } }}>Przeanalizuj nabór</Button>
+              {ai && <ul className="mt-3 space-y-1.5 text-sm">{ai.conditions.map((c, i) => <li key={i}><Badge tone={c.result === 'PASS' ? 'teal' : c.result === 'FAIL' ? 'red' : 'amber'}>{c.result === 'PASS' ? 'Spełniony' : c.result === 'FAIL' ? 'Niespełniony' : 'Niepotwierdzony'}</Badge> <b>{c.label}</b> – {c.detail}{c.quote && <span className="block text-xs text-navy-500">„{c.quote}”</span>}</li>)}{ai.missing_information.map((x) => <li key={x} className="text-navy-500">• Do ustalenia: {x}</li>)}</ul>}
+            </Card>
+          )}
+          <div id="asystent"><AssistantPanel context={{ page: 'nabor', opportunityId: o.id }} presets={['Czy możemy aplikować?', 'Czy możemy kupić narzędzia z dotacji?', 'Wyjaśnij warunki naboru', 'Czy wymagany jest wkład własny?', 'Znajdź podobne możliwości finansowania']} /></div>
         </div>
       </div>
     </div>

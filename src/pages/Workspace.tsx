@@ -15,7 +15,7 @@ import { BudgetPanel } from '@/components/workspace/BudgetPanel'
 import { ReportEditor } from '@/components/workspace/ReportEditor'
 import { AttachmentsManager, OFFICIAL_FORM_ID, attachmentList, attachmentState, missingMandatory } from '@/components/workspace/AttachmentsManager'
 import { FormMatchPanel, RequirementsSheet } from '@/components/knowledge/Requirements'
-import { AiModeBadge, useAiStatus } from '@/components/knowledge/AiModeBadge'
+import { useAiStatus } from '@/components/knowledge/AiModeBadge'
 import { DOC_KIND_LABELS } from '@/knowledge/programmes'
 import { saveFile } from '@/lib/files'
 
@@ -109,12 +109,11 @@ export default function Workspace() {
         ) : <p className="mt-4 text-sm text-red-700">Postęp nie jest liczony, dopóki formularz nie zostanie potwierdzony lub świadomie wybrany.</p>}
       </Card>
 
-      <div className="mb-5 flex flex-col gap-2 rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900 md:flex-row md:items-center">
-        <Info className="h-4 w-4 shrink-0" />
+      <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-white p-3 text-sm text-navy-600">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
         <p className="flex-1">{ai.mode === 'ai'
-          ? 'Propozycje przygotowuje model AI na serwerze na podstawie profilu, projektu, wymagań z bazy wiedzy i przykładów (traktowanych jako wzorce, nie fakty). Każdą propozycję sprawdź i zatwierdź.'
-          : 'Tryb demonstracyjny: propozycje powstają z szablonów wypełnianych wyłącznie danymi z profilu i Twoimi odpowiedziami. Braki trafiają do panelu „Brakujące informacje”, a zbyt długie pola są kondensowane przez usuwanie całych zdań – bez obcinania.'}</p>
-        <AiModeBadge />
+          ? 'Propozycje odpowiedzi powstają na podstawie Waszego profilu, opisu projektu i wymagań naboru. Gdy czegoś brakuje, zadamy konkretne pytanie zamiast zgadywać. Każdą propozycję przeczytaj i zatwierdź.'
+          : 'Pola uzupełniamy danymi z Waszego profilu i odpowiedziami na pytania. Gdy czegoś brakuje, zobaczysz konkretne pytanie przy polu. Każdą odpowiedź przeczytaj i zatwierdź.'}</p>
       </div>
 
       <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-card" role="tablist">

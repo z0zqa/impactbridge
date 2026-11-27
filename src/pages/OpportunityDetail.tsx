@@ -199,7 +199,7 @@ export default function OpportunityDetail() {
           <Section icon={<ExternalLink className="h-4 w-4" />} title="Źródło i dokumentacja">
             <div className="mb-3 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              To fikcyjny nabór demonstracyjny. Poniższe adresy są przykładowe (domena example.org) i nie prowadzą do prawdziwych dokumentów.
+              To fikcyjny nabór przykładowego projektu. Poniższe adresy są przykładowe (domena example.org) i nie prowadzą do prawdziwych dokumentów.
             </div>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div><dt className="text-xs uppercase tracking-wide text-navy-400">Oficjalne źródło</dt><dd className="break-all text-navy-600">{o.sourceUrl}</dd></div>

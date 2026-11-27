@@ -1,55 +1,48 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, PlugZap, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
 import { liveApi } from '@/lib/live/api'
-import type { Integrations, LiveOpportunity, LiveStatus } from '@/lib/live/types'
+import type { LiveOpportunity, LiveStatus } from '@/lib/live/types'
 import { STATUS_LABELS } from '@/lib/live/types'
-import type { CondResult } from '@/lib/live/matching'
+import type { CondResult, Recommendation } from '@/lib/live/matching'
 import { cn } from '@/lib/format'
 
-export function useIntegrations() {
-  const [s, setS] = useState<Integrations | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  useEffect(() => { liveApi.integrations().then(setS).catch((e) => setError((e as Error).message)) }, [])
-  return { integrations: s, error }
+export interface Capabilities { assistant: boolean; liveSearch: boolean; webSearch: boolean; officialSources: boolean }
+/** Możliwości aplikacji z punktu widzenia użytkownika (bez nazw dostawców i konfiguracji). */
+export function useCapabilities() {
+  const [c, setC] = useState<Capabilities | null>(null)
+  const [offline, setOffline] = useState(false)
+  useEffect(() => { liveApi.integrations().then((x) => setC(x as unknown as Capabilities)).catch(() => setOffline(true)) }, [])
+  return { capabilities: c, offline }
 }
 
-/** Jawny stan integracji: co działa naprawdę, czego brakuje i dlaczego. */
-export function IntegrationBanner({ integrations, error }: { integrations: Integrations | null; error: string | null }) {
-  if (error) return (
-    <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-900">
-      <PlugZap className="mt-0.5 h-4 w-4 shrink-0" />
-      <p><b>Wyszukiwanie na żywo jest niedostępne.</b> {error} Uruchom serwer ImpactBridge (<code>npm run server</code>). Nie pokazujemy w tym trybie żadnych przykładowych naborów jako prawdziwych.</p>
-    </div>
-  )
-  if (!integrations) return <div className="mb-5 h-12 animate-pulse rounded-xl bg-white" />
-  const web = integrations.search
-  return (
-    <div className="mb-5 rounded-xl border border-navy-100 bg-white p-3.5 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-navy">Stan integracji:</span>
-        <Badge tone={integrations.sources.registry ? 'teal' : 'red'} icon={<ShieldCheck className="h-3.5 w-3.5" />}>Oficjalne źródła z rejestru: {integrations.sources.registry ? 'połączone' : 'wyłączone'}</Badge>
-        {web.map((w) => <Badge key={w.id} tone={w.connected ? 'teal' : 'amber'}>{w.label}: {w.connected ? 'połączone' : 'niepołączone'}</Badge>)}
-        <Badge tone={integrations.ai.connected ? 'violet' : 'amber'}>Model AI: {integrations.ai.connected ? integrations.ai.model : 'niepołączony'}</Badge>
-      </div>
-      <ul className="mt-1.5 space-y-0.5 text-xs text-navy-500">
-        <li>{integrations.sources.note}</li>
-        {web.filter((w) => !w.connected).map((w) => <li key={w.id}>{w.label}: {w.reason} Bez wyszukiwarki ogólnej przeszukujemy tylko źródła z rejestru.</li>)}
-        {!integrations.ai.connected && <li>{integrations.ai.reason}</li>}
-      </ul>
-    </div>
-  )
+/** Krótka, zrozumiała informacja o zakresie wyszukiwania – tylko na stronie wyszukiwania. */
+export function CoverageNote({ capabilities, offline }: { capabilities: Capabilities | null; offline: boolean }) {
+  if (offline) return <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Wyszukiwanie aktualnych naborów jest chwilowo niedostępne. Spróbuj ponownie za chwilę – zapisane nabory i wnioski są dostępne.</p>
+  if (!capabilities || capabilities.webSearch) return null
+  return <p className="mb-4 flex items-start gap-2 text-sm text-navy-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />Przeszukujemy oficjalne bazy naborów (Komisja Europejska, NIW-CRSO). Wyszukiwanie w pozostałych serwisach jest chwilowo niedostępne, więc część naborów lokalnych i fundacji może nie pojawić się w wynikach.</p>
 }
 
 const STATUS_TONE: Record<LiveStatus, 'teal' | 'blue' | 'neutral' | 'amber' | 'red'> = { OPEN: 'teal', UPCOMING: 'blue', CLOSED: 'neutral', UNVERIFIED: 'amber', CANCELLED: 'red' }
 export const LiveStatusBadge = ({ s }: { s: LiveStatus }) => <Badge tone={STATUS_TONE[s]}>{STATUS_LABELS[s]}</Badge>
 
 export const ELIG_META: Record<CondResult, { label: string; tone: 'teal' | 'red' | 'amber'; icon: typeof CheckCircle2 }> = {
-  PASS: { label: 'Spełnione', tone: 'teal', icon: CheckCircle2 },
-  FAIL: { label: 'Niespełnione', tone: 'red', icon: XCircle },
-  UNKNOWN: { label: 'Do sprawdzenia', tone: 'amber', icon: CircleHelp },
+  PASS: { label: 'spełnione', tone: 'teal', icon: CheckCircle2 },
+  FAIL: { label: 'niespełnione', tone: 'red', icon: XCircle },
+  UNKNOWN: { label: 'niepotwierdzone', tone: 'amber', icon: CircleHelp },
 }
-export const EligBadge = ({ r, prefix = 'Kwalifikowalność' }: { r: CondResult; prefix?: string }) => { const M = ELIG_META[r]; return <Badge tone={M.tone} icon={<M.icon className="h-3.5 w-3.5" />}>{prefix}: {M.label}</Badge> }
+export const COND_META: Record<CondResult, { label: string; tone: 'teal' | 'red' | 'amber'; icon: typeof CheckCircle2 }> = {
+  PASS: { label: 'Spełniony', tone: 'teal', icon: CheckCircle2 },
+  FAIL: { label: 'Niespełniony', tone: 'red', icon: XCircle },
+  UNKNOWN: { label: 'Niepotwierdzony', tone: 'amber', icon: CircleHelp },
+}
+export const EligBadge = ({ r, prefix = 'Warunki formalne' }: { r: CondResult; prefix?: string }) => { const M = ELIG_META[r]; return <Badge tone={M.tone} icon={<M.icon className="h-3.5 w-3.5" />}>{prefix}: {M.label}</Badge> }
+
+export const REC_META: Record<Recommendation, { label: string; tone: 'teal' | 'amber' | 'neutral' | 'red' | 'blue' }> = {
+  polecany: { label: 'Dobre dopasowanie', tone: 'teal' }, do_sprawdzenia: { label: 'Pasuje – sprawdź warunki', tone: 'blue' }, brak_danych: { label: 'Za mało danych', tone: 'neutral' },
+  slabe: { label: 'Słabe dopasowanie', tone: 'amber' }, niedostepny: { label: 'Nie dla tego projektu', tone: 'red' },
+}
+export const RecBadge = ({ r }: { r: Recommendation }) => <Badge tone={REC_META[r].tone}>{REC_META[r].label}</Badge>
 
 export const fmtDate = (iso: string | null | undefined, withTime = true) => (iso ? new Date(iso).toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', dateStyle: 'long', ...(withTime ? { timeStyle: 'short' } : {}) }) : 'nieznany')
 export const fmtAmount = (o: Pick<LiveOpportunity, 'grant_min' | 'grant_max' | 'currency'>) => {

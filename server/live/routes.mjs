@@ -5,6 +5,8 @@
 import crypto from 'node:crypto'
 import { SOURCES, CATEGORY_LABELS } from './registry.mjs'
 import { isStale } from './status.mjs'
+import { passagesForOpportunity } from './passages.mjs'
+import { logEvent, markSuccess } from './diagnostics.mjs'
 
 const hits = new Map()
 /** Prosty limit zapytań w pamięci (na IP i rodzaj operacji). */
@@ -20,6 +22,17 @@ const PROFILE_KEYS = ['name', 'orgType', 'city', 'voivodeship', 'mission', 'area
 /** Do serwera trafiają tylko pola profilu potrzebne do dopasowania (bez danych kontaktowych, NIP, rachunku). */
 export const cleanProfile = (p) => Object.fromEntries(PROFILE_KEYS.filter((k) => p && p[k] != null && p[k] !== '').map((k) => [k, typeof p[k] === 'string' ? p[k].slice(0, 2000) : p[k]]))
 
+let fxCache = null
+async function eurRate() {
+  if (fxCache && Date.now() - fxCache.at < 6 * 3600e3) return fxCache.value
+  const r = await fetch('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json', { headers: { Accept: 'application/json' } })
+  if (!r.ok) throw new Error('nbp')
+  const j = await r.json()
+  const value = { rate: j.rates[0].mid, date: j.rates[0].effectiveDate, table: j.rates[0].no, source: 'Narodowy Bank Polski – średni kurs EUR (tabela A)', url: 'https://api.nbp.pl/api/exchangerates/rates/a/eur/' }
+  fxCache = { at: Date.now(), value }
+  return value
+}
+
 export function userIdFrom(req, res) {
   const m = (req.headers.cookie ?? '').match(/(?:^|;\s*)ib_uid=([a-f0-9-]{36})/)
   if (m) return m[1]
@@ -30,7 +43,7 @@ export function userIdFrom(req, res) {
 
 export function integrationsStatus({ hasAi, model, web, ec, directEnabled }) {
   return {
-    ai: { connected: hasAi, model: hasAi ? model : null, reason: hasAi ? null : 'Brak zmiennej ANTHROPIC_API_KEY – analiza AI, Grant Copilot i odczyt formularzy są wyłączone.' },
+    ai: { connected: hasAi, model: hasAi ? model : null, reason: hasAi ? null : 'Brak zmiennej ANTHROPIC_API_KEY – analiza AI, Asystent grantowy i odczyt formularzy są wyłączone.' },
     search: web.map((w) => ({ id: w.id, label: w.label, connected: w.connected, reason: w.reason })),
     sources: { ec: !!ec, registry: directEnabled, note: directEnabled ? 'Oficjalne źródła z rejestru (API Funding & Tenders KE, strony NIW) są odpytywane bezpośrednio.' : 'Bezpośrednie pobieranie źródeł wyłączone (LIVE_DIRECT_SOURCES=0).' },
     live: directEnabled || web.some((w) => w.connected),
@@ -40,18 +53,32 @@ export function integrationsStatus({ hasAi, model, web, ec, directEnabled }) {
 export async function handleLive(req, res, url, { db, service, ai, send, readBody, status }) {
   const ip = req.socket.remoteAddress ?? 'x'
   const p = url.pathname
-  if (!p.startsWith('/api/grants') && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/sources' && p !== '/api/integrations') return false
+  if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/integrations') return false
   const userId = userIdFrom(req, res)
 
-  if (p === '/api/integrations') { send(res, 200, status()); return true }
+  if (p === '/api/fx/eur') {
+    // oficjalny średni kurs NBP (tabela A) – ze źródłem i datą; bez kursu nie przeliczamy
+    try { send(res, 200, await eurRate()) } catch { send(res, 200, { rate: null }) }
+    return true
+  }
+  if (p === '/api/integrations') {
+    // dla użytkownika tylko informacja, CO działa – bez nazw dostawców, modeli i zmiennych środowiskowych (te są w panelu administratora)
+    const st = status()
+    send(res, 200, { assistant: !!st.ai.connected, liveSearch: !!st.live, webSearch: st.search.some((x) => x.connected), officialSources: !!st.sources.registry })
+    return true
+  }
   if (p === '/api/sources') { send(res, 200, { categories: CATEGORY_LABELS, sources: SOURCES.map(({ follow, ...s }) => ({ ...s, follow: follow ? String(follow) : null })) }); return true }
 
   if (p === '/api/grants/search' && req.method === 'POST') {
-    if (!status().live) { send(res, 503, { code: 'search_unavailable', error: 'Wyszukiwanie na żywo nie jest połączone: brak skonfigurowanej wyszukiwarki ani bezpośrednich źródeł.' }); return true }
+    if (!status().live) { send(res, 503, { code: 'search_unavailable', error: 'Wyszukiwanie naborów jest teraz niedostępne. Spróbuj ponownie później.' }); return true }
     if (!rateLimit(`s:${ip}`, 6, 60000)) { send(res, 429, { error: 'Zbyt wiele wyszukiwań – spróbuj za minutę.' }); return true }
     const body = await readBody(req)
     const filters = typeof body.filters === 'object' && body.filters ? body.filters : {}
     const out = await service.search({ query: str(body.query, 1500), filters, profile: cleanProfile(body.profile), userId })
+    for (const e of out.diagnostics.errors) logEvent('wyszukiwanie', 'warn', `${e.provider ?? e.url}: ${e.error}`)
+    markSuccess('wyszukiwanie')
+    // użytkownik dostaje wyniki i zakres przeszukanych źródeł – bez szczegółów technicznych
+    out.diagnostics = { providers: out.diagnostics.providers, unavailable: out.diagnostics.unavailable.map((u) => ({ provider: u.provider })), errors: [] }
     send(res, 200, out); return true
   }
   if (p === '/api/grants' && req.method === 'GET') {
@@ -72,17 +99,17 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
       send(res, 200, await service.verify(id)); return true
     }
     if (action === '/eligibility' && req.method === 'POST') {
-      if (!ai) { send(res, 503, { code: 'ai_unavailable', error: 'Analiza kwalifikowalności przez AI wymaga klucza ANTHROPIC_API_KEY. Lokalna ocena reguł działa w przeglądarce.' }); return true }
+      if (!ai) { send(res, 503, { code: 'ai_unavailable', error: 'Szczegółowa analiza jest teraz niedostępna. Ocena warunków na stronie naboru nadal działa.' }); return true }
       const body = await readBody(req)
       send(res, 200, await ai.eligibility(service.withMeta(opp), cleanProfile(body.profile))); return true
     }
     if (action === '/form' && req.method === 'POST') {
       if (opp.form_structure) { send(res, 200, { form: opp.form_structure, cached: true }); return true }
-      if (!ai) { send(res, 503, { code: 'ai_unavailable', error: 'Odczyt struktury oficjalnego formularza wymaga modelu AI (ANTHROPIC_API_KEY).' }); return true }
+      if (!ai) { send(res, 503, { code: 'ai_unavailable', error: 'Automatyczne odczytanie formularza jest teraz niedostępne. Możesz skorzystać z szablonu alternatywnego.' }); return true }
       const formDoc = (opp.documents ?? []).find((d) => d.type === 'formularz' && /\.(pdf|docx?)/i.test(d.url)) ?? (opp.application_form_url && /\.(pdf|docx?)/i.test(opp.application_form_url) ? { url: opp.application_form_url, title: 'Formularz' } : null)
       if (!formDoc) { send(res, 404, { code: 'no_form', error: 'W oficjalnych źródłach tego naboru nie znaleziono pliku formularza (wniosek składa się np. w systemie online). Wgraj formularz ręcznie lub wybierz szablon alternatywny.' }); return true }
       const doc = await service.fetchDoc(formDoc.url)
-      if (!doc.text) { send(res, 502, { error: `Nie udało się pobrać formularza (${doc.error ?? doc.status}).` }); return true }
+      if (!doc.text) { logEvent('formularz', 'error', `Pobranie formularza nie powiodło się: ${formDoc.url} (${doc.error ?? doc.status})`); send(res, 502, { error: 'Nie udało się pobrać formularza ze strony grantodawcy. Spróbuj ponownie później.' }); return true }
       const form = { ...(await ai.readForm(doc)), source_url: formDoc.url, source_title: formDoc.title, read_at: new Date().toISOString() }
       db.setFormStructure(id, form)
       send(res, 200, { form }); return true
@@ -98,22 +125,41 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
   }
   if (p === '/api/searches' && req.method === 'GET') { send(res, 200, { searches: db.searches(userId) }); return true }
 
-  if (p === '/api/copilot' && req.method === 'POST') {
+  if ((p === '/api/assistant' || p === '/api/copilot') && req.method === 'POST') {
     if (!rateLimit(`c:${ip}`, 20, 60000)) { send(res, 429, { error: 'Zbyt wiele pytań – spróbuj za minutę.' }); return true }
     const body = await readBody(req)
     const question = str(body.question, 1500)
     if (!question.trim()) { send(res, 400, { error: 'Pusty komunikat.' }); return true }
-    const ids = Array.isArray(body.opportunityIds) ? body.opportunityIds.filter((x) => typeof x === 'string').slice(0, 8) : []
+    const ctx = typeof body.context === 'object' && body.context ? body.context : {}
+    const profile = cleanProfile(body.profile)
+    const field = ctx.field && typeof ctx.field === 'object' ? { label: str(ctx.field.label, 300), text: str(ctx.field.text, 6000), limit: Number(ctx.field.limit) || null } : null
+    // poprawa konkretnego fragmentu wniosku
+    if (field?.text && /(popraw|przeredaguj|skróć|ulepsz|zredaguj|uprość)/i.test(question)) {
+      if (!ai) { send(res, 200, { mode: 'niedostepny', message: 'Poprawianie tekstu przez asystenta jest teraz niedostępne. Możesz edytować odpowiedź ręcznie – kontrola jakości wskaże ogólniki i przekroczony limit.' }); return true }
+      try { const out = await ai.improveText(field.text, question, { profile, limit: field.limit }); markSuccess('ai'); send(res, 200, { mode: 'popraw', field: field.label, ...out }) } catch (e) { logEvent('ai', 'error', e.message, { route: p }); send(res, 200, { mode: 'niedostepny', message: 'Asystent jest chwilowo niedostępny. Spróbuj ponownie za chwilę.' }) }
+      return true
+    }
+    const ids = [...new Set([...(Array.isArray(body.opportunityIds) ? body.opportunityIds : []), ...(typeof ctx.opportunityId === 'string' ? [ctx.opportunityId] : [])])].filter((x) => typeof x === 'string').slice(0, 8)
     let records = ids.map((i) => db.getOpportunity(i)).filter(Boolean)
     if (!records.length) {
       const words = question.toLowerCase().split(/[^a-ząćęłńóśźż0-9]+/).filter((w) => w.length > 4)
       records = db.listOpportunities({ limit: 200 }).map((r) => ({ r, s: words.filter((w) => JSON.stringify([r.programme_name, r.call_name, r.themes, r.institution, r.call_reference]).toLowerCase().includes(w.slice(0, 6))).length })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6).map((x) => x.r)
     }
+    const focus = typeof ctx.opportunityId === 'string' ? db.getOpportunity(ctx.opportunityId) : records.length === 1 ? records[0] : null
+    let passages = []
+    if (focus) { try { passages = await passagesForOpportunity(focus, question, service.fetcher) } catch (e) { logEvent('dokumenty', 'error', e.message) } }
     const slim = records.map((r) => ({ id: r.id, programme_name: r.programme_name, call_name: r.call_name, call_reference: r.call_reference, institution: r.institution, status: r.status, status_reason: r.status_reason, deadline: r.deadline, opening_date: r.opening_date, grant_min: r.grant_min, grant_max: r.grant_max, currency: r.currency, eligible_applicants: r.eligible_applicants, informal_groups: r.informal_groups, own_contribution: r.own_contribution, documents: r.documents, official_source_url: r.official_source_url, field_evidence: r.field_evidence, last_checked_at: r.last_checked_at, conflicts: r.conflicts }))
     const kb = Array.isArray(body.kb) ? body.kb.slice(0, 6).map((k) => ({ id: str(k.id, 120), doc: str(k.doc, 200), page: k.page ?? null, text: str(k.text, 1200) })) : []
-    if (!ai) { send(res, 200, { mode: 'bez_ai', message: 'Grant Copilot wymaga modelu AI (ANTHROPIC_API_KEY) – nie udajemy odpowiedzi. Poniżej rekordy z bazy naborów pasujące do pytania; przeczytaj ich źródła.', records: slim }); return true }
-    const ans = await ai.copilot(question, { profile: cleanProfile(body.profile), records: slim, kb })
-    send(res, 200, { mode: 'ai', ...ans, records: slim, kb }); return true
+    if (!ai) { send(res, 200, { mode: 'zrodla', message: focus ? 'Asystent nie może teraz sformułować odpowiedzi. Poniżej fragmenty oficjalnych dokumentów tego naboru, które dotyczą pytania.' : 'Asystent nie może teraz sformułować odpowiedzi. Poniżej nabory i fragmenty dokumentów, które dotyczą pytania.', records: slim, passages, kb, focusId: focus?.id ?? null }); return true }
+    try {
+      const ans = await ai.copilot(question, { profile, records: slim, kb, passages, context: { page: str(ctx.page, 60), field: field?.label ?? null, focus: focus?.call_name ?? null } })
+      markSuccess('ai')
+      send(res, 200, { mode: 'ai', ...ans, records: slim, kb, passages, focusId: focus?.id ?? null })
+    } catch (e) {
+      logEvent('ai', 'error', e.message, { route: p })
+      send(res, 200, { mode: 'zrodla', message: 'Asystent jest chwilowo niedostępny. Poniżej fragmenty dokumentów, które dotyczą pytania.', records: slim, passages, kb, focusId: focus?.id ?? null })
+    }
+    return true
   }
   send(res, 404, { error: 'Nie znaleziono.' }); return true
 }

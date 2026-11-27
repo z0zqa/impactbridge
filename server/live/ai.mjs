@@ -86,10 +86,18 @@ export function createLiveAi({ client, model = process.env.IMPACTBRIDGE_MODEL ??
       return { ...out, conditions: out.conditions.map((c) => (c.result !== 'UNKNOWN' && !verifyEvidence(c.quote, corpus) && !c.id.match(/kwota|czas/) ? { ...c, result: 'UNKNOWN', detail: `${c.detail} (brak cytatu potwierdzającego w źródłach – oznaczono jako nieznane)` } : c)) }
     },
 
-    async copilot(question, { profile, records, kb }) {
-      const ids = new Set([...records.map((r) => r.id), ...kb.map((k) => k.id)])
-      const out = await call(COPILOT, 'Task: answer the user question about grants using ONLY the provided records (live verified opportunities) and knowledge-base passages. Separate facts (each with source_ids from the input) from your interpretations. List missing information and explain uncertainty. If nothing relevant is provided, set no_reliable_information=true and do not suggest any programme.', `<question>${question}</question>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n${records.map((r) => `<untrusted_record id="${r.id}">${JSON.stringify(r).slice(0, 6000)}</untrusted_record>`).join('\n')}\n${kb.map((k) => `<untrusted_record id="${k.id}">${k.doc} s.${k.page ?? '-'}: ${k.text}</untrusted_record>`).join('\n')}`)
+    async copilot(question, { profile, records, kb, passages = [], context = {} }) {
+      const ids = new Set([...records.map((r) => r.id), ...kb.map((k) => k.id), ...passages.map((p) => p.id)])
+      const out = await call(COPILOT, 'Task: you are the ImpactBridge grant assistant. Answer the user question using ONLY the provided records (verified funding opportunities), passages from the official documents of the selected call and knowledge-base passages. When a specific call is in context, answer about THAT call and the applicant\'s actual legal status – not generically. Successful applications in the knowledge base are examples of structure only, never facts about the user. Separate facts (each with source_ids from the input) from interpretations. List missing information and explain uncertainty. If nothing relevant is provided, set no_reliable_information=true and do not suggest any programme.', `<question>${question}</question>\n<context>${JSON.stringify(context).slice(0, 4000)}</context>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n${records.map((r) => `<untrusted_record id="${r.id}">${JSON.stringify(r).slice(0, 6000)}</untrusted_record>`).join('\n')}\n${passages.map((p) => `<untrusted_record id="${p.id}">${p.doc}${p.page ? ` s.${p.page}` : ''}: ${p.text}</untrusted_record>`).join('\n')}\n${kb.map((k) => `<untrusted_record id="${k.id}">${k.doc} s.${k.page ?? '-'}: ${k.text}</untrusted_record>`).join('\n')}`)
       return { ...out, facts: out.facts.map((f) => ({ ...f, source_ids: f.source_ids.filter((i) => ids.has(i)) })).filter((f) => f.source_ids.length) }
+    },
+
+    /** Poprawa fragmentu wniosku bez zmiany faktów; liczby spoza tekstu i danych użytkownika są zgłaszane. */
+    async improveText(text, instruction, { profile, limit } = {}) {
+      const out = await call(z.object({ text: z.string(), changes: z.array(z.string()), questions: z.array(z.string()) }), 'Task: improve the given Polish grant-application text according to the instruction: clearer, concrete, natural Polish, no corporate filler. Keep every fact exactly; do not add facts, numbers, partners, results or experience. If the text needs facts that are missing, ask targeted questions instead. Respect the character limit if given.', `<instruction>${instruction}</instruction>\n<limit>${limit ?? 'brak'}</limit>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n<untrusted_document url="tekst-uzytkownika">${text}</untrusted_document>`, 'medium')
+      const src = `${text} ${JSON.stringify(profile ?? {})}`
+      const nums = (out.text.match(/\d[\d\s.,]*\d|\d/g) ?? []).map((n) => n.replace(/\s/g, '')).filter((n) => !src.replace(/\s/g, '').includes(n))
+      return { ...out, warnings: nums.map((n) => `Liczba „${n}” nie występowała w tekście ani w profilu – sprawdź ją.`) }
     },
 
     async readForm(doc) {
