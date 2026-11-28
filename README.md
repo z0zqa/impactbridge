@@ -224,15 +224,13 @@ The score is labelled *“Dopasowanie do projektu”* (fit to the project) and i
 npm install
 ```
 
-Development (Vite on port 5173, API proxied to the server on 8787):
-
-```bash
-npm run server
-```
+Development — one command starts both the API server (port 8787) and Vite (port 5173, `/api` proxied to the server):
 
 ```bash
 npm run dev
 ```
+
+(`npm run dev:ui` starts Vite alone; the Network module and live search then report that the server is not responding.)
 
 Production build served by the Node server on port 8787:
 

@@ -17,13 +17,14 @@
     "node": ">=22.5"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:ui": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "server": "node server/index.mjs",
-    "start": "vite build && node server/index.mjs",
+    "server": "node --experimental-sqlite --disable-warning=ExperimentalWarning server/index.mjs",
+    "start": "vite build && node --experimental-sqlite --disable-warning=ExperimentalWarning server/index.mjs",
     "build:knowledge": "node scripts/build-knowledge.mjs"
   },
   "dependencies": {

@@ -12,6 +12,7 @@ npm install
 BRAVE_SEARCH_API_KEY=… ANTHROPIC_API_KEY=… ADMIN_TOKEN=… npm start
 ```
 
+- Nie uruchamiaj samego `vite` – interfejs bez serwera nie ma dostępu do API (moduł Network pokaże wtedy, że serwer nie odpowiada). Tryb deweloperski: `npm run dev` (serwer + interfejs razem).
 - Aplikacja: <http://localhost:8787>. Panel diagnostyczny (tylko dla zespołu): <http://localhost:8787/#/admin> z `ADMIN_TOKEN`.
 - Za firmowym proxy dodaj `NODE_USE_ENV_PROXY=1`.
 - Bez `BRAVE_SEARCH_API_KEY` wyszukiwanie korzysta tylko z API Komisji Europejskiej, stron NIW i serwisów dla NGO (granty.pl, grantowo.pl, dotacje-info.pl).

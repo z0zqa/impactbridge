@@ -15,7 +15,10 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   try {
     res = await fetch(`${BASE}/network${path}`, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(active ? { 'X-Network-Account': active } : {}) }, body: body ? JSON.stringify(body) : undefined })
   } catch { throw new NetworkError(0, 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.') }
-  const j = await res.json().catch(() => ({}))
+  const isJson = /json/i.test(res.headers.get('content-type') ?? '')
+  const j = isJson ? await res.json().catch(() => ({})) : {}
+  // brak odpowiedzi serwera aplikacji (np. uruchomiony sam interfejs albo serwer się zatrzymał)
+  if (!isJson || [502, 503, 504].includes(res.status)) throw new NetworkError(res.status, 'Serwer ImpactBridge nie odpowiada. Uruchom aplikację poleceniem „npm start” (albo „npm run dev”) i odśwież stronę.')
   if (!res.ok) throw new NetworkError(res.status, j.error ?? 'Coś poszło nie tak. Spróbuj ponownie za chwilę.')
   return j as T
 }

@@ -9,7 +9,11 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 
 // node:sqlite ładowany przez require – narzędzia testowe (vite-node) nie znają jeszcze tego modułu wbudowanego
-const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite')
+let DatabaseSync
+try { ({ DatabaseSync } = createRequire(import.meta.url)('node:sqlite')) } catch {
+  console.error(`\nImpactBridge: ta wersja Node.js (${process.version}) nie udostępnia wbudowanej bazy SQLite.\nUruchom serwer przez „npm start” / „npm run server” (dodają flagę --experimental-sqlite) albo zainstaluj Node.js 22.13 lub nowszy.\n`)
+  process.exit(1)
+}
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS funding_opportunities (
