@@ -1,42 +1,62 @@
-# Architektura ImpactBridge (MVP)
+# Architektura ImpactBridge
+
+ImpactBridge to aplikacja React (Vite, TypeScript, Tailwind) z lekkim serwerem Node.js (`node:http`, wbudowany `node:sqlite`). Dwa moduły: **finansowanie grantowe** (profil → nabory → warunki → wniosek → ocena) i **ImpactBridge Network** (współpraca NGO–firmy–NGO).
+
+```
+przeglądarka (React)                         serwer Node.js (port 8787)
+───────────────────                          ─────────────────────────
+profil, wnioski, baza treści  ── localStorage
+dopasowanie (src/lib/…/matching.ts)
+wyszukiwarka, szczegóły naboru  ───────────▶ /api/grants/*   wyszukiwanie na żywo, weryfikacja, wersje (SQLite)
+asystent grantowy               ───────────▶ /api/assistant  model AI albo fragmenty dokumentów
+propozycje pól, analiza         ───────────▶ /api/ai/<zadanie>  Claude (klucz tylko na serwerze)
+import wzoru formularza         ───────────▶ /api/forms/parse  DOCX/ODT/DOC/PDF → struktura pól
+weryfikacja w rejestrach        ───────────▶ /api/registry/verify  wykaz VAT, KRS, wykaz OPP
+moduł Network                   ───────────▶ /api/network/*  konta, ogłoszenia, zaproszenia, wiadomości (SQLite)
+                                             /api/admin/diagnostics  tylko z ADMIN_TOKEN
+```
+
+## Struktura katalogów
 
 ```
 src/
-  types.ts              model domeny (profil, nabór, dopasowanie, wniosek)
-  data/                 fikcyjne nabory, profil demo, definicje 12 sekcji wniosku
+  types.ts                 model domeny (profil, nabór, dopasowanie, wniosek, budżet)
+  data/                    przykładowe projekty (rowerowy, Zielony Zakątek), fikcyjne nabory, sekcje wniosku
+  forms/                   szablony formularzy i składanie pól z bazy treści
+  knowledge/               rekordy programów z bazy wiedzy, wyszukiwanie BM25, dopasowanie formularzy
   lib/
-    matching.ts         wynik trafności + wymogi formalne (osobno)
-    application.ts      szkic wniosku, statusy sekcji, postęp, kontrola jakości, eksport
-    profile.ts          kroki profilu i kompletność
-    storage.ts          interfejs DataRepository (localStorage w MVP)
-    ai/                 kontrakt asystenta, dostawca demo (szablony), szkielet dostawcy HTTP
-  store/AppStore.tsx    stan aplikacji (React context) + zapis przez DataRepository
-  components/           UI (styl shadcn), elementy domenowe, layout
-  pages/                widoki
+    matching.ts            dopasowanie naborów z bazy wiedzy i przykładowych (wynik + wymogi formalne osobno)
+    live/                  klient API naborów na żywo, adapter, dopasowanie z bramkami obowiązkowymi
+    application.ts         szkic wniosku, statusy pól, postęp, eksport
+    review.ts, budget.ts   ocena jakości (wymiary A–I), logika budżetu i scenariusze przyznanej kwoty
+    projectCheck.ts        kontekst projektu dla asystenta, sprawdzenia regułowe (bez AI)
+    ai/                    klient serwera AI (server.ts) i dostawca szablonów (demoProvider.ts)
+    network/               klient API Network, typy, słownik wspólny z serwerem (vocab.json)
+    storage.ts             repozytoria danych: konto użytkownika i osobny magazyn przykładowego projektu
+  store/                   AppStore (moduł grantowy), NetworkStore (konta Network)
+  components/, pages/      interfejs (karty szklane, tokeny kolorów w index.css)
+server/
+  index.mjs                serwer HTTP, zadania AI, diagnostyka, rozgrzewka źródeł po starcie
+  tasks.mjs                definicje zadań AI (schematy, instrukcje, walidacja)
+  live/                    odkrywanie naborów: rejestr źródeł, pobieranie (robots.txt), ekstrakcja z dowodami,
+                           statusy, deduplikacja, wersje, agregatory, weryfikacja w rejestrach, asystent
+  forms/                   odczyt wgranych wzorów formularzy
+  network/                 moduł Network: magazyn SQLite, API, światy demo
+scripts/                   build bazy wiedzy, tryb deweloperski (serwer + Vite)
 ```
 
-## Dopasowanie (src/lib/matching.ts)
+## Dopasowanie
 
-**Wynik trafności 0–100** – tematyka 40, status prawny 20, geografia 15, kwota 15, termin i harmonogram 10.
-Każdy składnik ma tekstowe uzasadnienie widoczne w interfejsie.
+* **Nabory z bazy wiedzy i przykładowe** (`src/lib/matching.ts`): wynik trafności 0–100 – tematyka 40, status prawny 20, geografia 15, kwota 15, termin i harmonogram 10, każdy składnik z uzasadnieniem. **Wymogi formalne** liczone osobno (*spełnione / do weryfikacji / niespełnione*): forma prawna, obszar, kwota, termin, okres realizacji, wkład własny i wymogi „ręczne” z regulaminu – te są zawsze „do weryfikacji”. Brak danych w profilu nigdy nie daje statusu „spełnione”.
+* **Nabory na żywo** (`src/lib/live/matching.ts`): bramki obowiązkowe (termin, status prawny, lokalizacja, typ projektu, skala kwoty, konsorcjum, partnerstwo, czas, wkład) – niespełniona bramka oznacza „Brak dopasowania” bez liczby; szczegóły w [`LIVE_SEARCH.md`](LIVE_SEARCH.md).
 
-**Wymogi formalne** są liczone osobno, ze statusem *spełnione / do weryfikacji / niespełnione*:
-forma prawna, obszar, kwota, termin naboru, okres realizacji, wkład własny oraz wymogi „ręczne” z regulaminu
-(np. prawo do lokalu), których nie da się sprawdzić z profilu – te są zawsze „do weryfikacji”.
-Brak danych w profilu nigdy nie daje statusu „spełnione”. Dla grup nieformalnych pokazujemy osobno:
-samodzielnie / z partnerem / niedozwolone.
+## Asystent i AI
 
-## Asystent (src/lib/ai)
+* **Serwer AI** (`server/tasks.mjs`, `/api/ai/<zadanie>`): Claude przez oficjalne SDK, odpowiedzi w ustrukturyzowanym formacie i walidacja (cytaty muszą istnieć w przekazanych fragmentach, liczby spoza danych są zgłaszane). Klucz `ANTHROPIC_API_KEY` jest tylko na serwerze.
+* **Bez klucza**: propozycje pól powstają z profilu i szablonów (`src/lib/ai/demoProvider.ts`), a interfejs mówi to wprost; asystent (`/api/assistant`) pokazuje ocenę warunków i fragmenty dokumentów zamiast udawanej odpowiedzi; sprawdzenia projektu (`projectCheck.ts`) działają lokalnie.
+* **Kontekst**: profil, wybrane nabory, fragmenty regulaminów i bazy wiedzy oraz kontekst projektu (budżet, działania, rezultaty; dane demo oznaczone jako ilustracyjne).
 
-`AssistantProvider` ma cztery metody: `fillFromProfile`, `draftAnswer`, `checkRequirements`, `findGaps`.
-
-* **MVP – `demoProvider`**: szablony wypełniane wyłącznie danymi z profilu i regulaminu. Interfejs jasno komunikuje tryb demo.
-* **Docelowo – `createHttpProvider(endpoint)`**: frontend wysyła kontekst do własnego backendu
-  (np. Supabase Edge Function). Backend uwierzytelnia użytkownika, dokleja prompt systemowy, wywołuje model LLM
-  z kluczem przechowywanym jako sekret serwera i zwraca treść. Aktywacja: `VITE_ASSISTANT_ENDPOINT=<adres backendu>`.
-  **Klucz API nigdy nie trafia do frontendu.**
-
-### Zasady bezpieczeństwa (obowiązują też przyszły model)
+### Zasady bezpieczeństwa (szablony i model AI)
 
 1. Nie wymyślaj doświadczenia, beneficjentów, rezultatów, statystyk, finansów ani partnerstw.
 2. Brakujące dane oznaczaj jako `[UZUPEŁNIJ: …]`, twierdzenia do potwierdzenia jako `[DO WERYFIKACJI: …]`.
@@ -48,15 +68,11 @@ samodzielnie / z partnerem / niedozwolone.
 `findGaps` dodatkowo wykrywa liczby nieobecne w profilu ani w regulaminie, ryzykowne twierdzenia
 (doświadczenie, partnerstwa, statystyki), brakujące załączniki i pominięte kryteria oceny – testy w `src/lib/__tests__`.
 
-## Dane i przyszłe integracje
+## Dane
 
-* **Przechowywanie** – `DataRepository` (`load/save/clear`). Implementacja Supabase: tabele `profiles`, `applications`,
-  `favorites` z RLS per użytkownik; komponenty pozostają bez zmian.
-* **Baza naborów** – typ `Opportunity` ma już pola `sourceUrl`, `sourceDocuments`, `lastVerified`, `isDemo`.
-  Docelowo rekordy redagowane i weryfikowane, z rozróżnieniem: informacja oficjalna / od NGO / sugestia AI / do weryfikacji.
-* **Parsowanie dokumentów** – ekstrakcja kryteriów, kosztów i załączników z regulaminów do struktury `Opportunity`,
-  zawsze z odnośnikiem do źródła i weryfikacją człowieka.
-* **Moduł ImpactBridge Network** – zrealizowany (sekcja niżej).
+* **Przeglądarka**: profil grantowy, wnioski, baza treści projektu i ustawienia (`localStorage`, interfejs `DataRepository`); przykładowy projekt ma osobny magazyn i nie nadpisuje danych użytkownika.
+* **Serwer (SQLite, `data/impactbridge.sqlite`)**: nabory, źródła z dowodami, wersje i alerty zmian, dziennik weryfikacji, pamięć podręczna stron, historia wyszukiwań i zapisane nabory (po identyfikatorze urządzenia) oraz tabele modułu Network (`net_*`).
+* **Klucze API** wyłącznie w zmiennych środowiskowych serwera.
 
 ## ImpactBridge Network (współpraca NGO–firmy–NGO)
 

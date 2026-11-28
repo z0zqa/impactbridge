@@ -7,6 +7,7 @@ opis / filtry ──► interpretacja (pojęcia PL/EN, grupa nieformalna, kwota)
             ──► odkrywanie:  API Funding & Tenders KE (oficjalne)           server/live/providers/ec.mjs
                              rejestr źródeł – strony programów (NIW…)       server/live/providers/crawl.mjs + registry.mjs
                              wyszukiwarka (Brave / Claude web_search)       server/live/providers/web.mjs
+                             serwisy dla NGO – tylko tropy                  server/live/providers/aggregators.mjs
             ──► pobranie stron i dokumentów (robots.txt, limity, PDF)       server/live/fetcher.mjs
             ──► ekstrakcja pól z dosłownymi dowodami (+ AI z weryfikacją)   server/live/extract.mjs, ai.mjs
             ──► status z oficjalnych dowodów (Europe/Warsaw), konflikty     server/live/status.mjs
@@ -44,7 +45,7 @@ Wpis w `server/live/registry.mjs`: `kind: 'crawl'` (strony startowe + wzorzec li
 
 ## Wersja 4.0 – kolejność i dopasowanie
 
-1. Oficjalne rejestry (API Funding & Tenders KE) → 2. oficjalne strony instytucji z rejestru (NIW-CRSO) → 3. wyszukiwarka Brave (4 zapytania PL, `freshness=py`, agregatory na końcu) → 4. pobranie, ekstrakcja z dowodami, weryfikacja statusu, deduplikacja, dopasowanie. Strona z wyszukiwarki jest uznawana za oficjalną, gdy to domena rządowa/UE/BIP albo strona organizatora z własnym regulaminem/ogłoszeniem; w przeciwnym razie sprawdzane są maks. 3 linki wychodzące; agregator bez potwierdzenia zostaje „Niezweryfikowany”. robots.txt zgodnie z RFC 9309 (4xx = brak ograniczeń, 5xx = wstrzymanie).
+1. Oficjalne rejestry (API Funding & Tenders KE) → 2. oficjalne strony instytucji z rejestru (NIW-CRSO) → 3. wyszukiwarka Brave (do 8 zapytań PL, `freshness=py`, agregatory na końcu; w wersji 6 dochodzą serwisy dla NGO – sekcja niżej) → 4. pobranie, ekstrakcja z dowodami, weryfikacja statusu, deduplikacja, dopasowanie. Strona z wyszukiwarki jest uznawana za oficjalną, gdy to domena rządowa/UE/BIP albo strona organizatora z własnym regulaminem/ogłoszeniem; w przeciwnym razie sprawdzane są maks. 3 linki wychodzące; agregator bez potwierdzenia zostaje „Niezweryfikowany”. robots.txt zgodnie z RFC 9309 (4xx = brak ograniczeń, 5xx = wstrzymanie).
 
 Dopasowanie (`src/lib/live/matching.ts`): bramki obowiązkowe – termin, status prawny (grupa nieformalna w programach UE → niespełniony: wymagana osoba prawna z PIC), lokalizacja, typ projektu (badania/innowacje vs projekt lokalny), kwota (min. powyżej 1,5× potrzeby = niewłaściwa skala; potrzeba powyżej maks.), konsorcjum, partnerstwo, czas, wkład. Niespełniona bramka → „Nie dla tego projektu” bez liczby. Brak danych → „Brak wystarczających danych do oceny dopasowania.”
 

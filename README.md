@@ -370,6 +370,7 @@ Detailed technical documentation (in Polish):
 | [`docs/FORMS.md`](docs/FORMS.md) | Form templates, form matching, uploaded forms |
 | [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) | Knowledge base, retrieval and citations |
 | [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) | Grant-writing best practices used by the reviewer |
+| [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) | Funded application examples in the knowledge base (style references, never rules) |
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Zielony Zakątek case study, GIF recording sequence |
 
