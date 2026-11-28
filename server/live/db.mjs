@@ -86,6 +86,14 @@ function fmtValue(k, v, rec) {
 /** Komunikat o zmianie dla użytkownika – po polsku, bez nazw pól i surowych danych. */
 export const alertText = (rec, k, before, after) => `„${rec.call_name ?? rec.programme_name ?? 'Nabór'}” – zmiana: ${FIELD_PL[k] ?? 'opis naboru'} (było: ${fmtValue(k, before, rec)}, jest: ${fmtValue(k, after, rec)}).`
 
+/** Alerty zapisane w starszym, technicznym formacie (nazwy pól, JSON) → komunikat po polsku. */
+function readableAlert(a, rec) {
+  const m = a.message?.match(/^Zmiana pola „(\w+)”: (.*) → (.*)$/)
+  if (m) { const parse = (x) => { try { return JSON.parse(x) } catch { return x } }; return { ...a, message: alertText(rec ?? {}, m[1], parse(m[2]), parse(m[3])) } }
+  if (/^Nie udało się odświeżyć źródła:/.test(a.message ?? '')) return { ...a, message: 'Nie udało się odświeżyć źródła – dane mogą być nieaktualne. Sprawdź nabór na stronie grantodawcy.' }
+  return a
+}
+
 /** Klucz „ten sam nabór”: strona źródłowa + znormalizowana nazwa naboru (bez terminu – termin może się zmienić). */
 export const sameCallKey = (r) => (r.official_source_url && r.call_name ? `${String(r.official_source_url).replace(/[#?].*$/, '').replace(/\/$/, '').toLowerCase()}|${String(r.call_name).toLowerCase().replace(/\s+/g, ' ').trim()}` : null)
 
@@ -143,8 +151,8 @@ export function openDb(file = process.env.IMPACTBRIDGE_DB ?? path.resolve('data/
     },
     versions: (id) => db.prepare('SELECT version, changed_fields, created_at, snapshot FROM opportunity_versions WHERE funding_opportunity_id = ? ORDER BY version DESC').all(id).map((r) => ({ ...r, changed_fields: JSON.parse(r.changed_fields ?? '[]'), snapshot: JSON.parse(r.snapshot) })),
     addAlert: (id, kind, message) => db.prepare('INSERT INTO alerts (id, funding_opportunity_id, created_at, kind, message) VALUES (?,?,?,?,?)').run(uid('al_'), id, now(), kind, message),
-    alerts: (id) => db.prepare('SELECT created_at, kind, message FROM alerts WHERE funding_opportunity_id = ? ORDER BY created_at DESC').all(id),
-    alertsFor: (ids) => (ids.length ? db.prepare(`SELECT funding_opportunity_id, created_at, kind, message FROM alerts WHERE funding_opportunity_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at DESC`).all(...ids) : []),
+    alerts: (id) => { const rec = api.getOpportunity(id); return db.prepare('SELECT created_at, kind, message FROM alerts WHERE funding_opportunity_id = ? ORDER BY created_at DESC').all(id).map((a) => readableAlert(a, rec)) },
+    alertsFor: (ids) => (ids.length ? db.prepare(`SELECT funding_opportunity_id, created_at, kind, message FROM alerts WHERE funding_opportunity_id IN (${ids.map(() => '?').join(',')}) ORDER BY created_at DESC`).all(...ids).map((a) => readableAlert(a, api.getOpportunity(a.funding_opportunity_id))) : []),
     logVerification: (id, outcome, detail) => db.prepare('INSERT INTO verification_log (id, funding_opportunity_id, checked_at, outcome, detail) VALUES (?,?,?,?,?)').run(uid('vl_'), id, now(), outcome, detail ?? null),
     verificationLog: (id) => db.prepare('SELECT checked_at, outcome, detail FROM verification_log WHERE funding_opportunity_id = ? ORDER BY checked_at DESC LIMIT 20').all(id),
     upsertSource(oppId, s) {

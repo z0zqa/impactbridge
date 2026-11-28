@@ -86,8 +86,12 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
     geoPts = 15
     checks.push({ id: 'geo', label: 'Obszar realizacji', status: 'spelnione', mandatory: true, detail: `Województwo ${p.voivodeship} jest objęte naborem.`, source: 'profil + regulamin' })
     reasons.push(`Nabór jest skierowany do Waszego regionu (woj. ${p.voivodeship}).`)
+  } else if (!o.geography.voivodeships?.length) {
+    // brak listy województw = tryb dostępny w każdej gminie/powiecie (np. art. 19a) – do sprawdzenia lokalnie, nie wykluczenie
+    geoPts = 10
+    checks.push({ id: 'geo', label: 'Obszar realizacji', status: 'do_weryfikacji', mandatory: true, detail: `${o.geography.note.replace(/[.\s]*$/, '')}. Wniosek składacie w samorządzie, na którego terenie realizujecie projekt (woj. ${p.voivodeship}).`, source: 'profil + regulamin' })
   } else {
-    checks.push({ id: 'geo', label: 'Obszar realizacji', status: 'niespelnione', mandatory: true, detail: `${o.geography.note} Wasz projekt: woj. ${p.voivodeship}.`, source: 'profil + regulamin' })
+    checks.push({ id: 'geo', label: 'Obszar realizacji', status: 'niespelnione', mandatory: true, detail: `${o.geography.note.replace(/[.\s]*$/, '')}. Wasz projekt: woj. ${p.voivodeship} – poza obszarem naboru.`, source: 'profil + regulamin' })
   }
   components.push({ id: 'geografia', label: 'Geografia', points: geoPts, max: 15, explanation: checks[checks.length - 1].detail })
 

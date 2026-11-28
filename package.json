@@ -1,8 +1,21 @@
 {
   "name": "impactbridge",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.5.0",
+  "description": "Evidence-first grant assistant for small Polish NGOs and informal groups: live funding search, eligibility checks, form-aware application drafting and critical review.",
+  "keywords": [
+    "grants",
+    "ngo",
+    "funding",
+    "civil-society",
+    "poland",
+    "react",
+    "typescript"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

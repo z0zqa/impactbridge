@@ -18,6 +18,7 @@ const TYPES: [Field['type'], string][] = [
 /** Skąd pole będzie uzupełniane – widoczne w podglądzie, zanim powstanie szablon. */
 function fillHint(f: Field) {
   if (f.type === 'consent') return 'Zaznaczasz samodzielnie'
+  if (f.type === 'short') { const b = blocksForLabel(`${f.label} ${f.instruction ?? ''}`); return b?.[0] === 'title' ? `Z bazy treści: ${blockTitle('title')}` : 'Wpiszesz sam albo poprosisz asystenta o propozycję' }
   if (f.type === 'budget') return 'Z budżetu projektu'
   if (f.type === 'amount' || f.type === 'dates') return 'Z profilu i budżetu'
   const b = blocksForLabel(`${f.label} ${f.instruction ?? ''}`)
@@ -70,7 +71,7 @@ export function FormImportModal({ open, onClose, parsed, fileName, onConfirm }: 
                   return (
                     <li key={key} className="space-y-2 px-3 py-2.5">
                       <div className="flex flex-wrap items-start gap-2">
-                        <Textarea value={f.label} onChange={(e) => setField(si, fi, { label: e.target.value })} className="min-h-[40px] min-w-[220px] flex-1 py-1.5" aria-label="Nazwa pola" rows={1} />
+                        <Textarea value={f.label} onChange={(e) => setField(si, fi, { label: e.target.value })} className="min-h-[40px] min-w-[220px] flex-1 py-1.5" aria-label="Nazwa pola" rows={Math.min(4, Math.max(1, Math.ceil(f.label.length / 34)))} />
                         <Select value={f.type} onChange={(e) => setField(si, fi, { type: e.target.value as Field['type'] })} className="h-9 w-48" aria-label="Rodzaj pola">{TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
                         <Input type="number" min={0} value={f.char_limit ?? ''} onChange={(e) => setField(si, fi, { char_limit: e.target.value ? Math.max(0, Number(e.target.value)) : null })} placeholder="limit znaków" className="h-9 w-32" aria-label="Limit znaków" />
                         <label className="flex h-9 items-center gap-1.5 text-xs text-navy-600"><input type="checkbox" checked={f.required} onChange={(e) => setField(si, fi, { required: e.target.checked })} /> obowiązkowe</label>

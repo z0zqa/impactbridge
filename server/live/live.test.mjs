@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import http from 'node:http'
 import { openDb } from './db.mjs'
 import { createFetcher } from './fetcher.mjs'
-import { createLiveService } from './service.mjs'
+import { createLiveService, docsForRow, dropWeakEvidence, priorities } from './service.mjs'
 import { determineStatus, dedupeKey } from './status.mjs'
 import { extractFromDocument, informalGroups, parseScheduleRows, warsawToIso } from './extract.mjs'
 import { handleLive, integrationsStatus } from './routes.mjs'
@@ -75,6 +75,21 @@ describe('ekstrakcja i statusy (Europe/Warsaw)', () => {
   })
   it('KA210-SCH i KA210-YOU mają różne klucze deduplikacji', () => {
     expect(dedupeKey({ call_reference: 'ERASMUS-2027-KA210-SCH' })).not.toBe(dedupeKey({ call_reference: 'ERASMUS-2027-KA210-YOU' }))
+  })
+})
+
+describe('dowody i dokumenty naboru', () => {
+  it('pozycja spisu treści nie jest dowodem – pole staje się nieznane', () => {
+    const d = dropWeakEvidence({ own_contribution: 'wymagany', evidence: { own_contribution: { quote: 'Wysokość dotacji i wkład własny 16' }, deadline: { quote: 'Wnioski można składać do 16 grudnia 2026 r. do godz. 12:00.' } } })
+    expect(d.own_contribution).toBeNull()
+    expect(d.evidence.own_contribution).toBeUndefined()
+    expect(d.evidence.deadline).toBeTruthy()
+  })
+  it('regulamin innego priorytetu nie jest źródłem dla naboru „Priorytety 2-4”', () => {
+    expect([...priorities('NOWEFIO – Priorytety 2-4')]).toEqual([2, 3, 4])
+    const docs = [{ title: 'Regulamin NOWEFIO 2027 – Priorytet 1' }, { title: 'Regulamin NOWEFIO 2027 – Priorytety 2-4' }, { title: 'Ogłoszenie o konkursie NOWEFIO 2027' }]
+    expect(docsForRow(docs, 'Priorytety 2-4').map((d) => d.title)).toEqual(['Regulamin NOWEFIO 2027 – Priorytety 2-4', 'Ogłoszenie o konkursie NOWEFIO 2027'])
+    expect(docsForRow(docs, 'Priorytet 1').map((d) => d.title)).toEqual(['Regulamin NOWEFIO 2027 – Priorytet 1', 'Ogłoszenie o konkursie NOWEFIO 2027'])
   })
 })
 

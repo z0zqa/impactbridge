@@ -159,8 +159,9 @@ export function composeField(field: FormField, ctx: FormContext): ComposedField 
     return { text: field.defaultText, shortened: false, sourceBlocks: [], missingProfile: [], fullLength: field.defaultText.length }
   }
   if (field.type === 'dates') {
-    const start = p.projectStart ? fill(`data dzienna w ${formatMonth(p.projectStart)}`) : fill('data rozpoczęcia')
-    const end = p.projectStart && p.projectDurationMonths ? fill(`data dzienna w ${formatMonth(addMonths(p.projectStart, p.projectDurationMonths - 1))}`) : fill('data zakończenia')
+    // formularz wymaga dokładnych dat – pytamy wprost, zamiast zgadywać dzień
+    const start = p.projectStart ? fill(`Którego dnia rozpoczniecie projekt (planowany miesiąc: ${formatMonth(p.projectStart)})?`) : fill('Kiedy rozpoczniecie projekt (dokładna data)?')
+    const end = p.projectStart && p.projectDurationMonths ? fill(`Którego dnia zakończycie projekt (planowany miesiąc: ${formatMonth(addMonths(p.projectStart, p.projectDurationMonths - 1))})?`) : fill('Kiedy zakończycie projekt (dokładna data)?')
     const v = `Data rozpoczęcia: ${start}\nData zakończenia: ${end}`
     return { text: v, shortened: false, sourceBlocks: ['timeline'], missingProfile: [], fullLength: v.length }
   }

@@ -19,6 +19,17 @@ const DEFAULT_FILTERS = { country: 'PL', voivodeship: '', applicant: '', topic: 
 
 const FIELD_PL: Record<string, string> = { deadline: 'termin', opening_date: 'data otwarcia', status: 'status', grant_min: 'kwota minimalna', grant_max: 'kwota maksymalna', eligible_applicants: 'uprawnieni wnioskodawcy', documents: 'dokumenty', required_documents: 'wymagane dokumenty', own_contribution: 'wkład własny', submission_method: 'sposób składania' }
 
+/** Postęp wyszukiwania: jakie źródła są sprawdzane i ile czasu upłynęło (bez udawanych etapów). */
+function SearchProgress() {
+  const [sec, setSec] = useState(0)
+  useEffect(() => { const t = setInterval(() => setSec((x) => x + 1), 1000); return () => clearInterval(t) }, [])
+  return (
+    <span className="text-sm text-navy-500" role="status" aria-live="polite">
+      Przeszukujemy oficjalne rejestry (Komisja Europejska, NIW-CRSO), wyszukiwarkę i strony organizatorów, a terminy sprawdzamy w oficjalnych dokumentach. Zwykle trwa to 40–90 s · <span className="tabular-nums">{sec} s</span>
+    </span>
+  )
+}
+
 export default function LiveSearch() {
   const { state, notify, workspace } = useStore()
   const profile = state.profile
@@ -120,7 +131,7 @@ export default function LiveSearch() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Select value={f.status} onChange={(e) => set('status', e.target.value)} className="w-56" aria-label="Status naborów"><option value="otwarte">Otwarte i zapowiedziane</option><option value="zweryfikowane">Wszystkie zweryfikowane</option><option value="wszystkie">Wszystkie (też zamknięte i niezweryfikowane)</option></Select>
           <Button onClick={() => run()} loading={busy} disabled={offline || capabilities?.liveSearch === false}><Search className="h-4 w-4" /> Szukaj rzeczywistych naborów</Button>
-          {busy && <span className="text-sm text-navy-500">Sprawdzamy oficjalne strony i dokumenty naborów – to może potrwać 1–3 minuty…</span>}
+          {busy && <SearchProgress />}
         </div>
         {error && <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       </Card>

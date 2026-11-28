@@ -62,7 +62,9 @@ export function formFromUpload(draftId: string, f: UploadedForm): FormTemplate {
       id: `s${si}`, title: s.title,
       fields: s.fields.map((fld, fi): FormField => {
         const text = `${fld.label} ${fld.instruction ?? ''}`
-        const blocks = fld.type === 'long' || fld.type === 'short' ? blocksForLabel(text) : undefined
+        // krótkie pola (nazwa, rodzaj, organ…) mogą przejąć tylko tytuł – nie całe opisowe bloki treści
+        const found = fld.type === 'long' || fld.type === 'short' ? blocksForLabel(text) : undefined
+        const blocks = fld.type === 'short' && found && found[0] !== 'title' ? undefined : found
         const type = fld.type === 'manual' ? 'short' : fld.type
         return { id: `u${si}-${fi}`, label: fld.label, instruction: fld.instruction ?? undefined, type: type as FormField['type'], charLimit: fld.char_limit ?? undefined, required: fld.required, blocks, budgetLayout: type === 'budget' ? 'grant-other' : undefined, options: type === 'choice' ? ['Tak', 'Nie'] : undefined }
       }),

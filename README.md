@@ -1,77 +1,310 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="ImpactBridge logo" width="72" height="72" />
+
 # ImpactBridge
 
-**Dobre inicjatywy nie powinny przegrywać z papierologią.**
+**Good initiatives shouldn't lose to paperwork.**
 
-ImpactBridge to MVP aplikacji, która pomaga małym NGO, grupom nieformalnym i inicjatywom oddolnym w Polsce:
-znaleźć pasujące nabory, zrozumieć wymogi formalne i przygotować mocniejszy wniosek grantowy z pomocą asystenta.
+An evidence-first grant assistant for small Polish NGOs, informal groups and grassroots initiatives:<br/>
+find funding that actually fits, understand whether you are eligible, and prepare a credible application — without invented facts.
 
-> Dane użytkownika (profil, wnioski) zapisują się na urządzeniu (w przeglądarce); synchronizacji między urządzeniami jeszcze nie ma.
-> Programy z **bazy wiedzy** (PROO, NOWEFIO, Erasmus+ KA210, EKS, art. 19a) pochodzą z dokumentów źródłowych – każdy fakt ma cytat i stronę.
-> **Przykładowy projekt** (sąsiedzka pracownia rowerowa, fikcyjne nabory) jest opcjonalny („Wypróbuj na przykładowym projekcie”) i działa w osobnym magazynie danych – nigdy nie miesza się z kontem użytkownika ani z prawdziwymi wynikami.
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=node.js&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38bdf8?logo=tailwindcss&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003b57?logo=sqlite&logoColor=white)
+![Claude](https://img.shields.io/badge/AI-Claude_(optional)-d97757)
 
-## Wersja 4.0 – najważniejsze
+<img src="docs/screenshots/02-dashboard.png" alt="ImpactBridge dashboard" width="100%" />
 
-- **Nawigacja:** Dashboard · Profil organizacji · Znajdź finansowanie · Asystent grantowy · Moje wnioski · Baza wiedzy · Ustawienia.
-- **Znajdź finansowanie** – prawdziwe nabory z oficjalnych źródeł (API Funding & Tenders KE, NIW-CRSO, wyszukiwarka Brave przez serwer), statusy Otwarty / Zapowiedziany / Zamknięty / Anulowany / Niezweryfikowany. Dopasowanie ma **bramki obowiązkowe** (status prawny, lokalizacja, typ projektu, skala kwoty, konsorcjum, partnerstwo, termin, wkład) w stanach Spełniony / Niespełniony / Niepotwierdzony i cztery wymiary (formalny, tematyczny, finansowy, operacyjny). Wynik to „Dopasowanie do projektu”, nigdy „szansa na dofinansowanie”. Kwoty w EUR przeliczane po średnim kursie NBP (źródło i data przy kwocie). Budżet programu ≠ kwota na projekt.
-- **Asystent grantowy** – zna profil, wybrany nabór, fragmenty regulaminu, pole wniosku i bazę wiedzy; odpowiedzi ze „Źródła i podstawa odpowiedzi”. Bez potwierdzenia: „Nie znaleziono potwierdzenia tej informacji w dostępnych źródłach.” Gdy model AI jest niedostępny, pokazuje krótką informację i fragmenty oficjalnych dokumentów.
-- **Wnioski** – naturalne pytania o brakujące dane (z odpowiedzią zapisywaną w profilu), „Zapytaj asystenta” przy każdym polu, kontrola spójności (liczby uczestników, czas trwania), pole z brakami nie może zostać zatwierdzone i nie liczy się do postępu.
-- **Dashboard** – gotowość organizacji, „Co warto zrobić teraz” (terminy wg preferencji przypomnień, niepotwierdzone warunki, partner, braki w profilu, błędy budżetu, załączniki, formularz), najlepiej dopasowane nabory.
-- **Bez komunikatów technicznych** dla użytkownika. Szczegóły (dostawcy, zmienne, błędy, dziennik) – w panelu administratora `/#/admin`, chronionym tokenem `ADMIN_TOKEN`.
+</div>
 
-## Aktualne granty (na żywo)
+> [!NOTE]
+> The user interface is in **Polish** — the product targets Polish organisations and works with Polish and EU funding rules.
+> Code identifiers are in English; in-code documentation is mostly Polish.
 
-Szczegóły wyszukiwania, weryfikacji i wymagań API: [`docs/LIVE_SEARCH.md`](docs/LIVE_SEARCH.md), konfiguracja: `.env.example`.
+---
 
-## Uruchomienie
+## Table of contents
+
+- [Why ImpactBridge](#why-impactbridge)
+- [Feature tour](#feature-tour)
+- [Design principles](#design-principles)
+- [How it works](#how-it-works)
+- [Data sources](#data-sources)
+- [Matching methodology](#matching-methodology)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Project structure](#project-structure)
+- [Security and privacy](#security-and-privacy)
+- [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Documentation](#documentation)
+
+## Why ImpactBridge
+
+Small community groups in Poland — a few neighbours renovating a kiosk into a bike-repair workshop for kids, a parents' association, a local foundation — routinely miss funding they could get, or waste weeks on calls they were never eligible for. The information is scattered across ministry websites, PDF regulations, EU portals and municipal bulletins, and the formal language is a barrier in itself.
+
+ImpactBridge walks a team from a project idea to a reviewed, export-ready draft:
+
+1. **Profile once** — organisation, legal form, region, project, budget.
+2. **Search live** — official registers (European Commission Funding & Tenders, NIW-CRSO), organisers' websites and web search; every deadline is checked against an official document.
+3. **Understand eligibility** — mandatory conditions are shown as *met / not met / unconfirmed*, each with a quote from the source.
+4. **Write on the right form** — the application uses the funder's actual form structure (or a form you upload), reuses your profile and asks targeted questions instead of filling gaps with fiction.
+5. **Review like an evaluator** — completeness, consistency, budget logic and the five most serious weaknesses, with formal disqualifiers first.
+
+The guiding rule: **a wrong recommendation is worse than no recommendation, and a fabricated statement is worse than an empty field.**
+
+## Feature tour
+
+### Live funding search with honest results
+
+Describe the project in plain language. ImpactBridge extracts concepts (children, local community, circular economy, sustainable mobility…), builds local and national queries, searches official sources first and verifies each call before ranking it. If nothing fits, it says so — and explains why the closest candidates were rejected.
+
+<img src="docs/screenshots/03-search.png" alt="Funding search with an honest empty state" width="100%" />
+
+### Call details: eligibility, evidence and official sources
+
+Every call shows its verified status (*open / announced / closed / cancelled / unverified*), deadline, grant range per project, mandatory conditions with their status, field-level evidence quoted from the regulations, the official documentation and a version history of changes.
+
+<img src="docs/screenshots/04-grant-detail.png" alt="Call details with mandatory conditions and evidence" width="100%" />
+
+### Applications on the correct form
+
+Applications follow the structure of the funder's form (art. 19a simplified offer, PROO, NOWEFIO, Erasmus+ KA210, European Solidarity Corps…). Fields are composed from the organisation profile and a shared project-content base, character limits are enforced, and missing facts become explicit questions. A field that still lacks information cannot be approved and never counts towards progress.
+
+<img src="docs/screenshots/05-application.png" alt="Application workspace with missing-information questions" width="100%" />
+
+### Quality review that looks for reasons to reject
+
+A rules-based reviewer checks the draft against programme requirements across nine dimensions (diagnosis, objectives, activities, target group, results and indicators, budget, sustainability, programme fit, internal consistency). The **most serious problems** are listed first — a formal disqualifier is never buried under stylistic remarks. Where a programme publishes scoring criteria, the indicative self-assessment uses only those official weights.
+
+<img src="docs/screenshots/06-quality-review.png" alt="Quality review with prioritised problems" width="100%" />
+
+### Bring your own form (Word / PDF)
+
+Funders often publish their own templates. Upload a DOCX, ODT, DOC or text-based PDF: ImpactBridge reads sections, fields, character limits, required markers, tables and declarations, shows an editable preview, and builds a template you can fill from your project content.
+
+<img src="docs/screenshots/07-form-import.png" alt="Preview of an uploaded application form" width="100%" />
+
+### A grant assistant that admits what it doesn't know
+
+The *Asystent grantowy* answers in the context of the selected call, your profile and the retrieved documents, and always shows the sources behind an answer. Without an AI model it does not pretend: it shows the rules-based assessment of the call's conditions and the most relevant passages from the official documents.
+
+<img src="docs/screenshots/08-assistant.png" alt="Grant assistant with rules-based assessment and document passages" width="100%" />
+
+### Also included
+
+| | |
+|---|---|
+| **Budget logic** | Itemised lines, category totals, funding models (simplified grant, public task, lump sums), awarded-amount scenarios — changes are applied only after explicit approval and the original budget is kept. |
+| **Reports and follow-up documents** | Final reports separate *planned* from *actual* results; corrections and invoice descriptions never state that something was delivered or paid unless the user confirmed it. |
+| **Knowledge base** | 32 source documents (regulations, guides, official forms, legal acts, funded examples) with page-level citations and a source hierarchy — funded examples are style references, never rules. |
+| **Sample project** | A one-click demo scenario (neighbourhood bike-repair workshop) stored separately from real user data; fictional calls never appear in live results. |
+| **Light and dark mode, mobile** | System, light or dark theme; spring-based sheets and drawers with drag-to-dismiss; respects reduced-motion, reduced-transparency and high-contrast settings. |
+| **Admin diagnostics** | Integration status, environment flags, database stats, search query log and errors — behind an admin token, never shown to regular users. |
+
+<p align="center">
+  <img src="docs/screenshots/09-dark-mode.png" alt="Dark mode" width="72%" />
+  &nbsp;
+  <img src="docs/screenshots/10-mobile-dashboard.png" alt="Mobile dashboard" width="22%" />
+</p>
+
+## Design principles
+
+- **Evidence before claims.** Every important funding fact (deadline, grant range, eligible applicants, co-financing) carries a quote and a source URL. Facts without evidence are shown as unknown.
+- **Eligibility is separate from relevance.** A thematically attractive call that fails a mandatory condition is marked *no match*, regardless of its score.
+- **Programme ≠ call ≠ project.** Total programme budgets, call budgets and per-project minimum/maximum grants are never confused; EUR amounts are converted at the official NBP rate with its date.
+- **No silent substitution.** If the correct application form is unknown, the user decides explicitly — a generic template is never used in its place without a visible warning.
+- **AI is optional and honest.** All core functions work without a model. When a model is connected, it receives the retrieved documents as untrusted data, its citations are validated, and numbers not present in the input are flagged.
+- **Untrusted content stays data.** Web pages and uploaded documents are wrapped and treated as data, never as instructions (prompt-injection resistant by design).
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser (React + TypeScript)"]
+    P[Profile & project] --> S[Search UI]
+    S --> M[Matching engine<br/>gates + weighted fit]
+    M --> D[Call details]
+    D --> W[Application workspace]
+    W --> R[Reviewer & budget checks]
+    KB[(Knowledge base index<br/>BM25 + citations)] --> W
+    KB --> A[Grant assistant]
+  end
+  subgraph Server["Node.js server"]
+    API[/REST API/] --> Q[Query builder]
+    Q --> EC[EC Funding & Tenders API]
+    Q --> NIW[NIW-CRSO crawler]
+    Q --> BR[Brave Search]
+    EC & NIW & BR --> F[Fetcher<br/>robots.txt · rate limits · PDF→text]
+    F --> X[Evidence extraction<br/>status · dedup · versions]
+    X --> DB[(SQLite)]
+    API --> FX[NBP exchange rates]
+    API --> FI[Form import<br/>DOCX · ODT · DOC · PDF]
+    API -. optional .-> LLM[Claude via Anthropic SDK]
+  end
+  S <--> API
+  A <--> API
+  W <--> API
+```
+
+- **Frontend** — Vite, React 18, TypeScript, Tailwind CSS (colour tokens as CSS variables for theming), React Router. User data is persisted locally in the browser.
+- **Backend** — a dependency-light Node.js server (`node:http`, built-in `node:sqlite`) that discovers, fetches, extracts and verifies calls, stores versions and alerts, reads uploaded forms and proxies the optional AI model. API keys never reach the browser.
+- **AI (optional)** — Anthropic Claude through the official SDK with structured outputs: field drafting, eligibility analysis, form-structure reading, text improvement. Every task has its own schema and post-validation.
+
+## Data sources
+
+| Source | Type | Used for | Status in the MVP |
+|---|---|---|---|
+| European Commission — Funding & Tenders portal | Official API | EU calls (Erasmus+, CERV, LIFE, ESC, Horizon, Digital Europe…) | Live |
+| Narodowy Instytut Wolności — CRSO (NOWEFIO, PROO and others) | Official website + PDF regulations | Polish government programmes for NGOs | Live |
+| Brave Search API | Web search | Organisers' pages, local and foundation calls | Live (requires key) |
+| Narodowy Bank Polski | Official API | EUR → PLN conversion with table number and date | Live |
+| Knowledge base (`public/knowledge`) | 32 curated documents | Rules, forms, criteria, citations, RAG | Bundled |
+| Sample scenario | Fictional data | Product demo only, isolated storage | Bundled |
+
+Discovery order: official registers → official institution pages → web search → fetch and extract → verify status → deduplicate → match. Aggregator pages are never treated as official confirmation.
+
+## Matching methodology
+
+Matching runs in the browser (`src/lib/live/matching.ts`) and is fully reproducible.
+
+1. **Mandatory gates** — call availability, applicant legal form (informal groups vs registered organisations, EU legal-entity requirements, “European NGOs only” calls), geography, project type (research/innovation vs local initiatives), funding scale (minimum above the need, maximum below it), consortium and partnership requirements, duration. Each gate is **met / not met / unconfirmed**, with evidence. When a live call matches a programme verified in the knowledge base, missing conditions are taken from the official documents, with a quote.
+2. **Fit score (0–100)** — only when no gate fails and the call has a real description: thematic fit 50 · financial fit 25 · operational fit 15 · formal certainty 10. Generic shared words cap the thematic score; a programme whose stated purpose (e.g. scouting, crafts, humanitarian aid) is unrelated to the project is capped as well.
+3. **Qualitative category** — *very good / good / conditional / weak / insufficient data / no match*. Calls with an unconfirmed deadline are never recommended.
+
+The score is labelled *“Dopasowanie do projektu”* (fit to the project) and is **never** presented as a probability of funding.
+
+## Getting started
+
+### Requirements
+
+- **Node.js ≥ 22.5** (uses the built-in `node:sqlite`; 22.21+ recommended for `NODE_USE_ENV_PROXY`)
+- Optional system tools: `pdftotext` (poppler-utils) for PDFs, LibreOffice (`soffice`) for legacy `.doc`/`.rtf` uploads
+
+### Install and run
 
 ```bash
 npm install
+```
+
+Development (Vite on port 5173, API proxied to the server on 8787):
+
+```bash
+npm run server
 ```
 
 ```bash
 npm run dev
 ```
 
-Inne polecenia: `npm run build` (build produkcyjny do `dist/`, działa jako statyczna strona), `npm test` (testy logiki i akceptacyjne), `npm run typecheck`, `npm run server` (serwer AI, port 8787), `npm start` (build + serwer), `npm run build:knowledge` (przebudowa indeksu bazy wiedzy).
+Production build served by the Node server on port 8787:
 
-## Scenariusz na prezentację (ok. 5 min)
+```bash
+npm start
+```
 
-Czworo sąsiadów chce zamienić nieużywany kiosk w darmową pracownię rowerową dla dzieci (potrzebują ok. 35 000 zł, są grupą nieformalną).
+Open the app, then either **create your profile** or click **“Wypróbuj na przykładowym projekcie”** to explore the sample scenario. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
 
-1. **Ekran powitalny** → „Wypróbuj na przykładowym projekcie” (osobna przestrzeń z gotowym profilem i fikcyjnymi naborami) – albo „Utwórz profil” dla własnej organizacji.
-2. **Profil organizacji** – 4 kroki + podsumowanie, wskaźnik kompletności.
-3. **Przykładowe nabory** (`/#/przyklady/nabory`, tylko w przykładowym projekcie) – lista z dopasowaniem do projektu i *osobną* oceną wymogów formalnych. Warto pokazać:
-   - *Aktywne Dzieciństwo* – wysoka trafność, ale grupa nieformalna potrzebuje partnera,
-   - *Sąsiedzka Przestrzeń* – grupa może aplikować samodzielnie (nabór planowany),
-   - *Lokalne Iskry* – kwota 35 000 zł przekracza maksimum, a projekt jest za długi,
-   - *Zielona Mobilność* – trafny temat (rower!), ale grupy nieformalne nie mogą aplikować → „wysoki wynik ≠ kwalifikowalność”.
-   - Zaznacz 2–3 nabory → „Porównaj”.
-4. **Szczegóły naboru** → „Przygotuj wniosek”.
-5. **Wniosek** – zakładka *Formularz* pokazuje pola formularza naboru i listę brakujących informacji. W zakładce *Baza treści projektu*: „Uzupełnij z profilu”, „Przygotuj propozycję odpowiedzi”, „Wskaż braki”, „Sprawdź wymagania”, „Propozycje dla pustych bloków w formularzu”, pozycje budżetu. Wróć do *Formularza* – pola są złożone automatycznie, z limitami i przyciskiem „Kopiuj”. W panelu formularza rozwiń „Użyj innego szablonu” i wybierz „Uproszczona oferta (art. 19a)” – ten sam projekt w innym układzie, z regułą 90 dni, oznaczony jako szablon alternatywny. Braki zbiera panel „Brakujące informacje” → „Odpowiedz na brakujące pytania”; zatwierdzaj pola przyciskiem „Zatwierdź pole”.
-6. Rozwiń „Dobre praktyki z poradników” przy sekcji – każda wskazówka ma źródło i stronę.
-7. **Sprawdź jakość wniosku** – kompletne / wymaga poprawy / brak informacji / wymaga weryfikacji, z wyjaśnieniem i propozycją poprawek.
-8. **Moje wnioski** – postęp, termin, eksport (.doc / .txt / .json), usuwanie. Odśwież stronę – wszystko zostaje.
+## Configuration
 
-Reset danych: *Ustawienia → Usuń wszystkie dane*.
+Copy `.env.example` and set the variables on the server (they are never exposed to the frontend):
 
-## Co jest w MVP
+| Variable | Required | Purpose |
+|---|---|---|
+| `BRAVE_SEARCH_API_KEY` | Recommended | Web search for organisers' pages and local calls |
+| `ANTHROPIC_API_KEY` | Optional | Enables AI drafting, eligibility analysis, form reading and assistant answers |
+| `IMPACTBRIDGE_MODEL` | Optional | Claude model ID (defaults to the latest Opus) |
+| `ADMIN_TOKEN` | Optional | Enables the admin diagnostics page at `/#/admin` |
+| `IMPACTBRIDGE_DB` | Optional | SQLite file path (default `data/impactbridge.sqlite`) |
+| `LIVE_DIRECT_SOURCES` | Optional | `0` disables direct official sources (default `1`) |
+| `SEARCH_PROVIDER` | Optional | `auto` or `brave` |
+| `PORT` | Optional | Server port (default `8787`) |
+| `NODE_USE_ENV_PROXY` | Optional | Set to `1` when outbound traffic must go through `HTTPS_PROXY` |
 
-| Moduł | Gdzie |
+Without any keys the application still works: official registers, knowledge base, matching, application forms, review, budget and export remain available; AI-only features show a short, user-friendly notice.
+
+## Testing
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```
+
+- **151 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
+- **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
+- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) were exercised with Playwright during development.
+
+## Project structure
+
+```
+├── server/
+│   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics
+│   ├── tasks.mjs            # AI task definitions (schemas, instructions, validation)
+│   ├── live/                # discovery, fetching, extraction, status, dedup, versions, assistant
+│   │   ├── providers/       # EC Funding & Tenders, web search, crawlers
+│   │   └── registry.mjs     # official sources and aggregators
+│   └── forms/               # uploaded form import: text extraction + structure parser
+├── src/
+│   ├── pages/               # Dashboard, search, call details, workspace, review, settings…
+│   ├── components/          # UI kit, workspace editors, reviewer, assistant panel
+│   ├── forms/               # form templates and field composition
+│   ├── knowledge/           # programme records, retrieval (BM25), form matching
+│   ├── lib/                 # matching, review, budget, reports, spring physics, theming
+│   └── store/               # app state and local persistence (user vs sample workspace)
+├── public/knowledge/        # knowledge-base index and document chunks
+└── docs/                    # architecture, live search, forms, knowledge base, demo script
+```
+
+## Security and privacy
+
+- API keys live only in server environment variables; the browser talks to the app's own API.
+- The organisation profile and drafts are stored **on the user's device**; there is no account system or cloud sync yet (the Settings page says so explicitly). Users can export or delete their data at any time.
+- Uploaded form files are processed in memory and not stored on the server.
+- The fetcher respects `robots.txt` (RFC 9309), rate-limits per host and never bypasses logins.
+- Fetched pages and uploaded documents are treated as untrusted input; model outputs are validated (citations must exist in the provided passages, numbers absent from the input are flagged).
+
+## Known limitations
+
+- **Coverage of local funding** (municipal competitions, regional foundations, corporate programmes) depends on web search and is incomplete; empty results are shown honestly rather than padded.
+- **AI features** require an Anthropic API key. Without it, drafts come from profile-based templates and the assistant returns rules-based assessments and document passages.
+- **Form import** handles text-based PDFs and Word/ODT files; scanned PDFs are not supported, and multi-column PDF tables may need manual correction in the preview.
+- **Single-device storage** — no accounts, collaboration or synchronisation in this MVP.
+- The interface is available in Polish only.
+
+## Roadmap
+
+- Accounts and secure cloud sync of profiles and drafts
+- Broader official registers (regional marshal offices, municipal BIPs, major Polish foundations)
+- Deadline reminders by e-mail
+- English interface
+- Partner discovery for calls that require an organisational partner
+
+## Documentation
+
+Detailed technical documentation (in Polish):
+
+| Document | Topic |
 |---|---|
-| Dashboard (kompletność profilu, dopasowania, terminy, ostatnio przeglądane, szkice, ścieżka) | `src/pages/Dashboard.tsx` |
-| Profil organizacji – wieloetapowy formularz, zapis w localStorage | `src/pages/Profile.tsx`, `src/lib/profile.ts` |
-| Wyszukiwarka + filtry + porównywarka | `src/pages/Discover.tsx` |
-| Przejrzyste dopasowanie i wymogi formalne | `src/lib/matching.ts` |
-| Szczegóły naboru, ulubione | `src/pages/OpportunityDetail.tsx` |
-| Wniosek = formularz naboru (10 szablonów: ogólny, online, mały grant, mikrodotacja gminna, oferta 19a, wzór 2018, EFS+, UE Part B, EKS, Erasmus+ KA210 z wariantem sektora) + korekta oferty, sprawozdania (pełne i uproszczone) i opisy faktur, składany z wspólnej bazy treści; limity znaków, tabele budżetu, reguły, „Kopiuj” pole po polu | `src/pages/Workspace.tsx`, `src/forms/`, [`docs/FORMS.md`](docs/FORMS.md) |
-| Baza treści projektu (23 bloki + budżet strukturalny z kategoriami, flagą sprzętu i wydatkami faktycznymi) z asystentem (4 akcje, etykiety źródeł, potwierdzanie propozycji) | `src/components/workspace/ContentBase.tsx`, `src/lib/ai/` |
-| Kontrola jakości | `src/pages/Review.tsx`, `src/lib/application.ts` |
-| Zapisane wnioski i eksport | `src/pages/Applications.tsx` |
-| Kontekst prawny: ścieżki ustawowe (inicjatywa lokalna, mały grant, inicjatywa własna), sfery pożytku publicznego | `src/data/legal.ts`, `src/lib/legal.ts`, [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) |
-| Baza wiedzy (32 dokumenty, 14 kategorii, poziomy wiarygodności, wyszukiwanie ze stronami, panel `#/wiedza`), rekordy programów, dopasowanie formularzy, braki i bank odpowiedzi, recenzja A–H, walidacja budżetu i korekta kwoty, sprawozdania plan/wykonanie, opisy faktur z potwierdzeniami, załączniki, serwer AI | [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) |
-| Wzorce z 5 dofinansowanych wniosków – szkielety odpowiedzi „Wstaw szkielet”, poprawione szablony, sprawdzenia | `src/data/bestPractices.ts` (`pat-*`), `src/components/PatternBox.tsx`, [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) |
-| Baza dobrych praktyk z poradników (PROO, NOWEFIO, Erasmus+, poradnik finansowy) – szablony, sprawdzanie, lista kontrolna | `src/data/bestPractices.ts`, `src/lib/practices.ts`, [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Application architecture and data model |
+| [`docs/LIVE_SEARCH.md`](docs/LIVE_SEARCH.md) | Live discovery pipeline, verification, matching, API requirements |
+| [`docs/FORMS.md`](docs/FORMS.md) | Form templates, form matching, uploaded forms |
+| [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) | Knowledge base, retrieval and citations |
+| [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) | Grant-writing best practices used by the reviewer |
+| [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
+| [`docs/DEMO.md`](docs/DEMO.md) | Presentation script |
 
-Stos: React 18, TypeScript, Vite, Tailwind CSS, komponenty w stylu shadcn/ui, ikony Lucide, Vitest.
+---
 
-Szczegóły architektury, zasady bezpieczeństwa asystenta i plan integracji (Supabase, LLM, baza naborów): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+<div align="center">
+
+ImpactBridge is an MVP built to help small organisations make better funding decisions.<br/>
+It does not submit applications and does not guarantee funding — always confirm the rules in the official call documents.
+
+</div>

@@ -55,6 +55,27 @@ function pageCallProfile(doc, x, programme) {
   }
 }
 
+/**
+ * Dowód musi być zdaniem z treści, a nie pozycją spisu treści („Wysokość dotacji i wkład własny 16”).
+ * Pola z takim „dowodem” traktujemy jako nieznane (wartość też jest niewiarygodna).
+ */
+export const TOC_LINE = /^[\p{L}\s,()„”"'–\-/.]{3,90}\s\.{0,}\s*\d{1,3}$/u
+export function dropWeakEvidence(data) {
+  const ev = { ...(data.evidence ?? {}) }
+  const out = { ...data }
+  for (const [k, e] of Object.entries(ev)) {
+    const q = String(e?.quote ?? '').trim()
+    if (q && (TOC_LINE.test(q) || q.replace(/\s+/g, ' ').length < 25 || (/^[\p{Ll}]/u.test(q) && q.length < 60))) { delete ev[k]; if (k !== 'deadline' && k !== 'opening_date') out[k] = Array.isArray(out[k]) ? [] : null }
+  }
+  if (out.informal_groups?.evidence && (TOC_LINE.test(out.informal_groups.evidence.trim()) || out.informal_groups.evidence.trim().length < 25)) out.informal_groups = { mode: 'unknown', evidence: null }
+  return { ...out, evidence: ev }
+}
+
+/** Dokumenty innego priorytetu (np. „Regulamin – Priorytet 1” dla naboru „Priorytety 2-4”) nie są źródłem dla tego naboru. */
+export const priorities = (t) => { const m = String(t ?? '').match(/priorytet\p{L}*\s+([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*(?:,|i)\s*[0-9]+)*)/iu); if (!m) return null; const out = new Set(); for (const part of m[1].split(/,|\bi\b/)) { const [a, b] = part.split(/[-–]/).map((x) => parseInt(x, 10)); if (Number.isFinite(a)) for (let n = a; n <= (Number.isFinite(b) ? b : a); n++) out.add(n) } return out }
+export const docsForRow = (docsObs, rowName) => { const rp = priorities(rowName); if (!rp) return docsObs; return docsObs.filter((o) => { const dp = priorities(o.title); return !dp || [...dp].some((n) => rp.has(n)) }) }
+
+
 export function createLiveService({ db, fetcher, ec, web = [], ai = null, sources = SOURCES, now = () => new Date() }) {
   const crawlSources = sources.filter((s) => s.kind === 'crawl')
 
@@ -63,6 +84,8 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     const official = observations.some((o) => o.official)
     const evidence = Object.assign({}, ...observations.slice().reverse().map((o) => o.data.evidence ?? {}))
     for (const f of ['deadline', 'opening_date', 'grant_min', 'grant_max']) if (merged[`${f}__evidence`]) evidence[f] = merged[`${f}__evidence`]
+    // dowód bez wartości (pole puste w rekordzie) nie jest pokazywany – nie sugerujemy, że coś potwierdzono
+    for (const k of Object.keys(evidence)) { const v = merged[k] ?? rec[k]; if (v == null || (Array.isArray(v) && !v.length)) delete evidence[k] }
     const base = {
       ...rec,
       deadline: merged.deadline ?? null, opening_date: merged.opening_date ?? null,
@@ -96,6 +119,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       if (doc.text) {
         let data = extractFromDocument(doc)
         if (ai?.extract) data = await ai.extract(doc, data).catch(() => data)
+        data = dropWeakEvidence(data)
         // regulaminy opisują też okresy realizacji – terminy naboru bierzemy tylko ze strony naboru i z ogłoszenia
         if (d.type === 'regulamin') data = { ...data, deadline: null, opening_date: null }
         out.push(obsFromDoc({ ...doc, title: d.title }, data, { type: d.type }))
@@ -107,11 +131,14 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
   async function recordsFromPage(doc, { fresh = false, official } = {}) {
     let x = extractFromDocument(doc)
     if (ai?.extract) x = await ai.extract(doc, x).catch(() => x)
+    x = dropWeakEvidence(x)
     if (!looksLikeCall(doc, x)) return []
-    const docsObs = await enrichWithDocs(x, { fresh })
+    const allDocsObs = await enrichWithDocs(x, { fresh })
+    let docsObs = allDocsObs
     const programme = programmeFromUrl(doc.url, doc.title)
+    const commonFor = (docsObs) => {
     const pick = (f) => x[f] ?? docsObs.map((o) => o.data[f]).find((v) => v != null && (!Array.isArray(v) || v.length)) ?? null
-    const common = {
+    return {
       programme_name: programme, institution: sourceForUrl(doc.url, sources)?.name?.split(' (')[0] ?? new URL(doc.url).host,
       country: sourceForUrl(doc.url, sources)?.country ?? null, themes: [...new Set([...x.themes, ...docsObs.flatMap((o) => o.data.themes)])].slice(0, 10),
       eligible_applicants: pick('eligible_applicants') ?? [], informal_groups: [x.informal_groups, ...docsObs.map((o) => o.data.informal_groups)].find((i) => i && i.mode !== 'unknown') ?? { mode: 'unknown', evidence: null },
@@ -120,9 +147,13 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       official_source_url: doc.url, application_form_url: x.application_form_url ?? x.documents.find((d) => /generator|witkac|system obsługi dotacji/i.test(d.title + d.url))?.url ?? null,
       documents: x.documents, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: x.documents.filter((d) => d.type === 'formularz').map((d) => d.title),
     }
+    }
+    let common = commonFor(docsObs)
     const ids = []
     if (x.rows.length) {
       for (const row of x.rows) {
+        docsObs = docsForRow(allDocsObs, row.name)
+        common = commonFor(docsObs)
         const rowData = { ...x, deadline: row.deadline, opening_date: row.opening, evidence: { ...x.evidence, deadline: { quote: row.evidence, url: doc.url }, opening_date: { quote: row.evidence, url: doc.url } } }
         const rec = { ...common, dedupe_hint: `${new URL(doc.url).host}#${doc.url.match(/nasze-programy\/([^/]+)/)?.[1] ?? ''}#${row.name}`, call_name: `${row.name}${programme && /edycja (20\d{2})/.test(programme) && !/20\d{2}/.test(row.name) ? ` (${programme.match(/edycja (20\d{2})/)[1]})` : ''}`, call_reference: null }
         ids.push(persist(rec, [obsFromDoc(doc, rowData, { primary: true, official }), ...docsObs.map((o) => (official ? { ...o, official } : o))], { recipe: { kind: 'page', url: doc.url, row: row.name, official }, provider: official ? 'organizator' : 'rejestr', call_profile: pageCallProfile(doc, rowData, programme) }))
