@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Briefcase, Check, FileSearch, Handshake, HeartHandshake, Inbox, MessageSquare, Plus, Send, X } from 'lucide-react'
 import { Badge, Button, Card, EmptyState } from '@/components/ui'
-import { DemoBadge, ErrorNote, ListingEditor, Loading, OrgCardView, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
+import { ErrorNote, ListingEditor, Loading, OrgCardView, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
 import { useStore } from '@/store/AppStore'
 import { useNetwork } from '@/store/NetworkStore'
 import { net } from '@/lib/network/api'
@@ -23,7 +23,7 @@ export function ConnectionRow({ c, onChanged }: { c: Connection; onChanged: () =
     <li className="py-3">
       <div className="flex flex-wrap items-center gap-2">
         <Link to={`/siec/organizacja/${c.other.id}`} className="font-medium text-navy hover:text-teal-700">{c.other.name}</Link>
-        <Badge tone={tone}>{connectionLabel[c.status]}</Badge><DemoBadge show={c.other.isDemo} />
+        <Badge tone={tone}>{connectionLabel[c.status]}</Badge>
         <span className="ml-auto text-xs text-navy-400">{fmtTime(c.createdAt)}</span>
       </div>
       {c.listing && <p className="mt-0.5 text-xs text-navy-500">Dotyczy: {c.listing.title}</p>}
@@ -63,7 +63,7 @@ function ScenarioGuide({ role }: { role: 'ngo' | 'business' }) {
   ]
   return (
     <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
-      <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-navy">Scenariusz demonstracyjny – krok po kroku</p><DemoBadge /></div>
+      <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-navy">Scenariusz demonstracyjny – krok po kroku</p></div>
       <ol className="mt-3 grid gap-2 text-sm md:grid-cols-2">
         {steps.map(([t, who, to], i) => (
           <li key={i} className="flex items-start gap-2">
@@ -94,7 +94,7 @@ export default function NetworkDashboard() {
 
   const hero = ngo ? (
     <div className="mb-6 rounded-2xl bg-mint p-6 text-teal-950 dark:text-navy">
-      <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge><DemoBadge show={inDemo} /></div>
+      <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge></div>
       <h1 className="mt-2 text-display font-semibold text-navy">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-600">{p.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5"><Tags ids={themesOf('ngo', p)} labels={themeLabel} /></div>
@@ -105,7 +105,7 @@ export default function NetworkDashboard() {
     </div>
   ) : (
     <div className="mb-6 rounded-2xl bg-navy p-6 text-white">
-      <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium"><Briefcase className="h-3 w-3" /> Pulpit firmy</span><DemoBadge show={inDemo} /></div>
+      <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium"><Briefcase className="h-3 w-3" /> Pulpit firmy</span></div>
       <h1 className="mt-2 text-display font-semibold">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-200">{p.description}</p>
       <dl className="mt-4 grid max-w-xl grid-cols-3 gap-3 text-center">
@@ -133,7 +133,7 @@ export default function NetworkDashboard() {
           {d.partners.length ? (
             <ul className="divide-y divide-navy-100">{d.partners.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-2 py-2.5">
-                <Link to={`/siec/organizacja/${c.other.id}`} className="font-medium text-navy hover:text-teal-700">{c.other.name}</Link><DemoBadge show={c.other.isDemo} />
+                <Link to={`/siec/organizacja/${c.other.id}`} className="font-medium text-navy hover:text-teal-700">{c.other.name}</Link>
                 <span className="text-xs text-navy-400">od {fmtTime(c.respondedAt ?? c.createdAt)}</span>
                 <Button size="sm" variant="soft" className="ml-auto" onClick={() => nav(`/siec/wiadomosci/${c.other.id}`)}><MessageSquare className="h-4 w-4" /> Wiadomości</Button>
               </li>

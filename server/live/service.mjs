@@ -25,9 +25,12 @@ function programmeFromUrl(url, title) {
 }
 
 /** Nazwa ze strony: pierwsza część tytułu, która nie jest ogólnym słowem („Nabór wniosków – Fundusz X – Urząd” → „Fundusz X”). */
+const SITE_NAME = /(instytut|urząd|urzad|ministerstw|^gmina|^miasto|starostwo|^powiat|województw|portal|serwis|\.pl\b|gov\b|^fundacja|^stowarzyszenie|\bbip\b|komisja europejska)/i
 export function titleName(title) {
   const parts = String(title ?? '').split(/\s[-|–]\s/).map((x) => x.trim()).filter(Boolean)
-  return parts.find((x) => !GENERIC_CALL.test(x)) ?? parts[0] ?? null
+  // ostatni człon tytułu strony to zwykle nazwa serwisu lub instytucji („… – Narodowy Instytut Wolności”), nie nazwa naboru
+  const named = parts.length > 1 && SITE_NAME.test(parts[parts.length - 1]) ? parts.slice(0, -1) : parts
+  return named.find((x) => !GENERIC_CALL.test(x)) ?? null
 }
 
 /** Strona wygląda na stronę naboru (nie ogólny opis programu). */
@@ -82,6 +85,24 @@ export function dropWeakEvidence(data) {
 export const priorities = (t) => { const m = String(t ?? '').match(/priorytet\p{L}*\s+([0-9]+(?:\s*[-–]\s*[0-9]+)?(?:\s*(?:,|i)\s*[0-9]+)*)/iu); if (!m) return null; const out = new Set(); for (const part of m[1].split(/,|\bi\b/)) { const [a, b] = part.split(/[-–]/).map((x) => parseInt(x, 10)); if (Number.isFinite(a)) for (let n = a; n <= (Number.isFinite(b) ? b : a); n++) out.add(n) } return out }
 export const docsForRow = (docsObs, rowName) => { const rp = priorities(rowName); if (!rp) return docsObs; return docsObs.filter((o) => { const dp = priorities(o.title); return !dp || [...dp].some((n) => rp.has(n)) }) }
 
+
+const SEARCH_BUDGET_MS = Number(process.env.SEARCH_BUDGET_MS ?? 45000)
+
+/** Równoległe przetwarzanie z limitem współbieżności (odstęp między zapytaniami do jednej domeny pilnuje fetcher) i terminem. */
+async function pool(items, size, deadline, fn, diag) {
+  let i = 0
+  const worker = async () => {
+    while (i < items.length) {
+      const item = items[i++]
+      if (Date.now() > deadline) { diag.skipped = (diag.skipped ?? 0) + 1; continue }
+      // po terminie nie czekamy na rozpoczęte pobieranie – dokończy się w tle i trafi do bazy na kolejne wyszukiwanie
+      let timer
+      const late = new Promise((r) => { timer = setTimeout(() => r('late'), Math.max(0, deadline - Date.now())) })
+      try { if ((await Promise.race([fn(item).catch((e) => { diag.errors.push({ url: item.url, error: e.message }) }), late])) === 'late') diag.skipped = (diag.skipped ?? 0) + 1 } finally { clearTimeout(timer) }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker))
+}
 
 export function createLiveService({ db, fetcher, ec, web = [], ai = null, sources = SOURCES, now = () => new Date(), aggregators = false }) {
   const crawlSources = sources.filter((s) => s.kind === 'crawl')
@@ -192,9 +213,12 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
 
   /** Dopisuje agregator jako źródło pośrednie i zapisuje rozbieżne daty (źródło oficjalne wygrywa). */
   function attachAggregator(ids, doc, aggData) {
+    // strona z kilkoma naborami (np. NOWEFIO P1 i P2–4): artykuł dotyczy tylko naborów o tych samych priorytetach
+    const aggPr = priorities(`${doc.title ?? ''} ${(doc.text ?? '').slice(0, 1500)}`)
     for (const id of ids) {
       const rec = db.getOpportunity(id)
       if (!rec) continue
+      if (ids.length > 1) { const rp = priorities(rec.call_name); if (!aggPr || !rp || ![...rp].some((n) => aggPr.has(n))) continue }
       db.upsertSource(id, { source_type: 'agregator', source_title: doc.title, source_url: doc.url, official: false, source_reliability: 3, publication_date: doc.published ?? null, extracted_content_reference: (doc.text ?? '').slice(0, 600) })
       const conf = []
       for (const f of ['deadline', 'opening_date']) if (aggData?.[f] && rec[f] && aggData[f].slice(0, 10) !== rec[f].slice(0, 10)) conf.push({ field: f, values: [{ value: rec[f], url: rec.official_source_url, official: true, quote: rec.field_evidence?.[f]?.quote ?? null }, { value: aggData[f], url: doc.url, official: false, quote: aggData.evidence?.[f]?.quote ?? null }], resolution: 'Przyjęto wartość ze źródła oficjalnego; agregator podaje inną datę.' })
@@ -294,6 +318,10 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     if (filters.queries?.pl?.length) interp.queries.pl = filters.queries.pl.slice(0, 8)
     if (filters.queries?.en?.length) interp.queries.en = filters.queries.en.slice(0, 4)
     const diag = { providers: [], unavailable: [], errors: [], queries: [], rejected: [], aggregators: [] }
+    const t0 = Date.now(); diag.timings = {}
+    // limit czasu: po jego upływie nie pobieramy kolejnych stron – zwracamy to, co już zweryfikowano
+    const deadline = t0 + (Number(filters.budgetMs) > 0 ? Math.min(Number(filters.budgetMs), 300000) : SEARCH_BUDGET_MS)
+    const mark = (k) => { diag.timings[k] = Date.now() - t0 }
     const budget = { left: 8 } // wyszukiwania źródła dla tropów z agregatorów (limit zapytań wyszukiwarki)
     const seen = new Set()
     const ids = new Set()
@@ -305,6 +333,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
         diag.providers.push(ec.label)
       } catch (e) { diag.errors.push({ provider: ec.label, error: e.message }) }
     }
+    mark('ue')
     // 2. Rejestr: oficjalne strony programów (Polska)
     if (scope !== 'miedzynarodowy') {
       for (const s of crawlSources) {
@@ -315,6 +344,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
         } catch (e) { diag.errors.push({ provider: s.id, error: e.message }) }
       }
     }
+    mark('rejestr')
     // 3. Wyszukiwarka internetowa (jeśli skonfigurowana)
     const connected = web.filter((w) => w.connected)
     for (const w of web.filter((x) => !x.connected)) diag.unavailable.push({ provider: w.label, reason: w.reason })
@@ -322,21 +352,26 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       try {
         const perQuery = []
         for (const q of interp.queries.pl.slice(0, 8)) { const r = await w.search(q); perQuery.push(r); diag.queries.push({ provider: w.label, query: q, results: r.length }) }
+        mark('zapytania')
         // na zmianę z każdego zapytania (żeby lokalne zapytania nie zostały wyparte przez ogólne), bez agregatorów na początku
         const isAgg = (r) => sourceForUrl(r.url, sources)?.category === 'aggregator'
         const interleaved = []
         for (let i = 0; i < 10; i++) for (const list of perQuery) if (list[i]) interleaved.push(list[i])
         const uniq = [...new Map(interleaved.map((r) => [r.url, r])).values()].sort((a, b) => (isAgg(a) ? 1 : 0) - (isAgg(b) ? 1 : 0)).slice(0, 16)
-        for (const r of uniq) { seen.add(r.url); for (const id of await fromWebResult(r, diag, budget)) ids.add(id) }
+        for (const r of uniq) seen.add(r.url)
+        await pool(uniq, 4, deadline, async (r) => { for (const id of await fromWebResult(r, diag, budget)) ids.add(id) }, diag)
         diag.providers.push(w.label)
       } catch (e) { diag.errors.push({ provider: w.label, error: e.message }) }
     }
+    mark('wyszukiwarka')
     // 4. Serwisy dla NGO (agregatory): tylko odkrywanie – każdy trop weryfikujemy u grantodawcy
-    if (aggregators && scope !== 'miedzynarodowy') {
-      const leads = rankLeads((await aggregatorLeads(interp, diag)).filter((l) => !seen.has(l.url)), interp)
-      for (const l of leads.slice(0, 16)) { seen.add(l.url); for (const id of await fromWebResult(l, diag, budget)) ids.add(id) }
+    if (aggregators && scope !== 'miedzynarodowy' && deadline - Date.now() > 15000) {
+      const leads = rankLeads((await aggregatorLeads(interp, diag)).filter((l) => !seen.has(l.url)), interp).slice(0, 16)
+      for (const l of leads) seen.add(l.url)
+      await pool(leads, 4, deadline, async (l) => { for (const id of await fromWebResult(l, diag, budget)) ids.add(id) }, diag)
       if (diag.aggregators.length) diag.providers.push('Serwisy dla NGO (granty.pl, grantowo.pl, dotacje-info.pl, fundusze.ngo.pl, witkac.pl)')
     }
+    mark('agregatory')
     const records = [...ids].map((id) => db.getOpportunity(id)).filter(Boolean)
       .map((r) => ({ ...r, relevance_hits: relevance(r, interp) }))
       .filter((r) => r.relevance_hits > 0 || !interp.concepts.length)
@@ -373,7 +408,16 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     }
   }
 
-  return { search, verify, withMeta, recordsFromPage, persistEc, fetcher, fetchDoc: (u) => fetcher.get(u, { fresh: true }) }
+  /** Rozgrzewka po starcie serwera: oficjalne strony programów (NIW) trafiają do pamięci podręcznej przed pierwszym wyszukiwaniem. */
+  async function warmup() {
+    const t = Date.now()
+    for (const s of crawlSources) {
+      try { const pages = await crawlSource(s, fetcher, {}); for (const p of pages) await recordsFromPage(p) } catch (e) { logEvent('rozgrzewka', 'warn', `${s.id}: ${e.message}`) }
+    }
+    logEvent('rozgrzewka', 'info', `Oficjalne źródła wczytane do pamięci podręcznej w ${Math.round((Date.now() - t) / 1000)} s.`)
+  }
+
+  return { search, verify, withMeta, warmup, recordsFromPage, persistEc, fetcher, fetchDoc: (u) => fetcher.get(u, { fresh: true }) }
 }
 
 export { verifyEvidence }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BellRing, CalendarClock, Radar, Star } from 'lucide-react'
-import { Button, Card } from '@/components/ui'
+import { Badge, Button, Card } from '@/components/ui'
 import type { Opportunity } from '@/types'
 import { DEFAULT_PREFS } from '@/lib/storage'
 import { useStore } from '@/store/AppStore'
@@ -37,8 +37,8 @@ export function LiveDashboard({ own = [] }: { own?: Opportunity[] }) {
   const recommended = active.map((o) => ({ o, m: matchLive(o, state.profile, fx) })).filter((x) => ['bardzo_dobry', 'polecany', 'do_sprawdzenia'].includes(x.m.recommendation)).sort((a, b) => (b.m.relevance ?? -1) - (a.m.relevance ?? -1)).slice(0, 4)
   const ownLive = uniqueCalls(saved).filter((o) => o.deadline && new Date(o.deadline) >= new Date())
   const ownRows = [
-    ...own.map((o) => ({ id: o.id, name: o.name, deadline: o.deadline, to: `/finansowanie/${o.id}` })),
-    ...ownLive.filter((o) => !own.some((x) => x.liveId === o.id)).map((o) => ({ id: o.id, name: title(o), deadline: o.deadline!, to: `/granty/${o.id}` })),
+    ...own.map((o) => ({ id: o.id, name: o.name, deadline: o.deadline, to: `/finansowanie/${o.id}`, fictional: workspace === 'sample' && !o.liveId && !o.id.startsWith('kb:') })),
+    ...ownLive.filter((o) => !own.some((x) => x.liveId === o.id)).map((o) => ({ id: o.id, name: title(o), deadline: o.deadline!, to: `/granty/${o.id}`, fictional: false })),
   ].sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 5)
   const deadlines = active.filter((o) => o.deadline).sort((a, b) => a.deadline!.localeCompare(b.deadline!)).slice(0, 4)
   const staleSaved = saved.filter((o) => o.stale)
@@ -56,7 +56,7 @@ export function LiveDashboard({ own = [] }: { own?: Opportunity[] }) {
         <p className="flex items-center gap-2 font-semibold text-navy"><CalendarClock className="h-5 w-5 text-teal-600" /> {ownRows.length ? 'Twoje terminy' : 'Najbliższe terminy naborów'}</p>
         <ul className="mt-2 space-y-1.5 text-sm">
           {ownRows.length
-            ? ownRows.map((o) => <li key={o.id} className="flex items-center gap-2"><Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" /><Link to={o.to} className="min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{o.name}</Link><span className={`shrink-0 text-xs tabular-nums ${days(o.deadline) <= prefs.deadlineReminderDays ? 'font-semibold text-amber-700' : 'text-navy-500'}`}>{days(o.deadline)} dni</span></li>)
+            ? ownRows.map((o) => <li key={o.id} className="flex items-center gap-2"><Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" /><Link to={o.to} className="min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{o.name}</Link>{o.fictional && <Badge tone="sand" className="shrink-0">przykład</Badge>}<span className={`shrink-0 text-xs tabular-nums ${days(o.deadline) <= prefs.deadlineReminderDays ? 'font-semibold text-amber-700' : 'text-navy-500'}`}>{days(o.deadline)} dni</span></li>)
             : deadlines.length ? deadlines.map((o) => <li key={o.id} className="flex items-center gap-2"><Link to={`/granty/${o.id}`} className="min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{title(o)}</Link><span className="shrink-0 text-xs text-navy-500">{fmtDate(o.deadline)}</span></li>)
             : <li className="text-navy-500">Brak nadchodzących terminów.</li>}
         </ul>

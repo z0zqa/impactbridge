@@ -25,7 +25,7 @@ function SearchProgress() {
   useEffect(() => { const t = setInterval(() => setSec((x) => x + 1), 1000); return () => clearInterval(t) }, [])
   return (
     <span className="text-sm text-navy-500" role="status" aria-live="polite">
-      Przeszukujemy oficjalne rejestry (Komisja Europejska, NIW-CRSO), wyszukiwarkę i strony organizatorów, a terminy sprawdzamy w oficjalnych dokumentach. Zwykle trwa to 40–90 s · <span className="tabular-nums">{sec} s</span>
+      Przeszukujemy oficjalne rejestry (Komisja Europejska, NIW-CRSO), wyszukiwarkę i strony organizatorów, a terminy sprawdzamy w oficjalnych dokumentach. Zwykle trwa to do minuty · <span className="tabular-nums">{sec} s</span>
     </span>
   )
 }

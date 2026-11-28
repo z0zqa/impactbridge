@@ -51,7 +51,8 @@ export default function Settings() {
           <div className="flex-1 text-sm text-navy-600">
             <p className="font-semibold text-navy">Prywatność</p>
             <ul className="mt-2 space-y-1.5">
-              <li>• Profil organizacji i treść wniosków nie trafiają do żadnej bazy danych na serwerze.</li>
+              <li>• Profil organizacji w module grantowym i treść wniosków nie trafiają do żadnej bazy danych na serwerze.</li>
+              <li>• W module Network profil organizacji lub firmy, ogłoszenia, zaproszenia i wiadomości są zapisywane na serwerze – tak, aby widziały je inne organizacje. Adres e-mail pokazujemy tylko partnerom.</li>
               <li>• Gdy korzystasz z wyszukiwania naborów lub asystenta, potrzebne informacje (np. opis projektu, pytanie) są przesyłane do naszego serwera wyłącznie w celu przygotowania odpowiedzi.</li>
               <li>• Nie składamy wniosków w Twoim imieniu. Każdy dokument pobierasz i wysyłasz samodzielnie.</li>
               <li>• Nie wpisuj do aplikacji danych osobowych uczestników (np. PESEL) – nie są potrzebne do przygotowania wniosku.</li>

@@ -100,7 +100,6 @@ export function MessagesPage() {
                 <button onClick={() => nav(`/siec/wiadomosci/${c.otherId}`)} className={cn('pressable flex w-full flex-col items-start rounded-xl px-3 py-2.5 text-left', id === c.otherId ? 'bg-navy-50' : 'hover:bg-navy-50/60')}>
                   <span className="flex w-full items-center gap-2"><span className="flex-1 truncate font-medium text-navy">{c.other.name}</span>{c.unread > 0 && <span className="rounded-full bg-teal-600 px-1.5 text-xs font-semibold text-white">{c.unread}</span>}</span>
                   <span className="w-full truncate text-xs text-navy-500">{c.last ? `${c.last.fromId === active?.id ? 'Ty: ' : ''}${c.last.body}` : 'Rozpocznij rozmowę'}</span>
-                  {c.other.isDemo && <span className="mt-1"><DemoBadge /></span>}
                 </button>
               </li>
             ))}</ul>
@@ -136,7 +135,7 @@ function Thread({ otherId, onSent }: { otherId: string; onSent: () => void }) {
     <Card className="flex min-h-[420px] flex-col">
       <div className="flex items-center gap-2 border-b border-navy-100 px-4 py-3">
         <button className="lg:hidden" onClick={() => nav('/siec/wiadomosci')} aria-label="Wróć do listy rozmów"><ArrowLeft className="h-4 w-4" /></button>
-        <Link to={`/siec/organizacja/${t.other.id}`} className="font-semibold text-navy hover:text-teal-700">{t.other.name}</Link><DemoBadge show={t.other.isDemo} />
+        <Link to={`/siec/organizacja/${t.other.id}`} className="font-semibold text-navy hover:text-teal-700">{t.other.name}</Link>
         <button onClick={load} className="pressable ml-auto rounded-lg p-1.5 text-navy-400 hover:bg-navy-50 hover:text-navy" aria-label="Odśwież rozmowę"><RefreshCw className="h-4 w-4" /></button>
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
@@ -175,7 +174,7 @@ export function NetworkProfilePage() {
   }
   return (
     <div>
-      <PageHeader eyebrow={<div className="flex gap-2"><KindBadge kind={active.kind} /><DemoBadge show={active.isDemo} /></div>} title={active.kind === 'ngo' ? 'Profil organizacji' : 'Profil firmy'} description="Tak widzą Was inne organizacje i firmy. E-mail kontaktowy pokazujemy tylko partnerom." />
+      <PageHeader eyebrow={<div className="flex gap-2"><KindBadge kind={active.kind} /></div>} title={active.kind === 'ngo' ? 'Profil organizacji' : 'Profil firmy'} description="Tak widzą Was inne organizacje i firmy. E-mail kontaktowy pokazujemy tylko partnerom." />
       <Card className="p-6"><ProfileForm key={active.id + (active.updatedAt ?? '')} kind={active.kind} initial={active.profile as never} busy={busy} submitLabel="Zapisz profil" onSubmit={save} /></Card>
       <p className="mt-3 text-sm"><Link to={`/siec/organizacja/${active.id}`} className="inline-flex items-center gap-1 font-medium text-teal-700 hover:underline"><MessageSquare className="h-4 w-4" /> Zobacz, jak wygląda Wasz profil publiczny</Link></p>
     </div>

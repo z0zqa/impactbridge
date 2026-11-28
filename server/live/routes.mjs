@@ -85,6 +85,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     const body = await readBody(req)
     const filters = typeof body.filters === 'object' && body.filters ? body.filters : {}
     const out = await service.search({ query: str(body.query, 1500), filters, profile: cleanProfile(body.profile), userId })
+    logEvent('wyszukiwanie', 'info', `Czas etapów (ms): ${JSON.stringify(out.diagnostics.timings ?? {})}`)
     for (const e of out.diagnostics.errors) logEvent('wyszukiwanie', 'warn', `${e.provider ?? e.url}: ${e.error}`)
     markSuccess('wyszukiwanie')
     // użytkownik dostaje wyniki i zakres przeszukanych źródeł – bez szczegółów technicznych
