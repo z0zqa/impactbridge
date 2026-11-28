@@ -9,8 +9,29 @@ const ago = (d, h = 0) => new Date(Date.now() - d * DAY - h * 3600e3).toISOStrin
 export const DEMO_NGO = 'Sąsiedzka Pracownia Rowerowa'
 export const DEMO_BUSINESS = 'Warsztatownia – narzędzia i serwis (firma fikcyjna)'
 
+export const DEMO_ZAKATEK = 'Fundacja Zielony Zakątek'
+export const DEMO_ECOGARDEN = 'EcoGarden Solutions (firma fikcyjna)'
+
 const ACCOUNTS = [
-  { key: 'pracownia', kind: 'ngo', role: 'ngo', profile: {
+  { key: 'zakatek', kind: 'ngo', role: 'ngo', demoCase: 'zakatek', profile: {
+    name: DEMO_ZAKATEK, legalForm: 'Fundacja (profil demonstracyjny – fikcyjny)',
+    description: 'Fikcyjna lokalna fundacja, która poprawia miejskie otoczenie przez oddolne projekty ekologiczne: małą zieloną infrastrukturę, retencję wody deszczowej, bioróżnorodność i edukację ekologiczną.',
+    mission: 'Wspieramy lokalne inicjatywy środowiskowe, bioróżnorodność w mieście, retencję wody deszczowej i edukację ekologiczną.',
+    themes: ['ekologia', 'lokalne', 'edukacja', 'dzieci'], city: 'Poznań (lokalizacja przykładowa)', voivodeship: 'wielkopolskie', reach: 'lokalny',
+    website: '', contactName: 'Zespół fundacji (dane fikcyjne)', contactEmail: 'zielony-zakatek@example.org',
+    projects: 'Zielony Zakątek – osiedlowy ogród deszczowy: zamiana nieużywanego, wybetonowanego terenu w ogród zbierający wodę deszczową, z roślinami rodzimymi i warsztatami dla mieszkańców. Budżet ilustracyjny: 15 000 zł.',
+    supportNeeded: ['sprzet', 'rzeczowe', 'finansowe', 'wolontariat'],
+    supportNote: 'Rośliny rodzime, narzędzia ogrodnicze, materiały do przygotowania ogrodu, wkład finansowy i wolontariat pracowniczy przy sadzeniu.',
+    cooperation: ['wspolny-projekt', 'wiedza', 'wolontariusze'],
+  } },
+  { key: 'ecogarden', kind: 'business', role: 'business', demoCase: 'zakatek', profile: {
+    name: DEMO_ECOGARDEN, industry: 'Ogrodnictwo i mała zielona infrastruktura',
+    description: 'Fikcyjna lokalna firma: artykuły ogrodnicze, rośliny rodzime i mała zielona infrastruktura (ogrody deszczowe, zbiorniki na deszczówkę).',
+    city: 'Poznań (lokalizacja przykładowa)', voivodeship: 'wielkopolskie', reach: 'regionalny', website: '', contactName: 'Zespół CSR (dane fikcyjne)', contactEmail: 'csr@example.com',
+    csrFocus: ['ekologia', 'lokalne', 'edukacja'], supportTypes: ['rzeczowe', 'sprzet', 'wolontariat', 'finansowe'],
+    csrNote: 'Przekazujemy rośliny rodzime i narzędzia, a nasz zespół pomaga przy sadzeniu w ramach wolontariatu pracowniczego (dane fikcyjne).',
+  } },
+  { key: 'pracownia', kind: 'ngo', role: 'ngo', demoCase: 'rower', profile: {
     name: DEMO_NGO, legalForm: 'Grupa nieformalna (4 osoby)',
     description: 'Czworo sąsiadów z łódzkiego Teofilowa chce zamienić nieużywany kiosk w darmową pracownię naprawy rowerów dla dzieci w wieku 8–14 lat.',
     mission: 'Uczymy dzieci samodzielności i dbania o rzeczy – naprawiając rowery razem z nimi, zamiast je wyrzucać.',
@@ -20,7 +41,7 @@ const ACCOUNTS = [
     supportNeeded: ['sprzet', 'finansowe', 'wolontariat', 'rzeczowe'], supportNote: 'Narzędzia rowerowe, stojaki serwisowe, materiały do remontu kiosku i ludzie, którzy pomogą przy remoncie.',
     cooperation: ['wspolny-projekt', 'partner-grantowy', 'wolontariusze'],
   } },
-  { key: 'warsztatownia', kind: 'business', role: 'business', profile: {
+  { key: 'warsztatownia', kind: 'business', role: 'business', demoCase: 'rower', profile: {
     name: DEMO_BUSINESS, industry: 'Handel i serwis narzędzi',
     description: 'Lokalna firma z Łodzi sprzedająca i serwisująca narzędzia warsztatowe. Chętnie wspiera inicjatywy sąsiedzkie sprzętem i pracą zespołu.',
     city: 'Łódź', voivodeship: 'łódzkie', reach: 'regionalny', website: '', contactName: 'Tomasz Przykładowy (postać fikcyjna)', contactEmail: 'csr@example.com',
@@ -28,7 +49,7 @@ const ACCOUNTS = [
     csrNote: 'Dwa razy w roku organizujemy dzień wolontariatu pracowniczego; przekazujemy zestawy narzędzi organizacjom z regionu.',
   } },
   { key: 'zielone', kind: 'ngo', profile: {
-    name: 'Fundacja Zielone Podwórka (fikcyjna)', legalForm: 'Fundacja',
+    name: 'Fundacja Ogrody Sąsiedzkie (fikcyjna)', legalForm: 'Fundacja',
     description: 'Zakładamy ogrody społeczne na łódzkich podwórkach i prowadzimy zajęcia przyrodnicze dla dzieci.',
     mission: 'Więcej zieleni i spotkań sąsiedzkich w miejscach, które wszyscy mijają codziennie.',
     themes: ['ekologia', 'dzieci', 'lokalne'], city: 'Łódź', voivodeship: 'łódzkie', reach: 'lokalny', contactName: 'Ewa Przykładowa (postać fikcyjna)', contactEmail: 'kontakt@example.org',
@@ -67,6 +88,18 @@ const ACCOUNTS = [
 ]
 
 const LISTINGS = [
+  { owner: 'zakatek', status: 'open', at: ago(1, 5), data: {
+    title: 'Pomóż nam stworzyć osiedlowy ogród deszczowy!',
+    description: 'Szukamy lokalnych partnerów, którzy pomogą zamienić nieużywany, wybetonowany teren w mały ogród deszczowy. Chętnie przyjmiemy wsparcie w postaci roślin rodzimych, sprzętu ogrodniczego, materiałów, wkładu finansowego i wolontariatu pracowniczego.',
+    project: 'Zielony Zakątek – osiedlowy ogród deszczowy', supportTypes: ['sprzet', 'rzeczowe', 'finansowe', 'wolontariat'],
+    estimate: 'Szacunkowy budżet projektu: 15 000 zł (kwota ilustracyjna)', reach: 'lokalny', location: 'Poznań (lokalizacja przykładowa)',
+  } },
+  { owner: 'ecogarden', status: 'available', at: ago(4), data: {
+    title: 'Rośliny rodzime, narzędzia i wolontariat przy ogrodach deszczowych',
+    description: 'Przekażemy rośliny rodzime i narzędzia ogrodnicze, pomożemy dobrać materiały do przygotowania ogrodu i wyślemy kilkuosobowy zespół wolontariuszy na dzień sadzenia.',
+    supportTypes: ['rzeczowe', 'sprzet', 'wolontariat', 'finansowe'], reach: 'regionalny', location: 'województwo wielkopolskie',
+    conditions: 'Dla inicjatyw z województwa wielkopolskiego; termin wolontariatu do uzgodnienia (dane fikcyjne).',
+  } },
   { owner: 'pracownia', status: 'open', at: ago(2), data: {
     title: 'Narzędzia, materiały i wolontariusze do pracowni rowerowej w kiosku',
     description: 'Przygotowujemy darmową pracownię naprawy rowerów dla dzieci w wieku 8–14 lat w nieużywanym kiosku. Potrzebujemy narzędzi rowerowych i stojaków serwisowych, materiałów do remontu kiosku, wsparcia finansowego oraz kilku osób do pomocy przy remoncie.',
@@ -82,12 +115,12 @@ const LISTINGS = [
   { owner: 'energia', status: 'available', at: ago(12), data: { title: 'Mikrogranty pracownicze na inicjatywy ekologiczne', description: 'Pracownicy wskazują inicjatywy, które otrzymują mikrogranty na działania ekologiczne i sąsiedzkie.', supportTypes: ['finansowe'], reach: 'regionalny', location: 'województwo łódzkie', conditions: 'Do 5 000 zł na inicjatywę (kwota przykładowa); wymagane krótkie rozliczenie.' } },
 ]
 
-/** Tworzy świeży scenariusz demo dla urządzenia; zwraca konta, z których można działać (NGO i firma). */
+/** Tworzy świeży scenariusz demo dla urządzenia; zwraca konta, z których można działać (NGO i firma) w obu scenariuszach. */
 export function seedDemo(store, uid) {
   const scope = `demo:${uid}`
   store.clearScope(scope)
   const by = {}
-  ACCOUNTS.forEach((a, i) => { by[a.key] = store.createAccount({ uid, scope, kind: a.kind, profile: { ...a.profile, demoRole: a.role ?? null }, isDemo: true, at: ago(30 - i) }) })
+  ACCOUNTS.forEach((a, i) => { by[a.key] = store.createAccount({ uid, scope, kind: a.kind, profile: { ...a.profile, demoRole: a.role ?? null, demoCase: a.demoCase ?? null }, isDemo: true, at: ago(30 - i) }) })
   for (const l of LISTINGS) store.saveListing({ account: by[l.owner], data: l.data, status: l.status, at: l.at })
   // współpraca NGO–NGO, która już trwa (z rozmową) – pokazuje zakładkę „Społeczność NGO”
   const c1 = store.createConnection({ from: by.zielone, to: by.pracownia, message: 'Dzień dobry! Mamy doświadczenie z remontem podwórkowej altany – chętnie podzielimy się wiedzą przy kiosku.', at: ago(10) })
@@ -100,5 +133,5 @@ export function seedDemo(store, uid) {
   const c2 = store.createConnection({ from: by.warsztatownia, to: by.zielone, message: 'Mamy dla Was zestaw narzędzi ogrodniczych.', at: ago(20) })
   store.respond(c2.id, by.zielone, 'accept', ago(19))
   store.addMessage({ from: by.zielone, to: by.warsztatownia, body: 'Dziękujemy – narzędzia już pracują w ogrodzie szkolnym!', at: ago(18) })
-  return { scope, ngo: by.pracownia, business: by.warsztatownia }
+  return { scope, ngo: by.pracownia, business: by.warsztatownia, cases: { rower: { ngo: by.pracownia, business: by.warsztatownia }, zakatek: { ngo: by.zakatek, business: by.ecogarden } } }
 }

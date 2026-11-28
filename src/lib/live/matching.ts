@@ -45,6 +45,8 @@ const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
   { id: 'mlodziez', label: 'młodzież', re: /młodzież|youth|young people|nastolat/i, w: 3 },
   { id: 'lokalne', label: 'inicjatywy lokalne i sąsiedzkie', re: /lokaln|sąsiedz|osiedl|local communit|neighbourhood|neighborhood|grassroots|inicjatyw\p{L}* oddoln/iu, w: 3 },
   { id: 'wolontariat', label: 'wolontariat', re: /wolontari|volunteer/i, w: 3 },
+  { id: 'retencja', label: 'retencja wody i rozwiązania oparte na przyrodzie', re: /retencj|deszczów|ogr[oó]d\p{L}* deszczow|błękitno-zielon|nature-based|rainwater|water retention|green infrastructure|zielon\p{L}* infrastruktur|adaptacj\p{L}* do zmian klimatu|climate adaptation/iu, w: 3 },
+  { id: 'bioroznorodnosc', label: 'bioróżnorodność w mieście', re: /bioróżnorod|różnorodnoś\p{L}* biologiczn|rośli\p{L}* rodzim|zapylacz|biodiversity|native plants|pollinator/iu, w: 3 },
   { id: 'srodowisko', label: 'środowisko i klimat', re: /środowisk|ekolog|klimat|environment|climate|green transition|przyrod/i, w: 3 },
   { id: 'obieg', label: 'naprawa i ponowne użycie', re: /napraw|repair|reuse|ponowne użyc|obieg zamknięty|circular/i, w: 3 },
   { id: 'mobilnosc', label: 'zrównoważona mobilność', re: /rower|bicycl|cycling|bike|mobilnoś|mobility/i, w: 3 },

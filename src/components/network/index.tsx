@@ -9,6 +9,12 @@ import { net, type Filters } from '@/lib/network/api'
 import type { AccountKind, AnyProfile, BusinessProfile, Listing, NgoProfile, OrgCard } from '@/lib/network/types'
 import { OFFER_STATUS, REACH, REQUEST_STATUS, SUPPORT, THEMES, coopLabel, reachLabel, statusLabel, supportLabel, themeLabel } from '@/lib/network/vocab'
 
+/** Teksty scenariusza „Zielony Zakątek” (fikcyjne) – podpowiadane w polach, wysyła użytkownik. */
+export const DEMO_TEXTS = {
+  invite: 'Dzień dobry! Chętnie wesprzemy Wasz osiedlowy ogród deszczowy – roślinami rodzimymi, narzędziami i wolontariatem pracowniczym.',
+  business: 'Dzień dobry! Chętnie wesprzemy Wasz projekt ogrodu deszczowego. Możemy przekazać rośliny rodzime i narzędzia ogrodnicze, a nasz kilkuosobowy zespół wolontariuszy pomoże przy sadzeniu.',
+  ngo: 'Dziękujemy! Wasze wsparcie naprawdę wiele zmieni. Chętnie omówimy materiały i wspólnie zorganizujemy osiedlowy dzień sadzenia.',
+}
 export const themesOf = (kind: AccountKind, p: AnyProfile) => (kind === 'ngo' ? (p as NgoProfile).themes : (p as BusinessProfile).csrFocus) ?? []
 export const supportOf = (kind: AccountKind, p: AnyProfile) => (kind === 'ngo' ? (p as NgoProfile).supportNeeded : (p as BusinessProfile).supportTypes) ?? []
 export const place = (p: { city?: string; voivodeship?: string; reach?: string }) => [p.city, p.voivodeship].filter(Boolean).join(', ') + (p.reach ? ` · ${reachLabel[p.reach] ?? p.reach}` : '')
@@ -84,7 +90,8 @@ export function ConnectModal({ open, onClose, org, listing, onDone }: { open: bo
   const { active } = useNetwork()
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { if (open) setMsg('') }, [open])
+  const preset = active?.isDemo && active.profile.demoCase === 'zakatek' && active.kind === 'business' ? DEMO_TEXTS.invite : ''
+  useEffect(() => { if (open) setMsg(preset) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const ok = msg.trim().length >= 10
   async function send() {
     setBusy(true)
@@ -98,6 +105,7 @@ export function ConnectModal({ open, onClose, org, listing, onDone }: { open: bo
         <Field label="Krótka wiadomość na powitanie" hint="Napisz, kim jesteście i jak chcecie pomóc lub współpracować (min. 10 znaków)." required>
           <Textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={4} maxLength={1000} placeholder={active?.kind === 'business' ? 'Np. Możemy przekazać narzędzia i zorganizować dzień wolontariatu przy remoncie.' : 'Np. Działamy podobnie na sąsiednim osiedlu – może wspólny projekt?'} />
         </Field>
+        {preset && <p className="text-xs text-amber-800">Tekst przygotowany w scenariuszu demo (fikcyjny) – możesz go zmienić.</p>}
         <p className="text-xs text-navy-500">Po przyjęciu zaproszenia obie strony mogą pisać wiadomości i widzą swoje dane kontaktowe.</p>
       </div>
     </Modal>

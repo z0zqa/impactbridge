@@ -4,11 +4,11 @@ export type AccountKind = 'ngo' | 'business'
 export interface NgoProfile {
   name: string; description: string; mission: string; themes: string[]; city: string; voivodeship: string; reach: string
   website: string; contactName: string; contactEmail?: string; projects: string; supportNeeded: string[]; supportNote: string
-  cooperation: string[]; legalForm: string; demoRole?: string | null
+  cooperation: string[]; legalForm: string; demoRole?: string | null; demoCase?: 'rower' | 'zakatek' | null
 }
 export interface BusinessProfile {
   name: string; description: string; industry: string; city: string; voivodeship: string; reach: string
-  website: string; contactName: string; contactEmail?: string; csrFocus: string[]; supportTypes: string[]; csrNote: string; demoRole?: string | null
+  website: string; contactName: string; contactEmail?: string; csrFocus: string[]; supportTypes: string[]; csrNote: string; demoRole?: string | null; demoCase?: 'rower' | 'zakatek' | null
 }
 export type AnyProfile = NgoProfile | BusinessProfile
 

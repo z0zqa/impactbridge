@@ -27,9 +27,9 @@ export default function NetworkStart() {
     setBusy(true)
     try { await createAccount(kind, profile); notify(kind === 'ngo' ? 'Konto organizacji gotowe.' : 'Konto firmy gotowe.'); nav('/siec') } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
   }
-  async function demo(role: AccountKind) {
+  async function demo(role: AccountKind, demoCase: 'rower' | 'zakatek' = 'rower') {
     setBusy(true)
-    try { await startDemo(role); nav('/siec') } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
+    try { await startDemo(role, false, demoCase); nav('/siec') } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
   }
 
   return (
@@ -73,11 +73,25 @@ export default function NetworkStart() {
 
       {!creating && (
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
-          <p className="flex items-center gap-2 font-semibold text-navy"><FlaskConical className="h-4 w-4 text-amber-600" /> Scenariusz demonstracyjny <DemoBadge /></p>
-          <p className="mt-1 max-w-3xl text-sm text-navy-600">Fikcyjna „Sąsiedzka Pracownia Rowerowa” chce zamienić nieużywany kiosk w darmową pracownię naprawy rowerów dla dzieci (8–14 lat). Fikcyjna firma oferuje narzędzia i wolontariat pracowniczy. Dane są oddzielone od prawdziwych kont i widzisz je tylko Ty.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" loading={busy} onClick={() => demo('ngo')}><HeartHandshake className="h-4 w-4" /> Wejdź jako organizacja (demo)</Button>
-            <Button size="sm" variant="outline" loading={busy} onClick={() => demo('business')}><Briefcase className="h-4 w-4" /> Wejdź jako firma (demo)</Button>
+          <p className="flex items-center gap-2 font-semibold text-navy"><FlaskConical className="h-4 w-4 text-amber-600" /> Scenariusze demonstracyjne <DemoBadge /></p>
+          <p className="mt-1 max-w-3xl text-sm text-navy-600">Organizacje, firmy i wiadomości w scenariuszach są fikcyjne. Dane są oddzielone od prawdziwych kont i widzisz je tylko Ty.</p>
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">
+            <div className="rounded-2xl border border-white/80 bg-white/60 p-4">
+              <p className="font-semibold text-navy">Fundacja Zielony Zakątek – osiedlowy ogród deszczowy</p>
+              <p className="mt-1 text-sm text-navy-600">Fundacja szuka partnerów do ogrodu deszczowego (budżet ilustracyjny 15 000 zł). Fikcyjna firma EcoGarden Solutions oferuje rośliny rodzime, narzędzia i wolontariat.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('ngo', 'zakatek')}><HeartHandshake className="h-4 w-4" /> Wejdź jako fundacja (demo)</Button>
+                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('business', 'zakatek')}><Briefcase className="h-4 w-4" /> Wejdź jako EcoGarden (demo)</Button>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/80 bg-white/60 p-4">
+              <p className="font-semibold text-navy">Sąsiedzka Pracownia Rowerowa – kiosk naprawczy</p>
+              <p className="mt-1 text-sm text-navy-600">Grupa sąsiadów zamienia nieużywany kiosk w darmową pracownię rowerową dla dzieci 8–14 lat. Fikcyjna firma oferuje narzędzia i wolontariat.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('ngo')}><HeartHandshake className="h-4 w-4" /> Wejdź jako organizacja (demo)</Button>
+                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('business')}><Briefcase className="h-4 w-4" /> Wejdź jako firma (demo)</Button>
+              </div>
+            </div>
           </div>
           {demoAccounts.length > 0 && <p className="mt-2 text-xs text-navy-500">Twój scenariusz jest zapisany – wrócisz do miejsca, w którym skończyłeś. Reset jest w menu konta.</p>}
         </div>

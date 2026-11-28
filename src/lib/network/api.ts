@@ -2,6 +2,7 @@
  * Klient API modułu Network. Każde wywołanie (poza wyborem konta) działa jako aktywne konto – nagłówek X-Network-Account.
  * Błędy serwera przychodzą jako zrozumiałe komunikaty; brak połączenia → ogólny komunikat bez szczegółów technicznych.
  */
+export type DemoCase = 'rower' | 'zakatek'
 import type { Account, Connection, Conversation, Dashboard, Listing, Message, OrgCard, Brief } from './types'
 
 const BASE = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')
@@ -29,7 +30,7 @@ const qs = (o: Record<string, string | undefined>) => { const p = new URLSearchP
 export const net = {
   me: () => call<{ accounts: Account[]; demoAccounts: Account[] }>('GET', '/me'),
   createAccount: (kind: string, profile: unknown) => call<{ account: Account }>('POST', '/accounts', { kind, profile }),
-  demo: (reset = false) => call<{ ngo: Account; business: Account }>('POST', '/demo', { reset }),
+  demo: (reset = false, demoCase: DemoCase = 'rower') => call<{ ngo: Account; business: Account; accounts: Account[] }>('POST', '/demo', { reset, case: demoCase }),
   saveProfile: (profile: unknown) => call<{ account: Account }>('PUT', '/profile', { profile }),
   dashboard: () => call<Dashboard>('GET', '/dashboard'),
   directory: (kind: 'ngo' | 'business', f: Filters) => call<{ results: OrgCard[] }>('GET', `/directory?${qs({ kind, ...f })}`),

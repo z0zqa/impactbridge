@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Bot, Send, User } from 'lucide-react'
-import { Button, Card, PageHeader, Textarea } from '@/components/ui'
+import { AlertTriangle, Bot, CheckCircle2, CircleHelp, FlaskConical, Send, User } from 'lucide-react'
+import { Badge, Button, Card, PageHeader, Textarea } from '@/components/ui'
+import { consistencyCheck, missingInfo, projectContext, weaknesses, type CheckItem } from '@/lib/projectCheck'
+import { formatPLN } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 import { liveApi, type AssistantAnswer } from '@/lib/live/api'
 import type { LiveOpportunity } from '@/lib/live/types'
@@ -10,13 +12,16 @@ import { LiveStatusBadge } from '@/components/live/shared'
 import { AnswerView } from '@/components/live/AssistantPanel'
 import { cn } from '@/lib/format'
 
-interface Turn { role: 'user' | 'assistant'; text?: string; answer?: AssistantAnswer }
+interface Turn { role: 'user' | 'assistant'; text?: string; answer?: AssistantAnswer; local?: { title: string; items: CheckItem[] } }
+
+const ICON = { ok: <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#12805C]" />, warn: <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B7791F]" />, missing: <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-[#1E4DB7]" /> }
 const EXAMPLES = ['Czy możemy aplikować jako grupa nieformalna?', 'Które nabory są teraz otwarte?', 'Czy wymagany jest wkład własny?', 'Jakie dokumenty musimy przygotować?', 'Porównaj najlepsze nabory dla naszego projektu.', 'Czy są granty dla nowych organizacji bez doświadczenia?']
 
 /** Asystent grantowy ImpactBridge – rozmowa w kontekście profilu, wybranych naborów i bazy wiedzy. */
 export default function GrantAssistant() {
-  const { state } = useStore()
+  const { state, workspace } = useStore()
   const [params] = useSearchParams()
+  const project = projectContext(state.profile, state.content, workspace === 'sample')
   const [context, setContext] = useState<LiveOpportunity[]>([])
   const [selected, setSelected] = useState<string[]>(params.get('grant') ? [params.get('grant')!] : [])
   const [turns, setTurns] = useState<Turn[]>([])
@@ -32,6 +37,13 @@ export default function GrantAssistant() {
   }, [])
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }) }, [turns])
 
+  /** Sprawdzenia na regułach i danych projektu – działają też bez modelu AI. */
+  function localCheck(kind: 'spojnosc' | 'braki' | 'slabe', label: string) {
+    if (!project || !state.profile) return
+    const items = kind === 'spojnosc' ? consistencyCheck(project, state.content) : kind === 'braki' ? missingInfo(state.profile) : weaknesses(project, state.profile)
+    const title = kind === 'spojnosc' ? 'Spójność działań, rezultatów i budżetu – sprawdzenie reguł (bez AI):' : kind === 'braki' ? 'Zanim przygotuję wniosek, potrzebuję tych informacji (nie zakładam ich):' : 'Słabe strony propozycji – sprawdzenie reguł (bez AI):'
+    setTurns((t) => [...t, { role: 'user', text: label }, { role: 'assistant', local: { title, items } }])
+  }
   async function ask(text: string) {
     if (!text.trim()) return
     setTurns((t) => [...t, { role: 'user', text }]); setQ(''); setBusy(true)
@@ -40,7 +52,7 @@ export default function GrantAssistant() {
       // przy słabym dopasowaniu fragmenty nie trafiają do modelu jako podstawa odpowiedzi; pokazujemy je tylko z zastrzeżeniem
       const kbAll = (kbRes?.hits ?? []).slice(0, 3).map((h) => ({ id: h.chunkId, doc: h.doc.title, page: h.page, text: h.excerpt }))
       const kb = kbRes?.sufficient ? kbAll : []
-      const raw = await liveApi.assistant(text, state.profile, { page: 'asystent', opportunityId: selected.length === 1 ? selected[0] : undefined }, kb, selected)
+      const raw = await liveApi.assistant(text, state.profile, { page: 'asystent', opportunityId: selected.length === 1 ? selected[0] : undefined, project: project ?? undefined }, kb, selected)
       const answer = raw.mode === 'zrodla' && !(raw.passages ?? []).length && !(raw.kb ?? []).length && kbAll.length ? { ...raw, kb: kbAll, kbWeak: true } : raw
       setTurns((t) => [...t, { role: 'assistant', answer }])
     } catch {
@@ -54,13 +66,28 @@ export default function GrantAssistant() {
       <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         <Card className="flex min-h-[520px] flex-col">
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
-            {!turns.length && <div className="text-sm text-navy-500"><p>Na przykład:</p><div className="mt-2 flex flex-wrap gap-2">{EXAMPLES.map((e) => <button key={e} onClick={() => ask(e)} className="rounded-full border border-navy-100 px-3 py-1 text-navy-600 hover:border-teal-300">{e}</button>)}</div></div>}
+            {!turns.length && (
+              <div className="text-sm text-navy-500">
+                {project && <>
+                  <p>Pytania o projekt „{project.title}”:</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button onClick={() => ask(`Które nabory mogą pasować do projektu „${project.title}”?`)} className="rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Które nabory mogą pasować?</button>
+                    <button onClick={() => localCheck('braki', 'Czego brakuje do wniosku?')} className="rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Czego brakuje do wniosku?</button>
+                    <button onClick={() => localCheck('spojnosc', 'Sprawdź spójność działań, rezultatów i budżetu')} className="rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Sprawdź spójność działań, rezultatów i budżetu</button>
+                    <button onClick={() => localCheck('slabe', 'Jakie są słabe strony projektu?')} className="rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Jakie są słabe strony projektu?</button>
+                  </div>
+                </>}
+                <p className={project ? 'mt-4' : ''}>Ogólne pytania:</p>
+                <div className="mt-2 flex flex-wrap gap-2">{EXAMPLES.map((e) => <button key={e} onClick={() => ask(e)} className="rounded-full border border-navy-100 px-3 py-1 text-navy-600 hover:border-teal-300">{e}</button>)}</div>
+              </div>
+            )}
             {turns.map((t, i) => (
               <div key={i} className={cn('flex gap-3', t.role === 'user' && 'flex-row-reverse')}>
                 <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', t.role === 'user' ? 'bg-navy text-white' : 'bg-mint text-teal-800')}>{t.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}</div>
                 <div className={cn('max-w-[85%] rounded-xl p-3 text-sm', t.role === 'user' ? 'bg-navy text-white' : 'bg-canvas text-navy-800')}>
                   {t.text && <p>{t.text}</p>}
                   {t.answer && <AnswerView a={t.answer} />}
+                  {t.local && <div><p className="font-medium text-navy">{t.local.title}</p><ul className="mt-2 space-y-1.5">{t.local.items.map((it, j) => <li key={j} className="flex items-start gap-2">{ICON[it.status]}<span>{it.text}</span></li>)}</ul></div>}
                 </div>
               </div>
             ))}
@@ -71,6 +98,21 @@ export default function GrantAssistant() {
             <div className="flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[52px]" placeholder="Zapytaj asystenta…" aria-label="Pytanie do asystenta" /><Button onClick={() => ask(q)} loading={busy} aria-label="Wyślij"><Send className="h-4 w-4" /></Button></div>
           </div>
         </Card>
+        <div className="space-y-4">
+        {project && (
+          <Card className="p-4">
+            <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-navy">Co asystent wie o projekcie</p>{project.illustrative && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>demo</Badge>}</div>
+            <dl className="mt-2 space-y-1.5 text-xs">
+              <div><dt className="text-navy-400">Projekt</dt><dd className="font-medium text-navy">{project.title}</dd></div>
+              <div><dt className="text-navy-400">Misja</dt><dd className="line-clamp-2 text-navy-600">{project.mission}</dd></div>
+              <div><dt className="text-navy-400">Odbiorcy</dt><dd className="line-clamp-2 text-navy-600">{project.beneficiaries}</dd></div>
+              <div><dt className="text-navy-400">Miejsce</dt><dd className="text-navy-600">{project.location}</dd></div>
+              <div><dt className="text-navy-400">Budżet</dt><dd className="text-navy-600">{project.budgetTotal ? `${formatPLN(project.budgetTotal)} · ${project.budget.length} pozycji` : project.fundingNeeded ? formatPLN(project.fundingNeeded) : '—'}</dd></div>
+              <div><dt className="text-navy-400">Działania i rezultaty</dt><dd className="line-clamp-3 text-navy-600">{project.activities}</dd></div>
+            </dl>
+            {project.illustrative && <p className="mt-2 text-[11px] text-navy-400">Kwoty i rezultaty są ilustracyjne – asystent odróżnia je od faktów ze źródeł.</p>}
+          </Card>
+        )}
         <Card className="h-fit p-4">
           <p className="text-sm font-semibold text-navy">Których naborów dotyczy pytanie?</p>
           <p className="mt-0.5 text-xs text-navy-500">Zaznacz nabór, aby asystent odpowiadał na podstawie jego regulaminu.</p>
@@ -79,6 +121,7 @@ export default function GrantAssistant() {
             {!context.length && <li className="text-navy-400">Nie masz jeszcze zapisanych naborów – <Link to="/finansowanie" className="text-teal-700 underline">znajdź finansowanie</Link>.</li>}
           </ul>
         </Card>
+        </div>
       </div>
     </div>
   )

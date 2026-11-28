@@ -90,7 +90,8 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { notify } = useStore()
   const nav = useNavigate()
   if (!active) return null
-  const pool = active.isDemo ? demoAccounts : accounts
+  const caseOf = (a: typeof active) => a.profile.demoCase ?? 'rower'
+  const pool = active.isDemo ? demoAccounts.filter((a) => caseOf(a) === caseOf(active)) : accounts
   const others = pool.filter((a) => a.id !== active.id)
   const go = (to: string) => { onNavigate?.(); nav(to) }
   return (
@@ -100,7 +101,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
       <p>{active.kind === 'ngo' ? 'Konto organizacji' : 'Konto firmy'}</p>
       {others.map((a) => <button key={a.id} onClick={() => { switchTo(a.id); go('/siec') }} className="block text-left font-medium text-white underline-offset-2 hover:underline">Przełącz na: {a.profile.name}</button>)}
       {active.isDemo ? <>
-        <button onClick={async () => { try { await startDemo(active.kind, true); notify('Scenariusz demo przywrócony do stanu początkowego.'); go('/siec') } catch (e) { notify((e as Error).message, 'warn') } }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><RotateCcw className="h-3.5 w-3.5" /> Zresetuj scenariusz</button>
+        <button onClick={async () => { try { await startDemo(active.kind, true, caseOf(active)); notify('Scenariusz demo przywrócony do stanu początkowego.'); go('/siec') } catch (e) { notify((e as Error).message, 'warn') } }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><RotateCcw className="h-3.5 w-3.5" /> Zresetuj scenariusz</button>
         <button onClick={() => { switchTo(accounts[0]?.id ?? null); go('/siec') }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><LogOut className="h-3.5 w-3.5" /> Wyjdź ze scenariusza</button>
       </> : <>
         <button onClick={() => go('/siec/start')} className="flex items-center gap-1.5 font-medium text-white hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj konto lub otwórz demo</button>

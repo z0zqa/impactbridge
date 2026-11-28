@@ -7,8 +7,9 @@ import { initReport, takePlanSnapshot } from '@/lib/report'
 import type { LiveOpportunity } from '@/lib/live/types'
 import { liveToOpportunity } from '@/lib/live/adapter'
 import { DEFAULT_PREFS, activeWorkspace, localRepository, sampleRepository, setActiveWorkspace, type PersistedState, type Preferences, type Workspace } from '@/lib/storage'
-import { OPPORTUNITIES, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
+import { KB_OPPORTUNITIES, getOpportunity, demoOpportunities, type DemoCase } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
+import { ZAKATEK_PROFILE, zakatekContent } from '@/data/demoZakatek'
 import { matchAll } from '@/lib/matching'
 import { createDraft, emptyContent, normalizeContent } from '@/lib/application'
 
@@ -23,7 +24,7 @@ interface AppStore {
   matches: Record<string, MatchResult>
   hasProfile: boolean
   saveProfile: (p: OrgProfile) => void
-  loadDemo: () => void
+  loadDemo: (demoCase?: DemoCase) => void
   startEmpty: () => void
   resetAll: () => void
   toggleFavorite: (id: string) => void
@@ -52,7 +53,9 @@ interface AppStore {
 
 const INITIAL: PersistedState = { version: 1, profile: null, applications: [], content: emptyContent(), favorites: [], recent: [], demoMode: false, started: false }
 
-const freshSample = (): PersistedState => ({ ...INITIAL, content: emptyContent(), profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true })
+const freshSample = (demoCase: DemoCase = 'rower'): PersistedState => demoCase === 'zakatek'
+  ? { ...INITIAL, content: zakatekContent(emptyContent()), profile: { ...ZAKATEK_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true, demoCase }
+  : { ...INITIAL, content: emptyContent(), profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true, demoCase }
 /** Przykładowy projekt (pracownia rowerowa) – w osobnym magazynie, nigdy w danych użytkownika. */
 function sampleState(): PersistedState {
   const s = sampleRepository.load()
@@ -99,7 +102,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   const profile = state.profile
   // fikcyjne nabory tylko w przykładowym projekcie
-  const matches = useMemo(() => (profile ? matchAll(profile, workspace === 'sample' ? [...OPPORTUNITIES, ...KB_OPPORTUNITIES] : KB_OPPORTUNITIES) : {}), [profile, workspace])
+  const matches = useMemo(() => (profile ? matchAll(profile, workspace === 'sample' ? [...demoOpportunities(state.demoCase), ...KB_OPPORTUNITIES] : KB_OPPORTUNITIES) : {}), [profile, workspace, state.demoCase])
 
   const store: AppStore = {
     state,
@@ -121,7 +124,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     dismissToast,
     saveProfile: (p) => setState((s) => ({ ...s, profile: { ...p, updatedAt: new Date().toISOString() } })),
     setPrefs: (patch) => setState((s) => ({ ...s, prefs: { ...DEFAULT_PREFS, ...s.prefs, ...patch } })),
-    loadDemo: () => { localRepository.save(state); setActiveWorkspace('sample'); setWorkspace('sample'); setState(freshSample()) },
+    loadDemo: (demoCase = 'rower') => { if (workspace !== 'sample') localRepository.save(state); setActiveWorkspace('sample'); setWorkspace('sample'); setState(freshSample(demoCase)) },
     startEmpty: () => setState({ ...INITIAL, content: emptyContent(), started: true }),
     resetAll: () => {
       ;(workspace === 'sample' ? sampleRepository : localRepository).clear()

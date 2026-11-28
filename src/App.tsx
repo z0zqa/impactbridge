@@ -17,6 +17,7 @@ import Settings from '@/pages/Settings'
 import ContentBasePage from '@/pages/ContentBasePage'
 import AdminDiagnostics from '@/pages/AdminDiagnostics'
 import NetworkRoutes from '@/pages/network/NetworkRoutes'
+import DemoLauncher from '@/pages/DemoLauncher'
 import { NetworkProvider } from '@/store/NetworkStore'
 
 function Routed() {
@@ -24,6 +25,7 @@ function Routed() {
   const loc = useLocation()
   // panel administratora – osobna, chroniona strona (bez nawigacji użytkownika)
   if (loc.pathname.startsWith('/admin')) return <AdminDiagnostics />
+  if (loc.pathname === '/demo/zielony-zakatek') return <DemoLauncher />
   // moduł Network działa niezależnie od profilu grantowego (firmy nie potrzebują profilu NGO)
   if (loc.pathname.startsWith('/siec')) return <AppLayout><Routes><Route path="/siec/*" element={<NetworkRoutes />} /></Routes></AppLayout>
   if (!state.started) return <Welcome />

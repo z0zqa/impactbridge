@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Globe, Inbox, Mail, MapPin, MessageSquare, RefreshCw, Send, User } from 'lucide-react'
 import { Badge, Button, Card, EmptyState, PageHeader, Textarea } from '@/components/ui'
-import { ConnectAction, DemoBadge, ErrorNote, KindBadge, ListingCardView, Loading, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
+import { ConnectAction, DEMO_TEXTS, DemoBadge, ErrorNote, KindBadge, ListingCardView, Loading, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
 import { useStore } from '@/store/AppStore'
 import { useNetwork } from '@/store/NetworkStore'
 import { net } from '@/lib/network/api'
@@ -120,14 +120,24 @@ function Thread({ otherId, onSent }: { otherId: string; onSent: () => void }) {
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const end = useRef<HTMLDivElement>(null)
-  const load = useCallback(() => { net.conversation(otherId).then((x) => { setT(x); setErr(null); refreshUnread() }).catch((e) => setErr(e.message)) }, [otherId, refreshUnread])
+  const zakatek = !!active?.isDemo && active.profile.demoCase === 'zakatek'
+  const [preset, setPreset] = useState(false)
+  const load = useCallback(() => { net.conversation(otherId).then((x) => {
+    setT(x); setErr(null); refreshUnread()
+    // scenariusz demo: podpowiedź kolejnej wiadomości (pierwsza od firmy, odpowiedź fundacji) – wysyła użytkownik
+    if (zakatek && x.canWrite) {
+      const mine = x.messages.filter((m) => m.fromId === active?.id).length
+      const text = active?.kind === 'business' && x.messages.length === 0 ? DEMO_TEXTS.business : active?.kind === 'ngo' && mine === 0 && x.messages.length > 0 ? DEMO_TEXTS.ngo : ''
+      if (text) { setBody((b) => b || text); setPreset(true) }
+    }
+  }).catch((e) => setErr(e.message)) }, [otherId, refreshUnread, zakatek, active?.id, active?.kind])
   useEffect(() => { setT(null); load() }, [load])
   useEffect(() => { const i = setInterval(load, 8000); return () => clearInterval(i) }, [load])
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [t?.messages.length])
   async function send() {
     const text = body.trim(); if (!text) return
     setBusy(true)
-    try { const r = await net.send(otherId, text); setT((x) => (x ? { ...x, messages: r.messages } : x)); setBody(''); onSent() } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
+    try { const r = await net.send(otherId, text); setT((x) => (x ? { ...x, messages: r.messages } : x)); setBody(''); setPreset(false); onSent() } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
   }
   if (err) return <ErrorNote text={err} />
   if (!t) return <Card className="p-6"><Loading /></Card>
@@ -152,7 +162,8 @@ function Thread({ otherId, onSent }: { otherId: string; onSent: () => void }) {
         <div ref={end} />
       </div>
       {t.canWrite ? (
-        <form className="flex items-end gap-2 border-t border-navy-100 p-3" onSubmit={(e) => { e.preventDefault(); void send() }}>
+        <form className="flex flex-wrap items-end gap-2 border-t border-navy-100 p-3" onSubmit={(e) => { e.preventDefault(); void send() }}>
+          {preset && body && <p className="w-full text-xs text-amber-800">Tekst przygotowany w scenariuszu demo (fikcyjny) – możesz go zmienić i wysłać.</p>}
           <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} maxLength={2000} placeholder="Napisz wiadomość…" className="min-h-[44px] flex-1" aria-label="Treść wiadomości"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
           <Button type="submit" loading={busy} disabled={!body.trim()}><Send className="h-4 w-4" /><span className="sr-only sm:not-sr-only">Wyślij</span></Button>

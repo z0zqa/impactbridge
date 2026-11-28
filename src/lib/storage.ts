@@ -25,6 +25,8 @@ export interface PersistedState {
   favorites: string[]
   recent: string[]
   demoMode: boolean
+  /** Który przykładowy projekt jest otwarty (tylko w magazynie przykładu). */
+  demoCase?: 'rower' | 'zakatek'
   /** Użytkownik przeszedł ekran powitalny. */
   started: boolean
   /** Poprawki metadanych dokumentów bazy wiedzy wprowadzone w panelu administratora. */

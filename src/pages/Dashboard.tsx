@@ -1,12 +1,14 @@
 import { LiveDashboard } from '@/components/live/LiveDashboard'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Building2, Circle, Handshake, Search, Sparkles } from 'lucide-react'
-import { OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
+import { demoOpportunities, getOpportunity } from '@/data/opportunities'
 import type { Opportunity } from '@/types'
 import { NextSteps } from '@/components/NextSteps'
 import { Button, Card, CardContent, CardHeader, CardTitle, Progress } from '@/components/ui'
 import { EligibilityBadge } from '@/components/domain'
 import { LegalPathways } from '@/components/LegalPathways'
+import { ProjectCard } from '@/components/ProjectCard'
+import { NetworkSummary } from '@/components/NetworkSummary'
 import { useStore } from '@/store/AppStore'
 import { profileCompletion } from '@/lib/profile'
 import { isMatched } from '@/lib/matching'
@@ -19,7 +21,8 @@ export default function Dashboard() {
   const p = state.profile
   const comp = profileCompletion(p)
   // fikcyjne nabory wyłącznie w przykładowym projekcie
-  const pool = sample ? OPPORTUNITIES : []
+  const DEMO_OPPS = demoOpportunities(state.demoCase)
+  const pool = sample ? DEMO_OPPS : []
   const visible = (o: Opportunity | undefined): o is Opportunity => !!o && (sample || !o.isDemo)
   const matched = pool.filter((o) => matches[o.id] && isMatched(matches[o.id]))
 
@@ -48,6 +51,7 @@ export default function Dashboard() {
         <div>
           <p className="text-sm text-navy-500">{new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1 className="mt-1 text-display font-semibold text-navy">{p?.name ? <>Dzień dobry, {p.name}!</> : 'Dzień dobry!'}</h1>
+          {sample && <p className="mt-1.5"><span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">DEMO · przykładowy projekt – organizacja i dane są fikcyjne</span></p>}
         </div>
         <Link to="/finansowanie"><Button size="lg"><Search className="h-4 w-4" /> Znajdź finansowanie</Button></Link>
       </div>
@@ -62,6 +66,9 @@ export default function Dashboard() {
         </Card>
         <NextSteps fallback={nextStep ? { text: nextStep.hint, to: nextStep.to, action: nextStep.label } : undefined} />
       </div>
+
+      <ProjectCard />
+      {sample && state.demoCase === 'zakatek' && <NetworkSummary />}
 
       {drafts.length > 0 && (
         <Card>
@@ -121,9 +128,9 @@ export default function Dashboard() {
             <Card className="p-5">
               <p className="flex items-center gap-2 font-semibold text-navy"><Handshake className="h-4 w-4 text-violet-600" /> Jesteście grupą nieformalną</p>
               <ul className="mt-3 space-y-2 text-sm text-navy-600">
-                <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-teal-500 text-teal-500" /><span>Samodzielnie: <b>{OPPORTUNITIES.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'direct').length}</b></span></li>
-                <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-violet-500 text-violet-500" /><span>Z organizacją partnerską: <b>{OPPORTUNITIES.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'with_partner').length}</b></span></li>
-                <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-navy-300 text-navy-300" /><span>Niedostępne: <b>{OPPORTUNITIES.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'not_eligible').length}</b></span></li>
+                <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-teal-500 text-teal-500" /><span>Samodzielnie: <b>{DEMO_OPPS.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'direct').length}</b></span></li>
+                <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-violet-500 text-violet-500" /><span>Z organizacją partnerską: <b>{DEMO_OPPS.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'with_partner').length}</b></span></li>
+                <li className="flex items-center gap-2"><Circle className="h-2.5 w-2.5 shrink-0 fill-navy-300 text-navy-300" /><span>Niedostępne: <b>{DEMO_OPPS.filter((o) => o.status !== 'zamkniety' && matches[o.id]?.informalGroup.mode === 'not_eligible').length}</b></span></li>
               </ul>
               <p className="mt-2 text-xs text-navy-400">Przykładowe (fikcyjne) nabory.</p>
             </Card>

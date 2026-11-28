@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Columns3, Filter, Info, RotateCcw, Search, X } from 'lucide-react'
 import type { Area, OrgType, Voivodeship } from '@/types'
-import { OPPORTUNITIES, FUNDERS, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
+import { demoOpportunities, KB_OPPORTUNITIES, getOpportunity } from '@/data/opportunities'
 import { BookOpen } from 'lucide-react'
 import { Button, Card, EmptyState, Field, Input, Modal, PageHeader, Select, ScoreRing } from '@/components/ui'
 import { DemoBanner, EligibilityBadge, InformalBadge, OpportunityStatusBadge } from '@/components/domain'
@@ -26,6 +26,7 @@ interface Filters {
 
 export default function Discover() {
   const { state, matches } = useStore()
+  const OPPORTUNITIES = demoOpportunities(state.demoCase)
   const p = state.profile
   const defaults: Filters = { q: '', area: '', voivodeship: '', amount: '', orgType: '', deadline: '', funder: '', showClosed: false, sort: p ? 'score' : 'deadline' }
   const [f, setF] = useState<Filters>(defaults)
@@ -101,7 +102,7 @@ export default function Discover() {
       <Field label="Grantodawca">
         <Select value={f.funder} onChange={(e) => set('funder', e.target.value)}>
           <option value="">Wszyscy</option>
-          {FUNDERS.map((x) => <option key={x} value={x}>{x}</option>)}
+          {Array.from(new Set(OPPORTUNITIES.map((o) => o.funder))).sort().map((x) => <option key={x} value={x}>{x}</option>)}
         </Select>
       </Field>
       <label className="flex cursor-pointer items-center gap-2 text-sm text-navy-600">

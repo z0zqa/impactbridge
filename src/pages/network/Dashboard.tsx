@@ -4,6 +4,7 @@ import { ArrowRight, Briefcase, Check, FileSearch, Handshake, HeartHandshake, In
 import { Badge, Button, Card, EmptyState } from '@/components/ui'
 import { ErrorNote, ListingEditor, Loading, OrgCardView, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
 import { useStore } from '@/store/AppStore'
+import { RainGardenArt } from '@/components/ProjectCard'
 import { useNetwork } from '@/store/NetworkStore'
 import { net } from '@/lib/network/api'
 import type { Connection, Dashboard as Dash } from '@/lib/network/types'
@@ -49,11 +50,18 @@ function Section({ title, icon, action, children }: { title: string; icon: React
 }
 
 /** Przewodnik po scenariuszu demo – sześć kroków ścieżki i szybkie przełączanie ról. */
-function ScenarioGuide({ role }: { role: 'ngo' | 'business' }) {
+function ScenarioGuide({ role, demoCase }: { role: 'ngo' | 'business'; demoCase: 'rower' | 'zakatek' }) {
   const { demoAccounts, switchTo } = useNetwork()
   const nav = useNavigate()
-  const other = demoAccounts.find((a) => a.kind !== role)
-  const steps: [string, 'ngo' | 'business', string][] = [
+  const other = demoAccounts.find((a) => a.kind !== role && (a.profile.demoCase ?? 'rower') === demoCase)
+  const steps: [string, 'ngo' | 'business', string][] = demoCase === 'zakatek' ? [
+    ['Fundacja publikuje prośbę „Pomóż nam stworzyć osiedlowy ogród deszczowy!” (już opublikowana – w „Moje prośby”).', 'ngo', '/siec/ogloszenia'],
+    ['EcoGarden Solutions otwiera projekt fundacji: „Odkrywaj NGO” → „Prośby o wsparcie”.', 'business', '/siec/partnerzy?tab=ogloszenia'],
+    ['EcoGarden wysyła zaproszenie do współpracy (tekst jest przygotowany – wystarczy wysłać).', 'business', '/siec/partnerzy?tab=ogloszenia'],
+    ['Fundacja przyjmuje zaproszenie w „Zaproszenia”.', 'ngo', '/siec/zaproszenia'],
+    ['EcoGarden pisze pierwszą wiadomość, fundacja odpowiada (teksty przygotowane).', role, '/siec/wiadomosci'],
+    ['Partnerstwo widać na obu pulpitach.', role, '/siec'],
+  ] : [
     ['Organizacja publikuje prośbę o wsparcie (już opublikowana – możesz ją edytować w „Moje prośby”).', 'ngo', '/siec/ogloszenia'],
     ['Firma znajduje organizację i jej projekt w „Odkrywaj NGO”.', 'business', '/siec/partnerzy'],
     ['Firma wysyła zaproszenie do współpracy z krótką wiadomością.', 'business', '/siec/partnerzy'],
@@ -93,11 +101,18 @@ export default function NetworkDashboard() {
   const myListings = d.listings.filter((l) => !['fulfilled', 'closed'].includes(l.status))
 
   const hero = ngo ? (
-    <div className="ib-glass mb-6 rounded-[28px] p-7">
+    <div className="ib-glass relative mb-6 overflow-hidden rounded-[28px] p-7">
+      {active.profile.demoCase === 'zakatek' && <RainGardenArt className="pointer-events-none absolute right-6 top-6 hidden w-[240px] opacity-95 xl:block" />}
       <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge></div>
       <h1 className="mt-2 text-display font-semibold text-navy">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-600">{p.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5"><Tags ids={themesOf('ngo', p)} labels={themeLabel} /></div>
+      {active.profile.demoCase === 'zakatek' && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <span className="text-navy-600">Bieżący projekt: <b className="text-navy">Zielony Zakątek – osiedlowy ogród deszczowy</b></span>
+          <span className="text-navy-600">Potrzebne finansowanie: <b className="tabular-nums text-navy">15 000 zł</b> <span className="text-xs text-navy-400">(kwota ilustracyjna)</span></span>
+        </div>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button onClick={() => setEditor(true)}><Plus className="h-4 w-4" /> Nowa prośba o wsparcie</Button>
         <Button variant="outline" onClick={() => nav('/siec/partnerzy')}>Znajdź partnerów</Button>
@@ -124,7 +139,7 @@ export default function NetworkDashboard() {
   return (
     <div>
       {hero}
-      {inDemo && <ScenarioGuide role={active.kind} />}
+      {inDemo && <ScenarioGuide role={active.kind} demoCase={active.profile.demoCase ?? 'rower'} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Zaproszenia do Ciebie" icon={<Inbox className="h-4 w-4 text-teal-600" />} action={<Link to="/siec/zaproszenia" className="text-sm text-teal-700 hover:underline">Wszystkie</Link>}>
           {d.incoming.length ? <ul className="divide-y divide-navy-100">{d.incoming.map((c) => <ConnectionRow key={c.id} c={c} onChanged={load} />)}</ul> : <p className="py-2 text-sm text-navy-500">Brak nowych zaproszeń.</p>}

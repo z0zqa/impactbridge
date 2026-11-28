@@ -46,7 +46,7 @@ export const liveApi = {
 
 export interface KbPassage { id: string; doc: string; page: number | null; text: string }
 export interface DocPassage { id: string; doc: string; url: string; type: string; page: number | null; text: string }
-export interface AssistantContextPayload { page: string; opportunityId?: string; field?: { label: string; text: string; limit?: number | null } }
+export interface AssistantContextPayload { page: string; opportunityId?: string; field?: { label: string; text: string; limit?: number | null }; project?: import('@/lib/projectCheck').ProjectContext }
 
 export interface AssistantAnswer {
   /** Fragmenty bazy wiedzy dobrane słabo (nie potwierdzają odpowiedzi – pokazywane z zastrzeżeniem). */

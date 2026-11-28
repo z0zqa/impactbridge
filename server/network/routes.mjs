@@ -35,9 +35,14 @@ export async function handleNetwork(req, res, url, { db, send, readBody }) {
     }
     if (p === '/api/network/demo' && m === 'POST') {
       const b = await readBody(req)
+      const demoCase = b.case === 'zakatek' ? 'zakatek' : 'rower'
       const existing = store.accountsOf(uid, `demo:${uid}`).filter((a) => a.profile.demoRole)
-      const out = existing.length && !b.reset ? { ngo: existing.find((a) => a.kind === 'ngo'), business: existing.find((a) => a.kind === 'business') } : seedDemo(store, uid)
-      return send(res, 200, { ngo: own(out.ngo), business: own(out.business) }), true
+      const pick = (list) => ({ ngo: list.find((a) => a.kind === 'ngo' && (a.profile.demoCase ?? 'rower') === demoCase), business: list.find((a) => a.kind === 'business' && (a.profile.demoCase ?? 'rower') === demoCase) })
+      let out = existing.length && !b.reset ? pick(existing) : null
+      // brak kont tego scenariusza (np. świat demo sprzed aktualizacji) albo reset → świeży świat demo
+      if (!out?.ngo || !out?.business) out = seedDemo(store, uid).cases[demoCase]
+      const all = store.accountsOf(uid, `demo:${uid}`).filter((a) => a.profile.demoRole)
+      return send(res, 200, { ngo: own(out.ngo), business: own(out.business), accounts: all.map(own) }), true
     }
 
     // ---- od tego miejsca: działanie jako konkretne konto ----

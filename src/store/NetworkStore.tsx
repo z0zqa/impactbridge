@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { net, setActiveAccount } from '@/lib/network/api'
+import { net, setActiveAccount, type DemoCase } from '@/lib/network/api'
 import type { Account, AccountKind } from '@/lib/network/types'
 
 /**
@@ -18,7 +18,7 @@ interface NetworkCtx {
   reload: () => Promise<void>
   switchTo: (id: string | null) => void
   createAccount: (kind: AccountKind, profile: unknown) => Promise<Account>
-  startDemo: (role: AccountKind, reset?: boolean) => Promise<Account>
+  startDemo: (role: AccountKind, reset?: boolean, demoCase?: DemoCase) => Promise<Account>
   replaceActive: (a: Account) => void
   refreshUnread: () => void
 }
@@ -61,9 +61,9 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
     loading, error, accounts, demoAccounts, active, unread, inDemo: !!active?.isDemo,
     reload, switchTo, refreshUnread,
     createAccount: async (kind, profile) => { const { account } = await net.createAccount(kind, profile); setAccounts((xs) => [...xs, account]); switchTo(account.id); return account },
-    startDemo: async (role, reset = false) => {
-      const r = await net.demo(reset)
-      setDemo([r.ngo, r.business])
+    startDemo: async (role, reset = false, demoCase = 'rower') => {
+      const r = await net.demo(reset, demoCase)
+      setDemo(r.accounts?.length ? r.accounts : [r.ngo, r.business])
       const a = role === 'ngo' ? r.ngo : r.business
       switchTo(a.id)
       return a

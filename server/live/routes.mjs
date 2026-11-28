@@ -21,6 +21,20 @@ export function rateLimit(key, max, windowMs) {
 const str = (v, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '')
 const PROFILE_KEYS = ['name', 'orgType', 'city', 'voivodeship', 'mission', 'areas', 'targetGroups', 'activities', 'previousProjects', 'members', 'volunteers', 'ownContribution', 'projectTitle', 'projectProblem', 'projectActivities', 'projectBeneficiaries', 'projectImpact', 'projectBudget', 'fundingNeeded', 'projectLocation', 'projectDurationMonths', 'projectParticipants', 'projectStart', 'registrationNumber']
 /** Do serwera trafiają tylko pola profilu potrzebne do dopasowania (bez danych kontaktowych, NIP, rachunku). */
+/** Kontekst projektu z bazy treści (tytuł, działania, rezultaty, budżet); `illustrative` = dane scenariusza demonstracyjnego. */
+export function cleanProject(x) {
+  if (!x || typeof x !== 'object') return null
+  const t = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '')
+  return {
+    title: t(x.title, 200), mission: t(x.mission, 800), problem: t(x.problem, 1500), activities: t(x.activities, 1500), beneficiaries: t(x.beneficiaries, 600),
+    location: t(x.location, 200), objectives: t(x.objectives, 1200), results: t(x.results, 1200), fundingNeeded: Number(x.fundingNeeded) || null,
+    budget: Array.isArray(x.budget) ? x.budget.slice(0, 30).map((b) => ({ name: t(b?.name, 120), amount: Number(b?.amount) || 0 })) : [],
+    budgetTotal: Number(x.budgetTotal) || 0,
+    illustrative: !!x.illustrative,
+    note: x.illustrative ? 'ILLUSTRATIVE DEMO DATA: this organisation, project, budget and targets are fictional. Never present them as verified facts or measured results; say they are illustrative.' : undefined,
+  }
+}
+
 export const cleanProfile = (p) => Object.fromEntries(PROFILE_KEYS.filter((k) => p && p[k] != null && p[k] !== '').map((k) => [k, typeof p[k] === 'string' ? p[k].slice(0, 2000) : p[k]]))
 
 let fxCache = null
@@ -163,7 +177,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     const kb = Array.isArray(body.kb) ? body.kb.slice(0, 6).map((k) => ({ id: str(k.id, 120), doc: str(k.doc, 200), page: k.page ?? null, text: str(k.text, 1200) })) : []
     if (!ai) { send(res, 200, { mode: 'zrodla', message: focus ? 'Asystent nie może teraz sformułować odpowiedzi. Poniżej fragmenty oficjalnych dokumentów tego naboru, które dotyczą pytania.' : 'Asystent nie może teraz sformułować odpowiedzi. Poniżej nabory i fragmenty dokumentów, które dotyczą pytania.', records: slim, passages, kb, focusId: focus?.id ?? null }); return true }
     try {
-      const ans = await ai.copilot(question, { profile, records: slim, kb, passages, context: { page: str(ctx.page, 60), field: field?.label ?? null, focus: focus?.call_name ?? null } })
+      const ans = await ai.copilot(question, { profile, records: slim, kb, passages, context: { page: str(ctx.page, 60), field: field?.label ?? null, focus: focus?.call_name ?? null, project: cleanProject(ctx.project) } })
       markSuccess('ai')
       send(res, 200, { mode: 'ai', ...ans, records: slim, kb, passages, focusId: focus?.id ?? null })
     } catch (e) {

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Briefcase, Building2, Check, Minus, Users } from 'lucide-react'
+import { ArrowUpRight, Briefcase, Building2, Check, Minus, Sprout, Users } from 'lucide-react'
 import { Logo } from '@/components/layout/AppLayout'
 import { useStore } from '@/store/AppStore'
 import { DEMO_PROFILE, EMPTY_PROFILE } from '@/data/demoProfile'
@@ -85,6 +85,9 @@ export default function Welcome() {
               <button onClick={startProfile} className="ib-lift inline-flex h-14 items-center justify-center rounded-full bg-[#0A1F44] px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgb(30_77_183/0.35)] hover:brightness-110 sm:w-[220px]">Utwórz profil</button>
               <button onClick={() => openDemo()} className="ib-glass ib-lift inline-flex h-14 items-center justify-center rounded-full px-8 text-[15px] font-semibold sm:w-[220px]">Zobacz przykład</button>
             </div>
+            <button onClick={() => nav('/demo/zielony-zakatek')} className="mt-5 inline-flex items-center gap-2 text-[15px] font-semibold text-[#1E4DB7] hover:underline">
+              <Sprout className="h-4 w-4" aria-hidden="true" /> Uruchom demo: Zielony Zakątek <span className="rounded-full bg-[#DCE8FB] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide">demo</span>
+            </button>
             <ul className="mt-10 flex flex-wrap gap-x-10 gap-y-3 text-sm font-medium text-[#4B5F85]">
               {['Komisja Europejska i NIW-CRSO', 'Każdy warunek ze źródłem', 'Bez automatycznego składania'].map((t) => (
                 <li key={t} className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#2F6BFF]" aria-hidden="true" />{t}</li>

@@ -45,6 +45,19 @@ Przełącznik **Network** w menu → **Wejdź jako organizacja (demo)**. Wszystk
 6. Partnerstwo widać na obu pulpitach. Odśwież stronę – wszystko zostaje.
 7. Opcjonalnie: **Znajdź partnerów** z filtrem „Wsparcie finansowe” i **Społeczność NGO**.
 
+## Scenariusz „Zielony Zakątek” (nagranie GIF, 12–20 s)
+
+Wejście: przycisk **Uruchom demo: Zielony Zakątek** na stronie powitalnej albo adres **`/#/demo/zielony-zakatek`** – za każdym razem świeży stan w obu modułach (przykładowy projekt ma osobny magazyn; konto użytkownika i jego wnioski zostają bez zmian). Fundacja, firma, nabory przykładowe i wiadomości są fikcyjne i tak oznaczone.
+
+1. **Dashboard** fundacji: projekt „Zielony Zakątek – osiedlowy ogród deszczowy”, potrzebne finansowanie 15 000 zł, budżet 6 pozycji (suma zgodna z potrzebą), rezultaty docelowe (ilustracyjne), partnerzy z Network.
+2. **Przykładowe nabory dla projektu** (karta projektu) → *Mikrogranty „Zielona Retencja”* (fikcyjny) – ocena warunków. Opcjonalnie **Znajdź finansowanie → Szukaj rzeczywistych naborów** (prawdziwe źródła; jeśli nic nie pasuje – uczciwy pusty stan).
+3. **Asystent projektu**: panel „Co asystent wie o projekcie” → **Sprawdź spójność działań, rezultatów i budżetu** (reguły, bez AI) / „Czego brakuje do wniosku?”.
+4. **Partnerzy biznesowi** → Network, pulpit fundacji → **Znajdź partnerów**: EcoGarden Solutions.
+5. Menu konta → **Przełącz na: EcoGarden Solutions** → **Odkrywaj NGO → Prośby o wsparcie** → „Pomóż nam stworzyć osiedlowy ogród deszczowy!” → **Zaproś do współpracy** (tekst przygotowany) → **Wyślij**.
+6. Przełącz na fundację → **Zaproszenia → Przyjmij**. Przełącz na EcoGarden → **Wiadomości** → wiadomość przygotowana → **Wyślij**. Przełącz na fundację → odpowiedź przygotowana → **Wyślij**.
+
+Przed nagraniem możesz przejść ścieżkę raz, a potem uruchomić `/#/demo/zielony-zakatek` ponownie – wszystko wraca do stanu początkowego.
+
 ## Uczciwość wobec widowni
 - Wynik „Dopasowanie do projektu” to nie szansa na dofinansowanie.
 - Nabory bez potwierdzenia w oficjalnym źródle mają status „Niezweryfikowany” i nie są polecane.

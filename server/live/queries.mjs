@@ -12,6 +12,8 @@ const CONCEPTS = [
   { id: 'wlaczenie', kw: 'wykluczenie|niepełnosprawn', pl: 'włączenie społeczne', en: 'social inclusion', re: /włącz|wyklucz|integrac|niepełnospraw|ubóstw/i },
   { id: 'lokalne', kw: 'inicjatywy lokalne', pl: 'inicjatywy lokalne', en: 'local community', re: /lokaln|sąsiad|osiedl|społeczność|miejscowoś|wieś|gmin/i },
   { id: 'wolontariat', kw: 'wolontariat', pl: 'wolontariat', en: 'volunteering', re: /wolontari/i },
+  { id: 'retencja', kw: 'retencja|deszczówka', pl: 'retencja wody deszczowej', en: 'water retention nature-based solutions', re: /retencj|deszczów|ogr[oó]d\p{L}* deszczow|błękitno-zielon|zielon\p{L}* infrastruktur|adaptacj\p{L}* do zmian klimatu/iu },
+  { id: 'bioroznorodnosc', kw: 'bioróżnorodność', pl: 'bioróżnorodność', en: 'urban biodiversity', re: /bioróżnorod|rośli\p{L}* rodzim|zapylacz/iu },
   { id: 'srodowisko', kw: 'ekologia|klimat', pl: 'ochrona środowiska', en: 'environment climate', re: /środowisk|ekolog|klimat|zielon|recykl/i },
   { id: 'gospodarka-obiegu', kw: 'recykling', pl: 'gospodarka o obiegu zamkniętym', en: 'circular economy', re: /napraw|obieg|recykl|ponowne|repair/i },
   { id: 'mobilnosc', kw: 'rower', pl: 'zrównoważona mobilność', en: 'sustainable mobility', re: /rower|mobilnoś|transport|bike/i },
@@ -33,11 +35,14 @@ export const conceptPattern = (id) => CONCEPTS.find((c) => c.id === id)?.re ?? n
 
 export function interpret({ text = '', profile = {}, filters = {} }) {
   const corpus = `${text} ${profile.projectTitle ?? ''} ${profile.projectProblem ?? ''} ${profile.projectActivities ?? ''} ${profile.projectBeneficiaries ?? ''} ${profile.mission ?? ''} ${filters.topic ?? ''} ${filters.targetGroup ?? ''}`
+  // najpierw pojęcia konkretne (np. retencja), potem ogólne (edukacja, lokalne, dzieci) – zapytania mają mieć temat projektu
+  const GENERAL = new Set(['edukacja', 'lokalne', 'dzieci'])
   const concepts = CONCEPTS.filter((c) => c.re.test(corpus))
+  const ranked = [...concepts].sort((a, b) => (GENERAL.has(a.id) ? 1 : 0) - (GENERAL.has(b.id) ? 1 : 0))
   const amount = filters.maxAmount ?? text.match(/(\d{1,3}(?:[\s.]\d{3})+|\d+)\s*(?:tys\.?\s*)?(zł|pln)/i)?.[0] ?? (profile.fundingNeeded ? `${profile.fundingNeeded} zł` : null)
   const informal = /grup\p{L}*\s+nieformaln|nie\s+mamy\s+(osobowości|rejestracji|stowarzyszenia)|niezarejestrowan|bez\s+(osobowości\s+prawnej|rejestracji)|sąsiad\p{L}*\s+bez/iu.test(text) || profile.orgType === 'grupa_nieformalna'
   const region = filters.voivodeship || profile.voivodeship || null
-  const plKeys = concepts.slice(0, 4).map((c) => c.pl)
+  const plKeys = ranked.slice(0, 4).map((c) => c.pl)
   const y = new Date().getFullYear()
   const specific = concepts.filter((c) => !['lokalne', 'edukacja'].includes(c.id)).map((c) => c.pl)
   // zapytania „gminne” tylko dla projektów lokalnych – organizacja ogólnopolska nie szuka mikrograntów osiedlowych
@@ -61,7 +66,7 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const en = enKeys.length ? [enKeys.slice(0, 3).join(' '), enKeys.slice(0, 2).join(' ') + ' civil society'] : ['civil society organisations']
   return {
     concepts: concepts.map((c) => ({ id: c.id, pl: c.pl, en: c.en })),
-    keywords: conceptKeywords(concepts.map((c) => c.id)).slice(0, 5), national, city,
+    keywords: [...new Set(ranked.flatMap((c) => c.kw.split('|')))].slice(0, 5), national, city,
     informal, region, regionEn: region ? VOIV_EN[region] ?? region : null, amount,
     scope: filters.scope ?? 'wszystkie',
     queries: { pl, en },
