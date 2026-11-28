@@ -76,6 +76,8 @@ export interface CallProfile {
   project_min?: number | null
   project_max?: number | null
   tags?: string[]
+  /** Nabór kaskadowy (finansowanie organizacji trzecich przez beneficjenta projektu UE). */
+  cascade?: { project: string | null; project_name: string | null; organizer: string | null; budget_total: number | null; duration: string | null; countries: string[] | null } | null
 }
 
 export interface OfficialForm {

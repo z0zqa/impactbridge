@@ -441,14 +441,20 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       // Dobre praktyki: identyfikacja, prawdopodobieństwo, zapobieganie i reakcja (PROO s. 22–23).
       const r = (n: number, risk: string, act: string, prevent: string, react: string) =>
         `${n}. ${risk} (dotyczy: ${act})\n   Prawdopodobieństwo: ${fill('niskie/średnie/wysokie')} · waga skutków: ${fill('niska/średnia/wysoka')} · Zapobieganie: ${prevent} · Reakcja, jeśli wystąpi: ${react}`
+      // tylko ryzyka wynikające z działań zapisanych w profilu – bez założeń o remontach, zajęciach czy plenerze
+      const acts = [p.projectActivities, p.projectTitle].join(' ').toLowerCase()
+      const list: string[] = []
+      if (/remont|adaptac|zakup|sprzęt|wyposaż|budow/.test(acts)) list.push(r(list.length + 1, 'Opóźnienie prac przygotowawczych lub zakupów', 'działania z remontem lub zakupami', 'rezerwa czasowa, wczesne zapytania ofertowe', 'przesunięcie kolejnych działań w harmonogramie'))
+      if (/zajęci|warsztat|szkoleni|kurs|spotka|edukac|program/.test(acts)) list.push(r(list.length + 1, 'Niższa niż planowana liczba uczestników', 'zajęcia, szkolenia lub programy edukacyjne', 'kilka kanałów rekrutacji, dogodne terminy', 'dodatkowa rekrutacja lub zmiana formy'))
+      if (p.volunteers || /wolontari/.test(acts)) list.push(r(list.length + 1, 'Rezygnacja wolontariuszy', 'działania z udziałem wolontariuszy', 'podział zadań, osoby rezerwowe', 'zastępstwo osób rezerwowych'))
+      if (/plener|festyn|na zewnątrz|park|skwer/.test(acts)) list.push(r(list.length + 1, 'Niekorzystna pogoda', 'działania na zewnątrz', 'plan w pomieszczeniu', 'zmiana miejsca lub terminu'))
+      if (!list.length) m.push('Jakie realne ryzyka mogą utrudnić realizację Waszych działań i jak im zapobiegniecie?')
       return {
         content: [
-          r(1, 'Opóźnienie przygotowania miejsca lub zakupów', 'działanie 1–2', 'rezerwa czasowa, wczesne zapytania ofertowe', 'przesunięcie startu zajęć'),
-          r(2, 'Niższa frekwencja', 'zajęcia regularne', 'kilka kanałów rekrutacji, dogodne godziny', 'dodatkowa rekrutacja'),
-          r(3, 'Rezygnacja wolontariuszy', 'wszystkie działania', 'podział zadań, osoby rezerwowe', 'zastępstwo osób rezerwowych'),
-          r(4, 'Niekorzystna pogoda', 'działania na zewnątrz', 'plan w pomieszczeniu', 'zmiana miejsca lub terminu'),
-          `5. ${verify('brak zgody właściciela / zarządcy miejsca realizacji – ustal to przed złożeniem wniosku')}`,
-        ].join('\n'),
+          ...list,
+          list.length ? fill('Czy są inne ryzyka specyficzne dla Waszego projektu (np. bezpieczeństwo uczestników, ochrona danych, współpraca z partnerami)?') : '',
+          /remont|adaptac|lokal|kiosk|pomieszcz/.test(acts) ? verify('zgoda właściciela / zarządcy miejsca realizacji – ustal ją przed złożeniem wniosku') : '',
+        ].filter(Boolean).join('\n'),
         missing: m,
       }
     }

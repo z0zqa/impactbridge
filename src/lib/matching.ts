@@ -63,6 +63,11 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
     legalPts = 10
     checks.push({ id: 'legal', label: 'Forma prawna wnioskodawcy', status: 'do_weryfikacji', mandatory: true, detail: `Możecie uczestniczyć tylko z organizacją partnerską. ${entry.note ?? ''}`.trim(), source: 'regulamin' })
     nextSteps.push('Znajdź zarejestrowaną organizację partnerską (fundację lub stowarzyszenie) i uzyskaj jej pisemną zgodę na złożenie wniosku.')
+  } else if (/zarejestrowan\p{L}* (przed|do)/iu.test(entry.note ?? '') && !p.registry?.fields?.registeredAt?.length) {
+    // warunek daty rejestracji – bez daty z KRS nie potwierdzamy go
+    legalPts = 14
+    checks.push({ id: 'legal', label: 'Forma prawna i data rejestracji', status: 'do_weryfikacji', mandatory: true, detail: `${ORG_TYPE_LABELS[p.orgType]} może składać wniosek samodzielnie, ale obowiązuje warunek: ${entry.note} Data rejestracji organizacji nie została potwierdzona w KRS.`, source: 'profil + regulamin' })
+    nextSteps.push('Sprawdź datę wpisu organizacji do KRS (odpis z KRS) i porównaj z warunkiem naboru.')
   } else {
     legalPts = 20
     checks.push({ id: 'legal', label: 'Forma prawna wnioskodawcy', status: 'spelnione', mandatory: true, detail: `${ORG_TYPE_LABELS[p.orgType]} może składać wniosek samodzielnie.${entry.note ? ' Warunek: ' + entry.note : ''}`, source: 'profil + regulamin' })

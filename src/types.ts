@@ -33,6 +33,14 @@ export type Area =
 export type OwnContribution = '' | 'finansowy' | 'niefinansowy' | 'oba' | 'brak' | 'nie_wiem'
 
 /** Profil organizacji – wypełniany raz, używany w dopasowaniu i we wnioskach. */
+/** Wynik sprawdzenia w publicznych rejestrach – każde pole z listą źródeł, które je potwierdzają. */
+export interface RegistryCheck {
+  checkedAt: string
+  sources: { source: string; url: string; status: 'ok' | 'not_found' | 'unavailable'; note?: string; unavailableReason?: string; checkedAt: string }[]
+  fields: Record<string, { value: string; source: string; url: string; checkedAt: string }[]>
+  conflicts: string[]
+}
+
 export interface OrgProfile {
   // Podstawowe informacje
   name: string
@@ -81,6 +89,8 @@ export interface OrgProfile {
   projectParticipants: number | null
   projectStart: string // YYYY-MM
   updatedAt?: string
+  /** Dane potwierdzone w rejestrach publicznych (KRS, wykaz VAT, wykaz OPP). */
+  registry?: RegistryCheck
 }
 
 export type ApplicantMode = 'direct' | 'with_partner' | 'not_eligible'

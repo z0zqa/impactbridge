@@ -164,3 +164,41 @@ describe('audyt – recenzent i dopasowanie', () => {
     expect(['slabe', 'brak_danych']).toContain(scout.recommendation)
   })
 })
+
+describe('test profilu FDDS – poprawki dopasowania', () => {
+  const FDDS = { ...DEMO_PROFILE, name: 'Fundacja testowa', orgType: 'fundacja' as const, voivodeship: 'mazowieckie' as const, city: 'Warszawa', areas: ['dzieci', 'mlodziez', 'edukacja'] as never, projectTitle: 'Profilaktyka krzywdzenia dzieci', projectProblem: 'Krzywdzenie dzieci i potrzeba profilaktyki.', projectActivities: 'Programy profilaktyczne; edukacja rodziców i profesjonalistów', projectBeneficiaries: 'dzieci, rodziny, profesjonaliści', projectLocation: 'Polska (zasięg ogólnopolski)', fundingNeeded: null, projectImpact: '', mission: 'Ochrona dzieci przed krzywdzeniem', targetGroups: 'dzieci i rodziny' }
+  const eu = (call_name: string, summary: string, extra = {}) => ({ id: 'x', programme_name: 'Erasmus+', call_name, country: 'UE', status: 'UPCOMING', themes: [], eligible_applicants: [], informal_groups: { mode: 'unknown', evidence: null }, documents: [], grant_min: null, grant_max: null, currency: null, source_metadata: { call_profile: { summary, ...extra } } } as never)
+  it('nabór regionalny (Bałkany Zachodnie) i wirtualne wymiany – brak dopasowania / słabe dla projektu w Polsce', async () => {
+    const { matchLive } = await import('@/lib/live/matching')
+    const cb = matchLive(eu('Capacity Building in the field of Youth in Western Balkans', 'Capacity building projects support cooperation with youth organisations from the Western Balkans, youth participation, children and young people, inclusion and education.'), FDDS)
+    expect(cb.recommendation).toBe('niedostepny')
+    const ve = matchLive(eu('Erasmus+ Virtual Exchanges in Neighborhood East', 'Virtual exchanges for young people and youth workers: education, inclusion, children and youth dialogue across countries.'), FDDS)
+    expect(['niedostepny', 'slabe']).toContain(ve.recommendation)
+  })
+  it('nabór kaskadowy tylko dla 6 krajów – organizacja z Polski: brak dopasowania', async () => {
+    const { matchLive } = await import('@/lib/live/matching')
+    const m = matchLive(eu('Call for proposals to prevent and combat violence against children – nabór kaskadowy projektu CoPower', 'Funding for CSOs addressing gender-based violence against women, girls and children; child protection.', { cascade: { project: 'CoPower', project_name: null, organizer: 'Oxfam Italia ETS', budget_total: 900000, duration: null, countries: ['Włochy', 'Grecja', 'Hiszpania', 'Serbia', 'Rumunia', 'Albania'] } }), FDDS)
+    expect(m.recommendation).toBe('niedostepny')
+    expect(m.conditions.find((c) => c.id === 'lokalizacja')!.detail).toMatch(/Organizacje z Polski nie są wymienione/)
+  })
+  it('PROO 1a dla fundacji: warunek daty rejestracji niepotwierdzony bez danych z KRS; program ogólny nie jest „słaby” tematycznie', async () => {
+    const { matchLive } = await import('@/lib/live/matching')
+    const live = { id: 'opp_p', programme_name: 'PROO – Priorytet 1a – edycja 2027', call_name: 'PROO 1a (2027)', country: 'PL', status: 'OPEN', themes: [], eligible_applicants: [], informal_groups: { mode: 'unknown', evidence: null }, grant_min: null, grant_max: null, currency: null, documents: [], source_metadata: { call_profile: { summary: 'Zapraszamy organizacje pozarządowe do udziału w konkursie na rozwój instytucjonalny organizacji obywatelskich w ramach PROO 2027.' } } } as never
+    const m = matchLive(live, FDDS)
+    expect(m.conditions.find((c) => c.id === 'status_prawny')!.result).toBe('UNKNOWN')
+    expect(m.recommendation).toBe('do_sprawdzenia')
+    expect(m.thematic.score).toBeGreaterThanOrEqual(60)
+  })
+  it('PROO 1a (rozwój instytucjonalny): projekt dla odbiorców zamiast diagnozy potrzeb organizacji – słabość wskazana wprost', async () => {
+    const { reviewApplication } = await import('@/lib/review')
+    const { KB_OPPORTUNITIES } = await import('@/knowledge/adapter')
+    const prooOpp = KB_OPPORTUNITIES.find((x) => x.id === 'kb:proo-1a-2027')!
+    const content = emptyContent()
+    content.blocks.problem = { ...content.blocks.problem, content: 'Krzywdzenie dzieci i potrzeba profilaktyki oraz wsparcia dzieci i rodzin.' }
+    const { findings } = reviewApplication(getForm('proo-1a'), createDraft(prooOpp, FDDS), { profile: FDDS, content, opportunity: prooOpp })
+    const f = findings.find((x) => /finansuje rozwój instytucjonalny/.test(x.problem))
+    expect(f).toBeTruthy()
+    expect(f!.risk?.kind).toBe('merytoryczne')
+    expect(findings.some((x) => x.field.startsWith('Forma prawna i data rejestracji') && x.status === 'wymaga_potwierdzenia')).toBe(true)
+  })
+})

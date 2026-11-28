@@ -40,6 +40,7 @@ export const NO_DATA = 'Brak wystarczających danych do oceny dopasowania.'
 
 /** Pojęcia projektu: konkretne (waga 3) i ogólne (waga 1 – same nie wystarczą do dopasowania). */
 const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
+  { id: 'ochrona-dzieci', label: 'ochrona dzieci przed krzywdzeniem i przemocą', re: /krzywdzen|przemoc\p{L}* wobec dzieci|ochron\p{L}* dzieci|praw\p{L}* dziecka|child protection|child abuse|violence against children|rights of the child|child safeguarding/iu, w: 3 },
   { id: 'dzieci', label: 'dzieci', re: /\bdzieci|dziecko|children|child\b|kids|przedszkol|uczni|pupils/i, w: 3 },
   { id: 'mlodziez', label: 'młodzież', re: /młodzież|youth|young people|nastolat/i, w: 3 },
   { id: 'lokalne', label: 'inicjatywy lokalne i sąsiedzkie', re: /lokaln|sąsiedz|osiedl|local communit|neighbourhood|neighborhood|grassroots|inicjatyw\p{L}* oddoln/iu, w: 3 },
@@ -67,13 +68,18 @@ const PROGRAMME_FOCUS: { re: RegExp; label: string; project: RegExp }[] = [
   { re: /rzemios/i, label: 'rzemiosło', project: /rzemios|rękodzie/i },
   { re: /uniwersytet\p{L}* ludow/iu, label: 'uniwersytety ludowe', project: /uniwersytet\p{L}* ludow/iu },
   { re: /poradnic/i, label: 'poradnictwo obywatelskie i prawne', project: /poradn|porady/i },
-  { re: /pamię|pogranicz|remembrance|commemorat/i, label: 'pamięć historyczna', project: /pamię|histor|upamiętn/i },
+  { re: /pamię|pogranicz|remembrance|rememberin|commemorat|holocaust/i, label: 'pamięć historyczna', project: /pamię|histor|upamiętn/i },
+  { re: /virtual exchange/i, label: 'wirtualne wymiany młodzieży i studentów z krajami spoza UE', project: /wymian|exchange/i },
   { re: /poloni|rodak/i, label: 'Polonia i Polacy za granicą', project: /poloni/i },
   { re: /kombatan|weteran/i, label: 'kombatanci i weterani', project: /kombatan|weteran/i },
   { re: /humanitarian|humanitar/i, label: 'pomoc humanitarna', project: /humanitar/i },
   { re: /wood|construction sector|budownict/i, label: 'budownictwo', project: /budow|drewn/i },
   { re: /cyber/i, label: 'cyberbezpieczeństwo', project: /cyber/i },
 ]
+
+/** Nabory dotyczące współpracy z określonym regionem świata (partnerzy muszą pochodzić z tego regionu). */
+const PARTNER_REGION = /\b(western balkans|neighbo(?:u)?rhood east|eastern partnership|south(?:ern)? mediterranean|sub-saharan africa|latin america|caribbean|central asia|south-?east asia|asia|pacific|middle east|north africa|gulf)\b/i
+const REGION_PL: Record<string, string> = { 'western balkans': 'Bałkanów Zachodnich', 'neighborhood east': 'Partnerstwa Wschodniego', 'neighbourhood east': 'Partnerstwa Wschodniego', 'south mediterranean': 'południowego basenu Morza Śródziemnego', 'southern mediterranean': 'południowego basenu Morza Śródziemnego', 'sub-saharan africa': 'Afryki Subsaharyjskiej', 'latin america': 'Ameryki Łacińskiej' }
 
 /** Rodziny programów, które nie finansują lokalnych inicjatyw (badania, innowacje, wdrożenia technologiczne). */
 const RESEARCH_FAMILY = new Set(['badania_innowacje'])
@@ -143,8 +149,11 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const europeanNgoOnly = /submitted by european ngos|-engo\b|european ngos/i.test(`${o.call_name ?? ''} ${o.call_reference ?? ''}`)
   if (p?.orgType && europeanNgoOnly) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'FAIL', mandatory: true, detail: 'Nabór jest przeznaczony dla europejskich organizacji pozarządowych (sieci działających w wielu krajach UE) – lokalna organizacja ani grupa nie może być wnioskodawcą.', evidence: o.call_name ?? null })
   else if (p?.orgType && kbApplicant && (ea.length === 0 && (o.informal_groups?.mode ?? 'unknown') === 'unknown')) {
-    const res: CondResult = kbApplicant.mode === 'not_eligible' ? 'FAIL' : 'PASS'
-    add({ id: 'status_prawny', dimension: 'formalny', label: informal ? 'Grupa nieformalna jako wnioskodawca' : 'Forma prawna wnioskodawcy', result: res, mandatory: true, detail: `${kbApplicant.mode === 'with_partner' ? 'Możliwe tylko z organizacją partnerską. ' : ''}${kbApplicant.note} (oficjalne dokumenty programu w bazie wiedzy).`, evidence: kbEligibility ? `${kbEligibility.value} – „${kbEligibility.quote[1]}”` : kbDoc })
+    // warunek daty rejestracji („zarejestrowane przed …”) jest spełniony dopiero, gdy datę potwierdzi rejestr
+    const needsRegDate = /zarejestrowan\p{L}* (przed|do)/iu.test(kbApplicant.note)
+    const regDate = p.registry?.fields?.registeredAt?.[0]?.value
+    const res: CondResult = kbApplicant.mode === 'not_eligible' ? 'FAIL' : needsRegDate && !regDate ? 'UNKNOWN' : 'PASS'
+    add({ id: 'status_prawny', dimension: 'formalny', label: informal ? 'Grupa nieformalna jako wnioskodawca' : 'Forma prawna wnioskodawcy', result: res, mandatory: true, detail: `${kbApplicant.mode === 'with_partner' ? 'Możliwe tylko z organizacją partnerską. ' : ''}${kbApplicant.note} (oficjalne dokumenty programu w bazie wiedzy).${needsRegDate && kbApplicant.mode !== 'not_eligible' ? regDate ? ` Data rejestracji według KRS: ${regDate} – porównaj z warunkiem.` : ' Data rejestracji organizacji nie została potwierdzona w KRS – sprawdź ją przed złożeniem wniosku.' : ''}`, evidence: kbEligibility ? `${kbEligibility.value} – „${kbEligibility.quote[1]}”` : kbDoc })
   } else if (!p?.orgType) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'UNKNOWN', mandatory: true, detail: 'W profilu nie podano formy prawnej – uzupełnij ją, aby sprawdzić uprawnienia.' })
   else if (informal) {
     if (path === 'direct') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'PASS', mandatory: true, detail: 'Źródło dopuszcza grupy nieformalne bezpośrednio.', evidence: o.informal_groups?.evidence ?? ev('eligible_applicants') })
@@ -159,7 +168,9 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     else add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'UNKNOWN', mandatory: true, detail: 'Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.' })
   }
 
-  if (o.region && p?.voivodeship) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: lc(o.region).includes(p.voivodeship) ? 'PASS' : 'FAIL', mandatory: true, detail: `Nabór: ${o.region}; projekt: woj. ${p.voivodeship}.` })
+  const cascade = cp.cascade
+  if (cascade?.countries?.length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Kraj organizacji', result: cascade.countries.includes('Polska') ? 'PASS' : 'FAIL', mandatory: true, detail: `Nabór kaskadowy projektu ${cascade.project ?? 'UE'}${cascade.organizer ? ` (organizator: ${cascade.organizer})` : ''} jest skierowany do organizacji z krajów: ${cascade.countries.join(', ')}.${cascade.countries.includes('Polska') ? '' : ' Organizacje z Polski nie są wymienione.'}`, evidence: cp.summary?.slice(0, 300) ?? null })
+  else if (o.region && p?.voivodeship) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: lc(o.region).includes(p.voivodeship) ? 'PASS' : 'FAIL', mandatory: true, detail: `Nabór: ${o.region}; projekt: woj. ${p.voivodeship}.` })
   else if (o.country === 'PL') add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'PASS', mandatory: true, detail: 'Nabór krajowy – źródło nie ogranicza regionu (sprawdź, czy regulamin nie dzieli środków na województwa).' })
   else add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: o.country === 'UE' ? 'Program UE – Polska jest uprawniona, ale warunki dotyczące krajów partnerów trzeba sprawdzić w dokumentacji.' : 'Brak informacji o obszarze.' })
 
@@ -167,6 +178,10 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const pc = projectConcepts(p)
   const localProject = pc.some((c) => ['lokalne', 'dzieci', 'przestrzen', 'wolontariat'].includes(c.id))
   if (RESEARCH_FAMILY.has(family) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Rodzaj projektu', result: 'FAIL', mandatory: true, detail: `To ${FAMILY_LABEL[family]}${cp.action_types ? ` (${cp.action_types})` : ''}. Nie finansuje lokalnych inicjatyw społecznych – wspólne ogólne słowa w opisie nie oznaczają dopasowania.` })
+
+  const region = `${o.call_name ?? ''}`.match(PARTNER_REGION)?.[1]
+  const projectAbroad = PARTNER_REGION.test(lc([p?.projectLocation, p?.projectActivities, p?.projectTitle]))
+  if (region && !projectAbroad) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Zasięg geograficzny projektu', result: 'FAIL', mandatory: true, detail: `Nabór dotyczy współpracy z organizacjami z regionu ${REGION_PL[region.toLowerCase()] ?? region} – Wasz projekt jest realizowany ${p?.projectLocation ? `tu: ${p.projectLocation}` : 'w Polsce'} i nie przewiduje takich partnerów.` })
 
   // ---------- C. finansowy ----------
   const need = p?.fundingNeeded ?? null
@@ -193,7 +208,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
 
   // ---------- D. operacyjny ----------
   if (cp.requires_consortium) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Wymagane konsorcjum / partnerzy', result: informal ? 'FAIL' : 'UNKNOWN', mandatory: true, detail: informal ? 'Nabór wymaga konsorcjum organizacji – grupa nieformalna nie może go utworzyć ani w nim uczestniczyć.' : 'Nabór wymaga konsorcjum lub partnerów – potwierdź, że je macie.', evidence: cp.consortium_evidence ?? null })
-  else if (o.country === 'UE' && localProject && cp.requires_consortium !== false) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Partnerzy z innych krajów', result: 'UNKNOWN', mandatory: true, detail: 'Nabory zarządzane centralnie przez Komisję Europejską zwykle wymagają partnerstwa organizacji z kilku krajów, a Wasz projekt jest lokalny. Sprawdź w dokumentacji naboru, czy pojedyncza organizacja może złożyć wniosek.' })
+  else if (o.country === 'UE' && cp.requires_consortium !== false) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Partnerzy z innych krajów', result: 'UNKNOWN', mandatory: true, detail: `Nabory zarządzane centralnie przez Komisję Europejską zwykle wymagają partnerstwa organizacji z kilku krajów${localProject ? ', a Wasz projekt jest lokalny' : ''}. Sprawdź w dokumentacji naboru, czy pojedyncza organizacja może złożyć wniosek, i czy macie partnerów zagranicznych.` })
   else if (o.partnership) add({ id: 'partnerstwo', dimension: 'operacyjny', label: 'Wymogi partnerstwa', result: 'UNKNOWN', mandatory: true, detail: 'Nabór stawia wymogi partnerskie – potwierdź, że je spełniacie.', evidence: o.partnership })
   const months = Number(o.max_duration?.match(/(\d+)\s*(miesięcy|miesiące|months)/i)?.[1] ?? NaN)
   if (!Number.isNaN(months) && p?.projectDurationMonths) add({ id: 'czas', dimension: 'operacyjny', label: 'Czas trwania projektu', result: p.projectDurationMonths <= months ? 'PASS' : 'FAIL', mandatory: true, detail: `Projekt: ${p.projectDurationMonths} mies.; maksimum: ${months} mies.`, evidence: o.max_duration })
@@ -221,7 +236,10 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     const projText = lc([p?.projectTitle, p?.projectProblem, p?.projectActivities, p?.mission])
     const focus = PROGRAMME_FOCUS.find((f) => f.re.test(`${o.programme_name ?? ''} ${o.call_name ?? ''}`) && !f.project.test(projText))
     if (focus) thematicScore = Math.min(thematicScore, 25)
-    thematicExpl = focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
+    // programy ogólne dla organizacji (rozwój instytucjonalny, dobro wspólne) – temat projektu nie jest kryterium dostępu
+    const generalNgo = kb && /rozwój instytucjonalny|dobra wspólnego|organizacje obywatelskie|NOWEFIO|PROO/i.test(`${kb.sector ?? ''} ${kb.name} ${kb.programme}`)
+    if (generalNgo && !focus) thematicScore = Math.max(thematicScore, 60)
+    thematicExpl = generalNgo && !focus ? `${kb!.name}: program wspiera organizacje obywatelskie niezależnie od tematu ich działalności – oceniana jest jakość planu i potencjał organizacji, nie zbieżność tematyczna.` : focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
   }
 
   const finScore = conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? 100 : conditions.find((c) => c.id === 'kwota')?.result === 'UNKNOWN' ? 50 : 0

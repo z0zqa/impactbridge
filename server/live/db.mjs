@@ -122,7 +122,10 @@ export function openDb(file = process.env.IMPACTBRIDGE_DB ?? path.resolve('data/
       if (!existing) {
         // ten sam nabór pod innym (starszym) kluczem: ta sama strona źródłowa i nazwa naboru
         const k = sameCallKey(rec)
-        const twin = k ? db.prepare('SELECT * FROM funding_opportunities WHERE official_source_url = ? ORDER BY created_at ASC').all(rec.official_source_url).map(decode).find((r) => sameCallKey(r) === k) : null
+        // nabór kaskadowy KE ma unikalny adres – starsze rekordy (zapisane pod identyfikatorem tematu) aktualizujemy, nie dublujemy
+        const cascadeTwin = /\/competitive-calls-cs\//.test(rec.official_source_url ?? '') ? db.prepare('SELECT * FROM funding_opportunities WHERE official_source_url = ?').all(rec.official_source_url).map(decode)[0] : null
+        if (cascadeTwin) { db.prepare('UPDATE funding_opportunities SET dedupe_key = ? WHERE id = ?').run(rec.dedupe_key, cascadeTwin.id); existing = { ...cascadeTwin, dedupe_key: rec.dedupe_key } }
+        const twin = existing ? null : k ? db.prepare('SELECT * FROM funding_opportunities WHERE official_source_url = ? ORDER BY created_at ASC').all(rec.official_source_url).map(decode).find((r) => sameCallKey(r) === k) : null
         if (twin) { db.prepare('UPDATE funding_opportunities SET dedupe_key = ? WHERE id = ?').run(rec.dedupe_key, twin.id); existing = { ...twin, dedupe_key: rec.dedupe_key } }
       }
       const ts = now()

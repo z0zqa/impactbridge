@@ -6,6 +6,7 @@ import { Badge, Button, Card, Field, Input, PageHeader, Progress, Select, Textar
 import { useStore } from '@/store/AppStore'
 import { EMPTY_PROFILE, DEMO_PROFILE } from '@/data/demoProfile'
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS, VOIVODESHIPS } from '@/lib/labels'
+import { RegistryCheckPanel } from '@/components/RegistryCheckPanel'
 import { PROFILE_STEPS, isFilled, profileCompletion, stepCompletion } from '@/lib/profile'
 import { cn, formatMonth, formatPLN } from '@/lib/format'
 import { LAW_SHORT, sphereLabel, spheresForAreas } from '@/data/legal'
@@ -143,6 +144,7 @@ export default function Profile() {
                       <>
                         <Field label="NIP"><Input value={p.nip} onChange={(e) => set('nip', e.target.value)} /></Field>
                         <Field label="REGON"><Input value={p.regon} onChange={(e) => set('regon', e.target.value)} /></Field>
+                        <RegistryCheckPanel p={p} onApply={(patch) => { setP((x) => ({ ...x, ...patch })); setDirty(true) }} />
                       </>
                     )}
                     <Field label="Osoby upoważnione do reprezentacji" hint="Imiona, nazwiska i funkcje zgodnie z rejestrem – dla grupy nieformalnej: osoby podpisujące wniosek."><Input value={p.representatives} onChange={(e) => set('representatives', e.target.value)} /></Field>

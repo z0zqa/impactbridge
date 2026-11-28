@@ -36,6 +36,8 @@ export interface Finding {
   /** Cytat z bazy wiedzy (sprawdzany testem) albo opis źródła reguły. */
   source?: Quote
   sourceNote?: string
+  /** Jawny rodzaj ryzyka, gdy nie wynika z wymiaru (np. niezgodność z celem priorytetu to słabość merytoryczna, nie wymóg formalny). */
+  risk?: { kind: 'formalne' | 'finansowe' | 'merytoryczne' | 'spojnosc'; weight: number }
 }
 
 const Q = {
@@ -152,6 +154,13 @@ export function reviewApplication(form: FormTemplate, d: ApplicationDraft, ctx: 
   const m = matchOpportunity(p, o)
   const fm = matchForm(o, d)
   if (fm.status === 'brak' || fm.status === 'niezgodny' || fm.status === 'alternatywny') f({ dimension: 'H', field: 'Formularz', status: fm.status === 'alternatywny' ? 'wymaga_potwierdzenia' : 'brak_informacji', problem: fm.reasons[0] ?? 'Formularz nie jest potwierdzony.', why: 'Treść przygotowana w innym układzie trzeba przenieść i dopasować do oficjalnego formularza.', requirement: 'Wniosek w formularzu właściwym dla naboru.', recommendation: 'Przeszukaj bazę wiedzy lub wgraj oficjalny formularz.' })
+  // program rozwoju instytucjonalnego (np. PROO 1a): diagnoza ma dotyczyć potrzeb organizacji, nie tylko problemu odbiorców
+  if (programme?.sector === 'rozwój instytucjonalny') {
+    const diag = `${B('problem')} ${B('objectives')} ${B('activities')}`
+    if (diag.trim() && !/(organizacj\p{L}* (potrzeb|rozw|zasob|potencja|kompetenc|struktur|zarządz)|rozw\p{L}* instytucjonaln|potencjał\p{L}* organizacji|zespoł\p{L}*|kadr|strategi\p{L}* organizacji|wolontariusz\p{L}* organizacji|zaplecz)/iu.test(diag)) f({ dimension: 'H', field: label('problem'), block: 'problem', status: 'wymaga_poprawy', problem: `${programme.name} finansuje rozwój instytucjonalny organizacji, a wniosek opisuje problem odbiorców i działania merytoryczne – brak diagnozy potrzeb rozwojowych samej organizacji.`, why: 'Oceniający sprawdzają adekwatność wniosku do celu priorytetu; projekt dla odbiorców złożony w priorytecie rozwoju instytucjonalnego będzie oceniony nisko lub uznany za niezgodny z celem.', requirement: 'Diagnoza potrzeb organizacji (zasoby, kompetencje, zarządzanie, strategia) i działania wzmacniające jej potencjał.', recommendation: 'Opisz, czego brakuje organizacji (np. kompetencji zespołu, systemów, strategii, zaplecza) i jak dotacja wzmocni jej działanie – albo wybierz nabór na projekty dla odbiorców.', source: Q.diagnoza, risk: { kind: 'merytoryczne', weight: 85 } })
+  }
+  // niepotwierdzone warunki obowiązkowe (np. data rejestracji, kwota) – ryzyko formalne do wyjaśnienia przed złożeniem
+  for (const c of m.checks.filter((x) => x.mandatory && x.status === 'do_weryfikacji')) f({ dimension: 'H', field: c.label, status: 'wymaga_potwierdzenia', problem: c.detail, why: 'Niepotwierdzony warunek obowiązkowy może oznaczać odrzucenie wniosku na etapie oceny formalnej.', requirement: c.label, recommendation: 'Potwierdź ten warunek w dokumentach naboru i w danych organizacji (np. odpis z KRS, budżet) przed złożeniem wniosku.' })
   for (const c of m.checks.filter((x) => x.mandatory && x.status === 'niespelnione')) f({ dimension: 'H', field: c.label, status: 'wymaga_poprawy', problem: c.detail, why: 'Niespełniony wymóg formalny oznacza odrzucenie wniosku bez oceny merytorycznej.', requirement: c.label, recommendation: 'Rozwiąż problem lub wybierz inny nabór.', source: programme?.facts.find((x) => /Grupy nieformalne|Uprawnieni/.test(x.label))?.quote })
   if (form.id === 'erasmus-ka210' || programme?.action === 'KA210') {
     const partners = B('partners')
@@ -176,7 +185,8 @@ const FORMAL_RE = /uprawnion|forma prawna|wnioskodawc|formularz|partner|grupa ni
 /** Rodzaj ryzyka i waga – niespełniony wymóg formalny zawsze na początku, żeby nie zginął wśród uwag stylistycznych. */
 export function riskOf(f: Finding): { kind: RiskKind; weight: number } {
   if (f.status === 'spelniono') return { kind: 'merytoryczne', weight: 0 }
-  if (f.dimension === 'H' && (f.status === 'wymaga_poprawy' || FORMAL_RE.test(f.field))) return { kind: 'formalne', weight: 100 }
+  if (f.risk) return f.risk
+  if (f.dimension === 'H' && (f.status === 'wymaga_poprawy' || FORMAL_RE.test(f.field))) return { kind: 'formalne', weight: f.status === 'wymaga_potwierdzenia' ? 90 : 100 }
   if (f.dimension === 'F') return { kind: 'finansowe', weight: f.status === 'wymaga_poprawy' ? 75 : 65 }
   if (f.dimension === 'I') return { kind: 'spojnosc', weight: 70 }
   return { kind: 'merytoryczne', weight: (f.status === 'brak_informacji' ? 55 : f.status === 'wymaga_poprawy' ? 45 : 20) + ({ A: 6, B: 4, E: 4, C: 3, D: 3, G: 1, H: 5 } as Record<string, number>)[f.dimension] }

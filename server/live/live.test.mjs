@@ -269,3 +269,34 @@ describe('interpretacja opisu projektu', () => {
 })
 
 void informalGroups
+
+describe('weryfikacja w rejestrach publicznych', () => {
+  it('NIP z sumą kontrolną; strona ochrony przed botami ≠ „brak podmiotu”; wykaz OPP z pliku XLSX', async () => {
+    const { validNip, checkVatList, checkKrs, verifyOrganization } = await import('./registers.mjs')
+    expect(validNip('1130725676')).toBe(true)
+    expect(validNip('1130725677')).toBe(false)
+    const html = async () => new Response('<html>Incapsula</html>', { status: 200, headers: { 'content-type': 'text/html' } })
+    expect((await checkVatList('1130725676', { fetchImpl: html })).status).toBe('unavailable')
+    const maint = async () => new Response('<html><title>Przerwa techniczna</title></html>', { status: 200, headers: { 'content-type': 'text/html' } })
+    const k = await checkKrs('0000204426', { fetchImpl: maint })
+    expect(k).toMatchObject({ status: 'unavailable', reason: 'przerwa techniczna w rejestrze KRS' })
+    const vat = async () => new Response(JSON.stringify({ result: { subject: { name: 'FUNDACJA TESTOWA', nip: '1130725676', regon: '012041461', krs: '0000204426', residenceAddress: 'WALECZNYCH 59, 03-926 WARSZAWA', statusVat: 'Czynny' } } }), { status: 200, headers: { 'content-type': 'application/json' } })
+    const v = await verifyOrganization({ nip: '1130725676' }, { fetchImpl: vat })
+    expect(v.fields.regon[0].value).toBe('012041461')
+    expect(v.fields.krs[0].source).toMatch(/Wykaz podatników VAT/)
+    expect(v.conflicts).toEqual([])
+  })
+})
+
+describe('nabory kaskadowe KE (finansowanie organizacji trzecich)', () => {
+  it('typ 8: własny identyfikator, organizator, kraje; nie miesza się z zamkniętym tematem', async () => {
+    const { mapEcResult } = await import('./providers/ec.mjs')
+    const r = mapEcResult({ metadata: { type: ['8'], identifier: ['CERV-2025-DAPHNE'], title: ['Call for proposals to prevent and combat gender-based violence and violence against children'], url: ['https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/47589185'], status: ['31094502'], startDate: ['2026-09-18T00:00:00.000+0000'], deadlineDate: ['2026-11-23T15:00:00.000+0000', '2027-03-01T15:00:00.000+0000'], projectAcronym: ['CoPower'], budget: ['900000'], duration: ['6 up to 20 months'], furtherInformation: ['<p>The CoPower project is implemented by Oxfam Italia ETS, Action Aid Hellas, Asociación Bienestar y Desarolloa and We World-GVC. Its objective is to strengthen the capacity of CSOs across six European countries: Italy, Greece, Spain, Serbia, Romania, and Albania.</p>'] } })
+    expect(r.call_reference).toBe('CERV-2025-DAPHNE#CoPower')
+    expect(r.call_name).toMatch(/nabór kaskadowy projektu CoPower/)
+    expect(r.institution).toMatch(/Oxfam Italia ETS/)
+    expect(r.call_profile.cascade.countries).toEqual(expect.arrayContaining(['Włochy', 'Grecja', 'Hiszpania', 'Serbia', 'Rumunia', 'Albania']))
+    expect(r.call_profile.cascade.countries).not.toContain('Polska')
+    expect(dedupeKey(r)).not.toBe(dedupeKey({ call_reference: 'CERV-2025-DAPHNE' }))
+  })
+})

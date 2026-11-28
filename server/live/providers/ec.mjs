@@ -21,6 +21,16 @@ function budget(meta) {
   } catch { return { callBudget: null, expected: null, min: null, max: null, raw: null } }
 }
 
+/** Kraje wymieniane w opisach naborów (EN) → nazwy polskie. */
+const COUNTRIES = { Austria: 'Austria', Belgium: 'Belgia', Bulgaria: 'Bułgaria', Croatia: 'Chorwacja', Cyprus: 'Cypr', Czechia: 'Czechy', 'Czech Republic': 'Czechy', Denmark: 'Dania', Estonia: 'Estonia', Finland: 'Finlandia', France: 'Francja', Germany: 'Niemcy', Greece: 'Grecja', Hungary: 'Węgry', Ireland: 'Irlandia', Italy: 'Włochy', Latvia: 'Łotwa', Lithuania: 'Litwa', Luxembourg: 'Luksemburg', Malta: 'Malta', Netherlands: 'Holandia', Poland: 'Polska', Portugal: 'Portugalia', Romania: 'Rumunia', Slovakia: 'Słowacja', Slovenia: 'Słowenia', Spain: 'Hiszpania', Sweden: 'Szwecja', Albania: 'Albania', Serbia: 'Serbia', Montenegro: 'Czarnogóra', 'North Macedonia': 'Macedonia Północna', 'Bosnia and Herzegovina': 'Bośnia i Hercegowina', Kosovo: 'Kosowo', Ukraine: 'Ukraina', Moldova: 'Mołdawia', Georgia: 'Gruzja', Turkey: 'Turcja', Türkiye: 'Turcja', Norway: 'Norwegia', Iceland: 'Islandia', Liechtenstein: 'Liechtenstein' }
+/** Kraje, do których skierowany jest nabór kaskadowy – tylko gdy tekst wymienia je jawnie jako zasięg. */
+export function cascadeCountries(text) {
+  const m = text.match(/(?:across|in|from)\s+(?:the\s+following\s+)?(?:six|five|four|three|seven|eight|nine|ten|\d+)?\s*(?:european\s+)?countries[:\s]+([^.]{5,300})/i)
+  if (!m) return null
+  const found = Object.keys(COUNTRIES).filter((c) => new RegExp(`\\b${c}\\b`).test(m[1]))
+  return found.length ? [...new Set(found.map((c) => COUNTRIES[c]))] : null
+}
+
 export function mapEcResult(r) {
   const m = r.metadata ?? {}
   const id = first(m.identifier) ?? first(m.callIdentifier)
@@ -42,8 +52,13 @@ export function mapEcResult(r) {
   const family = /^(HORIZON|DIGITAL|EIC|EDF|CEF|I3|EURATOM|RFCS|EISMEA|SMP)/.test(id ?? '') || /Research and Innovation|Innovation Action|Coordination and Support|Deployment/i.test(actionTypes) ? 'badania_innowacje'
     : /^(ERASMUS|ESC)/.test(id ?? '') ? 'edukacja_mlodziez' : /^CERV|^JUST|^AMIF/.test(id ?? '') ? 'spoleczenstwo_obywatelskie' : /^LIFE/.test(id ?? '') ? 'srodowisko' : /^CREA/.test(id ?? '') ? 'kultura' : /SPORT/.test(id ?? '') ? 'sport' : 'inne'
   const consortiumText = `${conditions} ${description}`.match(/[^.]*(at least (two|three|four|2|3|4) (independent )?(legal )?(entities|applicants|organisations|partners)|consortium (must|composed|of at least)|minimum (two|three|2|3) (organisations|entities|partners))[^.]*\./i)?.[0] ?? null
+  // typ 8 = nabór kaskadowy (finansowanie dla organizacji trzecich) ogłaszany przez beneficjenta projektu UE – inny organizator, budżet i zasady niż temat KE
+  const cascade = first(m.type) === '8'
+  const cascadeText = cascade ? strip([first(m.furtherInformation), first(m.beneficiaryAdministration), first(m.destinationDetails)].filter(Boolean).join(' ')).slice(0, 4000) : ''
+  const cascadeInfo = cascade ? { project: first(m.projectAcronym) ?? null, project_name: first(m.projectName) ?? null, organizer: strip(first(m.furtherInformation)).match(/implemented by ([^.]{3,200})\./i)?.[1] ?? null, budget_total: Number(first(m.budget)) || null, duration: first(m.duration) ?? null, countries: cascadeCountries(cascadeText) } : null
   const callProfile = {
-    summary: description.slice(0, 900) || null,
+    summary: (cascade ? cascadeText : description).slice(0, 900) || null,
+    cascade: cascadeInfo,
     family, action_types: actionTypes || null,
     requires_consortium: !!consortiumText, consortium_evidence: consortiumText,
     call_budget: b.callBudget, call_budget_currency: b.callBudget ? 'EUR' : null, expected_grants: b.expected,
@@ -52,14 +67,17 @@ export function mapEcResult(r) {
   }
   return {
     programme_name: PROGRAMMES.find(([re]) => re.test(id ?? ''))?.[1] ?? 'Program UE (Funding & Tenders)',
-    call_name: first(m.title) ?? r.summary, call_reference: id, institution: 'Komisja Europejska / agencja wykonawcza',
+    call_name: cascade ? `${first(m.title) ?? id} – nabór kaskadowy projektu ${cascadeInfo.project ?? 'UE'}` : first(m.title) ?? r.summary,
+    // nabór kaskadowy ma własny identyfikator (ten sam temat KE może mieć kilka takich naborów i własny, zamknięty nabór główny)
+    call_reference: cascade ? `${id}#${cascadeInfo.project ?? first(m.ccm2Id) ?? 'kaskada'}` : id,
+    institution: cascade ? `${cascadeInfo.organizer ?? 'Beneficjent projektu UE'} (projekt ${cascadeInfo.project ?? 'UE'})` : 'Komisja Europejska / agencja wykonawcza',
     country: 'UE', region: null, sector: (m.typesOfAction ?? []).join(', ') || null,
     themes: [...new Set([...(m.tags ?? []), ...(m.keywords ?? []).filter((k) => !/^[A-Z0-9-]+$/.test(k))])].slice(0, 12),
     deadline: deadlineRaw ? `${day(deadlineRaw)}T21:59:00.000Z` : null, deadline_date_only: true,
     opening_date: startRaw ? `${day(startRaw)}T00:00:00.000Z` : null,
     grant_min: b.min, grant_max: b.max, currency: b.min != null || b.max != null ? 'EUR' : null,
-    official_source_url: url, application_form_url: url, submission_method: 'Elektronicznie przez Funding & Tenders Portal (konto EU Login).',
-    api_status: status, conditions, description, evidence, call_profile: callProfile,
+    official_source_url: url, application_form_url: url, submission_method: cascade ? 'Zgodnie z ogłoszeniem organizatora naboru kaskadowego (szczegóły na stronie naboru w Funding & Tenders Portal).' : 'Elektronicznie przez Funding & Tenders Portal (konto EU Login).',
+    api_status: status, conditions, description: cascade ? cascadeText : description, evidence, call_profile: callProfile,
     documents: [{ type: 'ogloszenie', title: 'Strona tematu w Funding & Tenders Portal', url }],
   }
 }

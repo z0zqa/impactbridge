@@ -5,6 +5,7 @@
  * pojęcia, ale wynik jest zawsze widoczny i edytowalny przez użytkownika.
  */
 const CONCEPTS = [
+  { id: 'ochrona-dzieci', pl: 'ochrona dzieci przed krzywdzeniem', en: 'child protection', re: /krzywdzen|przemoc\p{L}* wobec dzieci|ochron\p{L}* dzieci|praw\p{L}* dziecka|child protection|child abuse|rights of the child/iu },
   { id: 'dzieci', pl: 'dzieci', en: 'children', re: /dzieci|dziecko|przedszkol|uczni|szkoł/i },
   { id: 'mlodziez', pl: 'młodzież', en: 'youth', re: /młodzież|nastolat|młodych|youth/i },
   { id: 'edukacja', pl: 'edukacja', en: 'education', re: /eduk|warsztat|nauk|szkoleni|umiejętnoś|zajęci/i },
@@ -35,17 +36,20 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const plKeys = concepts.slice(0, 4).map((c) => c.pl)
   const y = new Date().getFullYear()
   const specific = concepts.filter((c) => !['lokalne', 'edukacja'].includes(c.id)).map((c) => c.pl)
-  const city = (filters.city || profile.city || '').trim() || null
+  // zapytania „gminne” tylko dla projektów lokalnych – organizacja ogólnopolska nie szuka mikrograntów osiedlowych
+  const national = (/^\s*polska\b|ogólnopolsk|cały kraj|całej polsce/i.test(profile.projectLocation ?? '') || /ogólnopolsk|zasięg\p{L}* krajow/iu.test(text)) && !informal
+  const city = national ? null : (filters.city || profile.city || '').trim() || null
   // od października szukamy także naborów na kolejny rok (wtedy ogłaszane są nabory na rok następny)
   const yy = new Date().getMonth() >= 9 ? `${y} ${y + 1}` : `${y}`
   // od najbardziej lokalnych (gmina, województwo) do ogólnokrajowych; osobno fundacje prywatne i firmowe
   const pl = [
     city ? `${city} inicjatywa lokalna ${yy} wniosek mieszkańcy` : null,
     city ? `${city} mikrogranty ${yy} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'}` : null,
-    region ? `otwarty konkurs ofert ${yy} województwo ${region} ${plKeys[0] ?? ''}` : null,
-    informal ? `Działaj Lokalnie ${yy} ${region ?? ''} grupy nieformalne` : `konkurs dotacje organizacje pozarządowe ${y} ${plKeys.slice(0, 2).join(' ')}`,
+    region && !national ? `otwarty konkurs ofert ${yy} województwo ${region} ${plKeys[0] ?? ''}` : null,
+    informal ? `Działaj Lokalnie ${yy} ${region ?? ''} grupy nieformalne` : `konkurs dotacje organizacje pozarządowe ${yy} ${plKeys.slice(0, 2).join(' ')}`,
+    national ? `ogólnopolski otwarty konkurs ofert ${yy} ministerstwo ${specific[0] ?? plKeys[0] ?? ''}` : null,
     `nabór wniosków ${y} ${y + 1} konkurs grantowy ${plKeys.slice(0, 3).join(' ')}`,
-    `mikrogranty inicjatywy lokalne ${yy} ${specific[0] ?? plKeys[0] ?? ''}`,
+    national ? `konkurs ofert ${yy} przeciwdziałanie przemocy wobec dzieci ochrona dzieci organizacje pozarządowe` : `mikrogranty inicjatywy lokalne ${yy} ${specific[0] ?? plKeys[0] ?? ''}`,
     `program grantowy fundacji ${yy} ${specific[0] ?? plKeys[0] ?? ''} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'}`,
     concepts.some((c) => c.id === 'mobilnosc' || c.id === 'gospodarka-obiegu') ? `grant ${y} edukacja ekologiczna rowerowa naprawa dzieci` : `regulamin konkursu grantowego ${y} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'} ${plKeys[0] ?? ''}`,
   ].filter(Boolean).map((q) => q.replace(/\s+/g, ' ').trim())

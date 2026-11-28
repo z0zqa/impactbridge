@@ -7,6 +7,7 @@ import { SOURCES, CATEGORY_LABELS } from './registry.mjs'
 import { isStale } from './status.mjs'
 import { passagesForOpportunity } from './passages.mjs'
 import { logEvent, markSuccess } from './diagnostics.mjs'
+import { verifyOrganization } from './registers.mjs'
 
 const hits = new Map()
 /** Prosty limit zapytań w pamięci (na IP i rodzaj operacji). */
@@ -53,12 +54,21 @@ export function integrationsStatus({ hasAi, model, web, ec, directEnabled }) {
 export async function handleLive(req, res, url, { db, service, ai, send, readBody, status }) {
   const ip = req.socket.remoteAddress ?? 'x'
   const p = url.pathname
-  if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/integrations') return false
+  if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
   const userId = userIdFrom(req, res)
 
   if (p === '/api/fx/eur') {
     // oficjalny średni kurs NBP (tabela A) – ze źródłem i datą; bez kursu nie przeliczamy
     try { send(res, 200, await eurRate()) } catch { send(res, 200, { rate: null }) }
+    return true
+  }
+  if (p === '/api/registry/verify' && req.method === 'POST') {
+    // tylko publiczne numery rejestrowe organizacji (NIP, KRS) – bez danych osobowych
+    if (!rateLimit(`r:${ip}`, 10, 60000)) { send(res, 429, { error: 'Zbyt wiele sprawdzeń – spróbuj za minutę.' }); return true }
+    const b = await readBody(req)
+    const out = await verifyOrganization({ nip: str(b.nip, 20), krs: str(b.krs, 20) })
+    for (const s2 of out.sources.filter((x) => x.status === 'unavailable')) logEvent('rejestry', 'warn', `${s2.source}: ${s2.reason}`)
+    send(res, 200, { ...out, sources: out.sources.map(({ reason, ...x }) => ({ ...x, unavailableReason: x.status === 'unavailable' ? (/przerwa techniczna/.test(reason ?? '') ? 'przerwa techniczna w rejestrze' : 'rejestr chwilowo niedostępny') : undefined })) })
     return true
   }
   if (p === '/api/integrations') {
