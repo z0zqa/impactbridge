@@ -16,12 +16,16 @@ import GrantAssistant from '@/pages/GrantAssistant'
 import Settings from '@/pages/Settings'
 import ContentBasePage from '@/pages/ContentBasePage'
 import AdminDiagnostics from '@/pages/AdminDiagnostics'
+import NetworkRoutes from '@/pages/network/NetworkRoutes'
+import { NetworkProvider } from '@/store/NetworkStore'
 
 function Routed() {
   const { state, workspace } = useStore()
   const loc = useLocation()
   // panel administratora – osobna, chroniona strona (bez nawigacji użytkownika)
   if (loc.pathname.startsWith('/admin')) return <AdminDiagnostics />
+  // moduł Network działa niezależnie od profilu grantowego (firmy nie potrzebują profilu NGO)
+  if (loc.pathname.startsWith('/siec')) return <AppLayout><Routes><Route path="/siec/*" element={<NetworkRoutes />} /></Routes></AppLayout>
   if (!state.started) return <Welcome />
   return (
     <AppLayout>
@@ -50,9 +54,11 @@ function Routed() {
 export default function App() {
   return (
     <AppStoreProvider>
-      <HashRouter>
-        <Routed />
-      </HashRouter>
+      <NetworkProvider>
+        <HashRouter>
+          <Routed />
+        </HashRouter>
+      </NetworkProvider>
     </AppStoreProvider>
   )
 }

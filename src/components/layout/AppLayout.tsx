@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library } from 'lucide-react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { FileText, LayoutDashboard, Menu, Search, Settings, Sparkles, Building2, X, FlaskConical, CheckCircle2, Info, AlertTriangle, Library, Users, Handshake, Inbox, MessageSquare, HeartHandshake, Briefcase, Megaphone, Landmark, RotateCcw, LogOut, Plus } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
+import { useNetwork } from '@/store/NetworkStore'
 import { useDialogFocus, useDragToDismiss, useSpringPresence } from '@/components/ui'
 
 const NAV = [
@@ -28,9 +29,93 @@ export function Logo({ light }: { light?: boolean }) {
   )
 }
 
+type NavEntry = { to: string; label: string; icon: typeof Search; end?: boolean; badge?: number }
+const NGO_NAV: NavEntry[] = [
+  { to: '/siec', label: 'Pulpit', icon: LayoutDashboard, end: true },
+  { to: '/siec/partnerzy', label: 'Znajdź partnerów', icon: Search },
+  { to: '/siec/spolecznosc', label: 'Społeczność NGO', icon: Users },
+  { to: '/siec/ogloszenia', label: 'Moje prośby', icon: Megaphone },
+  { to: '/siec/zaproszenia', label: 'Zaproszenia', icon: Inbox },
+  { to: '/siec/wiadomosci', label: 'Wiadomości', icon: MessageSquare },
+  { to: '/siec/profil', label: 'Profil', icon: Building2 },
+  { to: '/', label: 'Finansowanie grantowe', icon: Landmark, end: true },
+]
+const BUSINESS_NAV: NavEntry[] = [
+  { to: '/siec', label: 'Pulpit', icon: LayoutDashboard, end: true },
+  { to: '/siec/partnerzy', label: 'Odkrywaj NGO', icon: Search },
+  { to: '/siec/mozliwosci', label: 'Możliwości wsparcia', icon: Handshake },
+  { to: '/siec/zaproszenia', label: 'Prośby o partnerstwo', icon: Inbox },
+  { to: '/siec/wiadomosci', label: 'Wiadomości', icon: MessageSquare },
+  { to: '/siec/profil', label: 'Profil firmy', icon: Briefcase },
+]
+
+/** Przełącznik modułów: finansowanie grantowe (NGO) i sieć współpracy NGO–firmy. */
+function ModuleSwitch({ onNavigate }: { onNavigate?: () => void }) {
+  const loc = useLocation()
+  const inNet = loc.pathname.startsWith('/siec')
+  const item = (on: boolean) => cn('pressable flex-1 rounded-md px-2 py-1.5 text-center text-xs font-semibold', on ? 'bg-surface text-navy' : 'text-navy-200 hover:text-white')
+  return (
+    <div className="flex rounded-lg bg-surface/10 p-1" role="navigation" aria-label="Moduł">
+      <NavLink to="/" onClick={onNavigate} className={item(!inNet)}>Granty</NavLink>
+      <NavLink to="/siec" onClick={onNavigate} className={item(inNet)}>Network</NavLink>
+    </div>
+  )
+}
+
+function NetworkNav({ onNavigate }: { onNavigate?: () => void }) {
+  const { active, unread } = useNetwork()
+  if (!active) return <p className="px-3 text-sm text-navy-200">Wybierz albo załóż konto, aby korzystać z sieci współpracy.</p>
+  const items = (active.kind === 'ngo' ? NGO_NAV : BUSINESS_NAV).map((x) => (x.to === '/siec/wiadomosci' ? { ...x, badge: unread } : x))
+  return <LinkList items={items} onNavigate={onNavigate} label="Nawigacja modułu Network" />
+}
+
+function LinkList({ items, onNavigate, label }: { items: NavEntry[]; onNavigate?: () => void; label: string }) {
+  return (
+    <nav className="flex flex-col gap-1" aria-label={label}>
+      {items.map(({ to, label: l, icon: Icon, end, badge }) => (
+        <NavLink key={to} to={to} end={end} onClick={onNavigate}
+          className={({ isActive }) => cn('pressable flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium', isActive && to !== '/' ? 'bg-surface/10 text-white' : 'text-navy-200 hover:bg-surface/5 hover:text-white')}>
+          <Icon className="h-[18px] w-[18px]" />
+          <span className="flex-1">{l}</span>
+          {!!badge && <span className="rounded-full bg-teal-500/20 px-2 text-xs text-teal-200">{badge}</span>}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+/** Konto w module Network: kto teraz działa, przełączanie kont, scenariusz demo (reset / wyjście). */
+function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
+  const { active, accounts, demoAccounts, switchTo, startDemo } = useNetwork()
+  const { notify } = useStore()
+  const nav = useNavigate()
+  if (!active) return null
+  const pool = active.isDemo ? demoAccounts : accounts
+  const others = pool.filter((a) => a.id !== active.id)
+  const go = (to: string) => { onNavigate?.(); nav(to) }
+  return (
+    <div className="mt-auto space-y-2 rounded-xl bg-surface/5 p-3 text-xs text-navy-200">
+      {active.isDemo && <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Scenariusz demo – dane fikcyjne</p>}
+      <p className="flex items-center gap-1.5 text-sm font-medium text-white">{active.kind === 'ngo' ? <HeartHandshake className="h-4 w-4 text-teal-300" /> : <Briefcase className="h-4 w-4 text-teal-300" />}<span className="truncate">{active.profile.name}</span></p>
+      <p>{active.kind === 'ngo' ? 'Konto organizacji' : 'Konto firmy'}</p>
+      {others.map((a) => <button key={a.id} onClick={() => { switchTo(a.id); go('/siec') }} className="block text-left font-medium text-white underline-offset-2 hover:underline">Przełącz na: {a.profile.name}</button>)}
+      {active.isDemo ? <>
+        <button onClick={async () => { try { await startDemo(active.kind, true); notify('Scenariusz demo przywrócony do stanu początkowego.'); go('/siec') } catch (e) { notify((e as Error).message, 'warn') } }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><RotateCcw className="h-3.5 w-3.5" /> Zresetuj scenariusz</button>
+        <button onClick={() => { switchTo(accounts[0]?.id ?? null); go('/siec') }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><LogOut className="h-3.5 w-3.5" /> Wyjdź ze scenariusza</button>
+      </> : <>
+        <button onClick={() => go('/siec/start')} className="flex items-center gap-1.5 font-medium text-white hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj konto lub otwórz demo</button>
+      </>}
+    </div>
+  )
+}
+
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   const { state } = useStore()
+  const loc = useLocation()
+  if (loc.pathname.startsWith('/siec')) return <><ModuleSwitch onNavigate={onNavigate} /><NetworkNav onNavigate={onNavigate} /></>
   return (
+    <>
+    <ModuleSwitch onNavigate={onNavigate} />
     <nav className="flex flex-col gap-1" aria-label="Nawigacja główna">
       {NAV.map(({ to, label, icon: Icon, end }) => (
         <NavLink
@@ -53,12 +138,15 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
         </NavLink>
       ))}
     </nav>
+    </>
   )
 }
 
 /** Dyskretna informacja tylko w przykładowym projekcie – z powrotem do własnego konta. */
-function SidebarFooter() {
+function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   const { workspace, exitSample } = useStore()
+  const loc = useLocation()
+  if (loc.pathname.startsWith('/siec')) return <AccountMenu onNavigate={onNavigate} />
   if (workspace !== 'sample') return null
   return (
     <div className="mt-auto rounded-xl bg-surface/5 p-3 text-xs text-navy-200">
@@ -74,6 +162,7 @@ function sectionTitle(path: string) {
   if (path.startsWith('/admin')) return 'Diagnostyka'
   if (path.startsWith('/granty')) return 'Znajdź finansowanie'
   if (path.startsWith('/przyklady')) return 'Przykładowe nabory'
+  if (path.startsWith('/siec')) return [...NGO_NAV, ...BUSINESS_NAV].reverse().find((n) => (n.end ? path === n.to : path.startsWith(n.to)))?.label ?? 'Network'
   const hit = [...NAV].reverse().find((n) => (n.end ? path === n.to : path === n.to || path.startsWith(`${n.to}/`)))
   return hit?.label ?? 'ImpactBridge'
 }
@@ -101,10 +190,18 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <button onClick={onClose} className="pressable rounded-lg p-1.5 text-navy-200 hover:bg-surface/10" aria-label="Zamknij menu"><X className="h-5 w-5" /></button>
         </div>
         <NavItems onNavigate={onClose} />
-        <SidebarFooter />
+        <SidebarFooter onNavigate={onClose} />
       </aside>
     </div>
   )
+}
+
+/** Pasek nad treścią w scenariuszu demo modułu Network – dane fikcyjne nie mogą wyglądać na prawdziwe. */
+function NetworkDemoBanner() {
+  const loc = useLocation()
+  const { active } = useNetwork()
+  if (!loc.pathname.startsWith('/siec') || !active?.isDemo) return null
+  return <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Scenariusz demonstracyjny.</b> Wszystkie organizacje, firmy, oferty i wiadomości w tym widoku są fikcyjne i widoczne tylko w Twojej przeglądarce – to nie są prawdziwe organizacje ani partnerstwa.</span></div>
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -136,7 +233,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <MobileDrawer open={open} onClose={() => setOpen(false)} />
 
       <main className="lg:pl-64">
-        <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 md:py-8 lg:px-10">{children}</div>
+        <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 md:py-8 lg:px-10"><NetworkDemoBanner />{children}</div>
       </main>
 
       {/* Powiadomienia: wjeżdżają od dołu i tą samą drogą znikają; czas zależy od długości tekstu */}

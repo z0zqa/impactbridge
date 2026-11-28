@@ -30,6 +30,7 @@ find funding that actually fits, understand whether you are eligible, and prepar
 
 - [Why ImpactBridge](#why-impactbridge)
 - [Feature tour](#feature-tour)
+- [ImpactBridge Network](#impactbridge-network)
 - [Design principles](#design-principles)
 - [How it works](#how-it-works)
 - [Data sources](#data-sources)
@@ -111,6 +112,30 @@ The *Asystent grantowy* answers in the context of the selected call, your profil
   &nbsp;
   <img src="docs/screenshots/10-mobile-dashboard.png" alt="Mobile dashboard" width="22%" />
 </p>
+
+## ImpactBridge Network
+
+A second module connects **NGOs with businesses** — and NGOs with each other. After choosing an account type, each side gets its own dashboard and navigation in the same design system.
+
+| NGO account | Business account |
+|---|---|
+| Dashboard, Find partners, NGO community, My requests, Invitations, Messages, Profile, link back to Grant funding | Dashboard, Discover NGOs, Support opportunities (NGO requests + own offers), Partnership requests, Messages, Company profile |
+
+- **Profiles** — NGO: mission, thematic areas, geographic scope, current projects, support needed, forms of NGO-to-NGO cooperation. Business: industry, scope, CSR/ESG focus areas and six support categories (financial, equipment and materials, professional services, expertise and mentoring, employee volunteering, in-kind donations). An NGO profile can be pre-filled from the grant-module profile.
+- **Requests and offers** — NGOs publish support requests (project, support types, optional estimate, status *open / in discussion / fulfilled*); businesses publish offers (conditions, status *available / in discussion / closed*).
+- **Discovery** — search plus filters by thematic area, support type and place; every card explains *what is shared* (needs ↔ offered support, themes, region). Ranking is a transparent overlap score, not a recommendation engine.
+- **Partnership requests** — an introductory message is required; statuses *pending / accepted / declined*; duplicates are blocked in both directions; only the recipient can respond.
+- **Messaging** — persisted conversations between connected organisations, timestamps, unread counts, sender/recipient clearly distinguished; refresh-based (polling every 8 s), not real-time. Contact e-mail is revealed only after a request is accepted.
+- **Demonstration scenario** — the fictional *Sąsiedzka Pracownia Rowerowa* (converting a kiosk into a free bike-repair workshop for children aged 8–14, illustrative need PLN 35,000) and a fictional tool company, plus a few other fictional organisations. Each browser gets its own copy that can be reset; every item is labelled *Demo – fikcyjne* and demo data never appears next to real accounts.
+
+<img src="docs/screenshots/12-network-ngo-dashboard.png" alt="NGO dashboard in the Network module (demo scenario)" width="100%" />
+
+<p align="center">
+  <img src="docs/screenshots/13-network-business-dashboard.png" alt="Business dashboard" width="49%" />
+  <img src="docs/screenshots/15-network-messages.png" alt="Messages between partners" width="49%" />
+</p>
+
+**Persistence.** Profiles, listings, requests and messages live in the server's SQLite database (`net_*` tables in the same file as the grant data). Accounts belong to the browser's device cookie — there are no passwords in this prototype; one device can hold several accounts and switch between them. Every query is limited to the acting account's *scope*: `real` for real accounts, `demo:<device>` for the fictional scenario.
 
 ## Design principles
 
@@ -245,9 +270,9 @@ npm test
 npm run typecheck
 ```
 
-- **166 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
+- **174 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
-- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) were exercised with Playwright during development.
+- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) and the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) were exercised with Playwright during development.
 
 ## Project structure
 
@@ -255,6 +280,7 @@ npm run typecheck
 ├── server/
 │   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics
 │   ├── tasks.mjs            # AI task definitions (schemas, instructions, validation)
+│   ├── network/             # Network module: SQLite store, API, demo scenario
 │   ├── live/                # discovery, fetching, extraction, status, dedup, versions, assistant
 │   │   ├── providers/       # EC Funding & Tenders, web search, crawlers, NGO aggregators
 │   │   ├── registers.mjs    # VAT list, KRS and OPP list checks
@@ -284,7 +310,8 @@ npm run typecheck
 - **Coverage of local funding** (municipal competitions, regional foundations, corporate programmes) depends on web search and is incomplete; empty results are shown honestly rather than padded.
 - **AI features** require an Anthropic API key. Without it, drafts come from profile-based templates and the assistant returns rules-based assessments and document passages.
 - **Form import** handles text-based PDFs and Word/ODT files; scanned PDFs are not supported, and multi-column PDF tables may need manual correction in the preview.
-- **Single-device storage** — no accounts, collaboration or synchronisation in this MVP.
+- **Single-device storage** for the grant module — no accounts or synchronisation of drafts.
+- **Network accounts without passwords** — a Network account is bound to the browser cookie; clearing cookies loses access to it. There is no e-mail verification, moderation, blocking or reporting yet, and messaging is refresh-based rather than real-time.
 - The interface is available in Polish only.
 
 ## Roadmap
@@ -293,7 +320,8 @@ npm run typecheck
 - Broader official registers (regional marshal offices, municipal BIPs, major Polish foundations)
 - Deadline reminders by e-mail
 - English interface
-- Partner discovery for calls that require an organisational partner
+- Network: sign-in with e-mail, moderation and reporting, notifications of new messages
+- Partner discovery for calls that require an organisational partner (linking grant calls with Network profiles)
 
 ## Documentation
 

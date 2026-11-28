@@ -25,6 +25,7 @@ import { createLiveService } from './live/service.mjs'
 import { createLiveAi } from './live/ai.mjs'
 import { warsawToIso } from './live/extract.mjs'
 import { handleLive, integrationsStatus } from './live/routes.mjs'
+import { handleNetwork } from './network/routes.mjs'
 import { handleForms } from './forms/routes.mjs'
 import { logEvent, recentEvents, lastSuccess } from './live/diagnostics.mjs'
 import crypto from 'node:crypto'
@@ -162,6 +163,7 @@ export function createAppServer(live = createLiveDeps()) {
   }
   try {
     if (await handleForms(req, res, url, { ai: live.ai, send })) return
+    if (await handleNetwork(req, res, url, { db: live.db, send, readBody })) return
     if (await handleLive(req, res, url, { ...live, send, readBody })) return
   } catch (e) {
     const [st, message] = errorStatus(e)

@@ -1,0 +1,47 @@
+{
+  "themes": [
+    { "id": "dzieci", "label": "Dzieci i młodzież" },
+    { "id": "edukacja", "label": "Edukacja" },
+    { "id": "ekologia", "label": "Ekologia i klimat" },
+    { "id": "mobilnosc", "label": "Mobilność i rowery" },
+    { "id": "lokalne", "label": "Społeczność lokalna" },
+    { "id": "pomoc", "label": "Pomoc społeczna" },
+    { "id": "zdrowie", "label": "Zdrowie" },
+    { "id": "seniorzy", "label": "Seniorzy" },
+    { "id": "niepelnosprawnosc", "label": "Osoby z niepełnosprawnościami" },
+    { "id": "kultura", "label": "Kultura" },
+    { "id": "sport", "label": "Sport i rekreacja" },
+    { "id": "cyfrowe", "label": "Kompetencje cyfrowe" }
+  ],
+  "support": [
+    { "id": "finansowe", "label": "Wsparcie finansowe" },
+    { "id": "sprzet", "label": "Sprzęt i materiały" },
+    { "id": "uslugi", "label": "Usługi profesjonalne" },
+    { "id": "mentoring", "label": "Wiedza ekspercka i mentoring" },
+    { "id": "wolontariat", "label": "Wolontariat pracowniczy" },
+    { "id": "rzeczowe", "label": "Darowizny rzeczowe" }
+  ],
+  "cooperation": [
+    { "id": "wspolny-projekt", "label": "Wspólny projekt" },
+    { "id": "partner-grantowy", "label": "Partnerstwo we wniosku grantowym" },
+    { "id": "wiedza", "label": "Wymiana wiedzy i doświadczeń" },
+    { "id": "przestrzen", "label": "Udostępnienie przestrzeni" },
+    { "id": "wolontariusze", "label": "Wymiana wolontariuszy" }
+  ],
+  "reach": [
+    { "id": "lokalny", "label": "Lokalny (miasto, gmina)" },
+    { "id": "regionalny", "label": "Regionalny (województwo)" },
+    { "id": "krajowy", "label": "Ogólnopolski" }
+  ],
+  "voivodeships": ["dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie", "mazowieckie", "opolskie", "podkarpackie", "podlaskie", "pomorskie", "śląskie", "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie"],
+  "requestStatus": [
+    { "id": "open", "label": "Otwarta" },
+    { "id": "discussion", "label": "W trakcie rozmów" },
+    { "id": "fulfilled", "label": "Zrealizowana" }
+  ],
+  "offerStatus": [
+    { "id": "available", "label": "Dostępna" },
+    { "id": "discussion", "label": "W trakcie rozmów" },
+    { "id": "closed", "label": "Zamknięta" }
+  ]
+}

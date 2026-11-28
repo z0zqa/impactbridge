@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Bike, Building2, FileSearch, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Bike, Building2, FileSearch, Handshake, ShieldCheck, Sparkles } from 'lucide-react'
 import { Logo } from '@/components/layout/AppLayout'
 import { Button, Card } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
@@ -45,6 +45,16 @@ export default function Welcome() {
                   <Button className="mt-4 w-full sm:w-auto" onClick={() => { startEmpty(); nav('/profil') }}>
                     Utwórz profil <ArrowRight className="h-4 w-4" />
                   </Button>
+                </div>
+              </div>
+            </Card>
+            <Card className="p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white"><Handshake className="h-5 w-5" /></div>
+                <div className="flex-1">
+                  <p className="font-semibold text-navy">ImpactBridge Network – organizacje i firmy</p>
+                  <p className="mt-1 text-sm text-navy-500">Szukasz partnera, sprzętu albo wolontariuszy? A może jesteś firmą, która chce wspierać projekty społeczne? Załóż konto organizacji lub firmy.</p>
+                  <Button variant="secondary" className="mt-4 w-full sm:w-auto" onClick={() => nav('/siec')}>Przejdź do Network <ArrowRight className="h-4 w-4" /></Button>
                 </div>
               </div>
             </Card>

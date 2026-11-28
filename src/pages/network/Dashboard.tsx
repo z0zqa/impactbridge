@@ -1,0 +1,170 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Briefcase, Check, FileSearch, Handshake, HeartHandshake, Inbox, MessageSquare, Plus, Send, X } from 'lucide-react'
+import { Badge, Button, Card, EmptyState } from '@/components/ui'
+import { DemoBadge, ErrorNote, ListingEditor, Loading, OrgCardView, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
+import { useStore } from '@/store/AppStore'
+import { useNetwork } from '@/store/NetworkStore'
+import { net } from '@/lib/network/api'
+import type { Connection, Dashboard as Dash } from '@/lib/network/types'
+import { connectionLabel, statusLabel, supportLabel, themeLabel } from '@/lib/network/vocab'
+
+/** Wiersz zaproszenia: przychodzące można przyjąć lub odrzucić, wysłane pokazują status. */
+export function ConnectionRow({ c, onChanged }: { c: Connection; onChanged: () => void }) {
+  const { notify } = useStore()
+  const nav = useNavigate()
+  const [busy, setBusy] = useState<'accept' | 'decline' | null>(null)
+  async function respond(action: 'accept' | 'decline') {
+    setBusy(action)
+    try { await net.respond(c.id, action); notify(action === 'accept' ? `Przyjęto zaproszenie od: ${c.other.name}. Możecie teraz pisać wiadomości.` : 'Odrzucono zaproszenie.'); onChanged() } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(null) }
+  }
+  const tone = c.status === 'accepted' ? 'teal' : c.status === 'declined' ? 'neutral' : 'sand'
+  return (
+    <li className="py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Link to={`/siec/organizacja/${c.other.id}`} className="font-medium text-navy hover:text-teal-700">{c.other.name}</Link>
+        <Badge tone={tone}>{connectionLabel[c.status]}</Badge><DemoBadge show={c.other.isDemo} />
+        <span className="ml-auto text-xs text-navy-400">{fmtTime(c.createdAt)}</span>
+      </div>
+      {c.listing && <p className="mt-0.5 text-xs text-navy-500">Dotyczy: {c.listing.title}</p>}
+      <p className="mt-1 text-sm text-navy-600">„{c.message}”</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {c.direction === 'in' && c.status === 'pending' && <>
+          <Button size="sm" onClick={() => respond('accept')} loading={busy === 'accept'}><Check className="h-4 w-4" /> Przyjmij</Button>
+          <Button size="sm" variant="outline" onClick={() => respond('decline')} loading={busy === 'decline'}><X className="h-4 w-4" /> Odrzuć</Button>
+        </>}
+        {c.status === 'accepted' && <Button size="sm" variant="soft" onClick={() => nav(`/siec/wiadomosci/${c.other.id}`)}><MessageSquare className="h-4 w-4" /> Wiadomości</Button>}
+      </div>
+    </li>
+  )
+}
+
+function Section({ title, icon, action, children }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Card className="p-5">
+      <div className="mb-2 flex items-center justify-between gap-2"><p className="flex items-center gap-2 font-semibold text-navy">{icon}{title}</p>{action}</div>
+      {children}
+    </Card>
+  )
+}
+
+/** Przewodnik po scenariuszu demo – sześć kroków ścieżki i szybkie przełączanie ról. */
+function ScenarioGuide({ role }: { role: 'ngo' | 'business' }) {
+  const { demoAccounts, switchTo } = useNetwork()
+  const nav = useNavigate()
+  const other = demoAccounts.find((a) => a.kind !== role)
+  const steps: [string, 'ngo' | 'business', string][] = [
+    ['Organizacja publikuje prośbę o wsparcie (już opublikowana – możesz ją edytować w „Moje prośby”).', 'ngo', '/siec/ogloszenia'],
+    ['Firma znajduje organizację i jej projekt w „Odkrywaj NGO”.', 'business', '/siec/partnerzy'],
+    ['Firma wysyła zaproszenie do współpracy z krótką wiadomością.', 'business', '/siec/partnerzy'],
+    ['Organizacja przyjmuje zaproszenie w „Zaproszenia”.', 'ngo', '/siec/zaproszenia'],
+    ['Obie strony piszą wiadomości.', role, '/siec/wiadomosci'],
+    ['Partnerstwo widać na obu pulpitach.', role, '/siec'],
+  ]
+  return (
+    <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+      <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-navy">Scenariusz demonstracyjny – krok po kroku</p><DemoBadge /></div>
+      <ol className="mt-3 grid gap-2 text-sm md:grid-cols-2">
+        {steps.map(([t, who, to], i) => (
+          <li key={i} className="flex items-start gap-2">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold text-navy">{i + 1}</span>
+            <span className="text-navy-600">{t} {who === role ? <button className="font-medium text-teal-700 underline-offset-2 hover:underline" onClick={() => nav(to)}>Przejdź</button> : <span className="text-xs text-navy-400">(rola: {who === 'ngo' ? 'organizacja' : 'firma'})</span>}</span>
+          </li>
+        ))}
+      </ol>
+      {other && <Button size="sm" variant="outline" className="mt-3 h-auto min-h-8 whitespace-normal py-1.5 text-left" onClick={() => { switchTo(other.id); nav('/siec') }}>{other.kind === 'ngo' ? <HeartHandshake className="h-4 w-4" /> : <Briefcase className="h-4 w-4" />} Przełącz na: {other.profile.name}</Button>}
+    </div>
+  )
+}
+
+export default function NetworkDashboard() {
+  const { active, inDemo, refreshUnread } = useNetwork()
+  const nav = useNavigate()
+  const [d, setD] = useState<Dash | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [editor, setEditor] = useState(false)
+  const load = useCallback(() => { net.dashboard().then((x) => { setD(x); setErr(null) }).catch((e) => setErr(e.message)); refreshUnread() }, [refreshUnread])
+  useEffect(() => { load() }, [load, active?.id])
+  if (!active) return null
+  if (err) return <ErrorNote text={err} retry={load} />
+  if (!d) return <Loading />
+  const p = d.account.profile
+  const ngo = active.kind === 'ngo'
+  const myListings = d.listings.filter((l) => !['fulfilled', 'closed'].includes(l.status))
+
+  const hero = ngo ? (
+    <div className="mb-6 rounded-2xl bg-mint p-6 text-teal-950 dark:text-navy">
+      <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge><DemoBadge show={inDemo} /></div>
+      <h1 className="mt-2 text-display font-semibold text-navy">{p.name}</h1>
+      <p className="mt-1 max-w-3xl text-sm text-navy-600">{p.description}</p>
+      <div className="mt-3 flex flex-wrap gap-1.5"><Tags ids={themesOf('ngo', p)} labels={themeLabel} /></div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button onClick={() => setEditor(true)}><Plus className="h-4 w-4" /> Nowa prośba o wsparcie</Button>
+        <Button variant="outline" onClick={() => nav('/siec/partnerzy')}>Znajdź partnerów</Button>
+      </div>
+    </div>
+  ) : (
+    <div className="mb-6 rounded-2xl bg-navy p-6 text-white">
+      <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium"><Briefcase className="h-3 w-3" /> Pulpit firmy</span><DemoBadge show={inDemo} /></div>
+      <h1 className="mt-2 text-display font-semibold">{p.name}</h1>
+      <p className="mt-1 max-w-3xl text-sm text-navy-200">{p.description}</p>
+      <dl className="mt-4 grid max-w-xl grid-cols-3 gap-3 text-center">
+        {[[myListings.length, 'aktywne oferty'], [d.partners.length, 'partnerstwa'], [d.incoming.length + d.outgoing.length, 'zaproszenia w toku']].map(([n, l]) => (
+          <div key={l as string} className="rounded-xl bg-white/10 px-2 py-3"><dt className="text-xs text-navy-200">{l}</dt><dd className="text-2xl font-semibold tabular-nums">{n}</dd></div>
+        ))}
+      </dl>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button onClick={() => nav('/siec/partnerzy')}>Odkrywaj organizacje</Button>
+        <Button variant="outline" onClick={() => setEditor(true)} className="border-white/20 bg-white/10 text-white hover:bg-white/20"><Plus className="h-4 w-4" /> Nowa oferta wsparcia</Button>
+      </div>
+    </div>
+  )
+
+  return (
+    <div>
+      {hero}
+      {inDemo && <ScenarioGuide role={active.kind} />}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Section title="Zaproszenia do Ciebie" icon={<Inbox className="h-4 w-4 text-teal-600" />} action={<Link to="/siec/zaproszenia" className="text-sm text-teal-700 hover:underline">Wszystkie</Link>}>
+          {d.incoming.length ? <ul className="divide-y divide-navy-100">{d.incoming.map((c) => <ConnectionRow key={c.id} c={c} onChanged={load} />)}</ul> : <p className="py-2 text-sm text-navy-500">Brak nowych zaproszeń.</p>}
+          {d.outgoing.length > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs text-navy-500"><Send className="h-3.5 w-3.5" /> Wysłane, czekają na odpowiedź: {d.outgoing.map((c) => c.other.name).join(', ')}</p>}
+        </Section>
+        <Section title="Partnerstwa" icon={<Handshake className="h-4 w-4 text-teal-600" />}>
+          {d.partners.length ? (
+            <ul className="divide-y divide-navy-100">{d.partners.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                <Link to={`/siec/organizacja/${c.other.id}`} className="font-medium text-navy hover:text-teal-700">{c.other.name}</Link><DemoBadge show={c.other.isDemo} />
+                <span className="text-xs text-navy-400">od {fmtTime(c.respondedAt ?? c.createdAt)}</span>
+                <Button size="sm" variant="soft" className="ml-auto" onClick={() => nav(`/siec/wiadomosci/${c.other.id}`)}><MessageSquare className="h-4 w-4" /> Wiadomości</Button>
+              </li>
+            ))}</ul>
+          ) : <p className="py-2 text-sm text-navy-500">Jeszcze nie macie partnerów. Zaproszenie możesz wysłać z karty organizacji.</p>}
+          {d.unread > 0 && <p className="mt-2 text-sm"><Link to="/siec/wiadomosci" className="font-medium text-teal-700 hover:underline">Nieprzeczytane wiadomości: {d.unread}</Link></p>}
+        </Section>
+        <Section title={ngo ? 'Twoje prośby o wsparcie' : 'Twoje oferty wsparcia'} icon={<FileSearch className="h-4 w-4 text-teal-600" />} action={<Link to={ngo ? '/siec/ogloszenia' : '/siec/mozliwosci?tab=moje'} className="text-sm text-teal-700 hover:underline">Zarządzaj</Link>}>
+          {d.listings.length ? (
+            <ul className="divide-y divide-navy-100">{d.listings.slice(0, 4).map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center gap-2 py-2.5"><span className="flex-1 text-sm font-medium text-navy">{l.title}</span><Badge tone={['open', 'available'].includes(l.status) ? 'teal' : l.status === 'discussion' ? 'sand' : 'neutral'}>{statusLabel[l.status]}</Badge></li>
+            ))}</ul>
+          ) : <EmptyState icon={<Plus className="h-5 w-5" />} title={ngo ? 'Brak prośb o wsparcie' : 'Brak ofert'} text={ngo ? 'Opisz, czego potrzebujecie – firmy i organizacje zobaczą to w wyszukiwaniu.' : 'Pokaż, jak możecie pomóc – organizacje zobaczą ofertę w wyszukiwaniu.'} action={<Button size="sm" onClick={() => setEditor(true)}>Dodaj</Button>} />}
+        </Section>
+        <Section title="Profil" icon={ngo ? <HeartHandshake className="h-4 w-4 text-teal-600" /> : <Briefcase className="h-4 w-4 text-teal-600" />} action={<Link to="/siec/profil" className="text-sm text-teal-700 hover:underline">Edytuj</Link>}>
+          <p className="text-sm text-navy-600">{place(p) || 'Uzupełnij miejsce działania, żeby łatwiej było Was znaleźć.'}</p>
+          <div className="mt-2"><Tags ids={supportOf(active.kind, p)} labels={supportLabel} tone="mint" /></div>
+          {ngo && <Link to="/" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Finansowanie grantowe – moduł ImpactBridge <ArrowRight className="h-4 w-4" /></Link>}
+        </Section>
+      </div>
+
+      {ngo && d.recommended.business.length > 0 && (
+        <section className="mt-8"><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-semibold text-navy">Firmy, które mogą pomóc</h2><Link to="/siec/partnerzy" className="text-sm text-teal-700 hover:underline">Zobacz wszystkie</Link></div>
+          <div className="grid gap-4 md:grid-cols-3">{d.recommended.business.map((o) => <OrgCardView key={o.id} org={o} onChanged={load} />)}</div></section>
+      )}
+      {d.recommended.ngo.length > 0 && (
+        <section className="mt-8"><div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-semibold text-navy">{ngo ? 'Organizacje do współpracy' : 'Organizacje, którym możesz pomóc'}</h2><Link to={ngo ? '/siec/spolecznosc' : '/siec/partnerzy'} className="text-sm text-teal-700 hover:underline">Zobacz wszystkie</Link></div>
+          <div className="grid gap-4 md:grid-cols-3">{d.recommended.ngo.map((o) => <OrgCardView key={o.id} org={o} onChanged={load} />)}</div></section>
+      )}
+      <p className="mt-6 text-xs text-navy-400">Polecenia to proste porównanie wspólnych obszarów, rodzajów wsparcia i regionu – każda karta pokazuje, co jest wspólne.</p>
+      <ListingEditor open={editor} onClose={() => setEditor(false)} kind={active.kind} onSaved={load} />
+    </div>
+  )
+}
