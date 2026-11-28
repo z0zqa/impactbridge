@@ -52,7 +52,7 @@ export default function LiveSearch() {
       setQueries({ pl: out.interpretation.queries.pl.join('\n'), en: out.interpretation.queries.en.join('\n') })
       setStored((s) => [...out.results, ...s.filter((x) => !out.results.some((y) => y.id === x.id))])
       liveApi.searches().then((r) => setHistory(r.searches)).catch(() => {})
-      const good = out.results.map((o) => matchLive(o, profile, fx)).filter((m) => m.recommendation === 'polecany' || m.recommendation === 'do_sprawdzenia').length
+      const good = out.results.map((o) => matchLive(o, profile, fx)).filter((m) => ['bardzo_dobry', 'polecany', 'do_sprawdzenia'].includes(m.recommendation)).length
       notify(good ? `Znaleźliśmy ${good} ${good === 1 ? 'nabór pasujący' : 'nabory pasujące'} do projektu.` : 'Nie znaleźliśmy naborów dobrze pasujących do projektu – sprawdź też słabsze dopasowania.', good ? 'ok' : 'info')
     } catch (e) {
       setError(e instanceof LiveError ? e.message : 'Nie udało się wykonać wyszukiwania.')
@@ -73,7 +73,7 @@ export default function LiveSearch() {
   }, [res, stored, profile, f, fx])
 
   const informal = profile?.orgType === 'grupa_nieformalna'
-  const good = list.filter((x) => x.m.recommendation === 'polecany' || x.m.recommendation === 'do_sprawdzenia')
+  const good = list.filter((x) => ['bardzo_dobry', 'polecany', 'do_sprawdzenia'].includes(x.m.recommendation))
   const weak = list.filter((x) => x.m.recommendation === 'slabe' || x.m.recommendation === 'brak_danych')
   const unavailable = list.filter((x) => x.m.recommendation === 'niedostepny')
   const shownGood = good.slice(0, 8)

@@ -39,8 +39,8 @@ export const COND_META: Record<CondResult, { label: string; tone: 'teal' | 'red'
 export const EligBadge = ({ r, prefix = 'Warunki formalne' }: { r: CondResult; prefix?: string }) => { const M = ELIG_META[r]; return <Badge tone={M.tone} icon={<M.icon className="h-3.5 w-3.5" />}>{prefix}: {M.label}</Badge> }
 
 export const REC_META: Record<Recommendation, { label: string; tone: 'teal' | 'amber' | 'neutral' | 'red' | 'blue' }> = {
-  polecany: { label: 'Dobre dopasowanie', tone: 'teal' }, do_sprawdzenia: { label: 'Pasuje – sprawdź warunki', tone: 'blue' }, brak_danych: { label: 'Za mało danych', tone: 'neutral' },
-  slabe: { label: 'Słabe dopasowanie', tone: 'amber' }, niedostepny: { label: 'Nie dla tego projektu', tone: 'red' },
+  bardzo_dobry: { label: 'Bardzo dobre dopasowanie', tone: 'teal' }, polecany: { label: 'Dobre dopasowanie', tone: 'teal' }, do_sprawdzenia: { label: 'Dopasowanie warunkowe', tone: 'blue' }, brak_danych: { label: 'Za mało danych', tone: 'neutral' },
+  slabe: { label: 'Słabe dopasowanie', tone: 'amber' }, niedostepny: { label: 'Brak dopasowania', tone: 'red' },
 }
 export const RecBadge = ({ r }: { r: Recommendation }) => <Badge tone={REC_META[r].tone}>{REC_META[r].label}</Badge>
 

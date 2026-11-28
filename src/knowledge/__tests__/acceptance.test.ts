@@ -241,7 +241,8 @@ describe('propozycje bez znaczników w treści i recenzent', () => {
     const raw = 'Planowana liczba wolontariuszy: 6.\nCo będą robić: [UZUPEŁNIJ: konkretne role]\nKoordynacja: [UZUPEŁNIJ: rola koordynatora]. [DO WERYFIKACJI: zgoda partnera]'
     const p = processDraft(raw)
     expect(p.content).not.toMatch(/\[UZUPEŁNIJ|\[DO WERYFIKACJI/)
-    expect(p.missing.map((m) => m.question)).toEqual(['Co będą robić', 'Koordynacja'])
+    // pytanie zawiera podpowiedź, żeby było zrozumiałe bez kontekstu szablonu
+    expect(p.missing.map((m) => m.question)).toEqual(['Co będą robić – konkretne role', 'Koordynacja – rola koordynatora'])
     expect(p.verify).toEqual(['Zgoda partnera'])
     const again = processDraft(raw, { [p.missing[0].key]: { question: 'Co będą robić', answer: 'dyżury w pracowni', updatedAt: '' } })
     expect(again.content).toContain('Co będą robić: dyżury w pracowni.')

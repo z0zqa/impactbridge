@@ -1,5 +1,6 @@
 import type { OrgProfile } from '@/types'
 import type { InformalMode, LiveOpportunity } from './types'
+import { PROGRAMMES, type ProgrammeRecord } from '@/knowledge/programmes'
 
 /**
  * SILNIK DOPASOWANIA NABORÓW
@@ -16,7 +17,7 @@ export type CondResult = 'PASS' | 'FAIL' | 'UNKNOWN'
 export const COND_LABELS: Record<CondResult, string> = { PASS: 'Spełniony', FAIL: 'Niespełniony', UNKNOWN: 'Niepotwierdzony' }
 export interface Condition { id: string; label: string; result: CondResult; mandatory: boolean; detail: string; evidence?: string | null; dimension: 'formalny' | 'finansowy' | 'operacyjny' | 'tematyczny' }
 export interface RelevancePart { id: string; label: string; points: number; max: number; explanation: string }
-export type Recommendation = 'polecany' | 'do_sprawdzenia' | 'slabe' | 'niedostepny' | 'brak_danych'
+export type Recommendation = 'bardzo_dobry' | 'polecany' | 'do_sprawdzenia' | 'slabe' | 'niedostepny' | 'brak_danych'
 export interface Fx { rate: number | null; date?: string; source?: string; table?: string }
 export interface LiveMatch {
   eligibility: CondResult
@@ -57,6 +58,23 @@ const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
 ]
 const AREA_TO_CONCEPT: Record<string, string> = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc', zdrowie: 'wlaczenie' }
 
+/**
+ * Wyraźny cel programu odczytany z jego NAZWY (np. „Program wsparcia harcerstwa”). Jeśli projekt nie dotyczy tego celu,
+ * zbieżne słowa w opisie strony (dzieci, społeczność lokalna…) nie oznaczają dopasowania.
+ */
+const PROGRAMME_FOCUS: { re: RegExp; label: string; project: RegExp }[] = [
+  { re: /harcerst/i, label: 'harcerstwo', project: /harcer|skaut/i },
+  { re: /rzemios/i, label: 'rzemiosło', project: /rzemios|rękodzie/i },
+  { re: /uniwersytet\p{L}* ludow/iu, label: 'uniwersytety ludowe', project: /uniwersytet\p{L}* ludow/iu },
+  { re: /poradnic/i, label: 'poradnictwo obywatelskie i prawne', project: /poradn|porady/i },
+  { re: /pamię|pogranicz|remembrance|commemorat/i, label: 'pamięć historyczna', project: /pamię|histor|upamiętn/i },
+  { re: /poloni|rodak/i, label: 'Polonia i Polacy za granicą', project: /poloni/i },
+  { re: /kombatan|weteran/i, label: 'kombatanci i weterani', project: /kombatan|weteran/i },
+  { re: /humanitarian|humanitar/i, label: 'pomoc humanitarna', project: /humanitar/i },
+  { re: /wood|construction sector|budownict/i, label: 'budownictwo', project: /budow|drewn/i },
+  { re: /cyber/i, label: 'cyberbezpieczeństwo', project: /cyber/i },
+]
+
 /** Rodziny programów, które nie finansują lokalnych inicjatyw (badania, innowacje, wdrożenia technologiczne). */
 const RESEARCH_FAMILY = new Set(['badania_innowacje'])
 const FAMILY_LABEL: Record<string, string> = {
@@ -86,6 +104,23 @@ export function projectConcepts(p: OrgProfile | null) {
   return CONCEPTS.filter((c) => ids.has(c.id))
 }
 
+/**
+ * Nabór na żywo, który odpowiada programowi zweryfikowanemu w bazie wiedzy (ten sam program, edycja i działanie) –
+ * wtedy warunki niepodane przez stronę naboru (uprawnieni, kwoty) bierzemy z oficjalnych dokumentów w bazie wiedzy, z cytatem.
+ */
+export function kbProgrammeFor(o: Pick<LiveOpportunity, 'call_name' | 'programme_name' | 'call_reference'>): ProgrammeRecord | undefined {
+  const text = `${o.call_name ?? ''} ${o.programme_name ?? ''} ${o.call_reference ?? ''}`
+  return PROGRAMMES.find((k) => {
+    if (!k.edition || !text.includes(k.edition)) return false
+    const prog = k.programme === 'Europejski Korpus Solidarności' ? /\bESC|Korpus Solidarności/i : new RegExp(`\\b${k.programme.replace(/[+]/g, '\\+')}`, 'i')
+    if (!prog.test(text)) return false
+    const act = (k.action ?? '').replace(/^Priorytet\s+/i, '')
+    if (!act) return false
+    return new RegExp(`(^|[^0-9a-z])${act.replace(/[-+]/g, '.')}($|[^0-9a-z])`, 'i').test(text) || (k.callId ? text.includes(k.callId) : false)
+  })
+}
+const KB_MODE_FOR: Record<string, string[]> = { stowarzyszenie: ['stowarzyszenie'], fundacja: ['fundacja'], stowarzyszenie_zwykle: ['stowarzyszenie_zwykle'], grupa_nieformalna: ['grupa_nieformalna'] }
+
 export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | null = null): LiveMatch {
   const conditions: Condition[] = []
   const ev = (k: string) => o.field_evidence?.[k]?.quote ?? null
@@ -101,7 +136,16 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   else add({ id: 'termin', dimension: 'formalny', label: 'Nabór dostępny', result: 'PASS', mandatory: true, detail: o.status_reason ?? '', evidence: ev('deadline') })
 
   const ea = o.eligible_applicants ?? []
-  if (!p?.orgType) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'UNKNOWN', mandatory: true, detail: 'W profilu nie podano formy prawnej – uzupełnij ją, aby sprawdzić uprawnienia.' })
+  const kb = kbProgrammeFor(o)
+  const kbDoc = kb?.docIds[0] ?? null
+  const kbApplicant = kb && p?.orgType ? kb.applicants.find((a) => (KB_MODE_FOR[p.orgType] ?? [p.orgType]).includes(a.type)) : undefined
+  const kbEligibility = kb?.facts.find((f) => /uprawnien/i.test(f.label))
+  const europeanNgoOnly = /submitted by european ngos|-engo\b|european ngos/i.test(`${o.call_name ?? ''} ${o.call_reference ?? ''}`)
+  if (p?.orgType && europeanNgoOnly) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'FAIL', mandatory: true, detail: 'Nabór jest przeznaczony dla europejskich organizacji pozarządowych (sieci działających w wielu krajach UE) – lokalna organizacja ani grupa nie może być wnioskodawcą.', evidence: o.call_name ?? null })
+  else if (p?.orgType && kbApplicant && (ea.length === 0 && (o.informal_groups?.mode ?? 'unknown') === 'unknown')) {
+    const res: CondResult = kbApplicant.mode === 'not_eligible' ? 'FAIL' : 'PASS'
+    add({ id: 'status_prawny', dimension: 'formalny', label: informal ? 'Grupa nieformalna jako wnioskodawca' : 'Forma prawna wnioskodawcy', result: res, mandatory: true, detail: `${kbApplicant.mode === 'with_partner' ? 'Możliwe tylko z organizacją partnerską. ' : ''}${kbApplicant.note} (oficjalne dokumenty programu w bazie wiedzy).`, evidence: kbEligibility ? `${kbEligibility.value} – „${kbEligibility.quote[1]}”` : kbDoc })
+  } else if (!p?.orgType) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'UNKNOWN', mandatory: true, detail: 'W profilu nie podano formy prawnej – uzupełnij ją, aby sprawdzić uprawnienia.' })
   else if (informal) {
     if (path === 'direct') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'PASS', mandatory: true, detail: 'Źródło dopuszcza grupy nieformalne bezpośrednio.', evidence: o.informal_groups?.evidence ?? ev('eligible_applicants') })
     else if (path === 'with_partner') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'PASS', mandatory: true, detail: 'Możliwe tylko przez organizację-patrona lub partnera – trzeba ją znaleźć przed złożeniem wniosku.', evidence: o.informal_groups?.evidence ?? null })
@@ -132,14 +176,24 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const fxNote = o.currency === 'EUR' && fx?.rate ? ` Przeliczenie orientacyjne po średnim kursie NBP ${fx.rate} zł/EUR z ${fx.date} (${fx.table}); obowiązuje kwota w EUR.` : ''
   let finNote = ''
   if (need == null) { finNote = 'W profilu nie podano potrzebnej kwoty.'; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'UNKNOWN', mandatory: true, detail: finNote }) }
+  else if (o.grant_min == null && o.grant_max == null && kb && (kb.minGrant != null || kb.maxGrant != null) && kb.currency === 'PLN') {
+    const kbFact = kb.facts.find((f) => /kwota/i.test(f.label))
+    const ev2 = kbFact ? `${kbFact.value} – „${kbFact.quote[1]}”` : kbDoc
+    if (kb.minGrant != null && kb.minGrant > need * 1.5) { finNote = `Minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)}, a potrzebujecie ${pln(need)} – skala nie odpowiada projektowi.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Skala finansowania', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
+    else if (kb.minGrant != null && need < kb.minGrant) { finNote = `Potrzebujecie ${pln(need)}, a minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)} – trzeba rozszerzyć projekt albo wybrać inny nabór.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
+    else if (kb.maxGrant != null && need > kb.maxGrant) { finNote = `Potrzebujecie ${pln(need)}, a maksimum według dokumentów programu to ${pln(kb.maxGrant)}.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
+    else { finNote = `${pln(need)} mieści się w zakresie ${pln(kb.minGrant)} – ${pln(kb.maxGrant)} według dokumentów programu.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'PASS', mandatory: true, detail: finNote, evidence: ev2 }) }
+  }
   else if (o.grant_min == null && o.grant_max == null) { finNote = 'Źródło nie podaje kwot na projekt – wymaga weryfikacji w regulaminie.'; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'UNKNOWN', mandatory: true, detail: finNote }) }
   else if (o.currency === 'EUR' && !rate) { finNote = `Kwoty w EUR (${money(o.grant_min, 'EUR')} – ${money(o.grant_max, 'EUR')}) – brak aktualnego kursu NBP do porównania.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'UNKNOWN', mandatory: true, detail: finNote }) }
   else if (minPln != null && minPln > need * 1.5) { finNote = `Minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(minPln)})` : ''}, a potrzebujecie ${pln(need)} – skala programu nie odpowiada projektowi.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Skala finansowania', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') ?? ev('grant_max') }) }
+  else if (minPln != null && need < minPln) { finNote = `Potrzebujecie ${pln(need)}, a minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(minPln)})` : ''} – trzeba rozszerzyć projekt albo wybrać inny nabór.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') }) }
   else if (maxPln != null && need > maxPln) { finNote = `Potrzebujecie ${pln(need)}, a maksimum na projekt to ${money(o.grant_max, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(maxPln)})` : ''} – trzeba ograniczyć zakres lub połączyć źródła.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
   else { finNote = `${pln(need)} mieści się w zakresie ${money(o.grant_min, o.currency)} – ${money(o.grant_max, o.currency)} na projekt.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'PASS', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
 
   // ---------- D. operacyjny ----------
   if (cp.requires_consortium) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Wymagane konsorcjum / partnerzy', result: informal ? 'FAIL' : 'UNKNOWN', mandatory: true, detail: informal ? 'Nabór wymaga konsorcjum organizacji – grupa nieformalna nie może go utworzyć ani w nim uczestniczyć.' : 'Nabór wymaga konsorcjum lub partnerów – potwierdź, że je macie.', evidence: cp.consortium_evidence ?? null })
+  else if (o.country === 'UE' && localProject && cp.requires_consortium !== false) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Partnerzy z innych krajów', result: 'UNKNOWN', mandatory: true, detail: 'Nabory zarządzane centralnie przez Komisję Europejską zwykle wymagają partnerstwa organizacji z kilku krajów, a Wasz projekt jest lokalny. Sprawdź w dokumentacji naboru, czy pojedyncza organizacja może złożyć wniosek.' })
   else if (o.partnership) add({ id: 'partnerstwo', dimension: 'operacyjny', label: 'Wymogi partnerstwa', result: 'UNKNOWN', mandatory: true, detail: 'Nabór stawia wymogi partnerskie – potwierdź, że je spełniacie.', evidence: o.partnership })
   const months = Number(o.max_duration?.match(/(\d+)\s*(miesięcy|miesiące|months)/i)?.[1] ?? NaN)
   if (!Number.isNaN(months) && p?.projectDurationMonths) add({ id: 'czas', dimension: 'operacyjny', label: 'Czas trwania projektu', result: p.projectDurationMonths <= months ? 'PASS' : 'FAIL', mandatory: true, detail: `Projekt: ${p.projectDurationMonths} mies.; maksimum: ${months} mies.`, evidence: o.max_duration })
@@ -150,7 +204,9 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
 
   // ---------- B. tematyczny – istota programu ----------
   const callText = lc([o.call_name, o.programme_name, o.themes, cp.summary, cp.tags, cp.programme])
-  const enough = callText.replace(/\s+/g, ' ').length >= 60 || (o.themes ?? []).length >= 2
+  // sam tytuł naboru nie wystarcza do oceny tematycznej – potrzebny opis celu z oficjalnego źródła, tematy z portalu albo dokumenty w bazie wiedzy
+  const description = lc([cp.summary, kb?.sector, kb?.name])
+  const enough = description.replace(/\s+/g, ' ').length >= 60
   const matched = pc.filter((c) => c.re.test(callText))
   const total = pc.reduce((a, c) => a + c.w, 0)
   const got = matched.reduce((a, c) => a + c.w, 0)
@@ -162,7 +218,10 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     thematicScore = Math.round((got / Math.max(1, total)) * 100)
     if (!specific.length) thematicScore = Math.min(thematicScore, 20)
     if (cp.family === 'male_granty_lokalne' && localProject) thematicScore = Math.min(100, thematicScore + 15)
-    thematicExpl = matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
+    const projText = lc([p?.projectTitle, p?.projectProblem, p?.projectActivities, p?.mission])
+    const focus = PROGRAMME_FOCUS.find((f) => f.re.test(`${o.programme_name ?? ''} ${o.call_name ?? ''}`) && !f.project.test(projText))
+    if (focus) thematicScore = Math.min(thematicScore, 25)
+    thematicExpl = focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
   }
 
   const finScore = conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? 100 : conditions.find((c) => c.id === 'kwota')?.result === 'UNKNOWN' ? 50 : 0
@@ -177,8 +236,9 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     { id: 'operacyjny', label: 'Wykonalność (partnerstwo, czas)', points: Math.round(opsScore * 0.15), max: 15, explanation: opsFail ? 'Wymogi realizacji są niespełnione.' : opsUnknown ? 'Część wymogów realizacji trzeba potwierdzić.' : 'Brak wykrytych przeszkód organizacyjnych.' },
     { id: 'formalny', label: 'Warunki formalne', points: Math.round(formalScore * 0.1), max: 10, explanation: eligibility === 'PASS' ? 'Warunki formalne spełnione.' : 'Część warunków formalnych jest niepotwierdzona.' },
   ]
-  const relevance = failed.length || thematicScore == null ? null : parts.reduce((a, x) => a + x.points, 0)
-  const recommendation: Recommendation = failed.length ? 'niedostepny' : thematicScore == null ? 'brak_danych' : thematicScore < 35 ? 'slabe' : eligibility === 'UNKNOWN' ? 'do_sprawdzenia' : 'polecany'
+  const relevance = failed.length || thematicScore == null || o.status === 'UNVERIFIED' ? null : parts.reduce((a, x) => a + x.points, 0)
+  // nabór bez potwierdzonego terminu w oficjalnym źródle nie jest rekomendowany – nie wiemy, czy w ogóle można aplikować
+  const recommendation: Recommendation = failed.length ? 'niedostepny' : thematicScore == null || o.status === 'UNVERIFIED' ? 'brak_danych' : thematicScore < 35 ? 'slabe' : eligibility === 'UNKNOWN' ? 'do_sprawdzenia' : (relevance ?? 0) >= 80 ? 'bardzo_dobry' : 'polecany'
 
   const why = [
     specific.length ? `Program wspiera ${specific.map((c) => c.label).join(', ')} – tak jak Wasz projekt.` : '',
@@ -193,12 +253,13 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const howToApply = [o.submission_method ?? 'Sposób składania nie został odnaleziony – sprawdź ogłoszenie.', ...(o.documents ?? []).filter((d) => ['regulamin', 'ogloszenie', 'formularz', 'instrukcja'].includes(d.type)).slice(0, 4).map((d) => `Przeczytaj: ${d.title}`)]
   const summary = failed.length
     ? `Nie dla tego projektu: ${failed.map((c) => c.label.toLowerCase()).join(', ')}.`
+    : o.status === 'UNVERIFIED' ? 'Nie potwierdzono w oficjalnym źródle, że nabór jest otwarty (brak aktualnego terminu) – nie rekomendujemy go, dopóki tego nie sprawdzisz.'
     : thematicScore == null ? NO_DATA
     : recommendation === 'slabe' ? 'Słabe dopasowanie tematyczne – program ma inny cel niż Wasz projekt.'
     : `${why[0] ?? 'Program jest zbieżny z projektem.'}${eligibility === 'UNKNOWN' ? ' Część warunków formalnych trzeba potwierdzić.' : ''}`
   return { eligibility, conditions, informalPath: informal ? path : 'nie_dotyczy', relevance, parts, recommendation, thematic: { score: thematicScore, matched: matched.map((c) => c.label), missing: pc.filter((c) => !matched.includes(c)).map((c) => c.label), explanation: thematicExpl }, financial: { needPln: need, minPln, maxPln, note: finNote }, why, problems, missing, howToApply, summary }
 }
 
-const ORDER: Record<Recommendation, number> = { polecany: 0, do_sprawdzenia: 1, brak_danych: 2, slabe: 3, niedostepny: 4 }
+const ORDER: Record<Recommendation, number> = { bardzo_dobry: 0, polecany: 1, do_sprawdzenia: 2, brak_danych: 3, slabe: 4, niedostepny: 5 }
 /** Ranking: najpierw nabory dostępne i trafne; formalnie niedostępne zawsze na końcu. */
 export const rankMatches = <T extends { m: LiveMatch }>(xs: T[]) => [...xs].sort((a, b) => ORDER[a.m.recommendation] - ORDER[b.m.recommendation] || (b.m.relevance ?? -1) - (a.m.relevance ?? -1))

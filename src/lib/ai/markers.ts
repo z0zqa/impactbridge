@@ -57,7 +57,7 @@ export function processDraft(text: string, answers: Record<string, AnswerEntry> 
           const label = hl[2].trim()
           const key = questionKey(`${label} ${hl[3]}`)
           const a = ans(key)
-          if (a) { answered++; value = `${hl[1]}${label}: ${a.replace(/\.$/, '')}.` } else { need({ key, question: cap(label), hint: cap(hl[3]) }); value = null }
+          if (a) { answered++; value = `${hl[1]}${label}: ${a.replace(/\.$/, '')}.` } else { need({ key, question: hl[3]?.trim() ? `${cap(label)} – ${hl[3].trim().replace(/[.:]$/, '')}` : cap(label), hint: cap(hl[3]) }); value = null }
         } else if (om) {
           // samodzielny znacznik w elemencie listy, np. „· [UZUPEŁNIJ: źródło]”
           const q = head ? `${cap(om[1])} – ${head}` : cap(om[1])
@@ -91,7 +91,13 @@ export function processDraft(text: string, answers: Record<string, AnswerEntry> 
     }
     kept.push(l)
   })
-  const content = kept.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  // etykieta, której treść w całości trafiła do pytań („Cel główny:” bez zdania), nie zostaje w tekście wniosku
+  const pruned = kept.filter((line, i) => {
+    if (!/^[^:\n]{2,60}:\s*$/.test(line.trim())) return true
+    const next = kept.slice(i + 1).find((x) => x.trim())
+    return !!next && !/^[^:\n]{2,60}:/.test(next.trim()) && /^\s*(\d+[.)]|[-•])/.test(next)
+  })
+  const content = pruned.join('\n').replace(/\n{3,}/g, '\n\n').trim()
   return { content, missing: [...missing.values()], verify, answered }
 }
 

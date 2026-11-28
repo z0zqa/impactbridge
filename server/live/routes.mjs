@@ -78,7 +78,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     for (const e of out.diagnostics.errors) logEvent('wyszukiwanie', 'warn', `${e.provider ?? e.url}: ${e.error}`)
     markSuccess('wyszukiwanie')
     // użytkownik dostaje wyniki i zakres przeszukanych źródeł – bez szczegółów technicznych
-    out.diagnostics = { providers: out.diagnostics.providers, unavailable: out.diagnostics.unavailable.map((u) => ({ provider: u.provider })), errors: [] }
+    out.diagnostics = { providers: out.diagnostics.providers, unavailable: out.diagnostics.unavailable.map((u) => ({ provider: u.provider })), errors: [], queries: (out.diagnostics.queries ?? []).map((q) => ({ query: q.query, results: q.results })), rejected: (out.diagnostics.rejected ?? []).length }
     send(res, 200, out); return true
   }
   if (p === '/api/grants' && req.method === 'GET') {

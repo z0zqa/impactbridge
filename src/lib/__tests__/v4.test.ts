@@ -122,3 +122,45 @@ describe('dopasowanie pól wgranego wzoru do bloków treści', () => {
     expect(blocksForLabel('Organ administracji publicznej')).toBeUndefined()
   })
 })
+
+describe('audyt – recenzent i dopasowanie', () => {
+  it('słaby, ładnie napisany wniosek: brak fałszywych „spełniono”, wymóg formalny na 1. miejscu', async () => {
+    const { reviewApplication, topWeaknesses } = await import('@/lib/review')
+    const { KB_OPPORTUNITIES } = await import('@/knowledge/adapter')
+    const prooOpp = KB_OPPORTUNITIES.find((x) => x.id === 'kb:proo-1a-2027')!
+    const content = emptyContent()
+    const set = (k: keyof typeof content.blocks, t: string) => { content.blocks[k] = { ...content.blocks[k], content: t } }
+    set('problem', 'Nasza społeczność zmaga się z wieloma wyzwaniami. Innowacyjny i kompleksowy projekt odpowie na potrzeby mieszkańców.')
+    set('activities', 'Zrealizujemy szereg atrakcyjnych działań warsztatowych i integracyjnych.')
+    set('results', 'Projekt przyniesie wiele pozytywnych efektów dla całej społeczności.')
+    const { findings } = reviewApplication(getForm('proo-1a'), createDraft(prooOpp, DEMO_PROFILE), { profile: DEMO_PROFILE, content, opportunity: prooOpp })
+    expect(findings.find((f) => f.dimension === 'C' && f.problem.startsWith('Działania są opisane ogólnikowo'))).toBeTruthy()
+    expect(findings.find((f) => f.dimension === 'E' && f.problem.startsWith('Rezultaty nie są mierzalne'))).toBeTruthy()
+    expect(findings.some((f) => f.dimension === 'C' && f.status === 'spelniono')).toBe(false)
+    const top = topWeaknesses(findings)
+    expect(top).toHaveLength(5)
+    expect(top[0].kind).toBe('formalne')
+    expect(top[0].f.problem).toMatch(/Grupa nieformalna/)
+  })
+  it('nabór na żywo powiązany z programem z bazy wiedzy: PROO 1a odrzuca grupę nieformalną i 20 000 zł (min. 30 000 zł)', async () => {
+    const { matchLive, kbProgrammeFor } = await import('@/lib/live/matching')
+    const live = { id: 'opp_x', programme_name: 'PROO – Rządowy Program Rozwoju Organizacji Obywatelskich – Priorytet 1a – edycja 2027', call_name: 'PROO 1a (2027)', call_reference: null, institution: 'NIW-CRSO', country: 'PL', status: 'OPEN', themes: [], eligible_applicants: [], informal_groups: { mode: 'unknown', evidence: null }, grant_min: null, grant_max: null, currency: null, documents: [], source_metadata: { call_profile: { summary: 'Zapraszamy wszystkie organizacje pozarządowe do udziału w konkursie na rozwój instytucjonalny organizacji obywatelskich w ramach PROO 2027.' } } } as never
+    expect(kbProgrammeFor(live)?.id).toBe('proo-1a-2027')
+    const inf = matchLive(live, DEMO_PROFILE)
+    expect(inf.recommendation).toBe('niedostepny')
+    expect(inf.conditions.find((c) => c.id === 'status_prawny')!.evidence).toMatch(/zarejestrowane przed 1 listopada 2024/)
+    const assoc = matchLive(live, { ...DEMO_PROFILE, orgType: 'stowarzyszenie', fundingNeeded: 20000 })
+    expect(assoc.conditions.find((c) => c.id === 'kwota')!.result).toBe('FAIL')
+  })
+  it('nabór bez potwierdzonego terminu i nabór „dla europejskich NGO” nie są rekomendowane', async () => {
+    const { matchLive } = await import('@/lib/live/matching')
+    const base = { id: 'x', country: 'PL', themes: [], eligible_applicants: [], informal_groups: { mode: 'unknown', evidence: null }, documents: [], grant_min: null, grant_max: 40000, currency: 'PLN', source_metadata: { call_profile: { summary: 'Granty dla inicjatyw lokalnych i sąsiedzkich: edukacja dzieci, wolontariat, ekologia, naprawa rowerów.' } } }
+    const unv = matchLive({ ...base, programme_name: 'Fundusz', call_name: 'Fundusz lokalny 2026', status: 'UNVERIFIED' } as never, { ...DEMO_PROFILE, orgType: 'stowarzyszenie' })
+    expect(unv.recommendation).toBe('brak_danych')
+    expect(unv.relevance).toBeNull()
+    const engo = matchLive({ ...base, country: 'UE', programme_name: 'Erasmus+', call_name: 'Partnerships for Cooperation - Cooperation Partnerships in the field of Youth submitted by European NGOs 2027', call_reference: 'ERASMUS-YOUTH-2027-PCOOP-ENGO', status: 'UPCOMING', grant_max: null } as never, { ...DEMO_PROFILE, orgType: 'stowarzyszenie' })
+    expect(engo.recommendation).toBe('niedostepny')
+    const scout = matchLive({ ...base, programme_name: 'Program wsparcia harcerstwa', call_name: 'Program wsparcia harcerstwa – edycja 2027', status: 'OPEN', source_metadata: { call_profile: { summary: 'Wsparcie dla organizacji harcerskich: działania z dziećmi i młodzieżą w społecznościach lokalnych, wolontariat i edukacja.' } } } as never, { ...DEMO_PROFILE, orgType: 'stowarzyszenie' })
+    expect(['slabe', 'brak_danych']).toContain(scout.recommendation)
+  })
+})

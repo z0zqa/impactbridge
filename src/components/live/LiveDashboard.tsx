@@ -34,7 +34,7 @@ export function LiveDashboard({ own = [] }: { own?: Opportunity[] }) {
   if (error) return <Card className="p-4 text-sm text-navy-600"><Radar className="mr-1.5 inline h-4 w-4 text-navy-400" />Aktualne nabory chwilowo nie wczytały się. Spróbuj odświeżyć stronę za chwilę.</Card>
   if (!all) return <div className="grid gap-4 lg:grid-cols-2" aria-busy="true"><div className="skeleton h-48 rounded-2xl" /><div className="skeleton h-48 rounded-2xl" /></div>
   const active = all.filter((o) => o.status === 'OPEN' || o.status === 'UPCOMING')
-  const recommended = active.map((o) => ({ o, m: matchLive(o, state.profile, fx) })).filter((x) => x.m.recommendation === 'polecany' || x.m.recommendation === 'do_sprawdzenia').sort((a, b) => (b.m.relevance ?? -1) - (a.m.relevance ?? -1)).slice(0, 4)
+  const recommended = active.map((o) => ({ o, m: matchLive(o, state.profile, fx) })).filter((x) => ['bardzo_dobry', 'polecany', 'do_sprawdzenia'].includes(x.m.recommendation)).sort((a, b) => (b.m.relevance ?? -1) - (a.m.relevance ?? -1)).slice(0, 4)
   const ownLive = uniqueCalls(saved).filter((o) => o.deadline && new Date(o.deadline) >= new Date())
   const ownRows = [
     ...own.map((o) => ({ id: o.id, name: o.name, deadline: o.deadline, to: `/finansowanie/${o.id}` })),

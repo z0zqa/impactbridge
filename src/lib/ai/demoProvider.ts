@@ -291,8 +291,8 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
       return {
         content: [
           `Cel główny:\nCelem głównym projektu jest ${fill('jedno zdanie: jaka zmiana nastąpi dla grupy docelowej – odpowiedź na problem z diagnozy')}.`,
-          `Podpowiedź z profilu (oczekiwana zmiana): ${val(p, 'projectImpact', 'oczekiwany wpływ', m)}`,
-          `Cele szczegółowe (realistyczne, możliwe do sprawdzenia):\n${objectives}`,
+          `Oczekiwana zmiana: ${val(p, 'projectImpact', 'oczekiwany wpływ', m)}`,
+          `Cele szczegółowe:\n${objectives}`,
         ].join('\n\n'),
         missing: m,
       }
@@ -316,8 +316,8 @@ function draft(ctx: AssistantContext): { content: string; missing: string[] } {
     case 'activities': {
       if (!items.length) return { content: fill('lista planowanych działań'), missing: ['planowane działania'] }
       // Dobre praktyki: działania w logicznej kolejności, każde odniesione do potrzeby, z metodą i osobą odpowiedzialną (PROO s. 16–17).
-      const list = 'Przy każdym działaniu: potrzeba z diagnozy · metoda, liczba grup i osób, dni i godziny · kto prowadzi (rola, kwalifikacje).\n' +
-        items.map((x, i) => `${i + 1}. ${cap(x)}\n   ${fill('potrzeba')} · ${fill('metoda, grupy, godziny')} · ${fill('rola osoby odpowiedzialnej')}`).join('\n')
+      // wskazówki („przy każdym działaniu podaj…”) nie trafiają do treści wniosku – zamieniamy je na pytania przy działaniach
+      const list = items.map((x, i) => { const a = `„${cap(x).slice(0, 60)}”`; return `${i + 1}. ${cap(x)}\n   ${fill(`na jaką potrzebę z diagnozy odpowiada działanie ${a}`)} · ${fill(`jak będzie prowadzone działanie ${a}: dla ilu osób, w jakie dni i godziny`)} · ${fill(`kto poprowadzi działanie ${a} (rola, kwalifikacje)`)}` }).join('\n')
       const hasClosing = items.some((x) => /podsumow|festyn|prezentac|upowszechn|zakończen/i.test(x))
       const closing = hasClosing ? '' : `\n\n${verify('dobra praktyka: zaplanuj etap podsumowania i podzielenia się rezultatami, jeśli go przewidujecie')}`
       const vol = p.volunteers != null ? `\n\nDziałania będą prowadzone z udziałem wolontariuszy (według profilu: ${p.volunteers} osób).` : ''

@@ -96,8 +96,13 @@ export function reviewApplication(form: FormTemplate, d: ApplicationDraft, ctx: 
     const lines = content.budget
     const actText = (act || p.projectActivities).toLowerCase()
     const orphan = lines.filter((l) => l.activity && !actText.includes(l.activity.toLowerCase().slice(0, 12)))
+    // ogólnikowe działania („szereg atrakcyjnych działań”) – bez listy, liczb, terminów ani prowadzących
+    const actItems = itemsOf(act).length
+    const concrete = /\d/.test(act) || /(tygodni|miesiąc|godzin|dni|termin|prowadz|koordynator|trener|instruktor|wolontariusz)/i.test(act)
+    if (act && (actItems < 2 && act.length < 300) && !concrete) f({ dimension: 'C', field: label('activities'), block: 'activities', status: 'wymaga_poprawy', problem: 'Działania są opisane ogólnikowo – nie wiadomo, co konkretnie, kiedy, dla ilu osób i kto je prowadzi.', why: 'Oceniający nie mogą ocenić wykonalności ani zasadności kosztów bez konkretnego planu działań.', requirement: 'Działania z terminem, miejscem, odbiorcami i osobą odpowiedzialną.', recommendation: 'Wypisz działania w kolejności realizacji; przy każdym podaj: co, kiedy (miesiąc, częstotliwość), dla ilu osób, kto prowadzi.' })
+    else if (generic(act).length) f({ dimension: 'C', field: label('activities'), block: 'activities', status: 'wymaga_poprawy', problem: `Ogólnikowe sformułowania w opisie działań: ${generic(act).join(', ')}.`, why: 'Ogólniki zabierają limit znaków i nie niosą informacji.', requirement: 'Konkretny, sprawdzalny opis.', recommendation: 'Zastąp ogólniki faktami: co, kiedy, dla kogo, ile.' })
     if (orphan.length) f({ dimension: 'C', field: 'Budżet ↔ działania', block: 'activities', status: 'wymaga_poprawy', problem: `Koszty przypisane do działań, których nie ma w opisie: ${orphan.map((l) => l.activity).join(', ')}.`, why: 'Każdy koszt musi wynikać z opisanego działania.', requirement: 'Spójność budżetu z planem działań.', recommendation: 'Dodaj działanie do opisu albo zmień przypisanie kosztu.', source: Q.stawki })
-    else f({ dimension: 'C', field: label('activities'), block: 'activities', status: 'spelniono', problem: 'Działania są opisane, koszty są przypisane do opisanych działań.', why: '', requirement: 'Spójność budżetu z planem działań.', recommendation: 'Sprawdź terminy w harmonogramie.' })
+    else if (!(act && (actItems < 2 && act.length < 300) && !concrete)) f({ dimension: 'C', field: label('activities'), block: 'activities', status: 'spelniono', problem: 'Działania są opisane, koszty są przypisane do opisanych działań.', why: '', requirement: 'Spójność budżetu z planem działań.', recommendation: 'Sprawdź terminy w harmonogramie.' })
   }
   if (used.has('risks') || ['proo-1a-2027'].includes(programme?.id ?? '')) {
     const r = B('risks')
@@ -115,6 +120,8 @@ export function reviewApplication(form: FormTemplate, d: ApplicationDraft, ctx: 
   }
 
   // E. Rezultaty i wskaźniki
+  const res = B('results')
+  if (res && !hasNum(res)) f({ dimension: 'E', field: label('results'), block: 'results', status: 'wymaga_poprawy', problem: `Rezultaty nie są mierzalne${generic(res).length ? ` i zawierają ogólniki (${generic(res).join(', ')})` : ''} – nie wiadomo, ile i czego powstanie ani co się zmieni.`, why: 'Rezultat musi dać się sprawdzić w sprawozdaniu; „wiele pozytywnych efektów” nie jest rezultatem.', requirement: 'Rezultaty z wartością docelową, odróżnione od produktów (np. liczba warsztatów) i zmian (np. umiejętności uczestników).', recommendation: 'Dla każdego rezultatu podaj: co (produkt lub zmiana), ile (wartość docelowa), jak sprawdzicie (źródło).', source: Q.wskazniki })
   const ind = B('indicators')
   if (used.has('indicators') || ind) {
     if (!ind) f({ dimension: 'E', field: label('indicators'), block: 'indicators', status: 'brak_informacji', problem: 'Brak wskaźników.', why: 'Wskaźniki są zobowiązaniem rozliczanym w sprawozdaniu.', requirement: 'Wartość docelowa, sposób monitorowania i źródło informacji dla każdego rezultatu.', recommendation: 'Dla każdego rezultatu podaj wartość bazową i docelową, metodę pomiaru i dokument potwierdzający.', source: Q.wskazniki })
@@ -159,6 +166,24 @@ export function reviewApplication(form: FormTemplate, d: ApplicationDraft, ctx: 
   for (const x of consistencyFindings(ctx, d)) f(x)
   return { findings: out, programme }
 }
+
+// ---------- Priorytety ----------
+
+export type RiskKind = 'formalne' | 'finansowe' | 'merytoryczne' | 'spojnosc'
+export const RISK_LABELS: Record<RiskKind, string> = { formalne: 'Ryzyko formalne (odrzucenie bez oceny)', finansowe: 'Ryzyko finansowe', merytoryczne: 'Słabość merytoryczna', spojnosc: 'Niespójność wniosku' }
+const FORMAL_RE = /uprawnion|forma prawna|wnioskodawc|formularz|partner|grupa nieformalna|termin|limit|kwot/i
+
+/** Rodzaj ryzyka i waga – niespełniony wymóg formalny zawsze na początku, żeby nie zginął wśród uwag stylistycznych. */
+export function riskOf(f: Finding): { kind: RiskKind; weight: number } {
+  if (f.status === 'spelniono') return { kind: 'merytoryczne', weight: 0 }
+  if (f.dimension === 'H' && (f.status === 'wymaga_poprawy' || FORMAL_RE.test(f.field))) return { kind: 'formalne', weight: 100 }
+  if (f.dimension === 'F') return { kind: 'finansowe', weight: f.status === 'wymaga_poprawy' ? 75 : 65 }
+  if (f.dimension === 'I') return { kind: 'spojnosc', weight: 70 }
+  return { kind: 'merytoryczne', weight: (f.status === 'brak_informacji' ? 55 : f.status === 'wymaga_poprawy' ? 45 : 20) + ({ A: 6, B: 4, E: 4, C: 3, D: 3, G: 1, H: 5 } as Record<string, number>)[f.dimension] }
+}
+
+/** Pięć najpoważniejszych słabości wniosku. */
+export const topWeaknesses = (findings: Finding[], n = 5) => findings.filter((f) => f.status !== 'spelniono').map((f) => ({ f, ...riskOf(f) })).sort((a, b) => b.weight - a.weight).slice(0, n)
 
 // ---------- Spójność wniosku ----------
 

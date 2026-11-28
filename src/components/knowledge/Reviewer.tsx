@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Gauge, SearchCheck } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
-import { DIMENSION_LABELS, FINDING_LABELS, indicativeRubric, type Dimension, type Finding, type FindingStatus } from '@/lib/review'
+import { DIMENSION_LABELS, FINDING_LABELS, RISK_LABELS, indicativeRubric, topWeaknesses, type Dimension, type Finding, type FindingStatus } from '@/lib/review'
 import type { ProgrammeRecord } from '@/knowledge/programmes'
 import { getDocument, locate } from '@/knowledge/search'
 import type { SourceRef } from '@/knowledge/types'
@@ -34,6 +34,21 @@ export function ReviewerPanel({ findings, programme }: { findings: Finding[]; pr
         <p className="mt-1 text-sm text-navy-500">Reguły sprawdzające treść wniosku względem wymagań z bazy wiedzy. Ustalenia „Spełniono” oznaczają brak wykrytych braków – nie zastępują oceny eksperta.</p>
         <div className="mt-3 flex flex-wrap gap-2">{counts.map(({ s, n }) => <Badge key={s} tone={TONE[s]}>{FINDING_LABELS[s]}: {n}</Badge>)}</div>
       </Card>
+
+      {findings.some((f) => f.status !== 'spelniono') && (
+        <Card className={cn('p-5', topWeaknesses(findings).some((x) => x.kind === 'formalne') ? 'border-red-200' : 'border-amber-200')}>
+          <p className="font-semibold text-navy">Najpoważniejsze problemy</p>
+          <p className="mt-1 text-sm text-navy-500">{topWeaknesses(findings).some((x) => x.kind === 'formalne') ? 'Nie rekomendujemy składania wniosku w obecnym kształcie – jest problem, który może spowodować odrzucenie bez oceny merytorycznej.' : 'Zacznij od tych poprawek – mają największy wpływ na ocenę.'}</p>
+          <ol className="mt-3 space-y-2.5 text-sm">
+            {topWeaknesses(findings).map(({ f, kind }, i) => (
+              <li key={i} className="flex gap-2.5">
+                <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold', kind === 'formalne' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800')}>{i + 1}</span>
+                <span><span className={cn('text-xs font-semibold uppercase tracking-wide', kind === 'formalne' ? 'text-red-700' : 'text-amber-800')}>{RISK_LABELS[kind]}</span><span className="block font-medium text-navy">{f.field}: {f.problem}</span><span className="block text-navy-600">Co zmienić: {f.recommendation}</span></span>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
 
       {rubric && (
         <Card className="p-5">

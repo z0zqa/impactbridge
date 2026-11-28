@@ -160,6 +160,8 @@ export function docBoost(doc: KbDocument, ctx: RetrievalContext = {}) {
   if (ctx.sector && doc.sector) b *= norm(doc.sector).includes(norm(ctx.sector)) ? 1.5 : 0.55
   if (ctx.formId && doc.relatedForms.includes(ctx.formId)) b *= 1.3
   if (ctx.programmeId && doc.relatedProgrammes.includes(ctx.programmeId)) b *= 1.8
+  // zasady innego programu nie mogą odpowiadać na pytanie o ten program (akty prawne ogólne – bez kary)
+  if (ctx.programme && doc.programme && !norm(doc.programme).includes(norm(ctx.programme)) && !norm(ctx.programme).includes(norm(doc.programme)) && !(ctx.programmeId && doc.relatedProgrammes.includes(ctx.programmeId))) b *= 0.25
   return b
 }
 
@@ -195,10 +197,24 @@ export interface SearchResult { hits: SearchHit[]; sufficient: boolean; queryTer
 const MIN_COVERAGE = 0.6
 const MIN_SCORE = 4
 
+/**
+ * Rozszerzenie pytania o słownictwo dokumentów (regulaminy nie mówią „czy możemy aplikować”, tylko „podmioty uprawnione”).
+ * Dodane terminy mają mniejszą wagę i nie liczą się do pokrycia pytania.
+ */
+const INTENTS: [RegExp, string][] = [
+  [/grup\p{L}* nieformaln|kto mo[żz]e|uprawnion|aplikowa|z[łl]o[żz]y[ćc] wniosek|wnioskodawc|mo[żz]emy (si[ęe] )?(ubiega|aplikowa)/iu, 'uprawnieni wnioskodawcy podmioty uprawnione zarejestrowane organizacje pozarządowe osobowość prawna eligible applicants informal groups'],
+  [/narz[ęe]dzi|sprz[ęe]t|kupi[ćc]|zakup|remont|wyremontowa|kiosk|wyposa[żz]/iu, 'środki trwałe zakup sprzętu wyposażenie remont inwestycje koszty kwalifikowalne wydatki kwalifikowalne'],
+  [/wk[łl]ad w[łl]asn/iu, 'wkład własny finansowy osobowy rzeczowy współfinansowanie'],
+  [/kryteri|punkt|ocen/iu, 'kryteria oceny punkty ocena merytoryczna award criteria points'],
+  [/dokument|za[łl][ąa]cznik/iu, 'załączniki wymagane dokumenty oświadczenia'],
+  [/termin|do kiedy|nab[óo]r trwa/iu, 'termin składania wniosków nabór'],
+]
+
 export async function search(query: string, opts: SearchOptions = {}): Promise<SearchResult> {
   const q = Array.from(new Set(tokens(query)))
   if (!q.length) return { hits: [], sufficient: false, queryTerms: [] }
   const weights = expand(q)
+  for (const [re, extra] of INTENTS) if (re.test(query)) for (const t of tokens(extra)) if (!weights.has(t)) weights.set(t, 0.6)
   const manifest = await loadManifest()
   const docs = manifest.documents.filter((d) => passFilters(d, opts.filters))
   const indexed = await Promise.all(docs.map(async (d) => ({ doc: d, idx: await indexDoc(d.id) })))
@@ -229,7 +245,7 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<S
       // synonim pokrywa termin zapytania
       if (covered < q.length) covered += q.filter((t) => !termFreq(c.tf, t) && synonymsOf(t).some((y) => termFreq(c.tf, y))).length
       if (s <= 0) continue
-      const topicBoost = topic && fold(`${c.chunk.section ?? ''} ${c.chunk.text}`).includes(topic) ? 1.5 : 1
+      const topicBoost = topic && fold(`${c.chunk.section ?? ''} ${c.chunk.text}`).includes(topic) ? 2.5 : 1
       scored.push({ docId: doc.id, chunkId: c.chunk.id, page: c.chunk.page, section: c.chunk.section, excerpt: '', score: s * boost * topicBoost, doc, coverage: covered / q.length })
     }
   }

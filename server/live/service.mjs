@@ -151,7 +151,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
 
   async function fromWebResult(item, diag) {
     const doc = await fetcher.get(item.url)
-    if (!doc.text) { diag.errors.push({ url: item.url, error: doc.error ?? `http_${doc.status}` }); return [] }
+    if (!doc.text) { diag.errors.push({ url: item.url, error: doc.error ?? `http_${doc.status}` }); diag.rejected?.push({ url: item.url, reason: doc.error === 'robots' ? 'serwis nie pozwala na automatyczne pobieranie (robots.txt)' : 'nie udało się pobrać strony' }); return [] }
     const src = sourceForUrl(doc.url, sources)
     if (src?.official || /\.gov\.pl|europa\.eu|bip\./.test(doc.url)) return recordsFromPage(doc, { official: true })
     const aggData = extractFromDocument(doc)
@@ -176,15 +176,15 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       }
       if (ids.length) return ids
     }
-    if (!looksLikeCall(doc, aggData)) return []
+    if (!looksLikeCall(doc, aggData)) { diag.rejected?.push({ url: item.url, reason: 'strona nie wygląda na ogłoszenie naboru (brak terminu, regulaminu lub formularza)' }); return [] }
     return [persist({ programme_name: doc.title?.split(/\s[-|–]\s/)[0] ?? null, call_name: doc.title ?? null, institution: null, country: 'PL', themes: aggData.themes, eligible_applicants: aggData.eligible_applicants, informal_groups: aggData.informal_groups, official_source_url: doc.url, documents: aggData.documents, currency: aggData.currency, grant_min: aggData.grant_min, grant_max: aggData.grant_max, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: [] }, [aggObs], { recipe: { kind: 'page', url: doc.url }, provider: 'wyszukiwarka', note: 'tylko źródło pośrednie' })]
   }
 
   async function search({ query = '', filters = {}, profile = {}, userId }) {
     const interp = interpret({ text: query, profile, filters })
-    if (filters.queries?.pl?.length) interp.queries.pl = filters.queries.pl.slice(0, 6)
+    if (filters.queries?.pl?.length) interp.queries.pl = filters.queries.pl.slice(0, 8)
     if (filters.queries?.en?.length) interp.queries.en = filters.queries.en.slice(0, 4)
-    const diag = { providers: [], unavailable: [], errors: [] }
+    const diag = { providers: [], unavailable: [], errors: [], queries: [], rejected: [] }
     const ids = new Set()
     const scope = filters.scope ?? 'wszystkie'
     // 1. UE – oficjalne API
@@ -209,10 +209,13 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     for (const w of web.filter((x) => !x.connected)) diag.unavailable.push({ provider: w.label, reason: w.reason })
     for (const w of connected) {
       try {
-        const results = []
-        for (const q of interp.queries.pl.slice(0, 4)) results.push(...await w.search(q))
-        // najpierw strony spoza znanych agregatorów (organizatorzy, urzędy), potem agregatory
-        const uniq = [...new Map(results.map((r) => [r.url, r])).values()].sort((a, b) => (sourceForUrl(a.url, sources)?.category === 'aggregator' ? 1 : 0) - (sourceForUrl(b.url, sources)?.category === 'aggregator' ? 1 : 0)).slice(0, 12)
+        const perQuery = []
+        for (const q of interp.queries.pl.slice(0, 8)) { const r = await w.search(q); perQuery.push(r); diag.queries.push({ provider: w.label, query: q, results: r.length }) }
+        // na zmianę z każdego zapytania (żeby lokalne zapytania nie zostały wyparte przez ogólne), bez agregatorów na początku
+        const isAgg = (r) => sourceForUrl(r.url, sources)?.category === 'aggregator'
+        const interleaved = []
+        for (let i = 0; i < 10; i++) for (const list of perQuery) if (list[i]) interleaved.push(list[i])
+        const uniq = [...new Map(interleaved.map((r) => [r.url, r])).values()].sort((a, b) => (isAgg(a) ? 1 : 0) - (isAgg(b) ? 1 : 0)).slice(0, 16)
         for (const r of uniq) for (const id of await fromWebResult(r, diag)) ids.add(id)
         diag.providers.push(w.label)
       } catch (e) { diag.errors.push({ provider: w.label, error: e.message }) }

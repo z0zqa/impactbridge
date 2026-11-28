@@ -35,13 +35,19 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const plKeys = concepts.slice(0, 4).map((c) => c.pl)
   const y = new Date().getFullYear()
   const specific = concepts.filter((c) => !['lokalne', 'edukacja'].includes(c.id)).map((c) => c.pl)
+  const city = (filters.city || profile.city || '').trim() || null
+  // od października szukamy także naborów na kolejny rok (wtedy ogłaszane są nabory na rok następny)
+  const yy = new Date().getMonth() >= 9 ? `${y} ${y + 1}` : `${y}`
+  // od najbardziej lokalnych (gmina, województwo) do ogólnokrajowych; osobno fundacje prywatne i firmowe
   const pl = [
+    city ? `${city} inicjatywa lokalna ${yy} wniosek mieszkańcy` : null,
+    city ? `${city} mikrogranty ${yy} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'}` : null,
+    region ? `otwarty konkurs ofert ${yy} województwo ${region} ${plKeys[0] ?? ''}` : null,
+    informal ? `Działaj Lokalnie ${yy} ${region ?? ''} grupy nieformalne` : `konkurs dotacje organizacje pozarządowe ${y} ${plKeys.slice(0, 2).join(' ')}`,
     `nabór wniosków ${y} ${y + 1} konkurs grantowy ${plKeys.slice(0, 3).join(' ')}`,
-    informal ? `granty dla grup nieformalnych ${y} nabór ${plKeys[0] ?? 'inicjatywy lokalne'}` : `konkurs dotacje organizacje pozarządowe ${y} ${plKeys.slice(0, 2).join(' ')}`,
-    `mikrogranty inicjatywy lokalne ${y} ${specific[0] ?? plKeys[0] ?? ''}`,
-    `regulamin konkursu grantowego ${y} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'} ${plKeys[0] ?? ''}`,
-    region ? `otwarty konkurs ofert ${y} województwo ${region} ${plKeys[0] ?? ''}` : null,
-    concepts.some((c) => c.id === 'mobilnosc' || c.id === 'gospodarka-obiegu') ? `grant ${y} edukacja ekologiczna rowerowa naprawa dzieci` : null,
+    `mikrogranty inicjatywy lokalne ${yy} ${specific[0] ?? plKeys[0] ?? ''}`,
+    `program grantowy fundacji ${yy} ${specific[0] ?? plKeys[0] ?? ''} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'}`,
+    concepts.some((c) => c.id === 'mobilnosc' || c.id === 'gospodarka-obiegu') ? `grant ${y} edukacja ekologiczna rowerowa naprawa dzieci` : `regulamin konkursu grantowego ${y} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'} ${plKeys[0] ?? ''}`,
   ].filter(Boolean).map((q) => q.replace(/\s+/g, ' ').trim())
   const enKeys = concepts.slice(0, 4).map((c) => c.en)
   const en = enKeys.length ? [enKeys.slice(0, 3).join(' '), enKeys.slice(0, 2).join(' ') + ' civil society'] : ['civil society organisations']

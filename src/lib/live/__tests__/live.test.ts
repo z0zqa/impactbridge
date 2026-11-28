@@ -36,14 +36,14 @@ describe('4.0 TEST 1 – fałszywe dopasowanie (Cyfrowa Europa, cyberbezpieczeń
     const local = base({ id: 'opp_local', source_metadata: { call_profile: { family: 'male_granty_lokalne', summary: 'Mikrogranty dla inicjatyw lokalnych i sąsiedzkich: edukacja dzieci, wolontariat, ekologia.' } }, grant_max: 40000 })
     const ranked = rankMatches([{ o: cyber, m }, { o: local, m: matchLive(local, BIKE, FX) }])
     expect(ranked[0].o.id).toBe('opp_local')
-    expect(ranked[0].m.recommendation).toBe('polecany')
+    expect(['bardzo_dobry', 'polecany']).toContain(ranked[0].m.recommendation)
   })
 })
 
 describe('TEST 7 / 4.0 TEST 2 – pracownia rowerowa: trafność, warunki formalne, braki', () => {
   it('mały grant lokalny dla grup nieformalnych: polecany, wyjaśnienie i kwota', () => {
     const m = matchLive(base({ grant_max: 40000, source_metadata: { call_profile: { family: 'male_granty_lokalne', summary: 'Granty dla inicjatyw lokalnych i sąsiedzkich: edukacja dzieci, wolontariat, ekologia, naprawa i ponowne użycie.' } } }), BIKE, FX)
-    expect(m.recommendation).toBe('polecany')
+    expect(['bardzo_dobry', 'polecany']).toContain(m.recommendation)
     expect(m.relevance).toBeGreaterThan(60)
     expect(m.why.join(' ')).toMatch(/dzieci|lokaln/)
     expect(m.why.join(' ')).toMatch(/Grupy nieformalne mogą aplikować bezpośrednio/)
