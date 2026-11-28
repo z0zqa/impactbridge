@@ -1,8 +1,8 @@
 {
   "name": "impactbridge",
   "private": true,
-  "version": "0.5.0",
-  "description": "Evidence-first grant assistant for small Polish NGOs and informal groups: live funding search, eligibility checks, form-aware application drafting and critical review.",
+  "version": "0.6.0",
+  "description": "Evidence-first platform for small Polish NGOs and informal groups: live funding search, eligibility checks, form-aware application drafting, critical review and NGO–business partnerships (ImpactBridge Network).",
   "keywords": [
     "grants",
     "ngo",

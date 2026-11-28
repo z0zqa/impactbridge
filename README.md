@@ -1,13 +1,14 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="ImpactBridge logo" width="72" height="72" />
+<img src="public/brand/logo-navy.png" alt="ImpactBridge" width="180" />
 
 # ImpactBridge
 
 **Good initiatives shouldn't lose to paperwork.**
 
-An evidence-first grant assistant for small Polish NGOs, informal groups and grassroots initiatives:<br/>
-find funding that actually fits, understand whether you are eligible, and prepare a credible application — without invented facts.
+An evidence-first platform for small Polish NGOs, informal groups and grassroots initiatives:<br/>
+find funding that actually fits, understand whether you are eligible, prepare a credible application — without invented facts —<br/>
+and connect with businesses and other organisations that can support the project.
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
@@ -16,7 +17,9 @@ find funding that actually fits, understand whether you are eligible, and prepar
 ![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003b57?logo=sqlite&logoColor=white)
 ![Claude](https://img.shields.io/badge/AI-Claude_(optional)-d97757)
 
-<img src="docs/screenshots/02-dashboard.png" alt="ImpactBridge dashboard" width="100%" />
+<img src="docs/demo/zielony-zakatek-demo.gif" alt="ImpactBridge demo: Fundacja Zielony Zakątek – dashboard, grants, assistant, business partnership and messaging (fictional data)" width="100%" />
+
+<sub>20-second walkthrough of the fictional <b>Fundacja Zielony Zakątek</b> demo case — all organisations, calls and messages in the recording are fictional and labelled DEMO.</sub>
 
 </div>
 
@@ -31,6 +34,8 @@ find funding that actually fits, understand whether you are eligible, and prepar
 - [Why ImpactBridge](#why-impactbridge)
 - [Feature tour](#feature-tour)
 - [ImpactBridge Network](#impactbridge-network)
+- [Demo case study: Fundacja Zielony Zakątek](#demo-case-study-fundacja-zielony-zakątek)
+- [Visual design](#visual-design)
 - [Design principles](#design-principles)
 - [How it works](#how-it-works)
 - [Data sources](#data-sources)
@@ -55,6 +60,7 @@ ImpactBridge walks a team from a project idea to a reviewed, export-ready draft:
 3. **Understand eligibility** — mandatory conditions are shown as *met / not met / unconfirmed*, each with a quote from the source.
 4. **Write on the right form** — the application uses the funder's actual form structure (or a form you upload), reuses your profile and asks targeted questions instead of filling gaps with fiction.
 5. **Review like an evaluator** — completeness, consistency, budget logic and the five most serious weaknesses, with formal disqualifiers first.
+6. **Find partners** — publish a support request and connect with businesses (equipment, in-kind donations, expertise, employee volunteering, funding) or other NGOs in **ImpactBridge Network**.
 
 The guiding rule: **a wrong recommendation is worse than no recommendation, and a fabricated statement is worse than an empty field.**
 
@@ -62,39 +68,39 @@ The guiding rule: **a wrong recommendation is worse than no recommendation, and 
 
 ### Live funding search with honest results
 
-Describe the project in plain language. ImpactBridge extracts concepts (children, local community, circular economy, sustainable mobility…), builds local and national queries, searches official sources first and verifies each call before ranking it. If nothing fits, it says so — and explains why the closest candidates were rejected.
+Describe the project in plain language. ImpactBridge extracts concepts (children, local community, water retention and nature-based solutions, urban biodiversity, sustainable mobility…), builds local and national queries, searches official sources first and verifies each call before ranking it. Searches are capped at about 45 seconds and official programme pages are pre-loaded when the server starts. If nothing fits, it says so — and explains why the closest candidates were rejected.
 
-<img src="docs/screenshots/03-search.png" alt="Funding search with an honest empty state" width="100%" />
+<img src="docs/screenshots/03-search.jpg" alt="Funding search with an honest empty state" width="100%" />
 
 ### Call details: eligibility, evidence and official sources
 
 Every call shows its verified status (*open / announced / closed / cancelled / unverified*), deadline, grant range per project, mandatory conditions with their status, field-level evidence quoted from the regulations, the official documentation and a version history of changes.
 
-<img src="docs/screenshots/04-grant-detail.png" alt="Call details with mandatory conditions and evidence" width="100%" />
+<img src="docs/screenshots/04-grant-detail.jpg" alt="Call details with mandatory conditions and evidence" width="100%" />
 
 ### Applications on the correct form
 
 Applications follow the structure of the funder's form (art. 19a simplified offer, PROO, NOWEFIO, Erasmus+ KA210, European Solidarity Corps…). Fields are composed from the organisation profile and a shared project-content base, character limits are enforced, and missing facts become explicit questions. A field that still lacks information cannot be approved and never counts towards progress.
 
-<img src="docs/screenshots/05-application.png" alt="Application workspace with missing-information questions" width="100%" />
+<img src="docs/screenshots/05-application.jpg" alt="Application workspace with missing-information questions" width="100%" />
 
 ### Quality review that looks for reasons to reject
 
 A rules-based reviewer checks the draft against programme requirements across nine dimensions (diagnosis, objectives, activities, target group, results and indicators, budget, sustainability, programme fit, internal consistency). The **most serious problems** are listed first — a formal disqualifier is never buried under stylistic remarks. Where a programme publishes scoring criteria, the indicative self-assessment uses only those official weights.
 
-<img src="docs/screenshots/06-quality-review.png" alt="Quality review with prioritised problems" width="100%" />
+<img src="docs/screenshots/06-quality-review.jpg" alt="Quality review with prioritised problems" width="100%" />
 
 ### Bring your own form (Word / PDF)
 
 Funders often publish their own templates. Upload a DOCX, ODT, DOC or text-based PDF: ImpactBridge reads sections, fields, character limits, required markers, tables and declarations, shows an editable preview, and builds a template you can fill from your project content.
 
-<img src="docs/screenshots/07-form-import.png" alt="Preview of an uploaded application form" width="100%" />
+<img src="docs/screenshots/07-form-import.jpg" alt="Preview of an uploaded application form" width="100%" />
 
 ### A grant assistant that admits what it doesn't know
 
-The *Asystent grantowy* answers in the context of the selected call, your profile and the retrieved documents, and always shows the sources behind an answer. Without an AI model it does not pretend: it shows the rules-based assessment of the call's conditions and the most relevant passages from the official documents.
+The *Asystent grantowy* knows the current project — mission, activities, target groups, location, budget lines and expected results — and answers in the context of the selected call and the retrieved documents, always showing its sources. Project checks work even without an AI model: budget vs funding need and activities, results vs indicators, missing information (asked as questions, never assumed) and typical weaknesses. Without a model it does not pretend: it shows rules-based assessments and the most relevant passages from the official documents; illustrative demo figures are always flagged as such.
 
-<img src="docs/screenshots/08-assistant.png" alt="Grant assistant with rules-based assessment and document passages" width="100%" />
+<img src="docs/screenshots/08-assistant.jpg" alt="Grant assistant with rules-based assessment and document passages" width="100%" />
 
 ### Also included
 
@@ -103,14 +109,15 @@ The *Asystent grantowy* answers in the context of the selected call, your profil
 | **Budget logic** | Itemised lines, category totals, funding models (simplified grant, public task, lump sums), awarded-amount scenarios — changes are applied only after explicit approval and the original budget is kept. |
 | **Reports and follow-up documents** | Final reports separate *planned* from *actual* results; corrections and invoice descriptions never state that something was delivered or paid unless the user confirmed it. |
 | **Knowledge base** | 32 source documents (regulations, guides, official forms, legal acts, funded examples) with page-level citations and a source hierarchy — funded examples are style references, never rules. |
-| **Sample project** | A one-click demo scenario (neighbourhood bike-repair workshop) stored separately from real user data; fictional calls never appear in live results. |
+| **Sample projects** | Two one-click demo scenarios (community rain garden, neighbourhood bike-repair workshop) stored separately from real user data; fictional calls are labelled and never appear in live results. |
+| **Organisation registry check** | NIP/KRS verified against the Ministry of Finance VAT list, the KRS open API and the NIW-CRSO public-benefit list; every confirmed field shows its source. |
 | **Light and dark mode, mobile** | System, light or dark theme; spring-based sheets and drawers with drag-to-dismiss; respects reduced-motion, reduced-transparency and high-contrast settings. |
 | **Admin diagnostics** | Integration status, environment flags, database stats, search query log and errors — behind an admin token, never shown to regular users. |
 
 <p align="center">
-  <img src="docs/screenshots/09-dark-mode.png" alt="Dark mode" width="72%" />
+  <img src="docs/screenshots/09-dark-mode.jpg" alt="Dark mode" width="72%" />
   &nbsp;
-  <img src="docs/screenshots/10-mobile-dashboard.png" alt="Mobile dashboard" width="22%" />
+  <img src="docs/screenshots/10-mobile-dashboard.jpg" alt="Mobile dashboard" width="22%" />
 </p>
 
 ## ImpactBridge Network
@@ -126,16 +133,39 @@ A second module connects **NGOs with businesses** — and NGOs with each other. 
 - **Discovery** — search plus filters by thematic area, support type and place; every card explains *what is shared* (needs ↔ offered support, themes, region). Ranking is a transparent overlap score, not a recommendation engine.
 - **Partnership requests** — an introductory message is required; statuses *pending / accepted / declined*; duplicates are blocked in both directions; only the recipient can respond.
 - **Messaging** — persisted conversations between connected organisations, timestamps, unread counts, sender/recipient clearly distinguished; refresh-based (polling every 8 s), not real-time. Contact e-mail is revealed only after a request is accepted.
-- **Demonstration scenario** — the fictional *Sąsiedzka Pracownia Rowerowa* (converting a kiosk into a free bike-repair workshop for children aged 8–14, illustrative need PLN 35,000) and a fictional tool company, plus a few other fictional organisations. Each browser gets its own copy that can be reset; every item is labelled *Demo – fikcyjne* and demo data never appears next to real accounts.
+- **Demonstration scenarios** — *Fundacja Zielony Zakątek* with *EcoGarden Solutions* (see below) and *Sąsiedzka Pracownia Rowerowa* with a fictional tool company, plus a few other fictional organisations. Each browser gets its own copy that can be reset; every item is labelled *Demo – fikcyjne* and demo data never appears next to real accounts.
 
-<img src="docs/screenshots/12-network-ngo-dashboard.png" alt="NGO dashboard in the Network module (demo scenario)" width="100%" />
+<img src="docs/screenshots/12-network-ngo-dashboard.jpg" alt="NGO dashboard in the Network module (demo scenario)" width="100%" />
 
 <p align="center">
-  <img src="docs/screenshots/13-network-business-dashboard.png" alt="Business dashboard" width="49%" />
-  <img src="docs/screenshots/15-network-messages.png" alt="Messages between partners" width="49%" />
+  <img src="docs/screenshots/14-network-discover.jpg" alt="A business discovering NGO support requests" width="49%" />
+  <img src="docs/screenshots/13-network-business-dashboard.jpg" alt="Business dashboard" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/15-network-messages.jpg" alt="Messages between partners" width="49%" />
 </p>
 
 **Persistence.** Profiles, listings, requests and messages live in the server's SQLite database (`net_*` tables in the same file as the grant data). Accounts belong to the browser's device cookie — there are no passwords in this prototype; one device can hold several accounts and switch between them. Every query is limited to the acting account's *scope*: `real` for real accounts, `demo:<device>` for the fictional scenario.
+
+## Demo case study: Fundacja Zielony Zakątek
+
+A complete, clickable story across both modules — **NGO profile → project → grant discovery → eligibility → assistant → business partnership → messaging** — using fictional, clearly labelled data.
+
+- **Organisation** — *Fundacja Zielony Zakątek*, a fictional local foundation (urban biodiversity, water retention, environmental education). No registry numbers, member counts or track record are invented — the app shows them as missing.
+- **Project** — *„Zielony Zakątek – osiedlowy ogród deszczowy”*: turning an unused paved area into a community rain garden. Illustrative budget of **PLN 15,000** in six lines (plants, rainwater tank, soil and materials, tools, workshops, logistics) and illustrative targets (1 rain garden, ~100 m², 80 native plants, 30 residents, 2 workshops) — presented as targets, never as measured results.
+- **Grants** — three fictional example calls show three outcomes (fits, amount mismatch, region mismatch); the live search runs on real sources with the project's themes and shows an honest result when no verified open call fits.
+- **Assistant** — project context panel and project-specific checks (budget consistency, missing information, weaknesses).
+- **Network** — the foundation's request *„Pomóż nam stworzyć osiedlowy ogród deszczowy!”*, the fictional company **EcoGarden Solutions** (native plants, tools, materials, employee volunteering, funding), a partnership request, acceptance and a message exchange; invitation and message texts are prepared so the flow needs no typing.
+
+**Launch:** the *„Uruchom demo: Zielony Zakątek”* link on the landing page, or open **`/#/demo/zielony-zakatek`** — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
+
+<img src="docs/screenshots/02-dashboard.jpg" alt="Dashboard of the demo foundation with the rain-garden project, budget and targets" width="100%" />
+
+## Visual design
+
+The interface follows the ImpactBridge visual identity: the brand logo, a navy and blue palette (`#0A1F44`, `#1E4DB7`, `#2F6BFF`) on an ice-white gradient, frosted-glass cards over soft blurred light, pill-shaped buttons and Inter typography. All colours are design tokens (CSS variables) shared by the grant module, the assistant and Network, with matching dark-mode values, a visible focus ring, reduced-motion and reduced-transparency fallbacks, and layouts tested at phone width.
+
+<img src="docs/screenshots/01-welcome.jpg" alt="Landing page" width="100%" />
 
 ## Design principles
 
@@ -238,7 +268,9 @@ Production build served by the Node server on port 8787:
 npm start
 ```
 
-Open the app, then either **create your profile** or click **“Wypróbuj na przykładowym projekcie”** to explore the sample scenario. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
+The server scripts pass `--experimental-sqlite`, so Node 22.5–22.12 works too. Run the full app through the server (`npm start` or `npm run dev`) — the Vite UI alone cannot reach the API.
+
+Open the app, then **create your profile**, click **„Zobacz przykład”** for the bike-workshop sample, or **„Uruchom demo: Zielony Zakątek”** (`/#/demo/zielony-zakatek`) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Configuration
 
@@ -253,6 +285,8 @@ Copy `.env.example` and set the variables on the server (they are never exposed 
 | `IMPACTBRIDGE_DB` | Optional | SQLite file path (default `data/impactbridge.sqlite`) |
 | `LIVE_DIRECT_SOURCES` | Optional | `0` disables direct official sources (default `1`) |
 | `SEARCH_PROVIDER` | Optional | `auto` or `brave` |
+| `SEARCH_BUDGET_MS` | Optional | Time limit of one live search in ms (default `45000`); unfinished fetches complete in the background |
+| `LIVE_WARMUP` | Optional | `0` disables pre-loading official programme pages at server start |
 | `PORT` | Optional | Server port (default `8787`) |
 | `NODE_USE_ENV_PROXY` | Optional | Set to `1` when outbound traffic must go through `HTTPS_PROXY` |
 
@@ -268,15 +302,15 @@ npm test
 npm run typecheck
 ```
 
-- **174 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
+- **175 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
-- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) and the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) were exercised with Playwright during development.
+- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) and the Zielony Zakątek case study (27 checks, including a live search and protection of the user's own data) were exercised with Playwright during development.
 
 ## Project structure
 
 ```
 ├── server/
-│   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics
+│   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics, background warm-up
 │   ├── tasks.mjs            # AI task definitions (schemas, instructions, validation)
 │   ├── network/             # Network module: SQLite store, API, demo scenario
 │   ├── live/                # discovery, fetching, extraction, status, dedup, versions, assistant
@@ -289,10 +323,13 @@ npm run typecheck
 │   ├── components/          # UI kit, workspace editors, reviewer, assistant panel
 │   ├── forms/               # form templates and field composition
 │   ├── knowledge/           # programme records, retrieval (BM25), form matching
-│   ├── lib/                 # matching, review, budget, reports, spring physics, theming
-│   └── store/               # app state and local persistence (user vs sample workspace)
+│   ├── data/                # sample projects (bike workshop, Zielony Zakątek) and fictional example calls
+│   ├── lib/                 # matching, review, project checks, budget, reports, network client
+│   └── store/               # app state (user vs sample workspace), Network accounts
+├── public/brand/            # logo (navy and white)
 ├── public/knowledge/        # knowledge-base index and document chunks
-└── docs/                    # architecture, live search, forms, knowledge base, demo script
+├── scripts/dev.mjs          # npm run dev: API server + Vite together
+└── docs/                    # architecture, live search, forms, knowledge base, demo script, demo GIF and screenshots
 ```
 
 ## Security and privacy
@@ -306,7 +343,8 @@ npm run typecheck
 ## Known limitations
 
 - **Coverage of local funding** (municipal competitions, regional foundations, corporate programmes) depends on web search and is incomplete; empty results are shown honestly rather than padded.
-- **AI features** require an Anthropic API key. Without it, drafts come from profile-based templates and the assistant returns rules-based assessments and document passages.
+- **AI features** require an Anthropic API key. Without it, drafts come from profile-based templates and the assistant returns rules-based checks and document passages.
+- **Live search takes up to ~45 seconds** (longer on the first run after a fresh start); slow official pages finish in the background and are available on the next search.
 - **Form import** handles text-based PDFs and Word/ODT files; scanned PDFs are not supported, and multi-column PDF tables may need manual correction in the preview.
 - **Single-device storage** for the grant module — no accounts or synchronisation of drafts.
 - **Network accounts without passwords** — a Network account is bound to the browser cookie; clearing cookies loses access to it. There is no e-mail verification, moderation, blocking or reporting yet, and messaging is refresh-based rather than real-time.
@@ -333,7 +371,7 @@ Detailed technical documentation (in Polish):
 | [`docs/KNOWLEDGE.md`](docs/KNOWLEDGE.md) | Knowledge base, retrieval and citations |
 | [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) | Grant-writing best practices used by the reviewer |
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
-| [`docs/DEMO.md`](docs/DEMO.md) | Presentation script |
+| [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Zielony Zakątek case study, GIF recording sequence |
 
 ---
 

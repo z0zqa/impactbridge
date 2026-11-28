@@ -31,11 +31,11 @@ aplikacja ◄── /api/grants/* ──► dopasowanie PASS/FAIL/UNKNOWN + traf
 | Panel administratora `/#/admin` | `ADMIN_TOKEN` | panel niedostępny (403) |
 | Przeliczanie EUR → PLN | dostęp do api.nbp.pl | kwoty w EUR bez przeliczenia, bramka kwoty „Niepotwierdzony” |
 
-Uruchomienie: `npm start` (build + serwer na porcie 8787). Za proxy: `NODE_USE_ENV_PROXY=1 npm run server`.
+Uruchomienie: `npm start` (build + serwer na porcie 8787) albo `npm run dev` (serwer + Vite). Za proxy: `NODE_USE_ENV_PROXY=1 npm start`.
 
 ## Dodawanie źródeł
 
-Wpis w `server/live/registry.mjs`: `kind: 'crawl'` (strony startowe + wzorzec linków), `'ec_api'`, `'search'` (dostępne tylko przez wyszukiwarkę – np. serwisy JS lub blokujące roboty). `official: false` oznacza agregator. Serwisy blokujące roboty (np. fundusze.ngo.pl – HTTP 403) nie są pobierane.
+Wpis w `server/live/registry.mjs`: `kind: 'crawl'` (strony startowe + wzorzec linków), `'ec_api'`, `'search'` (dostępne tylko przez wyszukiwarkę; `siteQuery` = osobne zapytania `site:`), `'wp_api'` (publiczne API wyszukiwania WordPressa) i `'index'` (publiczny indeks naborów udostępniony robotom). `official: false` oznacza agregator. Serwisy blokujące roboty (fundusze.ngo.pl – Cloudflare, tabela konkursów witkac.pl – HTTP 403) nie są pobierane; korzystamy tylko z tytułów i opisów w wynikach wyszukiwarki.
 
 ## Testy
 
@@ -51,3 +51,13 @@ Dopasowanie (`src/lib/live/matching.ts`): bramki obowiązkowe – termin, status
 Asystent (`POST /api/assistant`): kontekst `{page, opportunityId, field}`; do odpowiedzi dobierane są fragmenty regulaminu/ogłoszenia/FAQ naboru (`server/live/passages.mjs`) i bazy wiedzy. Tryby: `ai`, `zrodla` (bez modelu – fragmenty dokumentów), `popraw` (poprawa pola z ostrzeżeniem o liczbach spoza tekstu), `niedostepny`.
 
 Diagnostyka (`GET /api/admin/diagnostics`, nagłówek `X-Admin-Token`): stan integracji, zmienne (tylko nazwy i czy ustawione), baza, indeks wiedzy, ostatnie wyszukiwania z błędami, dziennik zdarzeń.
+
+
+## Wersja 6 – serwisy dla NGO, limit czasu, rozgrzewka
+
+1. Oficjalne źródła (API KE, NIW-CRSO) → 2. wyszukiwarka (zapytania PL – najpierw pojęcia konkretne dla projektu, np. retencja, bioróżnorodność) → 3. **serwisy dla NGO** (granty.pl, grantowo.pl – API WordPressa; dotacje-info.pl – indeks; fundusze.ngo.pl i witkac.pl – zapytania `site:`).
+* Trop z agregatora jest rankowany wg dopasowania do projektu i **zawsze** szukamy strony grantodawcy: najpierw linki w artykule, potem jedno zapytanie z nazwą naboru (strona musi dotyczyć tego samego naboru – wspólne słowa tytułu). Agregator zostaje źródłem pośrednim; jego kwot nie używamy.
+* **Limit czasu** jednego wyszukiwania: `SEARCH_BUDGET_MS` (domyślnie 45 s), strony pobierane po 4 równolegle (odstęp między zapytaniami do jednej domeny pilnuje fetcher); wyszukiwarka dostaje ok. 65% limitu, serwisy dla NGO resztę. Rozpoczęte pobierania kończą się w tle i trafiają do bazy na kolejne wyszukiwanie.
+* **Rozgrzewka** po starcie serwera (`LIVE_WARMUP=0` wyłącza): strony NIW-CRSO wczytywane do pamięci podręcznej w tle (ok. 70 s).
+* **robots.txt** – reguły z `*` i `$` wg RFC 9309 (`robotsAllows` w `fetcher.mjs`).
+* Czasy etapów (`ue`, `rejestr`, `zapytania`, `wyszukiwarka`, `agregatory`) – tylko w dzienniku panelu administratora.

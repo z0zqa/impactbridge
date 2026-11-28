@@ -56,5 +56,31 @@ samodzielnie / z partnerem / niedozwolone.
   Docelowo rekordy redagowane i weryfikowane, z rozróżnieniem: informacja oficjalna / od NGO / sugestia AI / do weryfikacji.
 * **Parsowanie dokumentów** – ekstrakcja kryteriów, kosztów i załączników z regulaminów do struktury `Opportunity`,
   zawsze z odnośnikiem do źródła i weryfikacją człowieka.
-* **Kolejne moduły (poza MVP)** – współpraca NGO–biznes i NGO–NGO (rekomendacje oparte na potwierdzonej współpracy
-  i zgodzie stron, bez anonimowych ocen). Nowe moduły dochodzą jako osobne strony i tabele, bez zmian w rdzeniu.
+* **Moduł ImpactBridge Network** – zrealizowany (sekcja niżej).
+
+## ImpactBridge Network (współpraca NGO–firmy–NGO)
+
+```
+server/network/
+  store.mjs      tabele net_accounts, net_listings, net_connections, net_messages (ten sam plik SQLite), walidacja, dopasowanie
+  routes.mjs     API /api/network/* – działanie „jako” konto (nagłówek X-Network-Account), właściciel = ciasteczko urządzenia
+  demo.mjs       fikcyjne światy demo per urządzenie: „Pracownia Rowerowa” i „Zielony Zakątek” (EcoGarden Solutions)
+src/
+  store/NetworkStore.tsx     konta urządzenia, aktywne konto, licznik nieprzeczytanych
+  lib/network/               klient API, typy, słownik (vocab.json – wspólny z serwerem)
+  pages/network/             start/rejestracja, pulpity NGO i firmy, odkrywanie, ogłoszenia, zaproszenia, wiadomości, profil
+  components/network/        karty organizacji i ogłoszeń, akcja współpracy, edytor ogłoszeń, filtry
+```
+
+* **Zakres danych**: każde zapytanie jest ograniczone do zakresu aktywnego konta – `real` (prawdziwe konta) albo `demo:<urządzenie>`. Dane demo nigdy nie pojawiają się obok prawdziwych.
+* **Zaproszenia**: wymagana wiadomość, statusy oczekuje / zaakceptowane / odrzucone, blokada duplikatów w obu kierunkach, odpowiada tylko adresat.
+* **Wiadomości**: tylko między połączonymi kontami; odświeżanie co 8 s (bez czasu rzeczywistego); e-mail kontaktowy widoczny dopiero po akceptacji.
+* **Dopasowanie**: proste, wyjaśnialne porównanie wspólnych obszarów, rodzajów wsparcia i regionu (bez „silnika rekomendacji”).
+* **Ograniczenie prototypu**: konto bez hasła, przypisane do ciasteczka przeglądarki.
+
+## Scenariusze demonstracyjne
+
+* **Przykładowy projekt** (moduł grantowy) – osobny magazyn danych (`sampleRepository`), konto użytkownika bez zmian. `demoCase`: `rower` (Sąsiedzka Pracownia Rowerowa) albo `zakatek` (Fundacja Zielony Zakątek – profil, bloki treści, budżet 6 pozycji = 15 000 zł, cele ilustracyjne; `src/data/demoZakatek.ts`). Fikcyjne nabory każdego scenariusza: `demoOpportunities(demoCase)`.
+* **Wejście** `#/demo/zielony-zakatek` (`src/pages/DemoLauncher.tsx`) – świeży przykładowy projekt i świeży świat demo w Network, potem dashboard fundacji.
+* **Asystent** – `src/lib/projectCheck.ts`: kontekst projektu wysyłany do serwera (`context.project`, z flagą `illustrative`) i sprawdzenia regułowe bez AI (spójność budżetu, braki, słabe strony).
+* **Wygląd** – tokeny kolorów (CSS variables w `src/index.css`), klasy `ib-glass`, `ib-blob`, gradienty marki; logo w `public/brand/`.
