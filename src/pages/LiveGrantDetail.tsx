@@ -5,7 +5,7 @@ import { Badge, Button, Card, ScoreRing } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
 import { liveApi } from '@/lib/live/api'
 import type { LiveOpportunity } from '@/lib/live/types'
-import { INFORMAL_LABELS } from '@/lib/live/types'
+import { INFORMAL_LABELS, STATUS_LABELS } from '@/lib/live/types'
 import { matchLive } from '@/lib/live/matching'
 import { COND_META, EligBadge, LiveStatusBadge, RecBadge, SourceButtons, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { AssistantPanel } from '@/components/live/AssistantPanel'
@@ -20,6 +20,8 @@ const FIELD_LABELS: Record<string, string> = {
   informal_groups: 'Grupy nieformalne', own_contribution: 'Wkład własny', submission_method: 'Sposób składania', call_reference: 'Numer naboru', partnership: 'Partnerstwo',
   max_duration: 'Czas realizacji', status: 'Status (API)', cancellation: 'Unieważnienie', closed_marker: 'Zakończenie naboru',
 }
+
+const FIELD_PL: Record<string, string> = { verification_status: 'stan weryfikacji', conflicts: 'rozbieżności źródeł', call_name: 'nazwa naboru', documents: 'dokumenty', themes: 'tematy', deadline: 'termin', opening_date: 'data otwarcia', status: 'status', grant_min: 'kwota minimalna', grant_max: 'kwota maksymalna', eligible_applicants: 'uprawnieni wnioskodawcy', required_documents: 'wymagane dokumenty', own_contribution: 'wkład własny', submission_method: 'sposób składania' }
 
 export default function LiveGrantDetail() {
   const { id = '' } = useParams()
@@ -46,7 +48,7 @@ export default function LiveGrantDetail() {
     try {
       const r = await liveApi.verify(id)
       setO(r.opportunity); updateLiveSnapshot(r.opportunity)
-      setRefreshNote(r.throttled ? 'Sprawdzono przed chwilą.' : r.ok ? (r.changed.length ? `Zmiany po weryfikacji: ${r.changed.join(', ')} (poprzednia wersja zachowana w historii).` : 'Zweryfikowano w oficjalnym źródle – bez zmian.') : `Nie udało się odświeżyć: ${r.error}. Pokazujemy ostatnio zweryfikowane dane.`)
+      setRefreshNote(r.throttled ? 'Sprawdzono przed chwilą.' : r.ok ? (r.changed.length ? `Zmiany po weryfikacji: ${r.changed.map((c) => FIELD_PL[c] ?? 'inne informacje').filter((x, i, a) => a.indexOf(x) === i).join(', ')} (poprzednia wersja zachowana w historii).` : 'Zweryfikowano w oficjalnym źródle – bez zmian.') : 'Nie udało się teraz sprawdzić naboru w oficjalnym źródle. Pokazujemy ostatnio zweryfikowane dane.')
       await load()
       return r
     } catch (e) { setRefreshNote(`Nie udało się odświeżyć: ${(e as Error).message}`); return null } finally { setChecking(false) }
@@ -87,7 +89,7 @@ export default function LiveGrantDetail() {
   const evidence = Object.entries(o.field_evidence ?? {})
   return (
     <div>
-      <Link to="/granty" className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Znajdź aktualne granty</Link>
+      <Link to="/finansowanie" className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Znajdź finansowanie</Link>
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><RecBadge r={m.recommendation} /><LiveStatusBadge s={o.status} /><EligBadge r={m.eligibility} />{o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">Rozbieżne źródła</Badge>}</div>
@@ -182,7 +184,7 @@ export default function LiveGrantDetail() {
             <p className="flex items-center gap-2 font-semibold text-navy"><History className="h-5 w-5 text-teal-600" /> Historia wersji i alerty</p>
             {(o.alerts ?? []).length > 0 && <ul className="mt-2 space-y-1 text-sm">{o.alerts!.map((a, i) => <li key={i} className="flex gap-1.5 text-amber-900"><BellRing className="mt-0.5 h-4 w-4 shrink-0" />{fmtDate(a.created_at)}: {a.message}</li>)}</ul>}
             <table className="mt-3 w-full text-sm"><thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">Wersja</th><th>Data</th><th>Termin</th><th>Status</th><th>Zmienione pola</th></tr></thead>
-              <tbody className="divide-y divide-navy-50">{versions.map((v) => <tr key={v.version}><td className="py-1.5">{v.version}</td><td>{fmtDate(v.created_at)}</td><td>{fmtDate(v.deadline, false)}</td><td>{v.status}</td><td>{v.changed_fields.join(', ') || '—'}</td></tr>)}</tbody></table>
+              <tbody className="divide-y divide-navy-50">{versions.map((v) => <tr key={v.version}><td className="py-1.5">{v.version}</td><td>{fmtDate(v.created_at)}</td><td>{fmtDate(v.deadline, false)}</td><td>{STATUS_LABELS[v.status as keyof typeof STATUS_LABELS] ?? v.status}</td><td>{v.changed_fields.map((c) => FIELD_PL[c] ?? 'inne informacje').filter((x, i, a) => a.indexOf(x) === i).join(', ') || '—'}</td></tr>)}</tbody></table>
             <details className="mt-2 text-xs text-navy-500"><summary className="cursor-pointer">Dziennik weryfikacji ({log.length})</summary><ul className="mt-1 space-y-0.5">{log.map((l, i) => <li key={i}>{fmtDate(l.checked_at)} – {l.outcome}: {l.detail}</li>)}</ul></details>
           </Card>
         </div>
@@ -194,7 +196,7 @@ export default function LiveGrantDetail() {
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-navy-400">Warunki obowiązkowe</p>
             <ul className="mt-1 space-y-1.5 text-sm">{m.conditions.map((c) => { const M = COND_META[c.result]; return <li key={c.id} className="flex gap-2"><M.icon className={cn('mt-0.5 h-4 w-4 shrink-0', c.result === 'PASS' ? 'text-teal-600' : c.result === 'FAIL' ? 'text-red-600' : 'text-amber-500')} /><span><b className="text-navy">{c.label}{c.mandatory ? '' : ' (dodatkowo)'}</b> <span className={cn('text-xs font-semibold', c.result === 'PASS' ? 'text-teal-700' : c.result === 'FAIL' ? 'text-red-700' : 'text-amber-700')}>{M.label}</span><span className="block text-navy-600">{c.detail}</span></span></li> })}</ul>
             {m.parts.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-navy">Jak policzono dopasowanie</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.parts.map((p) => <li key={p.id}>{p.label}: {p.points}/{p.max} – {p.explanation}</li>)}</ul></details>}
-            <Button className="mt-4 w-full" size="lg" onClick={start} loading={starting} disabled={!state.profile || o.status === 'CLOSED' || o.status === 'CANCELLED'}><Sparkles className="h-4 w-4" /> {existing ? 'Kontynuuj wniosek' : 'Przygotuj wniosek'}</Button>
+            <Button className="mt-4 w-full" size="lg" onClick={start} loading={starting} disabled={!state.profile || o.status === 'CLOSED' || o.status === 'CANCELLED' || m.recommendation === 'niedostepny'}><Sparkles className="h-4 w-4" /> {existing ? 'Kontynuuj wniosek' : 'Przygotuj wniosek'}</Button>
             <p className="mt-2 text-xs text-navy-500">Przed utworzeniem wniosku nabór jest ponownie weryfikowany. Wniosek nie jest składany automatycznie.</p>
           </Card>
           {capabilities?.assistant && (
@@ -205,7 +207,7 @@ export default function LiveGrantDetail() {
               {ai && <ul className="mt-3 space-y-1.5 text-sm">{ai.conditions.map((c, i) => <li key={i}><Badge tone={c.result === 'PASS' ? 'teal' : c.result === 'FAIL' ? 'red' : 'amber'}>{c.result === 'PASS' ? 'Spełniony' : c.result === 'FAIL' ? 'Niespełniony' : 'Niepotwierdzony'}</Badge> <b>{c.label}</b> – {c.detail}{c.quote && <span className="block text-xs text-navy-500">„{c.quote}”</span>}</li>)}{ai.missing_information.map((x) => <li key={x} className="text-navy-500">• Do ustalenia: {x}</li>)}</ul>}
             </Card>
           )}
-          <div id="asystent"><AssistantPanel request={askReq} context={{ page: 'nabor', opportunityId: o.id }} presets={['Czy możemy aplikować?', 'Czy możemy kupić narzędzia z dotacji?', 'Czy wymagany jest wkład własny?', 'Jakie dokumenty musimy przygotować?', 'Znajdź podobne możliwości finansowania']} /></div>
+          <div id="asystent"><AssistantPanel request={askReq} rules={m.conditions.map((c) => ({ label: c.label, result: COND_META[c.result].label, detail: c.detail }))} context={{ page: 'nabor', opportunityId: o.id }} presets={['Czy możemy aplikować?', 'Czy możemy kupić narzędzia z dotacji?', 'Czy wymagany jest wkład własny?', 'Jakie dokumenty musimy przygotować?', 'Znajdź podobne możliwości finansowania']} /></div>
         </div>
       </div>
     </div>

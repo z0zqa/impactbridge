@@ -49,6 +49,8 @@ export interface DocPassage { id: string; doc: string; url: string; type: string
 export interface AssistantContextPayload { page: string; opportunityId?: string; field?: { label: string; text: string; limit?: number | null } }
 
 export interface AssistantAnswer {
+  /** Fragmenty bazy wiedzy dobrane słabo (nie potwierdzają odpowiedzi – pokazywane z zastrzeżeniem). */
+  kbWeak?: boolean
   mode: 'ai' | 'zrodla' | 'popraw' | 'niedostepny'
   message?: string
   passages?: DocPassage[]

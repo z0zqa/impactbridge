@@ -17,6 +17,8 @@ import { cn } from '@/lib/format'
 type Mode = 'opis' | 'filtry'
 const DEFAULT_FILTERS = { country: 'PL', voivodeship: '', applicant: '', topic: '', targetGroup: '', minAmount: '', maxAmount: '', deadlineBefore: '', programmeType: '', scope: 'wszystkie', ownContribution: '', status: 'otwarte' }
 
+const FIELD_PL: Record<string, string> = { deadline: 'termin', opening_date: 'data otwarcia', status: 'status', grant_min: 'kwota minimalna', grant_max: 'kwota maksymalna', eligible_applicants: 'uprawnieni wnioskodawcy', documents: 'dokumenty', required_documents: 'wymagane dokumenty', own_contribution: 'wkład własny', submission_method: 'sposób składania' }
+
 export default function LiveSearch() {
   const { state, notify, workspace } = useStore()
   const profile = state.profile
@@ -52,8 +54,7 @@ export default function LiveSearch() {
       setQueries({ pl: out.interpretation.queries.pl.join('\n'), en: out.interpretation.queries.en.join('\n') })
       setStored((s) => [...out.results, ...s.filter((x) => !out.results.some((y) => y.id === x.id))])
       liveApi.searches().then((r) => setHistory(r.searches)).catch(() => {})
-      const good = out.results.map((o) => matchLive(o, profile, fx)).filter((m) => ['bardzo_dobry', 'polecany', 'do_sprawdzenia'].includes(m.recommendation)).length
-      notify(good ? `Znaleźliśmy ${good} ${good === 1 ? 'nabór pasujący' : 'nabory pasujące'} do projektu.` : 'Nie znaleźliśmy naborów dobrze pasujących do projektu – sprawdź też słabsze dopasowania.', good ? 'ok' : 'info')
+      // wynik jest opisany na stronie – bez dodatkowego powiadomienia, które powtarzałoby tę samą informację
     } catch (e) {
       setError(e instanceof LiveError ? e.message : 'Nie udało się wykonać wyszukiwania.')
     } finally { setBusy(false) }
@@ -85,7 +86,7 @@ export default function LiveSearch() {
 
   const card = ({ o, m }: (typeof list)[number]) => (
     <GrantCard key={o.id} o={o} m={m} saved={saved.has(o.id)} onSave={() => toggleSave(o.id)} compare={compare.includes(o.id)} onCompare={() => setCompare((c) => (c.includes(o.id) ? c.filter((x) => x !== o.id) : [...c, o.id].slice(-3)))}
-      onVerified={(n, info) => { replace(n); notify(info.ok ? (info.changed.length ? `Zaktualizowano: ${info.changed.join(', ')}` : 'Zweryfikowano – bez zmian') : `Nie udało się odświeżyć: ${info.error}`, info.ok ? 'ok' : 'warn') }} />
+      onVerified={(n, info) => { replace(n); notify(info.ok ? (info.changed.length ? `Zaktualizowano dane naboru: ${info.changed.map((c) => FIELD_PL[c] ?? 'inne informacje').filter((x, i, a) => a.indexOf(x) === i).join(', ')}.` : 'Sprawdzono w oficjalnym źródle – bez zmian.') : 'Nie udało się teraz sprawdzić naboru w oficjalnym źródle. Spróbuj ponownie później.', info.ok ? 'ok' : 'warn') }} />
   )
 
   return (
@@ -150,7 +151,18 @@ export default function LiveSearch() {
         <Card className="p-6 text-center text-sm text-navy-500">{res ? 'W sprawdzonych źródłach nie ma teraz naborów spełniających kryteria. Zmień opis lub filtry – nie pokazujemy przykładowych wyników zamiast prawdziwych.' : 'Opisz projekt i kliknij „Szukaj rzeczywistych naborów”.'}</Card>
       ) : (
         <div className="space-y-4">
-          {good.length === 0 && <Card className="p-5 text-sm text-navy-600">Żaden ze znalezionych naborów nie pasuje dobrze do projektu. Poniżej słabsze dopasowania i nabory niedostępne – z wyjaśnieniem dlaczego.</Card>}
+          {good.length === 0 && (
+            <Card className="p-5 text-sm text-navy-600">
+              <p className="font-medium text-navy">Nie znaleźliśmy otwartego naboru, który dobrze pasuje do projektu.</p>
+              <p className="mt-1">Wolimy to powiedzieć wprost, niż polecać nabory, do których nie możecie aplikować.{weak.length || unavailable.length ? ` Poniżej ${[weak.length ? 'słabsze dopasowania' : null, unavailable.length ? 'nabory niedostępne – z wyjaśnieniem dlaczego' : null].filter(Boolean).join(' oraz ')}.` : ''}</p>
+              <p className="mt-3 font-medium text-navy">Co możecie zrobić:</p>
+              <ul className="mt-1 space-y-1">
+                <li>• Zmień status na „Wszystkie”, aby zobaczyć nabory zamknięte i niezweryfikowane – mogą wrócić w kolejnej edycji.</li>
+                {profile?.orgType === 'grupa_nieformalna' && <li>• Jako grupa nieformalna możecie złożyć w gminie wniosek o <b>inicjatywę lokalną</b> (art. 19b ustawy o pożytku) albo poszukać organizacji-patrona, która złoży wniosek z Wami. <Link to="/" className="text-teal-700 underline">Ścieżki ustawowe na stronie głównej</Link></li>}
+                <li>• Zapytaj <Link to="/asystent" className="text-teal-700 underline">asystenta grantowego</Link> albo zmień opis projektu i zapytania wyszukiwania.</li>
+              </ul>
+            </Card>
+          )}
           {shownGood.map(card)}
           {good.length > shownGood.length && <p className="text-sm text-navy-500">…i {good.length - shownGood.length} kolejnych pasujących naborów (zawęź opis lub filtry).</p>}
           {weak.length > 0 && (
@@ -161,7 +173,7 @@ export default function LiveSearch() {
           )}
           {unavailable.length > 0 && (
             <details className="rounded-xl border border-navy-100 bg-surface p-4">
-              <summary className="cursor-pointer text-sm font-medium text-navy">Nie dla tego projektu ({unavailable.length}) – nabory z niespełnionym warunkiem obowiązkowym</summary>
+              <summary className="cursor-pointer text-sm font-medium text-navy">Brak dopasowania ({unavailable.length}) – nabory z niespełnionym warunkiem obowiązkowym</summary>
               <ul className="mt-3 divide-y divide-navy-100 text-sm">{unavailable.map(({ o, m }) => (
                 <li key={o.id} className="py-2"><Link to={`/granty/${o.id}`} className="font-medium text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link> <LiveStatusBadge s={o.status} /><p className="text-navy-600">{m.conditions.filter((c) => c.result === 'FAIL').map((c) => `${c.label}: ${c.detail}`).join(' · ')}</p></li>
               ))}</ul>

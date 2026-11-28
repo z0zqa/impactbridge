@@ -5,6 +5,7 @@ import { CORE_SECTIONS, EXTRA_SECTIONS } from '@/data/sections'
 import { Button, Card, Modal } from '@/components/ui'
 import { SectionStatusDot } from '@/components/domain'
 import { useStore } from '@/store/AppStore'
+import { pluralPl } from '@/lib/format'
 import { assistant } from '@/lib/ai'
 import { processDraft } from '@/lib/ai/markers'
 import { blockPatch, generateBlock, type Generated } from './generation'
@@ -109,8 +110,9 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
       updateBlocks(patches)
       setBusy(null)
     }
-    const what = kind === 'fill' ? 'uzupełnień z profilu' : 'propozycji odpowiedzi'
-    notify(n ? `Przygotowano ${n} ${what} — ${needInput} ${needInput === 1 ? 'wymaga' : 'wymagają'} uzupełnienia${failed ? `; ${failed} nie udało się przygotować` : ''}.` : failed ? `Nie udało się przygotować ${failed} bloków.` : 'Brak pustych bloków do uzupełnienia', n ? (needInput ? 'info' : 'ok') : 'info')
+    // komunikat nie może sugerować, że bloki są gotowe – szkic z brakującymi informacjami nie jest ukończony
+    const ready = n - needInput
+    notify(n ? `Przygotowano szkice ${n} ${pluralPl(n, 'bloku', 'bloków', 'bloków')}: ${ready ? `${ready} do przeczytania i zatwierdzenia` : 'żaden nie jest jeszcze kompletny'}${needInput ? `, ${needInput} ${pluralPl(needInput, 'czeka', 'czekają', 'czeka')} na Twoje informacje` : ''}${failed ? `; ${failed} nie udało się przygotować` : ''}.` : failed ? `Nie udało się przygotować ${failed} ${pluralPl(failed, 'bloku', 'bloków', 'bloków')}.` : 'Wszystkie potrzebne bloki mają już treść.', n ? (needInput ? 'info' : 'ok') : 'info')
   }
 
   const NavItem = ({ id, title, n }: { id: SectionId; title: string; n?: number }) => {

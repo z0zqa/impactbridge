@@ -37,8 +37,11 @@ export default function GrantAssistant() {
     setTurns((t) => [...t, { role: 'user', text }]); setQ(''); setBusy(true)
     try {
       const kbRes = await search(text, { limit: 4 }).catch(() => null)
-      const kb = kbRes?.sufficient ? kbRes.hits.map((h) => ({ id: h.chunkId, doc: h.doc.title, page: h.page, text: h.excerpt })) : []
-      const answer = await liveApi.assistant(text, state.profile, { page: 'asystent', opportunityId: selected.length === 1 ? selected[0] : undefined }, kb, selected)
+      // przy słabym dopasowaniu fragmenty nie trafiają do modelu jako podstawa odpowiedzi; pokazujemy je tylko z zastrzeżeniem
+      const kbAll = (kbRes?.hits ?? []).slice(0, 3).map((h) => ({ id: h.chunkId, doc: h.doc.title, page: h.page, text: h.excerpt }))
+      const kb = kbRes?.sufficient ? kbAll : []
+      const raw = await liveApi.assistant(text, state.profile, { page: 'asystent', opportunityId: selected.length === 1 ? selected[0] : undefined }, kb, selected)
+      const answer = raw.mode === 'zrodla' && !(raw.passages ?? []).length && !(raw.kb ?? []).length && kbAll.length ? { ...raw, kb: kbAll, kbWeak: true } : raw
       setTurns((t) => [...t, { role: 'assistant', answer }])
     } catch {
       setTurns((t) => [...t, { role: 'assistant', answer: { mode: 'niedostepny', message: 'Asystent jest chwilowo niedostępny. Spróbuj ponownie za chwilę.' } }])

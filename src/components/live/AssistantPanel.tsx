@@ -28,7 +28,8 @@ export function SourcesDisclosure({ a }: { a: AssistantAnswer }) {
   )
 }
 
-export function AnswerView({ a, onApplyText }: { a: AssistantAnswer; onApplyText?: (t: string) => void }) {
+/** `rules` – ocena warunków naboru wyliczona regułami (bez modelu AI), pokazywana, gdy asystent nie może sformułować odpowiedzi. */
+export function AnswerView({ a, onApplyText, rules }: { a: AssistantAnswer; onApplyText?: (t: string) => void; rules?: { label: string; result: string; detail: string }[] }) {
   const ids = new Map([...(a.records ?? []).map((r) => [r.id, r.call_name ?? r.programme_name] as const), ...(a.passages ?? []).map((p) => [p.id, `${p.doc}${p.page ? `, s. ${p.page}` : ''}`] as const), ...(a.kb ?? []).map((k) => [k.id, `${k.doc}${k.page ? `, s. ${k.page}` : ''}`] as const)])
   if (a.mode === 'niedostepny') return <p className="text-sm text-navy-700">{a.message}</p>
   if (a.mode === 'popraw') return (
@@ -43,8 +44,20 @@ export function AnswerView({ a, onApplyText }: { a: AssistantAnswer; onApplyText
   if (a.mode === 'zrodla') return (
     <div className="text-sm">
       <p className="text-navy-700">{a.message}</p>
+      {rules?.length ? (
+        <div className="mt-2 rounded-lg border border-navy-100 bg-surface p-2.5">
+          <p className="text-xs font-semibold text-navy">Ocena warunków tego naboru (reguły ImpactBridge, bez modelu AI)</p>
+          <ul className="mt-1 space-y-1">{rules.map((r) => <li key={r.label} className="text-navy-700"><b className={r.result === 'Niespełniony' ? 'text-red-700' : r.result === 'Spełniony' ? 'text-teal-700' : 'text-amber-700'}>{r.result}</b> – {r.label}: {r.detail}</li>)}</ul>
+        </div>
+      ) : null}
+      {!(a.passages ?? []).length && (a.kb ?? []).length > 0 && (
+        <div className="mt-2">
+          <p className="text-xs font-medium text-navy-500">{a.kbWeak ? 'Fragmenty bazy wiedzy, które mogą dotyczyć pytania – nie potwierdzają odpowiedzi; sprawdź, czy odnoszą się do Waszego naboru:' : 'Fragmenty bazy wiedzy:'}</p>
+          <ul className="mt-1 space-y-2">{a.kb!.map((k) => <li key={k.id} className="rounded-lg bg-surface p-2.5"><p className="text-xs font-medium text-navy">{k.doc}{k.page ? `, s. ${k.page}` : ''}</p><p className="mt-0.5 text-navy-700">{k.text}</p></li>)}</ul>
+        </div>
+      )}
       {(a.passages ?? []).length > 0 ? <ul className="mt-2 space-y-2">{a.passages!.slice(0, 3).map((p) => <li key={p.id} className="rounded-lg bg-surface p-2.5"><p className="text-xs font-medium text-navy">{p.doc}{p.page ? `, s. ${p.page}` : ''}</p><p className="mt-0.5 text-navy-700">{p.text.slice(0, 500)}{p.text.length > 500 ? '…' : ''}</p></li>)}</ul>
-        : !(a.records ?? []).length && <p className="mt-2 text-navy-600">Nie znaleziono potwierdzenia tej informacji w dostępnych źródłach.</p>}
+        : !(a.records ?? []).length && <p className="mt-2 text-navy-600">Nie znaleziono potwierdzenia tej informacji w dostępnych źródłach.{!(a.kb ?? []).length ? '' : ''} Jeśli pytanie dotyczy konkretnego naboru, zaznacz go – odpowiemy na podstawie jego dokumentów.</p>}
       <SourcesDisclosure a={a} />
     </div>
   )
@@ -62,7 +75,7 @@ export function AnswerView({ a, onApplyText }: { a: AssistantAnswer; onApplyText
 
 /** Panel asystenta w kontekście (nabór, pole wniosku). Pytania-podpowiedzi zamiast pustego czatu. */
 /** `request` – pytanie zadane z zewnątrz (np. przyciskiem akcji nad panelem); zmiana `n` wysyła je ponownie. */
-export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj asystenta', className, request }: { context: AssistantContextPayload; presets: string[]; onApplyText?: (t: string) => void; title?: string; className?: string; request?: { q: string; n: number } }) {
+export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj asystenta', className, request, rules }: { context: AssistantContextPayload; presets: string[]; onApplyText?: (t: string) => void; title?: string; className?: string; request?: { q: string; n: number }; rules?: { label: string; result: string; detail: string }[] }) {
   const { state } = useStore()
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
@@ -73,8 +86,11 @@ export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj
     setBusy(true); setAsked(text); setAnswer(null)
     try {
       const kbRes = await search(text, { limit: 3 }).catch(() => null)
-      const kb = kbRes?.sufficient ? kbRes.hits.map((h) => ({ id: h.chunkId, doc: h.doc.title, page: h.page, text: h.excerpt })) : []
-      setAnswer(await liveApi.assistant(text, state.profile, context, kb))
+      // przy słabym dopasowaniu fragmenty nie trafiają do modelu jako podstawa odpowiedzi; pokazujemy je tylko z zastrzeżeniem
+      const kbAll = (kbRes?.hits ?? []).slice(0, 3).map((h) => ({ id: h.chunkId, doc: h.doc.title, page: h.page, text: h.excerpt }))
+      const kb = kbRes?.sufficient ? kbAll : []
+      const raw = await liveApi.assistant(text, state.profile, context, kb)
+      setAnswer(raw.mode === 'zrodla' && !(raw.passages ?? []).length && !(raw.kb ?? []).length && kbAll.length ? { ...raw, kb: kbAll, kbWeak: true } : raw)
     } catch {
       setAnswer({ mode: 'niedostepny', message: 'Asystent jest chwilowo niedostępny. Spróbuj ponownie za chwilę.' })
     } finally { setBusy(false); setQ('') }
@@ -87,7 +103,7 @@ export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj
       <div className="mt-2 flex flex-wrap gap-1.5">{presets.map((p) => <button key={p} onClick={() => ask(p)} disabled={busy} className="rounded-full border border-navy-100 px-2.5 py-1 text-xs text-navy-700 hover:border-teal-300 disabled:opacity-50">{p}</button>)}</div>
       <div className="mt-2 flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[44px] text-sm" placeholder="Zadaj własne pytanie…" aria-label="Pytanie do asystenta" /><Button size="sm" onClick={() => ask(q)} loading={busy} aria-label="Zapytaj asystenta"><Send className="h-4 w-4" /></Button></div>
       {busy && <p className="mt-2 text-xs text-navy-500">Sprawdzam dokumenty…</p>}
-      {answer && <div className="mt-3 rounded-lg bg-canvas p-3"><p className="mb-1.5 text-xs font-medium text-navy-500">{asked}</p><AnswerView a={answer} onApplyText={onApplyText} /></div>}
+      {answer && <div className="mt-3 rounded-lg bg-canvas p-3"><p className="mb-1.5 text-xs font-medium text-navy-500">{asked}</p><AnswerView a={answer} onApplyText={onApplyText} rules={rules} /></div>}
     </Card>
   )
 }

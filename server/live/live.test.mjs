@@ -155,7 +155,7 @@ describe('TEST 10 – odświeżenie źródła i wersje', () => {
     const versions = db.versions(id)
     expect(versions.length).toBeGreaterThanOrEqual(2)
     expect(versions.at(-1).snapshot.deadline).toBe('2027-01-15T15:00:00.000Z')
-    expect(db.alerts(id)[0].message).toMatch(/deadline/)
+    expect(db.alerts(id)[0].message).toMatch(/zmiana: termin składania wniosków \(było: .+, jest: .+\)/)
     deadlineText = 'do 15 stycznia 2027 r., godz. 16:00'
   })
   it('nieudane odświeżenie nie kasuje danych – zapisuje ostrzeżenie', async () => {

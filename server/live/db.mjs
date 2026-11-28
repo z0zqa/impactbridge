@@ -74,6 +74,18 @@ function decode(row) {
 }
 const enc = (k, v) => (JSON_FIELDS.includes(k) && v != null && typeof v !== 'string' ? JSON.stringify(v) : v ?? null)
 
+const FIELD_PL = { deadline: 'termin składania wniosków', opening_date: 'data otwarcia naboru', status: 'status naboru', grant_min: 'minimalna kwota dotacji', grant_max: 'maksymalna kwota dotacji', eligible_applicants: 'uprawnieni wnioskodawcy' }
+const STATUS_PL = { OPEN: 'otwarty', UPCOMING: 'zapowiedziany', CLOSED: 'zamknięty', CANCELLED: 'anulowany', UNVERIFIED: 'niezweryfikowany' }
+function fmtValue(k, v, rec) {
+  if (v == null || (Array.isArray(v) && !v.length)) return 'brak danych'
+  if (k === 'deadline' || k === 'opening_date') { const d = new Date(v); return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+  if (k === 'status') return STATUS_PL[v] ?? String(v)
+  if (k === 'grant_min' || k === 'grant_max') return `${Number(v).toLocaleString('pl-PL')} ${rec.currency === 'EUR' ? 'EUR' : 'zł'}`
+  return Array.isArray(v) ? v.join(', ') : String(v)
+}
+/** Komunikat o zmianie dla użytkownika – po polsku, bez nazw pól i surowych danych. */
+export const alertText = (rec, k, before, after) => `„${rec.call_name ?? rec.programme_name ?? 'Nabór'}” – zmiana: ${FIELD_PL[k] ?? 'opis naboru'} (było: ${fmtValue(k, before, rec)}, jest: ${fmtValue(k, after, rec)}).`
+
 /** Klucz „ten sam nabór”: strona źródłowa + znormalizowana nazwa naboru (bez terminu – termin może się zmienić). */
 export const sameCallKey = (r) => (r.official_source_url && r.call_name ? `${String(r.official_source_url).replace(/[#?].*$/, '').replace(/\/$/, '').toLowerCase()}|${String(r.call_name).toLowerCase().replace(/\s+/g, ' ').trim()}` : null)
 
@@ -119,7 +131,7 @@ export function openDb(file = process.env.IMPACTBRIDGE_DB ?? path.resolve('data/
       db.prepare(`UPDATE funding_opportunities SET ${OPP_FIELDS.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`).run(...OPP_FIELDS.map((k) => enc(k, merged[k])), ts, existing.id)
       if (changed.length) {
         api.addVersion(existing.id, merged, changed)
-        for (const k of changed.filter((c) => critical.includes(c))) api.addAlert(existing.id, 'zmiana', `Zmiana pola „${k}”: ${JSON.stringify(existing[k] ?? null)} → ${JSON.stringify(merged[k] ?? null)}`)
+        for (const k of changed.filter((c) => critical.includes(c))) api.addAlert(existing.id, 'zmiana', alertText(merged, k, existing[k], merged[k]))
       }
       return { id: existing.id, created: false, changed }
     },

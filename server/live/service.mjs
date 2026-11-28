@@ -10,6 +10,7 @@ import { extractFromDocument, findThemes, verifyEvidence } from './extract.mjs'
 import { determineStatus, mergeObservations, dedupeKey, isStale } from './status.mjs'
 import { crawlSource } from './providers/crawl.mjs'
 import { interpret } from './queries.mjs'
+import { logEvent } from './diagnostics.mjs'
 
 const hash = (s) => crypto.createHash('sha1').update(s ?? '').digest('hex').slice(0, 16)
 const NIW_NAMES = { proo: 'PROO – Rządowy Program Rozwoju Organizacji Obywatelskich', nowefio: 'NOWEFIO – Fundusz Inicjatyw Obywatelskich', 'korpus-solidarnosci': 'Korpus Solidarności', 'moc-malych-spolecznosci': 'Moc Małych Społeczności', 'fundusz-mlodziezowy': 'Fundusz Młodzieżowy', rohis: 'ROHiS', 'uniwersytety-ludowe': 'Uniwersytety Ludowe', 'ivy-2026': 'Fundusz Inicjatyw Międzynarodowego Roku Wolontariatu' }
@@ -251,7 +252,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       return { ok: true, opportunity: withMeta(after), changed, previousStatus: rec.status }
     } catch (e) {
       db.logVerification(id, 'blad_odswiezenia', e.message)
-      db.addAlert(id, 'odswiezenie', `Nie udało się odświeżyć źródła: ${e.message} Dane mogą być nieaktualne.`)
+      logEvent('weryfikacja', 'error', `Odświeżenie ${id}: ${e.message}`); db.addAlert(id, 'odswiezenie', 'Nie udało się odświeżyć źródła – dane mogą być nieaktualne. Sprawdź nabór na stronie grantodawcy.')
       return { ok: false, error: e.message, opportunity: withMeta(db.getOpportunity(id)) }
     }
   }
