@@ -16,16 +16,16 @@ const NAV = [
   { to: '/ustawienia', label: 'Ustawienia', icon: Settings },
 ]
 
-export function Logo({ light }: { light?: boolean }) {
+const BRAND = `${import.meta.env.BASE_URL}brand/`
+/** Logo ImpactBridge (plik od projektanta): granatowe na jasnym tle, białe na ciemnym. */
+export function Logo({ light, className }: { light?: boolean; className?: string }) {
+  const cls = cn('h-11 w-auto select-none', className)
+  if (light) return <img src={`${BRAND}logo-white.png`} alt="ImpactBridge" className={cls} draggable={false} />
   return (
-    <div className="flex items-center gap-2.5">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="8" fill={light ? 'rgb(var(--canvas))' : 'rgb(var(--navy-900))'} />
-        <path d="M6 21c3-7 7-10 10-10s7 3 10 10" stroke="#41A999" strokeWidth="3" fill="none" strokeLinecap="round" />
-        <path d="M6 21h20" stroke={light ? 'rgb(var(--navy-900))' : 'rgb(var(--canvas))'} strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      <span className={cn('text-lg font-semibold', light ? 'text-white' : 'text-navy')}>ImpactBridge</span>
-    </div>
+    <>
+      <img src={`${BRAND}logo-navy.png`} alt="ImpactBridge" className={cn(cls, 'dark:hidden')} draggable={false} />
+      <img src={`${BRAND}logo-white.png`} alt="" aria-hidden="true" className={cn(cls, 'hidden dark:block')} draggable={false} />
+    </>
   )
 }
 
@@ -184,7 +184,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     <div className="fixed inset-0 z-40 lg:hidden">
       <div ref={scrim} className="absolute inset-0 bg-navy-900/40 dark:bg-black/60" style={{ opacity: 0 }} onClick={onClose} aria-hidden="true" />
       <aside ref={panel} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1} {...drag}
-        className="theme-light-scope absolute inset-y-0 left-0 flex w-72 touch-pan-y flex-col gap-8 bg-navy px-4 py-5 outline-none will-change-transform" style={{ transform: 'translateX(-100%)' }}>
+        className="theme-light-scope ib-grad-dark absolute inset-y-0 left-0 flex w-72 touch-pan-y flex-col gap-8 px-4 py-5 outline-none will-change-transform" style={{ transform: 'translateX(-100%)' }}>
         <div className="flex items-center justify-between px-2">
           <Logo light />
           <button onClick={onClose} className="pressable rounded-lg p-1.5 text-navy-200 hover:bg-surface/10" aria-label="Zamknij menu"><X className="h-5 w-5" /></button>
@@ -217,22 +217,29 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <aside className="theme-light-scope fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-8 bg-navy px-4 py-6 lg:flex">
-        <div className="px-2"><Logo light /></div>
+    <div className="relative min-h-screen">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 overflow-hidden lg:left-64">
+        <div className="ib-blob h-[560px] w-[560px] bg-[#2F6BFF] opacity-[0.22]" style={{ left: '62%', top: -120 }} />
+        <div className="ib-blob h-[480px] w-[480px] bg-[#12306B] opacity-[0.12]" style={{ left: -160, top: '38%' }} />
+        <div className="ib-blob h-[380px] w-[380px] bg-[#8DB4FF] opacity-[0.35]" style={{ left: '70%', top: '60%' }} />
+      </div>
+      <aside className="theme-light-scope ib-grad-dark ib-stack fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-7 overflow-hidden px-4 py-6 lg:flex">
+        <div aria-hidden="true" className="ib-blob -right-24 -top-24 h-64 w-64 bg-[#2F6BFF] opacity-40" />
+        <div aria-hidden="true" className="ib-blob -bottom-20 -left-24 h-56 w-56 bg-[#4A7DFF] opacity-25" />
+        <div className="relative px-2"><Logo light className="h-14" /></div>
         <NavItems />
         <SidebarFooter />
       </aside>
 
       {/* Nagłówek na telefonie: półprzezroczysty materiał, treść przewija się pod spodem; krawędź pojawia się dopiero przy przewinięciu */}
       <header className={cn('glass-canvas sticky top-0 z-30 flex h-14 items-center gap-3 px-4 transition-shadow duration-200 lg:hidden', scrolled ? 'shadow-[0_1px_0_rgb(var(--navy-100)),0_4px_12px_rgb(10_18_34/0.06)]' : 'shadow-none')}>
-        <Logo />
+        <Logo className="h-9" />
         <span className="min-w-0 flex-1 truncate text-right text-sm font-medium text-navy-500" aria-live="polite">{sectionTitle(loc.pathname)}</span>
         <button onClick={() => setOpen(true)} className="pressable -mr-2 rounded-lg p-2 text-navy hover:bg-navy-50" aria-label="Otwórz menu" aria-expanded={open}><Menu className="h-5 w-5" /></button>
       </header>
       <MobileDrawer open={open} onClose={() => setOpen(false)} />
 
-      <main className="lg:pl-64">
+      <main className="relative lg:pl-64">
         <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 md:py-8 lg:px-10"><NetworkDemoBanner />{children}</div>
       </main>
 

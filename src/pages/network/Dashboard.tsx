@@ -93,7 +93,7 @@ export default function NetworkDashboard() {
   const myListings = d.listings.filter((l) => !['fulfilled', 'closed'].includes(l.status))
 
   const hero = ngo ? (
-    <div className="mb-6 rounded-2xl bg-mint p-6 text-teal-950 dark:text-navy">
+    <div className="ib-glass mb-6 rounded-[28px] p-7">
       <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge></div>
       <h1 className="mt-2 text-display font-semibold text-navy">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-600">{p.description}</p>
@@ -104,7 +104,8 @@ export default function NetworkDashboard() {
       </div>
     </div>
   ) : (
-    <div className="mb-6 rounded-2xl bg-navy p-6 text-white">
+    <div className="ib-grad-blue ib-stack relative mb-6 overflow-hidden rounded-[28px] p-7 text-white">
+      <div aria-hidden="true" className="ib-blob h-[360px] w-[360px] bg-[#6FA0FF] opacity-50" style={{ right: -80, top: -140 }} />
       <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium"><Briefcase className="h-3 w-3" /> Pulpit firmy</span></div>
       <h1 className="mt-2 text-display font-semibold">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-200">{p.description}</p>
@@ -114,7 +115,7 @@ export default function NetworkDashboard() {
         ))}
       </dl>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button onClick={() => nav('/siec/partnerzy')}>Odkrywaj organizacje</Button>
+        <Button onClick={() => nav('/siec/partnerzy')} className="!bg-white !text-[#0A1F44]">Odkrywaj organizacje</Button>
         <Button variant="outline" onClick={() => setEditor(true)} className="border-white/20 bg-white/10 text-white hover:bg-white/20"><Plus className="h-4 w-4" /> Nowa oferta wsparcia</Button>
       </div>
     </div>

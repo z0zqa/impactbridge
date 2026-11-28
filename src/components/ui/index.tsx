@@ -9,17 +9,17 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'soft'
 type Size = 'sm' | 'md' | 'lg' | 'icon'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-teal-600 text-white hover:brightness-110 shadow-sm',
-  secondary: 'bg-navy text-white hover:brightness-125 shadow-sm',
-  outline: 'border border-navy-100 bg-surface text-navy hover:bg-navy-50',
+  primary: 'ib-lift bg-[#0A1F44] text-white shadow-[0_10px_24px_rgb(30_77_183/0.35)] hover:brightness-110 dark:bg-[#2F6BFF]',
+  secondary: 'ib-lift bg-[#1E4DB7] text-white shadow-[0_10px_24px_rgb(30_77_183/0.28)] hover:brightness-110',
+  outline: 'border border-white/90 bg-white/55 text-navy shadow-[0_8px_24px_rgb(10_31_68/0.08)] backdrop-blur-xl hover:bg-white/80 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10',
   ghost: 'text-navy-600 hover:bg-navy-50 hover:text-navy',
   danger: 'bg-surface border border-red-200 text-red-700 hover:bg-red-50',
-  soft: 'bg-mint text-teal-800 hover:bg-mint-200',
+  soft: 'bg-mint text-teal-700 hover:bg-mint-200',
 }
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-6 text-base gap-2',
+  sm: 'h-9 px-4 text-sm gap-1.5',
+  md: 'h-11 px-5 text-[0.9375rem] gap-2',
+  lg: 'h-14 px-7 text-[0.9375rem] gap-2',
   icon: 'h-9 w-9 justify-center',
 }
 
@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        'pressable inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+        'pressable inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6BFF] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
         variants[variant], sizes[size], className,
       )}
       disabled={disabled || loading}
@@ -50,7 +50,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 // ---------- Card ----------
 export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-2xl border border-navy-100/70 bg-surface shadow-card', className)} {...p} />
+  return <div className={cn('ib-glass rounded-3xl', className)} {...p} />
 }
 export function CardHeader({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...p} />
@@ -89,17 +89,17 @@ export function Badge({ tone = 'neutral', className, children, icon }: { tone?: 
 
 // ---------- Form controls ----------
 const fieldBase =
-  'w-full rounded-lg border border-navy-100 bg-surface px-3 text-sm text-navy placeholder:text-navy-300 transition-colors focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-navy-50'
+  'w-full rounded-xl border border-navy-100 bg-white/90 px-3.5 text-sm text-navy placeholder:text-navy-300 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-navy-50 dark:bg-surface'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
-  return <input ref={ref} className={cn(fieldBase, 'h-10', className)} {...p} />
+  return <input ref={ref} className={cn(fieldBase, 'h-11', className)} {...p} />
 })
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...p }, ref) {
   return <textarea ref={ref} className={cn(fieldBase, 'min-h-[96px] py-2 leading-relaxed', className)} {...p} />
 })
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...p }, ref) {
   return (
-    <select ref={ref} className={cn(fieldBase, 'h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9', className)}
+    <select ref={ref} className={cn(fieldBase, 'h-11 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9', className)}
       style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364759A' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
       {...p}>
       {children}
@@ -275,7 +275,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="presentation">
       <div ref={scrim} className="absolute inset-0 bg-navy-900/40 dark:bg-black/60" style={{ opacity: 0 }} onClick={onClose} aria-hidden="true" />
       <div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
-        className={cn('relative max-h-[90vh] w-full overflow-hidden rounded-t-2xl bg-surface shadow-pop outline-none will-change-transform sm:rounded-2xl', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}
+        className={cn('relative max-h-[90vh] w-full overflow-hidden rounded-t-3xl bg-surface shadow-pop outline-none will-change-transform sm:rounded-3xl', wide ? 'sm:max-w-4xl' : 'sm:max-w-lg')}
         style={{ transform: desktop.current ? undefined : 'translateY(100%)', opacity: desktop.current ? 0 : undefined }}>
         <div className="touch-none sm:touch-auto" {...drag}>
           <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true"><span className="h-1.5 w-10 rounded-full bg-navy-200" /></div>

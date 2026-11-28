@@ -7,26 +7,26 @@
  * Motyw: systemowy (domyślnie) albo wybrany w Ustawieniach (klasa .dark na <html>).
  */
 :root, .theme-light-scope {
-  --navy-50: 241 243 247;
-  --navy-100: 225 230 239;
-  --navy-200: 195 204 221;
-  --navy-300: 148 162 189;
-  --navy-400: 100 117 154;
-  --navy-500: 70 88 125;
-  --navy-600: 51 67 102;
-  --navy-700: 38 52 82;
-  --navy-800: 28 41 67;
-  --navy-900: 22 36 63;
-  --teal-50: 238 248 246;
-  --teal-100: 213 239 234;
-  --teal-200: 172 223 213;
-  --teal-300: 120 200 186;
-  --teal-400: 65 169 153;
-  --teal-500: 30 140 126;
-  --teal-600: 15 118 110;
-  --teal-700: 14 95 89;
-  --teal-800: 14 76 72;
-  --teal-900: 12 63 60;
+  --navy-50: 243 247 254;
+  --navy-100: 220 232 251;
+  --navy-200: 194 210 238;
+  --navy-300: 147 166 201;
+  --navy-400: 106 126 166;
+  --navy-500: 75 95 133;
+  --navy-600: 52 74 121;
+  --navy-700: 31 55 104;
+  --navy-800: 18 48 107;
+  --navy-900: 10 31 68;
+  --teal-50: 238 244 255;
+  --teal-100: 220 232 251;
+  --teal-200: 190 211 255;
+  --teal-300: 141 180 255;
+  --teal-400: 111 160 255;
+  --teal-500: 47 107 255;
+  --teal-600: 30 77 183;
+  --teal-700: 26 66 158;
+  --teal-800: 22 55 133;
+  --teal-900: 18 48 107;
   --amber-50: 255 251 235;
   --amber-100: 254 243 199;
   --amber-200: 253 230 138;
@@ -67,36 +67,36 @@
   --violet-700: 109 40 217;
   --violet-800: 91 33 182;
   --violet-900: 76 29 149;
-  --canvas: 250 248 244;
+  --canvas: 243 247 254;
   --surface: 255 255 255;
-  --mint: 228 244 238;
-  --mint-200: 205 235 224;
+  --mint: 220 232 251;
+  --mint-200: 196 214 248;
   --sand: 243 236 225;
   --sand-200: 233 223 207;
   --sand-400: 201 183 154;
   color-scheme: light;
 }
 .dark {
-  --navy-50: 29 40 64;
-  --navy-100: 40 53 79;
-  --navy-200: 58 72 101;
-  --navy-300: 86 102 138;
-  --navy-400: 133 147 176;
-  --navy-500: 156 168 194;
-  --navy-600: 180 190 211;
-  --navy-700: 201 209 225;
-  --navy-800: 220 226 238;
-  --navy-900: 238 241 247;
-  --teal-50: 22 43 57;
-  --teal-100: 23 52 64;
-  --teal-200: 24 67 75;
-  --teal-300: 52 127 122;
-  --teal-400: 65 169 153;
-  --teal-500: 42 158 145;
-  --teal-600: 15 133 124;
-  --teal-700: 120 200 186;
-  --teal-800: 172 223 213;
-  --teal-900: 213 239 234;
+  --navy-50: 22 38 74;
+  --navy-100: 30 49 89;
+  --navy-200: 43 64 107;
+  --navy-300: 74 95 140;
+  --navy-400: 132 150 189;
+  --navy-500: 163 178 210;
+  --navy-600: 187 199 224;
+  --navy-700: 210 219 238;
+  --navy-800: 228 234 246;
+  --navy-900: 243 247 254;
+  --teal-50: 20 35 74;
+  --teal-100: 23 43 90;
+  --teal-200: 29 55 112;
+  --teal-300: 58 100 201;
+  --teal-400: 111 160 255;
+  --teal-500: 74 125 255;
+  --teal-600: 47 107 255;
+  --teal-700: 141 180 255;
+  --teal-800: 190 211 255;
+  --teal-900: 220 232 251;
   --amber-50: 48 45 44;
   --amber-100: 66 56 41;
   --amber-200: 97 74 35;
@@ -137,10 +137,10 @@
   --violet-700: 196 181 253;
   --violet-800: 221 214 254;
   --violet-900: 237 233 254;
-  --canvas: 14 21 36;
-  --surface: 21 30 48;
-  --mint: 18 48 43;
-  --mint-200: 24 64 57;
+  --canvas: 8 17 38;
+  --surface: 15 29 60;
+  --mint: 23 43 90;
+  --mint-200: 29 55 112;
   --sand: 42 38 32;
   --sand-200: 58 52 43;
   --sand-400: 125 110 87;
@@ -149,21 +149,38 @@
 /* Panel boczny zawsze w ciemnej, „strukturalnej” tonacji – w trybie ciemnym zachowuje jasne wartości zmiennych */
 .dark .theme-light-scope { color-scheme: dark; }
 /* Wypełnienie granatowe (np. aktywna zakładka) w trybie ciemnym – wyraźnie jaśniejsze od tła, biały tekst nadal czytelny */
-.dark .bg-navy:not(.theme-light-scope) { --navy-900: 52 69 107; }
+.dark .bg-navy:not(.theme-light-scope) { --navy-900: 30 77 183; }
 
 /* Wyższy kontrast (ustawienie systemu) – mocniejsze obramowania i tekst pomocniczy */
 @media (prefers-contrast: more) {
-  :root:not(.dark) { --navy-100: 148 162 189; --navy-200: 100 117 154; --navy-400: 51 67 102; --navy-500: 38 52 82; }
+  :root:not(.dark) { --navy-100: 147 166 201; --navy-200: 106 126 166; --navy-400: 52 74 121; --navy-500: 31 55 104; }
   .dark { --navy-100: 86 102 138; --navy-200: 133 147 176; --navy-400: 201 209 225; --navy-500: 220 226 238; }
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-canvas font-sans text-navy antialiased; }
+  body { @apply font-sans text-navy antialiased; background: linear-gradient(180deg, #FFFFFF 0%, #E9F0FD 100%) fixed; background-color: rgb(var(--canvas)); }
+  .dark body { background: rgb(var(--canvas)); }
+  :focus-visible { outline: 2px solid #2F6BFF; outline-offset: 2px; }
   ::selection { @apply bg-teal-100; }
 }
 
 @layer components {
+  /* ImpactBridge – szkło nad rozmytym światłem (projekt graficzny) */
+  .ib-glass { background: rgb(255 255 255 / 0.55); border: 1px solid rgb(255 255 255 / 0.85); -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%); box-shadow: 0 14px 36px rgb(10 31 68 / 0.12); }
+  .dark .ib-glass { background: rgb(15 29 60 / 0.62); border-color: rgb(255 255 255 / 0.10); box-shadow: 0 14px 36px rgb(0 0 0 / 0.35); }
+  .ib-glass-dark { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.22); -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%); box-shadow: 0 14px 36px rgb(10 31 68 / 0.25); color: #fff; }
+  .ib-row { background: rgb(255 255 255 / 0.65); border: 1px solid rgb(255 255 255 / 0.9); }
+  .dark .ib-row { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.10); }
+  .ib-stack > :not(.ib-blob) { position: relative; }
+  .ib-blob { position: absolute; border-radius: 9999px; filter: blur(120px); pointer-events: none; }
+  .ib-grad-dark { background: linear-gradient(135deg, #0A1F44, #12306B); }
+  .ib-grad-blue { background: linear-gradient(135deg, #0A1F44, #1E4DB7); }
+  .ib-grad-progress { background: linear-gradient(90deg, #2F6BFF, #12306B); }
+  .ib-eyebrow { font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #1E4DB7; }
+  .dark .ib-eyebrow { color: #8DB4FF; }
+  .ib-lift { transition: transform 180ms ease-out, filter 180ms ease-out, box-shadow 180ms ease-out; }
+  .ib-lift:hover { transform: translateY(-2px); }
   /* Natychmiastowa reakcja na wciśnięcie (pointer-down), nie dopiero na puszczenie */
   .pressable { transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, transform 100ms ease-out; -webkit-tap-highlight-color: transparent; }
   .pressable:active:not(:disabled) { transform: scale(0.97); }
@@ -187,6 +204,7 @@ html.theme-anim, html.theme-anim * { transition: background-color 250ms ease, bo
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .pressable:active:not(:disabled) { transform: none; }
+  .ib-lift:hover { transform: none; }
   .toast-in, .pop-in { animation: fade-in 150ms ease both; }
   .toast-out { transform: none; }
   .skeleton { animation: none; }
@@ -198,6 +216,12 @@ html.theme-anim, html.theme-anim * { transition: background-color 250ms ease, bo
 @media (prefers-reduced-transparency: reduce) {
   .glass { background-color: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-canvas { background-color: rgb(var(--canvas)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ib-glass { background: rgb(255 255 255 / 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ib-glass-dark { background: rgb(10 31 68 / 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ib-glass { background: rgb(255 255 255 / 0.92); }
+  .ib-glass-dark { background: rgb(10 31 68 / 0.88); }
 }
 
 .mark-fill { background: rgb(var(--red-100)); color: rgb(var(--red-800)); border-radius: 4px; padding: 0 2px; }

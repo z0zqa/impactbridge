@@ -22,7 +22,7 @@ BRAVE_SEARCH_API_KEY=… ANTHROPIC_API_KEY=… ADMIN_TOKEN=… npm start
 
 ## Część 1 – finansowanie grantowe (przykładowy projekt)
 
-Ekran powitalny → **Wypróbuj na przykładowym projekcie**: Sąsiedzka Pracownia Rowerowa (grupa nieformalna, Łódź-Teofilów, pracownia naprawy rowerów dla dzieci 8–14 lat w nieużywanym kiosku, ok. 35 000 zł). Dane przykładu są oddzielone od konta użytkownika.
+Ekran powitalny → **Zobacz przykład**: Sąsiedzka Pracownia Rowerowa (grupa nieformalna, Łódź-Teofilów, pracownia naprawy rowerów dla dzieci 8–14 lat w nieużywanym kiosku, ok. 35 000 zł). Dane przykładu są oddzielone od konta użytkownika.
 
 1. **Profil organizacji** – co już wiemy i czego brakuje (gotowość 85%).
 2. **Znajdź finansowanie** → **Szukaj rzeczywistych naborów** (do 45 s). Pokaż „Jak zrozumieliśmy Twoją potrzebę” i przeszukane źródła.
