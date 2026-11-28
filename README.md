@@ -139,7 +139,8 @@ flowchart LR
     Q --> EC[EC Funding & Tenders API]
     Q --> NIW[NIW-CRSO crawler]
     Q --> BR[Brave Search]
-    EC & NIW & BR --> F[Fetcher<br/>robots.txt · rate limits · PDF→text]
+    Q --> AG[NGO aggregators<br/>leads only]
+    EC & NIW & BR & AG --> F[Fetcher<br/>robots.txt · rate limits · PDF→text]
     F --> X[Evidence extraction<br/>status · dedup · versions]
     X --> DB[(SQLite)]
     API --> FX[NBP exchange rates]
@@ -162,11 +163,18 @@ flowchart LR
 | European Commission — Funding & Tenders portal | Official API | EU calls (Erasmus+, CERV, LIFE, ESC, Horizon, Digital Europe…) | Live |
 | Narodowy Instytut Wolności — CRSO (NOWEFIO, PROO and others) | Official website + PDF regulations | Polish government programmes for NGOs | Live |
 | Brave Search API | Web search | Organisers' pages, local and foundation calls | Live (requires key) |
+| Polish public registers — VAT taxpayer list (MF), KRS open API (MS), public-benefit (OPP) list (NIW-CRSO) | Official APIs / XLSX | Verifying the organisation profile (name, NIP, REGON, address, OPP status) | Live; an unavailable register is shown as *not checked*, never as *not found* |
+| Granty.pl, Grantowo.pl | Aggregators — public WordPress search API | Discovery leads; most articles link to the funder's page | Live |
+| Dotacje-info.pl | Aggregator — public call index (allowed in robots.txt) | Discovery leads for local and national calls | Live |
+| Fundusze.ngo.pl | Aggregator behind bot protection | Leads from web-search titles and snippets only | Live (requires search key) |
+| Witkac.pl | Organisers' own application system | Calls published by municipalities and institutions | Via web search only (its contest table is not open to programs) |
 | Narodowy Bank Polski | Official API | EUR → PLN conversion with table number and date | Live |
 | Knowledge base (`public/knowledge`) | 32 curated documents | Rules, forms, criteria, citations, RAG | Bundled |
 | Sample scenario | Fictional data | Product demo only, isolated storage | Bundled |
 
-Discovery order: official registers → official institution pages → web search → fetch and extract → verify status → deduplicate → match. Aggregator pages are never treated as official confirmation.
+Discovery order: official registers → official institution pages → web search → NGO aggregators → fetch and extract → verify status → deduplicate → match.
+
+Aggregators are **leads, never confirmation**. Each lead is ranked by fit to the project, then resolved to the funder: first through links in the article, then (for sites that give no link or block programs) through one web search with the call's name, accepted only when the page names the same call. The aggregator stays attached as a secondary source and its dates are recorded as conflicts if they differ. A lead that cannot be traced to the funder is stored as *unverified* and its amounts are dropped — in testing, an aggregator title advertised “up to PLN 49,800” for a call whose own text capped grants at PLN 10,000. Sites that block automated access (Cloudflare, HTTP 403, `robots.txt`) are not scraped around.
 
 ## Matching methodology
 
@@ -237,7 +245,7 @@ npm test
 npm run typecheck
 ```
 
-- **151 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
+- **166 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
 - End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) were exercised with Playwright during development.
 
@@ -248,7 +256,8 @@ npm run typecheck
 │   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics
 │   ├── tasks.mjs            # AI task definitions (schemas, instructions, validation)
 │   ├── live/                # discovery, fetching, extraction, status, dedup, versions, assistant
-│   │   ├── providers/       # EC Funding & Tenders, web search, crawlers
+│   │   ├── providers/       # EC Funding & Tenders, web search, crawlers, NGO aggregators
+│   │   ├── registers.mjs    # VAT list, KRS and OPP list checks
 │   │   └── registry.mjs     # official sources and aggregators
 │   └── forms/               # uploaded form import: text extraction + structure parser
 ├── src/
@@ -267,7 +276,7 @@ npm run typecheck
 - API keys live only in server environment variables; the browser talks to the app's own API.
 - The organisation profile and drafts are stored **on the user's device**; there is no account system or cloud sync yet (the Settings page says so explicitly). Users can export or delete their data at any time.
 - Uploaded form files are processed in memory and not stored on the server.
-- The fetcher respects `robots.txt` (RFC 9309), rate-limits per host and never bypasses logins.
+- The fetcher respects `robots.txt` (RFC 9309, including `*` and `$` wildcards), rate-limits per host and never bypasses logins or bot protection.
 - Fetched pages and uploaded documents are treated as untrusted input; model outputs are validated (citations must exist in the provided passages, numbers absent from the input are flagged).
 
 ## Known limitations

@@ -176,7 +176,7 @@ export default function LiveGrantDetail() {
             <ul className="mt-2 space-y-1.5 text-sm">{(o.documents ?? []).map((d) => <li key={d.url}><Badge className="mr-1.5">{d.type}</Badge><a href={d.url} target="_blank" rel="noreferrer" className="text-teal-700 underline">{d.title}</a></li>)}</ul>
             <ul className="mt-3 divide-y divide-navy-100 text-sm">{(o.sources ?? []).map((s) => (
               <li key={s.source_url} className="py-2"><div className="flex flex-wrap items-center gap-2"><Badge tone={s.official ? 'teal' : 'amber'}>{s.official ? 'oficjalne' : 'pośrednie'}</Badge><a href={s.source_url} target="_blank" rel="noreferrer" className="font-medium text-navy hover:text-teal-700">{s.source_title ?? s.source_url}</a></div>
-                <p className="text-xs text-navy-500">{s.source_type} · pobrano {fmtDate(s.retrieved_at)}{s.publication_date ? ` · opublikowano ${fmtDate(s.publication_date, false)}` : ''}</p></li>
+                <p className="text-xs text-navy-500">{s.source_type === 'agregator' ? 'serwis dla NGO – tylko wskazówka, nie potwierdza naboru' : s.source_type} · pobrano {fmtDate(s.retrieved_at)}{s.publication_date ? ` · opublikowano ${fmtDate(s.publication_date, false)}` : ''}</p></li>
             ))}</ul>
           </Card>
 

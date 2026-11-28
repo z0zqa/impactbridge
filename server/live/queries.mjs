@@ -5,27 +5,31 @@
  * pojęcia, ale wynik jest zawsze widoczny i edytowalny przez użytkownika.
  */
 const CONCEPTS = [
-  { id: 'ochrona-dzieci', pl: 'ochrona dzieci przed krzywdzeniem', en: 'child protection', re: /krzywdzen|przemoc\p{L}* wobec dzieci|ochron\p{L}* dzieci|praw\p{L}* dziecka|child protection|child abuse|rights of the child/iu },
-  { id: 'dzieci', pl: 'dzieci', en: 'children', re: /dzieci|dziecko|przedszkol|uczni|szkoł/i },
-  { id: 'mlodziez', pl: 'młodzież', en: 'youth', re: /młodzież|nastolat|młodych|youth/i },
-  { id: 'edukacja', pl: 'edukacja', en: 'education', re: /eduk|warsztat|nauk|szkoleni|umiejętnoś|zajęci/i },
-  { id: 'wlaczenie', pl: 'włączenie społeczne', en: 'social inclusion', re: /włącz|wyklucz|integrac|niepełnospraw|ubóstw/i },
-  { id: 'lokalne', pl: 'inicjatywy lokalne', en: 'local community', re: /lokaln|sąsiad|osiedl|społeczność|miejscowoś|wieś|gmin/i },
-  { id: 'wolontariat', pl: 'wolontariat', en: 'volunteering', re: /wolontari/i },
-  { id: 'srodowisko', pl: 'ochrona środowiska', en: 'environment climate', re: /środowisk|ekolog|klimat|zielon|recykl/i },
-  { id: 'gospodarka-obiegu', pl: 'gospodarka o obiegu zamkniętym', en: 'circular economy', re: /napraw|obieg|recykl|ponowne|repair/i },
-  { id: 'mobilnosc', pl: 'zrównoważona mobilność', en: 'sustainable mobility', re: /rower|mobilnoś|transport|bike/i },
-  { id: 'kultura', pl: 'kultura', en: 'culture', re: /kultur|teatr|muzyk|sztuk|festiwal|dziedzictw/i },
-  { id: 'sport', pl: 'sport i rekreacja', en: 'sport', re: /sport|ruch|rekreac|aktywność fizyczn/i },
-  { id: 'seniorzy', pl: 'seniorzy', en: 'senior citizens', re: /senior|osób starszych|60\+/i },
-  { id: 'zdrowie', pl: 'zdrowie', en: 'health', re: /zdrow|profilakty/i },
-  { id: 'infrastruktura', pl: 'przestrzeń społeczna', en: 'community space', re: /kiosk|świetlic|przestrzeń|lokal|remont|adaptac/i },
-  { id: 'obywatelskie', pl: 'aktywność obywatelska', en: 'civic participation', re: /obywatel|partycypac|demokrac|rzecznictw/i },
-  { id: 'rozwoj-org', pl: 'rozwój organizacji', en: 'capacity building', re: /rozwój organizacji|wzmocnieni|instytucjonaln|nowej organizacji/i },
-  { id: 'cyfrowe', pl: 'kompetencje cyfrowe', en: 'digital skills', re: /cyfrow|komputer|internet|AI|technolog/i },
+  { id: 'ochrona-dzieci', kw: 'krzywdzenie dzieci|przemoc', pl: 'ochrona dzieci przed krzywdzeniem', en: 'child protection', re: /krzywdzen|przemoc\p{L}* wobec dzieci|ochron\p{L}* dzieci|praw\p{L}* dziecka|child protection|child abuse|rights of the child/iu },
+  { id: 'dzieci', kw: 'dzieci', pl: 'dzieci', en: 'children', re: /dzieci|dziecko|przedszkol|uczni|szkoł/i },
+  { id: 'mlodziez', kw: 'młodzież', pl: 'młodzież', en: 'youth', re: /młodzież|nastolat|młodych|youth/i },
+  { id: 'edukacja', kw: 'edukacja', pl: 'edukacja', en: 'education', re: /eduk|warsztat|nauk|szkoleni|umiejętnoś|zajęci/i },
+  { id: 'wlaczenie', kw: 'wykluczenie|niepełnosprawn', pl: 'włączenie społeczne', en: 'social inclusion', re: /włącz|wyklucz|integrac|niepełnospraw|ubóstw/i },
+  { id: 'lokalne', kw: 'inicjatywy lokalne', pl: 'inicjatywy lokalne', en: 'local community', re: /lokaln|sąsiad|osiedl|społeczność|miejscowoś|wieś|gmin/i },
+  { id: 'wolontariat', kw: 'wolontariat', pl: 'wolontariat', en: 'volunteering', re: /wolontari/i },
+  { id: 'srodowisko', kw: 'ekologia|klimat', pl: 'ochrona środowiska', en: 'environment climate', re: /środowisk|ekolog|klimat|zielon|recykl/i },
+  { id: 'gospodarka-obiegu', kw: 'recykling', pl: 'gospodarka o obiegu zamkniętym', en: 'circular economy', re: /napraw|obieg|recykl|ponowne|repair/i },
+  { id: 'mobilnosc', kw: 'rower', pl: 'zrównoważona mobilność', en: 'sustainable mobility', re: /rower|mobilnoś|transport|bike/i },
+  { id: 'kultura', kw: 'kultura', pl: 'kultura', en: 'culture', re: /kultur|teatr|muzyk|sztuk|festiwal|dziedzictw/i },
+  { id: 'sport', kw: 'sport', pl: 'sport i rekreacja', en: 'sport', re: /sport|ruch|rekreac|aktywność fizyczn/i },
+  { id: 'seniorzy', kw: 'seniorzy', pl: 'seniorzy', en: 'senior citizens', re: /senior|osób starszych|60\+/i },
+  { id: 'zdrowie', kw: 'zdrowie|profilaktyka', pl: 'zdrowie', en: 'health', re: /zdrow|profilakty/i },
+  { id: 'infrastruktura', kw: 'świetlica', pl: 'przestrzeń społeczna', en: 'community space', re: /kiosk|świetlic|przestrzeń|lokal|remont|adaptac/i },
+  { id: 'obywatelskie', kw: 'obywatel', pl: 'aktywność obywatelska', en: 'civic participation', re: /obywatel|partycypac|demokrac|rzecznictw/i },
+  { id: 'rozwoj-org', kw: 'rozwój organizacji', pl: 'rozwój organizacji', en: 'capacity building', re: /rozwój organizacji|wzmocnieni|instytucjonaln|nowej organizacji/i },
+  { id: 'cyfrowe', kw: 'cyfrowe', pl: 'kompetencje cyfrowe', en: 'digital skills', re: /cyfrow|komputer|internet|AI|technolog/i },
 ]
 
 const VOIV_EN = { 'dolnośląskie': 'Lower Silesia', 'mazowieckie': 'Masovia', 'małopolskie': 'Lesser Poland', 'łódzkie': 'Łódź region' }
+
+/** Krótkie hasła do wyszukiwarek serwisów (WordPress szuka wszystkich słów naraz – więc 1–2 słowa). */
+export const conceptKeywords = (ids) => [...new Set(CONCEPTS.filter((c) => ids.includes(c.id)).flatMap((c) => c.kw.split('|')))]
+export const conceptPattern = (id) => CONCEPTS.find((c) => c.id === id)?.re ?? null
 
 export function interpret({ text = '', profile = {}, filters = {} }) {
   const corpus = `${text} ${profile.projectTitle ?? ''} ${profile.projectProblem ?? ''} ${profile.projectActivities ?? ''} ${profile.projectBeneficiaries ?? ''} ${profile.mission ?? ''} ${filters.topic ?? ''} ${filters.targetGroup ?? ''}`
@@ -57,6 +61,7 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const en = enKeys.length ? [enKeys.slice(0, 3).join(' '), enKeys.slice(0, 2).join(' ') + ' civil society'] : ['civil society organisations']
   return {
     concepts: concepts.map((c) => ({ id: c.id, pl: c.pl, en: c.en })),
+    keywords: conceptKeywords(concepts.map((c) => c.id)).slice(0, 5), national, city,
     informal, region, regionEn: region ? VOIV_EN[region] ?? region : null, amount,
     scope: filters.scope ?? 'wszystkie',
     queries: { pl, en },

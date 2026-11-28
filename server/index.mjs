@@ -64,7 +64,8 @@ export function createLiveDeps(over = {}) {
   const ec = over.ec !== undefined ? over.ec : DIRECT ? createEcProvider() : null
   const web = over.web ?? [createBraveProvider(), createClaudeSearchProvider({ client: (process.env.SEARCH_PROVIDER ?? 'auto') !== 'brave' ? client : null })]
   const ai = over.ai !== undefined ? over.ai : createLiveAi({ client, model: MODEL, warsawToIso })
-  const service = createLiveService({ db, fetcher, ec, web, ai, sources: over.sources, now: over.now })
+  // serwisy dla NGO odpytujemy tylko z prawdziwym pobieraniem (w testach z podstawionym fetcherem – na żądanie)
+  const service = createLiveService({ db, fetcher, ec, web, ai, sources: over.sources, now: over.now, aggregators: over.aggregators ?? (over.fetcher ? false : DIRECT) })
   const directEnabled = over.directEnabled ?? DIRECT
   const status = () => integrationsStatus({ hasAi: !!ai, model: MODEL, web, ec, directEnabled })
   return { db, fetcher, service, ai, status }

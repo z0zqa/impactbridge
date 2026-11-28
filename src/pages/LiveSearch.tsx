@@ -150,6 +150,9 @@ export default function LiveSearch() {
             </details>
           )}
           <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.map((x) => x.replace(/^API /, '').replace(/ \(KE\)/, ' – Komisja Europejska').replace('Brave Search API', 'wyszukiwarka internetowa')).join(', ') || 'brak'}.</p>
+          {!!res.diagnostics.aggregators?.length && (
+            <p className="mt-1 text-xs text-navy-500">Serwisy dla NGO (tylko jako wskazówki – każdy nabór sprawdzamy u grantodawcy): {res.diagnostics.aggregators.map((a) => `${a.source} – ${a.found} ${a.found === 1 ? 'trop' : [2, 3, 4].includes(a.found % 10) && ![12, 13, 14].includes(a.found % 100) ? 'tropy' : 'tropów'}`).join(', ')}.</p>
+          )}
         </Card>
       )}
 

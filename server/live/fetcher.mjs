@@ -52,6 +52,20 @@ export function pdfToText(buf) {
   })
 }
 
+/**
+ * Reguły robots.txt wg RFC 9309: `*` = dowolny ciąg znaków, `$` = koniec adresu; wygrywa najdłuższa pasująca reguła,
+ * przy remisie – Allow. (Wcześniej `Disallow: /*?add-to-cart=` było obcinane do `/` i blokowało cały serwis.)
+ */
+export function robotsAllows(rules, p) {
+  const toRe = (path) => new RegExp('^' + path.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$').replace(/(?<!\.\*)\$(?!$)/g, '\\$'))
+  let best = null
+  for (const r of rules) {
+    if (!toRe(r.path).test(p)) continue
+    if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r
+  }
+  return !best || best.allow
+}
+
 export function createFetcher({ db, fetchImpl = fetch, cacheTtlMs = 6 * 3600e3 } = {}) {
   const robotsCache = new Map()
   const lastHit = new Map()
@@ -90,9 +104,7 @@ export function createFetcher({ db, fetchImpl = fetch, cacheTtlMs = 6 * 3600e3 }
       } catch { rules = [] }
       robotsCache.set(u.origin, rules)
     }
-    const p = u.pathname + u.search
-    const match = robotsCache.get(u.origin).filter((r) => p.startsWith(r.path.replace(/\*.*$/, ''))).sort((a, b) => b.path.length - a.path.length)[0]
-    return !match || match.allow
+    return robotsAllows(robotsCache.get(u.origin), u.pathname + u.search)
   }
 
   /** Pobiera dokument (HTML lub PDF) jako tekst. `fresh` pomija pamięć podręczną (weryfikacja aktualności). */
