@@ -359,13 +359,13 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
         for (let i = 0; i < 10; i++) for (const list of perQuery) if (list[i]) interleaved.push(list[i])
         const uniq = [...new Map(interleaved.map((r) => [r.url, r])).values()].sort((a, b) => (isAgg(a) ? 1 : 0) - (isAgg(b) ? 1 : 0)).slice(0, 16)
         for (const r of uniq) seen.add(r.url)
-        await pool(uniq, 4, deadline, async (r) => { for (const id of await fromWebResult(r, diag, budget)) ids.add(id) }, diag)
+        await pool(uniq, 4, Math.min(deadline, t0 + (deadline - t0) * 0.65), async (r) => { for (const id of await fromWebResult(r, diag, budget)) ids.add(id) }, diag)
         diag.providers.push(w.label)
       } catch (e) { diag.errors.push({ provider: w.label, error: e.message }) }
     }
     mark('wyszukiwarka')
     // 4. Serwisy dla NGO (agregatory): tylko odkrywanie – każdy trop weryfikujemy u grantodawcy
-    if (aggregators && scope !== 'miedzynarodowy' && deadline - Date.now() > 15000) {
+    if (aggregators && scope !== 'miedzynarodowy' && deadline - Date.now() > 8000) {
       const leads = rankLeads((await aggregatorLeads(interp, diag)).filter((l) => !seen.has(l.url)), interp).slice(0, 16)
       for (const l of leads) seen.add(l.url)
       await pool(leads, 4, deadline, async (l) => { for (const id of await fromWebResult(l, diag, budget)) ids.add(id) }, diag)
