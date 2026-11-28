@@ -47,6 +47,8 @@ Przełącznik **Network** w menu → **Wejdź jako organizacja (demo)**. Wszystk
 
 ## Scenariusz „Zielony Zakątek” (nagranie GIF, 12–20 s)
 
+Gotowe nagranie (20 s, dane fikcyjne): [`docs/demo/zielony-zakatek-demo.gif`](demo/zielony-zakatek-demo.gif)
+
 Wejście: przycisk **Uruchom demo: Zielony Zakątek** na stronie powitalnej albo adres **`/#/demo/zielony-zakatek`** – za każdym razem świeży stan w obu modułach (przykładowy projekt ma osobny magazyn; konto użytkownika i jego wnioski zostają bez zmian). Fundacja, firma, nabory przykładowe i wiadomości są fikcyjne i tak oznaczone.
 
 1. **Dashboard** fundacji: projekt „Zielony Zakątek – osiedlowy ogród deszczowy”, potrzebne finansowanie 15 000 zł, budżet 6 pozycji (suma zgodna z potrzebą), rezultaty docelowe (ilustracyjne), partnerzy z Network.
