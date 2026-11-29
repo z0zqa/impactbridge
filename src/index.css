@@ -180,7 +180,7 @@
   .ib-glass-dark { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16); -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%); color: #fff; }
   .ib-row { background: rgb(255 255 255 / 0.62); border: 1px solid rgb(255 255 255 / 0.85); }
   .dark .ib-row { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.10); }
-  .ib-stack > :not(.ib-blob):not(.ib-orb) { position: relative; }
+  .ib-stack > :not(.ib-blob):not(.ib-orb):not(.ib-deco) { position: relative; }
   .ib-blob { position: absolute; border-radius: 9999px; filter: blur(80px); pointer-events: none; }
   /* „kula” – błyszcząca sfera w kolorach marki, sam gradient (bez filtra, tania w rysowaniu) */
   .ib-orb { position: absolute; border-radius: 9999px; pointer-events: none;

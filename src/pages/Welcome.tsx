@@ -9,6 +9,7 @@ import { matchOpportunity } from '@/lib/matching'
 import { profileCompletion } from '@/lib/profile'
 import { cn } from '@/lib/format'
 import { ArrowButton } from '@/components/ui'
+import { BridgeArt } from '@/components/BridgeArt'
 import type { CheckStatus, OrgType } from '@/types'
 
 /* Strona powitalna w stylu „soft minimal”: lekka typografia geometryczna, karty-bento w trzech materiałach
@@ -72,26 +73,28 @@ export default function Welcome() {
       </header>
 
       <main className="relative">
-        {/* HERO – nagłówek w dwóch tonach, obok drobny podpis wyrównany do prawej */}
-        <section className="mx-auto max-w-[1296px] px-5 pb-10 pt-16 lg:pt-24 xl:px-0">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <h1 className="max-w-[900px] text-[clamp(2.75rem,1.6rem+4.4vw,5.25rem)] font-normal leading-[1.02] tracking-[-0.04em]">
+        {/* HERO – po lewej obietnica, po prawej most: organizacje ↔ wspierający */}
+        <section className="mx-auto grid max-w-[1296px] gap-10 px-5 pb-12 pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-6 lg:pt-20 xl:px-0">
+          <div>
+            <p className="font-display text-[0.9375rem] text-[#4B5F85]">Oficjalne źródła · cytaty z regulaminów</p>
+            <h1 className="mt-5 text-[clamp(2.75rem,1.7rem+3.6vw,4.5rem)] font-normal leading-[1.03] tracking-[-0.04em]">
               Dobre inicjatywy nie powinny przegrywać <span className="ib-sub">z papierologią.</span>
             </h1>
-            <p className="font-display text-[0.9375rem] leading-6 text-[#4B5F85] lg:pb-3 lg:text-right">Oficjalne źródła<br />Cytaty z regulaminów</p>
-          </div>
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,560px)_1fr] lg:items-center">
-            <p className="text-[1.0625rem] leading-[1.7] text-[#4B5F85]">ImpactBridge znajduje pasujące nabory, sprawdza warunki w oficjalnych dokumentach i pomaga przygotować wniosek – a firmom i organizacjom ułatwia współpracę.</p>
-            <div className="flex flex-wrap items-center gap-4 lg:justify-end">
+            <p className="mt-7 max-w-[540px] text-[1.0625rem] leading-[1.7] text-[#4B5F85]">ImpactBridge znajduje pasujące nabory, sprawdza warunki w oficjalnych dokumentach i pomaga przygotować wniosek – a firmom i organizacjom ułatwia współpracę.</p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <ArrowButton onClick={startProfile}>Utwórz profil</ArrowButton>
               <button onClick={() => openDemo()} className="pressable inline-flex h-12 items-center rounded-full border border-[#0A1F44]/20 bg-white/50 px-6 font-display text-[0.9375rem] font-medium hover:bg-white/80">Zobacz przykład</button>
             </div>
+          </div>
+          <div className="relative">
+            <div aria-hidden="true" className="ib-orb-soft absolute left-1/2 top-[42%] h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 opacity-40" />
+            <BridgeArt travel labels={['Organizacje społeczne', 'Grantodawcy i firmy']} className="relative w-full" />
           </div>
         </section>
 
         {/* BENTO – trzy materiały nad kulą */}
         <section className="relative mx-auto max-w-[1296px] px-5 pb-24 xl:px-0" aria-label="Co potrafi ImpactBridge">
-          <Orb className="hidden h-[28rem] w-[28rem] lg:block" style={{ left: 'calc(50% - 21rem)', top: '-3rem' }} />
+          <Orb soft className="hidden h-[34rem] w-[34rem] lg:block" style={{ left: '-6rem', top: '-4rem' }} />
           <div className="relative grid gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-5">
               {/* szkło: prawdziwa ocena przykładowego projektu */}
@@ -140,8 +143,8 @@ export default function Welcome() {
               <div className="ib-well relative flex w-[52%] flex-col overflow-hidden p-6 sm:p-8">
                 <p className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-normal leading-[0.95] tracking-[-0.04em]">NGO</p>
                 <p className="ib-sub font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-normal leading-[0.95] tracking-[-0.04em]">+ firmy</p>
-                <Orb soft className="h-72 w-72" style={{ right: '-9rem', top: '40%' }} />
-                <p className="relative mt-auto pt-16 font-display text-[0.9375rem] leading-6 text-[#344A79]">Sprzęt<br />Wiedza<br />Wolontariat</p>
+                <BridgeArt variant="line" travel className="relative -mx-2 mt-auto w-[calc(100%+1rem)] pt-10" />
+                <p className="relative mt-6 font-display text-[0.9375rem] leading-6 text-[#344A79]">Sprzęt<br />Wiedza<br />Wolontariat</p>
                 <p className="relative mt-10 font-display text-sm">ImpactBridge Network</p>
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -182,7 +185,7 @@ export default function Welcome() {
         {/* JAK TO DZIAŁA – granatowa karta */}
         <section id="jak-to-dziala" className="mx-auto max-w-[1296px] scroll-mt-24 px-5 py-10 xl:px-0">
           <div className="ib-ink ib-stack relative overflow-hidden rounded-[2.5rem] px-7 py-14 sm:px-14">
-            <Orb className="h-[22rem] w-[22rem] opacity-95" style={{ right: '-7rem', top: '-9rem' }} />
+            <BridgeArt variant="line" tone="white" reflection={false} className="absolute -right-24 -top-10 w-[34rem] opacity-30" />
             <h2 className={cn(H2, 'max-w-[760px]')}>Od opisu projektu do wniosku <span className="text-white/45">– z dowodem przy każdym kroku</span></h2>
             <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -235,7 +238,7 @@ export default function Welcome() {
         {/* CTA */}
         <section className="mx-auto max-w-[1296px] px-5 pb-24 xl:px-0">
           <div className="ib-ink ib-stack relative grid gap-10 overflow-hidden rounded-[2.5rem] p-8 sm:p-14 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center">
-            <Orb className="h-[26rem] w-[26rem]" style={{ left: '44%', bottom: '-17rem' }} />
+            <BridgeArt variant="line" tone="white" className="absolute -bottom-28 left-[30%] w-[44rem] opacity-25" />
             <div>
               <h2 className={cn(H2, 'max-w-[620px]')}>Zacznij od profilu <span className="text-white/45">– wypełniasz go raz</span></h2>
               <p className="mt-5 max-w-[520px] text-[1.0625rem] leading-[1.65] text-white/75">Profil zostaje na Twoim urządzeniu. Na jego podstawie dopasujemy nabory i przygotujemy wniosek.</p>

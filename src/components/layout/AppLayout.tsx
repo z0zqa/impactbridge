@@ -5,6 +5,7 @@ import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 import { useNetwork } from '@/store/NetworkStore'
 import { useDialogFocus, useDragToDismiss, useSpringPresence } from '@/components/ui'
+import { BridgeArt } from '@/components/BridgeArt'
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -219,11 +220,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-screen">
-      {/* pejzaż w tle: jedna błyszcząca kula marki, wychodząca zza krawędzi – dekoracja, bez rozmycia */}
+      {/* w tle: konturowy most ImpactBridge wychodzący zza krawędzi i delikatna poświata – bez filtrów rozmycia */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 overflow-hidden lg:left-64">
         <div className="ib-orb-soft h-[40rem] w-[40rem] opacity-50" style={{ right: '-16rem', top: '-22rem' }} />
         <div className="ib-orb-soft h-[44rem] w-[44rem]" style={{ right: '-14rem', bottom: '-20rem' }} />
-        <div className="ib-orb h-[24rem] w-[24rem] opacity-90 dark:opacity-60" style={{ right: '-8rem', bottom: '-11rem' }} />
+        <BridgeArt variant="line" className="absolute -bottom-16 -right-40 w-[48rem] opacity-[0.12] dark:hidden" />
+        <BridgeArt variant="line" tone="white" className="absolute -bottom-16 -right-40 hidden w-[48rem] opacity-[0.08] dark:block" />
       </div>
       <aside className="theme-light-scope ib-grad-dark fixed inset-y-3 left-3 z-30 hidden w-[15.25rem] flex-col gap-7 overflow-y-auto rounded-[2rem] px-4 py-6 lg:flex">
         <div className="relative px-3"><Logo light className="h-12" /></div>
