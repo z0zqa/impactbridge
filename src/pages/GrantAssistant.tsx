@@ -105,9 +105,10 @@ export default function GrantAssistant() {
             <div className="flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[52px]" placeholder="Zapytaj asystenta…" aria-label="Pytanie do asystenta" /><Button onClick={() => ask(q)} loading={busy} aria-label="Wyślij"><Send className="h-4 w-4" /></Button></div>
           </div>
         </Card>
-        <div className="space-y-4">
+        {/* na desktopie kolumna ma tę samą wysokość co okno rozmowy – dolne krawędzie są równe, lista naborów przewija się w karcie */}
+        <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:h-[min(78vh,760px)] lg:min-h-[480px]">
         {project && (
-          <Card className="p-4">
+          <Card className="shrink-0 p-4">
             <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-navy">Co asystent wie o projekcie</p>{project.illustrative && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>demo</Badge>}</div>
             <dl className="mt-2 space-y-1.5 text-xs">
               <div><dt className="text-navy-400">Projekt</dt><dd className="font-medium text-navy">{project.title}</dd></div>
@@ -120,10 +121,10 @@ export default function GrantAssistant() {
             {project.illustrative && <p className="mt-2 text-[11px] text-navy-400">Kwoty i rezultaty są ilustracyjne – asystent odróżnia je od faktów ze źródeł.</p>}
           </Card>
         )}
-        <Card className="h-fit p-4">
+        <Card className="flex min-h-0 flex-col p-4 lg:flex-1">
           <p className="text-sm font-semibold text-navy">Których naborów dotyczy pytanie?</p>
           <p className="mt-0.5 text-xs text-navy-500">Zaznacz nabór, aby asystent odpowiadał na podstawie jego regulaminu.</p>
-          <ul className="mt-2 max-h-[420px] space-y-1.5 overflow-y-auto text-sm">
+          <ul className="mt-2 max-h-[420px] min-h-0 space-y-1.5 overflow-y-auto overscroll-contain text-sm lg:max-h-none lg:flex-1">
             {context.map((o) => <li key={o.id}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" className="mt-1 h-4 w-4 accent-teal-600" checked={selected.includes(o.id)} onChange={() => setSelected((s) => (s.includes(o.id) ? s.filter((x) => x !== o.id) : [...s, o.id].slice(-8)))} /><span><span className="text-navy-700">{o.call_name ?? o.programme_name}</span> <LiveStatusBadge s={o.status} /></span></label></li>)}
             {!context.length && <li className="text-navy-400">Nie masz jeszcze zapisanych naborów – <Link to="/finansowanie" className="text-teal-700 underline">znajdź finansowanie</Link>.</li>}
           </ul>

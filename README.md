@@ -114,7 +114,7 @@ The *Asystent grantowy* knows the current project — mission, activities, targe
 
 ### Also included
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Budget logic** | Itemised lines, category totals, funding models (simplified grant, public task, lump sums), awarded-amount scenarios — changes are applied only after explicit approval and the original budget is kept. |
 | **Reports and follow-up documents** | Final reports separate *planned* from *actual* results; corrections and invoice descriptions never state that something was delivered or paid unless the user confirmed it. |
