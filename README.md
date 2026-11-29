@@ -10,12 +10,15 @@ An evidence-first platform for small Polish NGOs, informal groups and grassroots
 find funding that actually fits, understand whether you are eligible, prepare a credible application — without invented facts —<br/>
 and connect with businesses and other organisations that can support the project.
 
+*Built at the **2nd edition of Ideathon** (28 November 2026) · free for NGOs and social projects · non-commercial licence*
+
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.5-339933?logo=node.js&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38bdf8?logo=tailwindcss&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003b57?logo=sqlite&logoColor=white)
 ![Claude](https://img.shields.io/badge/AI-Claude_(optional)-d97757)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-0A1F44)](LICENSE)
 
 <img src="docs/demo/zielony-zakatek-demo.gif" alt="ImpactBridge demo: Fundacja Zielony Zakątek – dashboard, grants, assistant, business partnership and messaging (fictional data)" width="100%" />
 
@@ -31,6 +34,7 @@ and connect with businesses and other organisations that can support the project
 
 ## Table of contents
 
+- [Po polsku w skrócie](#po-polsku-w-skrócie)
 - [Why ImpactBridge](#why-impactbridge)
 - [Feature tour](#feature-tour)
 - [ImpactBridge Network](#impactbridge-network)
@@ -48,6 +52,20 @@ and connect with businesses and other organisations that can support the project
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
 - [Documentation](#documentation)
+- [About the project and licence](#about-the-project-and-licence)
+
+## Po polsku w skrócie
+
+**ImpactBridge** pomaga małym organizacjom – fundacjom, stowarzyszeniom, grupom nieformalnym i lokalnym inicjatywom – przejść od pomysłu na projekt do dobrze przygotowanego wniosku o grant, bez zgadywania i bez zmyślonych faktów.
+
+- **Szuka finansowania na żywo** w oficjalnych źródłach (Komisja Europejska, NIW-CRSO, strony grantodawców, serwisy dla NGO) i każdy termin sprawdza w oficjalnym dokumencie.
+- **Katalog 70 sprawdzonych grantodawców** – fundacje firm (ORLEN, PZU, PGE, Enea, KGHM, Totalizator Sportowy…), fundacje prywatne i operatorzy programów (Batory, Działaj Lokalnie, Aktywni Obywatele…), instytucje publiczne (NCK, PFRON, 16 wojewódzkich funduszy ochrony środowiska…) i źródła międzynarodowe.
+- **Mówi uczciwie, czy możecie aplikować** – każdy warunek: spełniony / niespełniony / do sprawdzenia, z cytatem z regulaminu. Wynik dopasowania to nie szansa na dofinansowanie.
+- **Pomaga napisać wniosek na właściwym wzorze** – z profilu organizacji, z pytaniami o brakujące informacje zamiast wymyślania.
+- **Sprawdza wniosek jak oceniający** – najpoważniejsze problemy, w tym formalne, na początku.
+- **ImpactBridge Network** – organizacje publikują prośby o wsparcie, firmy oferują sprzęt, wiedzę, wolontariat lub finansowanie; zaproszenia i wiadomości w jednym miejscu.
+
+Aplikacja powstała podczas **II edycji Ideathonu (28 listopada 2026)**. Zespół udostępnia ją **bezpłatnie** organizacjom pozarządowym, grupom nieformalnym, szkołom, instytucjom publicznym i projektom społecznym – na licencji niekomercyjnej. Nie zgadzamy się na komercyjne wykorzystanie, także przerobionych wersji. Szczegóły: [`NOTICE.md`](NOTICE.md) i [`LICENSE`](LICENSE).
 
 ## Why ImpactBridge
 
@@ -56,7 +74,7 @@ Small community groups in Poland — a few neighbours renovating a kiosk into a 
 ImpactBridge walks a team from a project idea to a reviewed, export-ready draft:
 
 1. **Profile once** — organisation, legal form, region, project, budget.
-2. **Search live** — official registers (European Commission Funding & Tenders, NIW-CRSO), organisers' websites and web search; every deadline is checked against an official document.
+2. **Search live** — official registers (European Commission Funding & Tenders, NIW-CRSO), the websites of tracked funders, NGO information services and (optionally) web search; every deadline is checked against an official document. A directory of **70 verified funders** shows who else funds similar projects.
 3. **Understand eligibility** — mandatory conditions are shown as *met / not met / unconfirmed*, each with a quote from the source.
 4. **Write on the right form** — the application uses the funder's actual form structure (or a form you upload), reuses your profile and asks targeted questions instead of filling gaps with fiction.
 5. **Review like an evaluator** — completeness, consistency, budget logic and the five most serious weaknesses, with formal disqualifiers first.
@@ -71,6 +89,12 @@ The guiding rule: **a wrong recommendation is worse than no recommendation, and 
 Describe the project in plain language. ImpactBridge extracts concepts (children, local community, water retention and nature-based solutions, urban biodiversity, sustainable mobility…), builds local and national queries, searches official sources first and verifies each call before ranking it. Searches are capped at about 45 seconds and official programme pages are pre-loaded when the server starts. If nothing fits, it says so — and explains why the closest candidates were rejected.
 
 <img src="docs/screenshots/03-search.jpg" alt="Funding search with an honest empty state" width="100%" />
+
+### A directory of 70 verified funders
+
+Small organisations rarely know who funds projects like theirs beyond the big public programmes. The **Grantodawcy** page lists 70 funders checked by hand on 29 November 2026 — corporate foundations (banks, energy, mining, lottery, telecoms, utilities), private foundations and programme operators, ministries and national institutes, all 16 regional environmental funds, EU programmes and international sources — filterable by type, theme and region (pre-set from the organisation profile). Every entry links to the official programmes page and states how it was verified; amounts and deadlines are deliberately not stored, because they change every edition. Seventeen funder websites are tracked automatically for open calls, and search results end with *“who else funds similar projects”* — funders whose themes match the project description.
+
+<img src="docs/screenshots/16-funders.jpg" alt="Directory of verified funders with type, theme and region filters" width="100%" />
 
 ### Call details: eligibility, evidence and official sources
 
@@ -163,7 +187,7 @@ A complete, clickable story across both modules — **NGO profile → project �
 
 ## Visual design
 
-The interface follows the ImpactBridge visual identity: the brand logo, a navy and blue palette (`#0A1F44`, `#1E4DB7`, `#2F6BFF`) on an ice-white gradient, frosted-glass cards over soft blurred light, pill-shaped buttons and Inter typography. All colours are design tokens (CSS variables) shared by the grant module, the assistant and Network, with matching dark-mode values, a visible focus ring, reduced-motion and reduced-transparency fallbacks, and layouts tested at phone width.
+A calm, “soft-minimal” interface in the ImpactBridge colours (navy `#0A1F44`, blue `#1E4DB7` / `#2F6BFF`): light, large **Poppins** headings with a second line in grey, **Inter** for body text, generously rounded cards in three materials — frosted glass, white with a grey inner panel, and solid navy — and pill buttons with an attached arrow. There is no decorative imagery: the landing page shows what the app actually does (profile → conditions with evidence → application). All colours are design tokens (CSS variables) shared by every module, with dark-mode values, a visible focus ring, reduced-motion, reduced-transparency and high-contrast fallbacks, sizes in `rem` so the layout follows the user's text size, touch targets of at least 36 px, and layouts checked at 390, 768, 1024 and 1440 px for clipped or overflowing content. Fonts are bundled locally — no requests to third-party font services.
 
 <img src="docs/screenshots/01-welcome.jpg" alt="Landing page" width="100%" />
 
@@ -195,7 +219,8 @@ flowchart LR
     Q --> NIW[NIW-CRSO crawler]
     Q --> BR[Brave Search]
     Q --> AG[NGO aggregators<br/>leads only]
-    EC & NIW & BR & AG --> F[Fetcher<br/>robots.txt · rate limits · PDF→text]
+    Q --> FD[Tracked funder sites<br/>directory of 70 funders]
+    EC & NIW & BR & AG & FD --> F[Fetcher<br/>robots.txt · rate limits · PDF→text]
     F --> X[Evidence extraction<br/>status · dedup · versions]
     X --> DB[(SQLite)]
     API --> FX[NBP exchange rates]
@@ -305,7 +330,7 @@ npm run typecheck
 
 - **176 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
-- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) and the Zielony Zakątek case study (27 checks, including a live search and protection of the user's own data) were exercised with Playwright during development.
+- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) the Zielony Zakątek case study (26 checks, including a live search and protection of the user's own data) and a full functional audit of the whole app (32 checks) are run with Playwright before each release; a layout audit checks 14 screens at four widths for clipped or overflowing content.
 
 ## Project structure
 
@@ -317,10 +342,11 @@ npm run typecheck
 │   ├── live/                # discovery, fetching, extraction, status, dedup, versions, assistant
 │   │   ├── providers/       # EC Funding & Tenders, web search, crawlers, NGO aggregators
 │   │   ├── registers.mjs    # VAT list, KRS and OPP list checks
-│   │   └── registry.mjs     # official sources and aggregators
+│   │   ├── funders.mjs      # directory of 70 verified funders (how and when each was checked)
+│   │   └── registry.mjs     # official sources, funders and aggregators
 │   └── forms/               # uploaded form import: text extraction + structure parser
 ├── src/
-│   ├── pages/               # Dashboard, search, call details, workspace, review, settings…
+│   ├── pages/               # Dashboard, search, funder directory, call details, workspace, review, settings…
 │   ├── components/          # UI kit, workspace editors, reviewer, assistant panel
 │   ├── forms/               # form templates and field composition
 │   ├── knowledge/           # programme records, retrieval (BM25), form matching
@@ -330,7 +356,9 @@ npm run typecheck
 ├── public/brand/            # logo (navy and white)
 ├── public/knowledge/        # knowledge-base index and document chunks
 ├── scripts/dev.mjs          # npm run dev: API server + Vite together
-└── docs/                    # architecture, live search, forms, knowledge base, demo script, demo GIF and screenshots
+├── docs/                    # architecture, live search, funder directory, forms, knowledge base, demo script, GIF, screenshots
+├── LICENSE                  # PolyForm Noncommercial 1.0.0
+└── NOTICE.md                # required notice, Polish summary of the licence, third-party components
 ```
 
 ## Security and privacy
@@ -343,7 +371,7 @@ npm run typecheck
 
 ## Known limitations
 
-- **Coverage of local funding** (municipal competitions, regional foundations, corporate programmes) depends on web search and is incomplete; empty results are shown honestly rather than padded.
+- **Coverage of local funding** is still incomplete: municipal competitions and local foundations are scattered, and several corporate foundations publish their programmes only in JavaScript or behind bot protection — those appear in the funder directory but are not tracked automatically. Empty results are shown honestly rather than padded.
 - **AI features** require an Anthropic API key. Without it, drafts come from profile-based templates and the assistant returns rules-based checks and document passages.
 - **Live search takes up to ~45 seconds** (longer on the first run after a fresh start); slow official pages finish in the background and are available on the next search.
 - **Form import** handles text-based PDFs and Word/ODT files; scanned PDFs are not supported, and multi-column PDF tables may need manual correction in the preview.
@@ -354,7 +382,7 @@ npm run typecheck
 ## Roadmap
 
 - Accounts and secure cloud sync of profiles and drafts
-- Broader official registers (regional marshal offices, municipal BIPs, major Polish foundations)
+- Broader official registers (regional marshal offices, municipal BIPs, local funds) and periodic re-verification of the funder directory
 - Deadline reminders by e-mail
 - English interface
 - Network: sign-in with e-mail, moderation and reporting, notifications of new messages
@@ -376,11 +404,23 @@ Detailed technical documentation (in Polish):
 | [`docs/GRANTODAWCY.md`](docs/GRANTODAWCY.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Zielony Zakątek case study, GIF recording sequence |
 
+## About the project and licence
+
+ImpactBridge was created by the ImpactBridge team during the **2nd edition of Ideathon on 28 November 2026** and developed further into the version in this repository.
+
+**Licence — free for NGOs, not for business.** The software is released under the [PolyForm Noncommercial License 1.0.0](LICENSE):
+
+- ✅ free use, self-hosting, changes and sharing of changed versions for **non-commercial purposes**;
+- ✅ explicitly allowed for charitable organisations, educational institutions, public research, public safety or health organisations, environmental organisations and government institutions — **regardless of how they are funded**;
+- ❌ no commercial use — selling it, offering it as a paid service (SaaS), building it into a company's product or offering paid services based on it — including modified versions.
+
+Every copy must keep the licence and the required notice in [`NOTICE.md`](NOTICE.md), which also has a plain-language summary in Polish and the licences of third-party components (fonts, npm packages, documents in the knowledge base). PolyForm Noncommercial is a *source-available* licence, not an OSI-approved open-source licence. For uses outside these terms, contact the team via an issue in this repository.
+
 ---
 
 <div align="center">
 
-ImpactBridge is an MVP built to help small organisations make better funding decisions.<br/>
+ImpactBridge was built at the 2nd edition of Ideathon (28 November 2026) to help small organisations make better funding decisions.<br/>
 It does not submit applications and does not guarantee funding — always confirm the rules in the official call documents.
 
 </div>

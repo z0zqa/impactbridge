@@ -112,6 +112,12 @@ export default function Settings() {
         </Card>
       )}
 
+      <Card className="p-5">
+        <p className="font-semibold text-navy">O ImpactBridge</p>
+        <p className="mt-1 text-sm leading-relaxed text-navy-600">Aplikacja powstała podczas II edycji Ideathonu (28 listopada 2026). Zespół udostępnia ją bezpłatnie organizacjom pozarządowym, grupom nieformalnym, szkołom, instytucjom publicznym i projektom społecznym – na licencji niekomercyjnej (PolyForm Noncommercial 1.0.0). Komercyjne wykorzystanie, także przerobionych wersji, nie jest dozwolone.</p>
+        <p className="mt-2 text-sm"><a href="https://github.com/z0zqa/ideathon/blob/claude/amazing-maxwell-pvq06w/NOTICE.md" target="_blank" rel="noreferrer noopener" className="font-medium text-teal-700 underline-offset-2 hover:underline">Licencja i informacje prawne</a><span className="sr-only"> (otwiera się w nowej karcie)</span></p>
+      </Card>
+
       <p className="text-right text-xs text-navy-400"><Link to="/admin" className="hover:text-navy-600">Panel administratora</Link></p>
 
       <Modal open={confirm === 'reset'} onClose={() => setConfirm(null)} title={sample ? 'Zacząć przykład od nowa?' : 'Usunąć Twoje dane?'}
