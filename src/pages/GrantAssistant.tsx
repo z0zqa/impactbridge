@@ -27,7 +27,6 @@ export default function GrantAssistant() {
   const [turns, setTurns] = useState<Turn[]>([])
   const [q, setQ] = useState(params.get('q') ?? '')
   const [busy, setBusy] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     Promise.all([liveApi.saved().catch(() => ({ saved: [] as { opportunity: LiveOpportunity }[] })), liveApi.list('OPEN,UPCOMING').catch(() => ({ results: [] as LiveOpportunity[] }))]).then(([s, l]) => {
@@ -35,7 +34,16 @@ export default function GrantAssistant() {
       setContext(all.filter((x, i) => all.findIndex((y) => y.id === x.id) === i).slice(0, 30))
     })
   }, [])
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }) }, [turns])
+  // przewijamy tylko listę wiadomości (nie całą stronę) – tak, by widać było ostatnie pytanie i POCZĄTEK odpowiedzi
+  const list = useRef<HTMLDivElement>(null)
+  const lastQuestion = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = list.current, q = lastQuestion.current
+    if (!box || !turns.length) return
+    // lista ma position: relative – offsetTop pytania liczy się względem niej
+    const top = q ? Math.max(0, q.offsetTop - 12) : box.scrollHeight
+    box.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [turns])
 
   /** Sprawdzenia na regułach i danych projektu – działają też bez modelu AI. */
   function localCheck(kind: 'spojnosc' | 'braki' | 'slabe', label: string) {
@@ -63,9 +71,10 @@ export default function GrantAssistant() {
   return (
     <div>
       <PageHeader title="Asystent grantowy ImpactBridge" description="Zapytaj o nabory, warunki i przygotowanie wniosku. Odpowiadam na podstawie Waszego profilu, sprawdzonych naborów i oficjalnych dokumentów – i mówię wprost, gdy czegoś nie da się potwierdzić." />
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-        <Card className="flex min-h-[520px] flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto p-5">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-start">
+        {/* stała wysokość dopasowana do ekranu – okno rozmowy nie rozciąga się do wysokości panelu obok */}
+        <Card className="flex h-[min(78vh,760px)] min-h-[480px] flex-col overflow-hidden lg:sticky lg:top-6">
+          <div ref={list} className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5" role="log" aria-live="polite" aria-label="Rozmowa z asystentem">
             {!turns.length && (
               <div className="text-sm text-navy-500">
                 <p>Na przykład:</p>
@@ -73,7 +82,7 @@ export default function GrantAssistant() {
               </div>
             )}
             {turns.map((t, i) => (
-              <div key={i} className={cn('flex gap-3', t.role === 'user' && 'flex-row-reverse')}>
+              <div key={i} ref={t.role === 'user' && i === turns.map((x) => x.role).lastIndexOf('user') ? lastQuestion : undefined} className={cn('flex gap-3', t.role === 'user' && 'flex-row-reverse')}>
                 <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', t.role === 'user' ? 'bg-navy text-white' : 'bg-mint text-teal-800')}>{t.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}</div>
                 <div className={cn('max-w-[85%] rounded-xl p-3 text-sm', t.role === 'user' ? 'bg-navy text-white' : 'bg-canvas text-navy-800')}>
                   {t.text && <p>{t.text}</p>}
@@ -83,15 +92,14 @@ export default function GrantAssistant() {
               </div>
             ))}
             {busy && <p className="text-sm text-navy-500">Sprawdzam nabory i dokumenty…</p>}
-            <div ref={end} />
           </div>
           <div className="border-t border-navy-100 p-3">
             {project && (
-              <div className="mb-2 flex flex-wrap gap-1.5 text-xs" aria-label={`Pytania o projekt ${project.title}`}>
-                <button onClick={() => ask(`Które nabory mogą pasować do projektu „${project.title}”?`)} disabled={busy} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Które nabory mogą pasować?</button>
-                <button onClick={() => localCheck('braki', 'Czego brakuje do wniosku?')} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Czego brakuje do wniosku?</button>
-                <button onClick={() => localCheck('spojnosc', 'Sprawdź spójność działań, rezultatów i budżetu')} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Sprawdź spójność działań, rezultatów i budżetu</button>
-                <button onClick={() => localCheck('slabe', 'Jakie są słabe strony projektu?')} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Jakie są słabe strony projektu?</button>
+              <div className="-mx-3 mb-2 flex gap-1.5 overflow-x-auto px-3 pb-1 text-xs [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" aria-label={`Pytania o projekt ${project.title}`}>
+                <button onClick={() => ask(`Które nabory mogą pasować do projektu „${project.title}”?`)} disabled={busy} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Które nabory mogą pasować?</button>
+                <button onClick={() => localCheck('braki', 'Czego brakuje do wniosku?')} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Czego brakuje do wniosku?</button>
+                <button onClick={() => localCheck('spojnosc', 'Sprawdź spójność działań, rezultatów i budżetu')} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Sprawdź spójność działań, rezultatów i budżetu</button>
+                <button onClick={() => localCheck('slabe', 'Jakie są słabe strony projektu?')} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Jakie są słabe strony projektu?</button>
               </div>
             )}
             <div className="flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[52px]" placeholder="Zapytaj asystenta…" aria-label="Pytanie do asystenta" /><Button onClick={() => ask(q)} loading={busy} aria-label="Wyślij"><Send className="h-4 w-4" /></Button></div>
