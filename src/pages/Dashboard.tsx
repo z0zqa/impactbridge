@@ -62,7 +62,7 @@ export default function Dashboard() {
           <p className="mt-2 text-3xl font-semibold tabular-nums text-navy">{comp.pct}%</p>
           <Progress value={comp.pct} className="mt-2" />
           <p className="mt-2 text-xs text-navy-500">{!p ? 'Nie masz jeszcze profilu.' : comp.missingRequired.length ? `Brakuje wymaganych: ${comp.missingRequired.slice(0, 3).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingRequired.length > 3 ? '…' : ''}` : comp.missingOptional.length ? `Wymagane informacje są kompletne. Warto dodać: ${comp.missingOptional.slice(0, 2).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingOptional.length > 2 ? '…' : ''}.` : 'Profil jest kompletny.'}</p>
-          <Link to="/profil" className="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">{p ? 'Zobacz profil →' : 'Utwórz profil →'}</Link>
+          <Link to="/profil" className="tap mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">{p ? 'Zobacz profil →' : 'Utwórz profil →'}</Link>
         </Card>
         <NextSteps fallback={nextStep ? { text: nextStep.hint, to: nextStep.to, action: nextStep.label } : undefined} />
       </div>

@@ -48,7 +48,7 @@ export function LiveDashboard({ own = [] }: { own?: Opportunity[] }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="p-5">
         <div className="flex items-center justify-between"><p className="flex items-center gap-2 font-semibold text-navy"><Radar className="h-5 w-5 text-teal-600" /> Najlepiej dopasowane nabory</p><Link to="/finansowanie"><Button size="sm" variant="ghost">Szukaj</Button></Link></div>
-        {recommended.length ? <ul className="mt-3 space-y-2 text-sm">{recommended.map(({ o, m }) => <li key={o.id} className="flex flex-wrap items-center gap-2"><Link to={`/granty/${o.id}`} className="min-w-0 flex-1 truncate font-medium text-navy hover:text-teal-700">{title(o)}</Link><LiveStatusBadge s={o.status} /><RecBadge r={m.recommendation} /></li>)}</ul>
+        {recommended.length ? <ul className="mt-3 space-y-2 text-sm">{recommended.map(({ o, m }) => <li key={o.id} className="flex flex-wrap items-center gap-2"><Link to={`/granty/${o.id}`} className="tap min-w-0 flex-1 truncate font-medium text-navy hover:text-teal-700">{title(o)}</Link><LiveStatusBadge s={o.status} /><RecBadge r={m.recommendation} /></li>)}</ul>
           : <p className="mt-2 text-sm text-navy-500">{state.profile ? 'Nie mamy jeszcze dobrze dopasowanych otwartych naborów. Uruchom wyszukiwanie w „Znajdź finansowanie”.' : 'Uzupełnij profil, aby zobaczyć dopasowane nabory.'}</p>}
         {workspace === 'sample' && <p className="mt-3 text-xs text-navy-400">To prawdziwe nabory – nie są częścią przykładowego projektu.</p>}
       </Card>
@@ -56,8 +56,8 @@ export function LiveDashboard({ own = [] }: { own?: Opportunity[] }) {
         <p className="flex items-center gap-2 font-semibold text-navy"><CalendarClock className="h-5 w-5 text-teal-600" /> {ownRows.length ? 'Twoje terminy' : 'Najbliższe terminy naborów'}</p>
         <ul className="mt-2 space-y-1.5 text-sm">
           {ownRows.length
-            ? ownRows.map((o) => <li key={o.id} className="flex items-center gap-2"><Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" /><Link to={o.to} className="min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{o.name}</Link>{o.fictional && <Badge tone="sand" className="shrink-0">przykład</Badge>}<span className={`shrink-0 text-xs tabular-nums ${days(o.deadline) <= prefs.deadlineReminderDays ? 'font-semibold text-amber-700' : 'text-navy-500'}`}>{days(o.deadline)} dni</span></li>)
-            : deadlines.length ? deadlines.map((o) => <li key={o.id} className="flex items-center gap-2"><Link to={`/granty/${o.id}`} className="min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{title(o)}</Link><span className="shrink-0 text-xs text-navy-500">{fmtDate(o.deadline)}</span></li>)
+            ? ownRows.map((o) => <li key={o.id} className="flex items-center gap-2"><Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" /><Link to={o.to} className="tap min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{o.name}</Link>{o.fictional && <Badge tone="sand" className="shrink-0">przykład</Badge>}<span className={`shrink-0 text-xs tabular-nums ${days(o.deadline) <= prefs.deadlineReminderDays ? 'font-semibold text-amber-700' : 'text-navy-500'}`}>{days(o.deadline)} dni</span></li>)
+            : deadlines.length ? deadlines.map((o) => <li key={o.id} className="flex items-center gap-2"><Link to={`/granty/${o.id}`} className="tap min-w-0 flex-1 truncate text-navy-700 hover:text-teal-700">{title(o)}</Link><span className="shrink-0 text-xs text-navy-500">{fmtDate(o.deadline)}</span></li>)
             : <li className="text-navy-500">Brak nadchodzących terminów.</li>}
         </ul>
         {!ownRows.length && <p className="mt-3 text-xs text-navy-500">Zapisz nabór gwiazdką albo rozpocznij wniosek, aby widzieć tu swoje terminy.</p>}

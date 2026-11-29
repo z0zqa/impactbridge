@@ -69,7 +69,7 @@ export default function GrantAssistant() {
             {!turns.length && (
               <div className="text-sm text-navy-500">
                 <p>Na przykład:</p>
-                <div className="mt-2 flex flex-wrap gap-2">{EXAMPLES.map((e) => <button key={e} onClick={() => ask(e)} className="rounded-full border border-navy-100 px-3 py-1 text-navy-600 hover:border-teal-300">{e}</button>)}</div>
+                <div className="mt-2 flex flex-wrap gap-2">{EXAMPLES.map((e) => <button key={e} onClick={() => ask(e)} className="pressable inline-flex min-h-9 items-center rounded-full border border-navy-100 px-3 py-1 text-navy-600 hover:border-teal-300">{e}</button>)}</div>
               </div>
             )}
             {turns.map((t, i) => (
@@ -88,10 +88,10 @@ export default function GrantAssistant() {
           <div className="border-t border-navy-100 p-3">
             {project && (
               <div className="mb-2 flex flex-wrap gap-1.5 text-xs" aria-label={`Pytania o projekt ${project.title}`}>
-                <button onClick={() => ask(`Które nabory mogą pasować do projektu „${project.title}”?`)} disabled={busy} className="rounded-full border border-teal-200 bg-white/70 px-2.5 py-1 text-teal-700 hover:border-teal-400">Które nabory mogą pasować?</button>
-                <button onClick={() => localCheck('braki', 'Czego brakuje do wniosku?')} className="rounded-full border border-teal-200 bg-white/70 px-2.5 py-1 text-teal-700 hover:border-teal-400">Czego brakuje do wniosku?</button>
-                <button onClick={() => localCheck('spojnosc', 'Sprawdź spójność działań, rezultatów i budżetu')} className="rounded-full border border-teal-200 bg-white/70 px-2.5 py-1 text-teal-700 hover:border-teal-400">Sprawdź spójność działań, rezultatów i budżetu</button>
-                <button onClick={() => localCheck('slabe', 'Jakie są słabe strony projektu?')} className="rounded-full border border-teal-200 bg-white/70 px-2.5 py-1 text-teal-700 hover:border-teal-400">Jakie są słabe strony projektu?</button>
+                <button onClick={() => ask(`Które nabory mogą pasować do projektu „${project.title}”?`)} disabled={busy} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Które nabory mogą pasować?</button>
+                <button onClick={() => localCheck('braki', 'Czego brakuje do wniosku?')} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Czego brakuje do wniosku?</button>
+                <button onClick={() => localCheck('spojnosc', 'Sprawdź spójność działań, rezultatów i budżetu')} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Sprawdź spójność działań, rezultatów i budżetu</button>
+                <button onClick={() => localCheck('slabe', 'Jakie są słabe strony projektu?')} className="pressable inline-flex min-h-9 items-center rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Jakie są słabe strony projektu?</button>
               </div>
             )}
             <div className="flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[52px]" placeholder="Zapytaj asystenta…" aria-label="Pytanie do asystenta" /><Button onClick={() => ask(q)} loading={busy} aria-label="Wyślij"><Send className="h-4 w-4" /></Button></div>

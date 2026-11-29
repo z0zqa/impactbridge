@@ -82,10 +82,10 @@ export function ProjectCard() {
             <RainGardenArt className="w-full" />
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-navy-500">Rezultaty docelowe (ilustracyjne)</p>
-              <ul className="mt-2 space-y-1.5 text-sm">{ZAKATEK_TARGETS.map((t) => <li key={t.label} className="flex items-baseline gap-2"><b className="tabular-nums text-navy">{t.value}</b><span className="text-navy-600">{t.label}</span></li>)}</ul>
+              <ul className="mt-2 space-y-1.5 text-sm">{ZAKATEK_TARGETS.map((t) => <li key={t.label} className="flex items-baseline gap-2"><b className="whitespace-nowrap tabular-nums text-navy">{t.value}</b><span className="text-navy-600">{t.label}</span></li>)}</ul>
               <p className="mt-2 text-xs text-navy-400">Cele, nie zmierzone efekty.</p>
             </div>
-            <Link to="/przyklady/nabory" className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Przykładowe nabory dla projektu <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/przyklady/nabory" className="tap inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Przykładowe nabory dla projektu <ArrowRight className="h-4 w-4" /></Link>
           </div>
         )}
       </div>

@@ -11,7 +11,7 @@
   --navy-100: 220 232 251;
   --navy-200: 194 210 238;
   --navy-300: 147 166 201;
-  --navy-400: 106 126 166;
+  --navy-400: 86 105 143;
   --navy-500: 75 95 133;
   --navy-600: 52 74 121;
   --navy-700: 31 55 104;
@@ -153,6 +153,7 @@
 
 /* Wyższy kontrast (ustawienie systemu) – mocniejsze obramowania i tekst pomocniczy */
 @media (prefers-contrast: more) {
+  .ib-glass, .ib-card { background: rgb(var(--surface)) !important; border-color: rgb(var(--navy-300)) !important; }
   :root:not(.dark) { --navy-100: 147 166 201; --navy-200: 106 126 166; --navy-400: 52 74 121; --navy-500: 31 55 104; }
   .dark { --navy-100: 86 102 138; --navy-200: 133 147 176; --navy-400: 201 209 225; --navy-500: 220 226 238; }
 }
@@ -180,7 +181,16 @@
   .ib-eyebrow { font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #1E4DB7; }
   .dark .ib-eyebrow { color: #8DB4FF; }
   .ib-lift { transition: transform 180ms ease-out, filter 180ms ease-out, box-shadow 180ms ease-out; }
-  .ib-lift:hover { transform: translateY(-2px); }
+  /* uniesienie tylko przy precyzyjnym wskaźniku – na dotyku stan :hover „przykleja się” po stuknięciu */
+  @media (hover: hover) and (pointer: fine) { .ib-lift:hover { transform: translateY(-2px); } }
+  /* karta treści: półprzezroczysta, BEZ rozmycia – materiał z rozmyciem zostaje dla elementów unoszących się nad treścią
+     (nawigacja, nagłówek, pływające karty). Wiele warstw backdrop-filter na długiej stronie gubiło klatki przy przewijaniu. */
+  .ib-card { background: rgb(255 255 255 / 0.7); border: 1px solid rgb(255 255 255 / 0.9); box-shadow: 0 10px 30px rgb(10 31 68 / 0.08); }
+  .dark .ib-card { background: rgb(15 29 60 / 0.82); border-color: rgb(255 255 255 / 0.10); box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); }
+  /* nie kładziemy jasnego szkła na jasnym szkle */
+  .ib-glass .ib-glass, .ib-card .ib-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(255 255 255 / 0.75); }
+  /* większy obszar dotyku dla drobnych linków w tekście (bez zmiany wyglądu) */
+  @media (pointer: coarse) { .tap { padding-block: 0.6rem; margin-block: -0.6rem; display: inline-flex; align-items: center; } }
   /* Natychmiastowa reakcja na wciśnięcie (pointer-down), nie dopiero na puszczenie */
   .pressable { transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, transform 100ms ease-out; -webkit-tap-highlight-color: transparent; }
   .pressable:active:not(:disabled) { transform: scale(0.97); }
@@ -216,7 +226,8 @@ html.theme-anim, html.theme-anim * { transition: background-color 250ms ease, bo
 @media (prefers-reduced-transparency: reduce) {
   .glass { background-color: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-canvas { background-color: rgb(var(--canvas)); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .ib-glass { background: rgb(255 255 255 / 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ib-glass, .ib-card { background: rgb(255 255 255 / 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dark .ib-glass, .dark .ib-card { background: rgb(var(--surface)); }
   .ib-glass-dark { background: rgb(10 31 68 / 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

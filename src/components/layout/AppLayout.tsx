@@ -152,7 +152,7 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="mt-auto rounded-xl bg-surface/5 p-3 text-xs text-navy-200">
       <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Przykładowy projekt</p>
-      <p className="mt-1 leading-relaxed">Oglądasz przykładowe dane. Twoje konto pozostaje bez zmian.</p>
+      <p className="mt-1 leading-relaxed text-white/85">Oglądasz przykładowe dane. Twoje konto pozostaje bez zmian.</p>
       <button onClick={exitSample} className="mt-2 font-medium text-white underline">Wróć do swojego konta</button>
     </div>
   )

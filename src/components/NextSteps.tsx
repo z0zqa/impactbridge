@@ -82,7 +82,7 @@ export function NextSteps({ limit = 5, fallback }: { limit?: number; fallback?: 
           <li key={s.id} className={`flex flex-col gap-2 rounded-xl border p-3 text-sm sm:flex-row sm:items-center ${s.urgent ? 'border-amber-200 bg-amber-50/60' : 'border-navy-100'}`}>
             <s.icon className={`h-4 w-4 shrink-0 ${s.urgent ? 'text-amber-700' : 'text-teal-600'}`} />
             <span className="flex-1 text-navy-700">{s.text}</span>
-            <Link to={s.to} className="inline-flex shrink-0 items-center gap-1 font-medium text-teal-700 hover:underline">{s.action} <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link to={s.to} className="tap inline-flex shrink-0 items-center gap-1 font-medium text-teal-700 hover:underline">{s.action} <ArrowRight className="h-3.5 w-3.5" /></Link>
           </li>))}</ul>}
       {steps.length > limit && <p className="mt-2 text-xs text-navy-500">…i {steps.length - limit} więcej w Twoich wnioskach.</p>}
     </Card>
