@@ -54,18 +54,18 @@ export function ProjectCard() {
             <p className="ib-eyebrow">Bieżący projekt</p>
             {zakatek && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>Demo – dane ilustracyjne</Badge>}
           </div>
-          <h2 className="mt-2 text-2xl font-bold leading-tight text-navy">{p.projectTitle}</h2>
+          <h2 className="mt-2 text-[1.75rem] font-normal leading-tight text-navy">{p.projectTitle}</h2>
           {p.projectLocation && <p className="mt-1 text-sm text-navy-500">{p.projectLocation}</p>}
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.08em] text-navy-500">Potrzebne finansowanie</p><p className="mt-1 text-2xl font-bold tabular-nums text-navy">{p.fundingNeeded ? formatPLN(p.fundingNeeded) : '—'}</p></div>
-            <div><p className="text-xs font-semibold uppercase tracking-[0.08em] text-navy-500">Budżet w bazie treści</p><p className="mt-1 text-2xl font-bold tabular-nums text-navy">{total ? formatPLN(total) : '—'}</p>{total > 0 && <p className="text-xs text-navy-500">{lines.length} pozycji{p.fundingNeeded && total === p.fundingNeeded ? ' · zgodny z potrzebą' : ''}</p>}</div>
-            <div><p className="text-xs font-semibold uppercase tracking-[0.08em] text-navy-500">Opis projektu</p><p className="mt-1 text-2xl font-bold tabular-nums text-navy">{pct}%</p><Progress value={pct} className="mt-1.5" /></div>
+            <div><p className="font-display text-sm text-navy-500">Potrzebne finansowanie</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{p.fundingNeeded ? formatPLN(p.fundingNeeded) : '—'}</p></div>
+            <div><p className="font-display text-sm text-navy-500">Budżet w bazie treści</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{total ? formatPLN(total) : '—'}</p>{total > 0 && <p className="text-xs text-navy-500">{lines.length} pozycji{p.fundingNeeded && total === p.fundingNeeded ? ' · zgodny z potrzebą' : ''}</p>}</div>
+            <div><p className="font-display text-sm text-navy-500">Opis projektu</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{pct}%</p><Progress value={pct} className="mt-1.5" /></div>
           </div>
           {total > 0 && (
             <ul className="mt-5 space-y-1.5" aria-label="Budżet projektu">
               {lines.map((l) => (
                 <li key={l.name} className="grid grid-cols-[1fr_auto] items-center gap-3 text-sm">
-                  <span className="min-w-0"><span className="block truncate text-navy-700">{l.name}</span><span className="mt-1 block h-1.5 rounded bg-navy-100"><i className="ib-grad-progress block h-full rounded" style={{ width: `${Math.round((l.amount / total) * 100)}%` }} /></span></span>
+                  <span className="min-w-0"><span className="block truncate text-navy-700">{l.name}</span><span className="mt-1.5 block h-1 rounded-full bg-navy-100"><i className="ib-grad-progress block h-full rounded-full" style={{ width: `${Math.round((l.amount / total) * 100)}%` }} /></span></span>
                   <span className="tabular-nums font-medium text-navy">{formatPLN(l.amount)}</span>
                 </li>
               ))}
@@ -78,10 +78,10 @@ export function ProjectCard() {
           </div>
         </div>
         {zakatek && (
-          <div className="flex flex-col gap-4 border-t border-white/60 bg-white/40 p-6 lg:border-l lg:border-t-0">
-            <RainGardenArt className="w-full" />
+          <div className="ib-well m-2 flex flex-col gap-4 p-5">
+            <RainGardenArt className="w-full rounded-[1.25rem]" />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-navy-500">Rezultaty docelowe (ilustracyjne)</p>
+              <p className="font-display text-sm text-navy-500">Rezultaty docelowe (ilustracyjne)</p>
               <ul className="mt-2 space-y-1.5 text-sm">{ZAKATEK_TARGETS.map((t) => <li key={t.label} className="flex items-baseline gap-2"><b className="whitespace-nowrap tabular-nums text-navy">{t.value}</b><span className="text-navy-600">{t.label}</span></li>)}</ul>
               <p className="mt-2 text-xs text-navy-400">Cele, nie zmierzone efekty.</p>
             </div>

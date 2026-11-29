@@ -1,10 +1,10 @@
 import { LiveDashboard } from '@/components/live/LiveDashboard'
-import { Link } from 'react-router-dom'
-import { ArrowRight, Building2, Circle, Handshake, Search, Sparkles } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Building2, Circle, Handshake, Sparkles } from 'lucide-react'
 import { demoOpportunities, getOpportunity } from '@/data/opportunities'
 import type { Opportunity } from '@/types'
 import { NextSteps } from '@/components/NextSteps'
-import { Button, Card, CardContent, CardHeader, CardTitle, Progress } from '@/components/ui'
+import { ArrowButton, Button, Card, CardContent, CardHeader, CardTitle, Progress } from '@/components/ui'
 import { EligibilityBadge } from '@/components/domain'
 import { LegalPathways } from '@/components/LegalPathways'
 import { ProjectCard } from '@/components/ProjectCard'
@@ -17,6 +17,7 @@ import { daysUntil, deadlineLabel } from '@/lib/format'
 
 export default function Dashboard() {
   const { state, matches, workspace } = useStore()
+  const nav = useNavigate()
   const sample = workspace === 'sample'
   const p = state.profile
   const comp = profileCompletion(p)
@@ -47,22 +48,31 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-sm text-navy-500">{new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h1 className="mt-1 text-display font-semibold text-navy">{p?.name ? <>Dzień dobry, {p.name}!</> : 'Dzień dobry!'}</h1>
-          {sample && <p className="mt-1.5"><span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">DEMO · przykładowy projekt – organizacja i dane są fikcyjne</span></p>}
+      <div className="flex flex-col gap-5 pt-2 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2.25rem,1.5rem+2.6vw,3.5rem)] font-normal leading-[1.05] text-navy">
+            Dzień dobry{p?.name ? ',' : '!'}
+            {p?.name && <span className="ib-sub block">{p.name}</span>}
+          </h1>
+          {sample && <p className="mt-3"><span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">DEMO · przykładowy projekt – organizacja i dane są fikcyjne</span></p>}
         </div>
-        <Link to="/finansowanie"><Button size="lg"><Search className="h-4 w-4" /> Znajdź finansowanie</Button></Link>
+        <div className="flex flex-col items-start gap-4 md:items-end">
+          <p className="font-display text-sm leading-6 text-navy-500 md:text-right">{new Date().toLocaleDateString('pl-PL', { weekday: 'long' })}<br />{new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <ArrowButton onClick={() => nav('/finansowanie')}>Znajdź finansowanie</ArrowButton>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
-        <Card className="p-5">
-          <div className="flex items-center justify-between"><p className="text-sm font-medium text-navy-500">Gotowość organizacji</p><Building2 className="h-4 w-4 text-navy-300" /></div>
-          <p className="mt-2 text-3xl font-semibold tabular-nums text-navy">{comp.pct}%</p>
-          <Progress value={comp.pct} className="mt-2" />
-          <p className="mt-2 text-xs text-navy-500">{!p ? 'Nie masz jeszcze profilu.' : comp.missingRequired.length ? `Brakuje wymaganych: ${comp.missingRequired.slice(0, 3).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingRequired.length > 3 ? '…' : ''}` : comp.missingOptional.length ? `Wymagane informacje są kompletne. Warto dodać: ${comp.missingOptional.slice(0, 2).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingOptional.length > 2 ? '…' : ''}.` : 'Profil jest kompletny.'}</p>
-          <Link to="/profil" className="tap mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">{p ? 'Zobacz profil →' : 'Utwórz profil →'}</Link>
+        <Card className="flex flex-col p-2">
+          <div className="ib-well flex-1 p-5">
+            <div className="flex items-center justify-between"><p className="font-display text-sm text-navy-500">Gotowość organizacji</p><Building2 className="h-4 w-4 text-navy-300" /></div>
+            <p className="ib-num mt-3 text-[3.25rem] font-light leading-none text-navy">{comp.pct}<span className="ib-sub">%</span></p>
+            <Progress value={comp.pct} className="mt-4" />
+          </div>
+          <div className="px-4 pb-3 pt-3">
+            <p className="text-xs leading-relaxed text-navy-500">{!p ? 'Nie masz jeszcze profilu.' : comp.missingRequired.length ? `Brakuje wymaganych: ${comp.missingRequired.slice(0, 3).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingRequired.length > 3 ? '…' : ''}` : comp.missingOptional.length ? `Wymagane informacje są kompletne. Warto dodać: ${comp.missingOptional.slice(0, 2).map((f) => f.label.toLowerCase()).join(', ')}${comp.missingOptional.length > 2 ? '…' : ''}.` : 'Profil jest kompletny.'}</p>
+            <Link to="/profil" className="tap mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">{p ? 'Zobacz profil →' : 'Utwórz profil →'}</Link>
+          </div>
         </Card>
         <NextSteps fallback={nextStep ? { text: nextStep.hint, to: nextStep.to, action: nextStep.label } : undefined} />
       </div>
@@ -100,10 +110,10 @@ export default function Dashboard() {
 
       <LiveDashboard own={upcoming} />
 
-      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-        <Sparkles className="h-5 w-5 shrink-0 text-teal-600" />
-        <p className="flex-1 text-sm text-navy-600">Zapytaj asystenta grantowego, np. „Czy możemy złożyć wniosek jako grupa nieformalna?” albo „Czego brakuje w naszym wniosku?”</p>
-        <Link to="/asystent"><Button size="sm" variant="outline">Otwórz asystenta</Button></Link>
+      <Card className="ib-ink flex flex-col gap-4 !border-0 p-6 sm:flex-row sm:items-center">
+        <Sparkles className="h-5 w-5 shrink-0 text-[#8DB4FF]" />
+        <p className="flex-1 font-display text-[0.9375rem] font-light leading-relaxed text-white/85">Zapytaj asystenta grantowego, np. „Czy możemy złożyć wniosek jako grupa nieformalna?” albo „Czego brakuje w naszym wniosku?”</p>
+        <Link to="/asystent"><Button size="sm" className="bg-white !text-navy hover:bg-white/90">Otwórz asystenta</Button></Link>
       </Card>
 
       {(recent.length > 0 || p) && (
@@ -114,7 +124,7 @@ export default function Dashboard() {
               <CardContent>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {recent.map((o) => (
-                    <Link key={o.id} to={`/finansowanie/${o.id}`} className="pressable rounded-xl border border-navy-100 p-3.5 transition-colors hover:border-teal-200 hover:bg-mint/40">
+                    <Link key={o.id} to={`/finansowanie/${o.id}`} className="pressable ib-well block p-4 transition-colors hover:bg-navy-100/70">
                       <p className="font-medium text-navy">{o.name}</p>
                       <p className="mt-0.5 text-xs text-navy-500">{o.funder}</p>
                       {sample && matches[o.id] && <EligibilityBadge value={matches[o.id].eligibility} className="mt-2" />}

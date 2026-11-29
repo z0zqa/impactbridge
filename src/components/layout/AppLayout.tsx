@@ -53,9 +53,9 @@ const BUSINESS_NAV: NavEntry[] = [
 function ModuleSwitch({ onNavigate }: { onNavigate?: () => void }) {
   const loc = useLocation()
   const inNet = loc.pathname.startsWith('/siec')
-  const item = (on: boolean) => cn('pressable flex-1 rounded-md px-2 py-1.5 text-center text-xs font-semibold', on ? 'bg-surface text-navy' : 'text-navy-200 hover:text-white')
+  const item = (on: boolean) => cn('pressable flex-1 rounded-full px-2 py-2 text-center font-display text-[0.8125rem] font-medium', on ? 'bg-surface text-navy' : 'text-white/70 hover:text-white')
   return (
-    <div className="flex rounded-lg bg-surface/10 p-1" role="navigation" aria-label="Moduł">
+    <div className="flex rounded-full bg-surface/10 p-1" role="navigation" aria-label="Moduł">
       <NavLink to="/" onClick={onNavigate} className={item(!inNet)}>Granty</NavLink>
       <NavLink to="/siec" onClick={onNavigate} className={item(inNet)}>Network</NavLink>
     </div>
@@ -74,10 +74,10 @@ function LinkList({ items, onNavigate, label }: { items: NavEntry[]; onNavigate?
     <nav className="flex flex-col gap-1" aria-label={label}>
       {items.map(({ to, label: l, icon: Icon, end, badge }) => (
         <NavLink key={to} to={to} end={end} onClick={onNavigate}
-          className={({ isActive }) => cn('pressable flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium', isActive && to !== '/' ? 'bg-surface/10 text-white' : 'text-navy-200 hover:bg-surface/5 hover:text-white')}>
+          className={({ isActive }) => cn('pressable flex items-center gap-3 rounded-full px-4 py-2.5 font-display text-[0.875rem] font-normal', isActive && to !== '/' ? 'bg-surface text-navy' : 'text-white/75 hover:bg-surface/10 hover:text-white')}>
           <Icon className="h-[18px] w-[18px]" />
           <span className="flex-1">{l}</span>
-          {!!badge && <span className="rounded-full bg-teal-500/20 px-2 text-xs text-teal-200">{badge}</span>}
+          {!!badge && <span className="rounded-full bg-teal-500 px-2 text-xs text-white">{badge}</span>}
         </NavLink>
       ))}
     </nav>
@@ -95,7 +95,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const others = pool.filter((a) => a.id !== active.id)
   const go = (to: string) => { onNavigate?.(); nav(to) }
   return (
-    <div className="mt-auto space-y-2 rounded-xl bg-surface/5 p-3 text-xs text-navy-200">
+    <div className="mt-auto space-y-2 rounded-[1.25rem] bg-surface/[0.07] p-4 text-xs text-navy-200">
       {active.isDemo && <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Scenariusz demo – dane fikcyjne</p>}
       <p className="flex items-center gap-1.5 text-sm font-medium text-white">{active.kind === 'ngo' ? <HeartHandshake className="h-4 w-4 text-teal-300" /> : <Briefcase className="h-4 w-4 text-teal-300" />}<span className="truncate">{active.profile.name}</span></p>
       <p>{active.kind === 'ngo' ? 'Konto organizacji' : 'Konto firmy'}</p>
@@ -126,15 +126,15 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'pressable flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium',
-              isActive ? 'bg-surface/10 text-white' : 'text-navy-200 hover:bg-surface/5 hover:text-white',
+              'pressable flex items-center gap-3 rounded-full px-4 py-2.5 font-display text-[0.875rem] font-normal',
+              isActive ? 'bg-surface text-navy' : 'text-white/75 hover:bg-surface/10 hover:text-white',
             )
           }
         >
           <Icon className="h-[18px] w-[18px]" />
           <span className="flex-1">{label}</span>
           {to === '/wnioski' && state.applications.length > 0 && (
-            <span className="rounded-full bg-teal-500/20 px-2 text-xs text-teal-200">{state.applications.length}</span>
+            <span className="rounded-full bg-teal-500 px-2 text-xs text-white">{state.applications.length}</span>
           )}
         </NavLink>
       ))}
@@ -150,7 +150,7 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   if (loc.pathname.startsWith('/siec')) return <AccountMenu onNavigate={onNavigate} />
   if (workspace !== 'sample') return null
   return (
-    <div className="mt-auto rounded-xl bg-surface/5 p-3 text-xs text-navy-200">
+    <div className="mt-auto rounded-[1.25rem] bg-surface/[0.07] p-4 text-xs text-navy-200">
       <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Przykładowy projekt</p>
       <p className="mt-1 leading-relaxed text-white/85">Oglądasz przykładowe dane. Twoje konto pozostaje bez zmian.</p>
       <button onClick={exitSample} className="mt-2 font-medium text-white underline">Wróć do swojego konta</button>
@@ -185,7 +185,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     <div className="fixed inset-0 z-40 lg:hidden">
       <div ref={scrim} className="absolute inset-0 bg-navy-900/40 dark:bg-black/60" style={{ opacity: 0 }} onClick={onClose} aria-hidden="true" />
       <aside ref={panel} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1} {...drag}
-        className="theme-light-scope ib-grad-dark absolute inset-y-0 left-0 flex w-72 touch-pan-y flex-col gap-8 px-4 py-5 outline-none will-change-transform" style={{ transform: 'translateX(-100%)' }}>
+        className="theme-light-scope ib-grad-dark absolute inset-y-0 left-0 flex w-72 rounded-r-[2rem] touch-pan-y flex-col gap-8 px-4 py-5 outline-none will-change-transform" style={{ transform: 'translateX(-100%)' }}>
         <div className="flex items-center justify-between px-2">
           <Logo light />
           <button onClick={onClose} className="pressable rounded-lg p-1.5 text-navy-200 hover:bg-surface/10" aria-label="Zamknij menu"><X className="h-5 w-5" /></button>
@@ -202,7 +202,7 @@ function NetworkDemoBanner() {
   const loc = useLocation()
   const { active } = useNetwork()
   if (!loc.pathname.startsWith('/siec') || !active?.isDemo) return null
-  return <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Scenariusz demonstracyjny.</b> Wszystkie organizacje, firmy, oferty i wiadomości w tym widoku są fikcyjne i widoczne tylko w Twojej przeglądarce – to nie są prawdziwe organizacje ani partnerstwa.</span></div>
+  return <div className="mb-5 flex items-start gap-2 rounded-[1.25rem] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Scenariusz demonstracyjny.</b> Wszystkie organizacje, firmy, oferty i wiadomości w tym widoku są fikcyjne i widoczne tylko w Twojej przeglądarce – to nie są prawdziwe organizacje ani partnerstwa.</span></div>
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -219,15 +219,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-screen">
+      {/* pejzaż w tle: jedna błyszcząca kula marki, wychodząca zza krawędzi – dekoracja, bez rozmycia */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 overflow-hidden lg:left-64">
-        <div className="ib-blob h-[560px] w-[560px] bg-[#2F6BFF] opacity-[0.22]" style={{ left: '62%', top: -120 }} />
-        <div className="ib-blob h-[480px] w-[480px] bg-[#12306B] opacity-[0.12]" style={{ left: -160, top: '38%' }} />
-        <div className="ib-blob h-[380px] w-[380px] bg-[#8DB4FF] opacity-[0.35]" style={{ left: '70%', top: '60%' }} />
+        <div className="ib-orb-soft h-[40rem] w-[40rem] opacity-50" style={{ right: '-16rem', top: '-22rem' }} />
+        <div className="ib-orb-soft h-[44rem] w-[44rem]" style={{ right: '-14rem', bottom: '-20rem' }} />
+        <div className="ib-orb h-[24rem] w-[24rem] opacity-90 dark:opacity-60" style={{ right: '-8rem', bottom: '-11rem' }} />
       </div>
-      <aside className="theme-light-scope ib-grad-dark ib-stack fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-7 overflow-hidden px-4 py-6 lg:flex">
-        <div aria-hidden="true" className="ib-blob -right-24 -top-24 h-64 w-64 bg-[#2F6BFF] opacity-40" />
-        <div aria-hidden="true" className="ib-blob -bottom-20 -left-24 h-56 w-56 bg-[#4A7DFF] opacity-25" />
-        <div className="relative px-2"><Logo light className="h-14" /></div>
+      <aside className="theme-light-scope ib-grad-dark fixed inset-y-3 left-3 z-30 hidden w-[15.25rem] flex-col gap-7 overflow-y-auto rounded-[2rem] px-4 py-6 lg:flex">
+        <div className="relative px-3"><Logo light className="h-12" /></div>
         <NavItems />
         <SidebarFooter />
       </aside>
@@ -240,14 +239,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </header>
       <MobileDrawer open={open} onClose={() => setOpen(false)} />
 
-      <main className="relative lg:pl-64">
+      <main className="relative lg:pl-[16.5rem]">
         <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 md:py-8 lg:px-10"><NetworkDemoBanner />{children}</div>
       </main>
 
       {/* Powiadomienia: wjeżdżają od dołu i tą samą drogą znikają; czas zależy od długości tekstu */}
       <div className="pointer-events-none fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-4 sm:items-end" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} role="status" className={cn('pointer-events-auto flex w-full max-w-sm items-start gap-2 rounded-xl border border-navy-100 bg-surface px-4 py-3 text-sm text-navy shadow-pop', t.leaving ? 'toast-out' : 'toast-in')}>
+          <div key={t.id} role="status" className={cn('pointer-events-auto flex w-full max-w-sm items-start gap-2 rounded-[1.25rem] border border-navy-100 bg-surface px-4 py-3 text-sm text-navy shadow-pop', t.leaving ? 'toast-out' : 'toast-in')}>
             {t.tone === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /> : t.tone === 'warn' ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /> : <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />}
             <span className="flex-1">{t.text}</span>
             <button onClick={() => dismissToast(t.id)} className="pressable -mr-1 rounded p-0.5 text-navy-400 hover:text-navy" aria-label="Zamknij powiadomienie"><X className="h-4 w-4" /></button>

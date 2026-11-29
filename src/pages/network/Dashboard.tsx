@@ -101,11 +101,11 @@ export default function NetworkDashboard() {
   const myListings = d.listings.filter((l) => !['fulfilled', 'closed'].includes(l.status))
 
   const hero = ngo ? (
-    <div className="ib-glass relative mb-6 overflow-hidden rounded-[28px] p-7">
-      {active.profile.demoCase === 'zakatek' && <RainGardenArt className="pointer-events-none absolute right-6 top-6 hidden w-[240px] opacity-95 xl:block" />}
+    <div className="ib-card relative mb-6 overflow-hidden rounded-[2rem] p-7">
+      {active.profile.demoCase === 'zakatek' && <div className="ib-well pointer-events-none absolute bottom-2 right-2 top-2 hidden w-[18rem] items-center p-4 xl:flex"><RainGardenArt className="w-full rounded-[1.25rem]" /></div>}
       <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge></div>
-      <h1 className="mt-2 text-display font-semibold text-navy">{p.name}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-navy-600">{p.description}</p>
+      <h1 className="mt-3 text-[clamp(2rem,1.5rem+1.8vw,2.75rem)] font-normal leading-[1.1] text-navy xl:max-w-[calc(100%-20rem)]">{p.name}</h1>
+      <p className="mt-2 max-w-3xl text-sm text-navy-600 xl:max-w-[calc(100%-20rem)]">{p.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5"><Tags ids={themesOf('ngo', p)} labels={themeLabel} /></div>
       {active.profile.demoCase === 'zakatek' && (
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
@@ -119,14 +119,14 @@ export default function NetworkDashboard() {
       </div>
     </div>
   ) : (
-    <div className="ib-grad-blue ib-stack relative mb-6 overflow-hidden rounded-[28px] p-7 text-white">
-      <div aria-hidden="true" className="ib-blob h-[360px] w-[360px] bg-[#6FA0FF] opacity-50" style={{ right: -80, top: -140 }} />
+    <div className="ib-ink ib-stack relative mb-6 overflow-hidden rounded-[2rem] p-7 text-white">
+      <div aria-hidden="true" className="ib-orb h-[16rem] w-[16rem] opacity-90" style={{ right: '-4rem', top: '-6rem' }} />
       <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium"><Briefcase className="h-3 w-3" /> Pulpit firmy</span></div>
-      <h1 className="mt-2 text-display font-semibold">{p.name}</h1>
+      <h1 className="mt-3 text-[clamp(2rem,1.5rem+1.8vw,2.75rem)] font-normal leading-[1.1]">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-200">{p.description}</p>
       <dl className="mt-4 grid max-w-xl grid-cols-3 gap-3 text-center">
         {[[myListings.length, 'aktywne oferty'], [d.partners.length, 'partnerstwa'], [d.incoming.length + d.outgoing.length, 'zaproszenia w toku']].map(([n, l]) => (
-          <div key={l as string} className="rounded-xl bg-white/10 px-2 py-3"><dt className="text-xs text-navy-200">{l}</dt><dd className="text-2xl font-semibold tabular-nums">{n}</dd></div>
+          <div key={l as string} className="rounded-[1.25rem] bg-white/[0.08] px-2 py-3"><dt className="text-xs text-navy-200">{l}</dt><dd className="ib-num text-[2rem] font-light">{n}</dd></div>
         ))}
       </dl>
       <div className="mt-4 flex flex-wrap gap-2">

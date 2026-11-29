@@ -21,9 +21,9 @@ export function NetworkSummary() {
         <Link to="/siec" className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Otwórz Network <ArrowRight className="h-4 w-4" /></Link>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl bg-white/60 p-3"><p className="text-xs text-navy-500">Prośby o wsparcie</p><p className="text-xl font-bold tabular-nums text-navy">{d.listings.length}</p></div>
-        <div className="rounded-2xl bg-white/60 p-3"><p className="text-xs text-navy-500">Zaproszenia w toku</p><p className="text-xl font-bold tabular-nums text-navy">{d.incoming.length + d.outgoing.length}</p></div>
-        <div className="rounded-2xl bg-white/60 p-3"><p className="text-xs text-navy-500">Partnerstwa</p><p className="text-xl font-bold tabular-nums text-navy">{d.partners.length}</p></div>
+        <div className="ib-well p-4"><p className="text-xs text-navy-500">Prośby o wsparcie</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.listings.length}</p></div>
+        <div className="ib-well p-4"><p className="text-xs text-navy-500">Zaproszenia w toku</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.incoming.length + d.outgoing.length}</p></div>
+        <div className="ib-well p-4"><p className="text-xs text-navy-500">Partnerstwa</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.partners.length}</p></div>
       </div>
       {biz.length > 0 && (
         <ul className="mt-3 divide-y divide-navy-100/70">

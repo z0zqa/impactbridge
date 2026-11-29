@@ -4,7 +4,7 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'], display: ['Poppins', '"Inter Variable"', 'system-ui', 'sans-serif'] },
       // Wszystkie kolory przez zmienne CSS (src/index.css) – ten sam zestaw klas działa w jasnym i ciemnym wyglądzie
       colors: {
         "canvas": "rgb(var(--canvas) / <alpha-value>)",

@@ -9,9 +9,9 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'soft'
 type Size = 'sm' | 'md' | 'lg' | 'icon'
 
 const variants: Record<Variant, string> = {
-  primary: 'ib-lift bg-[#0A1F44] text-white shadow-[0_10px_24px_rgb(30_77_183/0.35)] hover:brightness-110 dark:bg-[#2F6BFF]',
-  secondary: 'ib-lift bg-[#1E4DB7] text-white shadow-[0_10px_24px_rgb(30_77_183/0.28)] hover:brightness-110',
-  outline: 'border border-white/90 bg-white/55 text-navy shadow-[0_8px_24px_rgb(10_31_68/0.08)] backdrop-blur-xl hover:bg-white/80 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10',
+  primary: 'bg-[#0A1F44] text-white hover:bg-[#12306B] dark:bg-[#2F6BFF] dark:hover:bg-[#4A7DFF]',
+  secondary: 'bg-[#1E4DB7] text-white hover:bg-[#2F6BFF]',
+  outline: 'border border-navy/15 bg-white/70 text-navy hover:border-navy/30 hover:bg-white dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10',
   ghost: 'text-navy-600 hover:bg-navy-50 hover:text-navy',
   danger: 'bg-surface border border-red-200 text-red-700 hover:bg-red-50',
   soft: 'bg-mint text-teal-700 hover:bg-mint-200',
@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        'pressable inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6BFF] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+        'pressable inline-flex items-center justify-center whitespace-nowrap rounded-full font-display font-medium tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6BFF] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
         variants[variant], sizes[size], className,
       )}
       disabled={disabled || loading}
@@ -48,15 +48,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   )
 })
 
+/** Przycisk-pigułka z doczepionym kółkiem ze strzałką (główne wezwanie do działania). */
+export const ArrowButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'navy' | 'white' }>(function ArrowButton({ className, children, tone = 'navy', ...p }, ref) {
+  const pill = tone === 'navy' ? 'bg-[#0A1F44] text-white dark:bg-[#2F6BFF]' : 'bg-white text-[#0A1F44]'
+  const dot = tone === 'navy' ? 'bg-[#0A1F44] text-white ring-[#F3F7FE] dark:bg-[#2F6BFF] dark:ring-[#0C1A3A]' : 'bg-white text-[#0A1F44] ring-[#0A1F44]'
+  return (
+    <button ref={ref} className={cn('pressable group inline-flex items-center font-display text-[0.9375rem] font-medium tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6BFF] focus-visible:ring-offset-2 disabled:opacity-50', className)} {...p}>
+      <span className={cn('inline-flex h-12 items-center rounded-full pl-6 pr-8', pill)}>{children}</span>
+      <span className={cn('-ml-4 grid h-12 w-12 shrink-0 place-items-center rounded-full ring-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none', dot)} aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </span>
+    </button>
+  )
+})
+
 // ---------- Card ----------
 export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('ib-card rounded-3xl', className)} {...p} />
+  return <div className={cn('ib-card rounded-[1.75rem]', className)} {...p} />
 }
 export function CardHeader({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...p} />
 }
 export function CardTitle({ className, ...p }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-base font-semibold text-navy', className)} {...p} />
+  return <h3 className={cn('text-[1.0625rem] font-medium text-navy', className)} {...p} />
 }
 export function CardDescription({ className, ...p }: HTMLAttributes<HTMLParagraphElement>) {
   return <p className={cn('text-sm text-navy-500', className)} {...p} />
@@ -80,7 +94,7 @@ const tones: Record<Tone, string> = {
 }
 export function Badge({ tone = 'neutral', className, children, icon }: { tone?: Tone; className?: string; children: ReactNode; icon?: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium leading-5', tones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5', tones[tone], className)}>
       {icon}
       {children}
     </span>
@@ -89,17 +103,17 @@ export function Badge({ tone = 'neutral', className, children, icon }: { tone?: 
 
 // ---------- Form controls ----------
 const fieldBase =
-  'w-full rounded-xl border border-navy-100 bg-white/90 px-3.5 text-sm text-navy placeholder:text-navy-300 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-navy-50 dark:bg-surface'
+  'w-full rounded-2xl border border-transparent bg-navy-50 px-4 text-sm text-navy placeholder:text-navy-400 transition-colors hover:bg-navy-100/70 focus:border-teal-500 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-teal-100 disabled:opacity-60 dark:bg-white/5'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
-  return <input ref={ref} className={cn(fieldBase, 'h-11', className)} {...p} />
+  return <input ref={ref} className={cn(fieldBase, 'h-12 rounded-full px-5', className)} {...p} />
 })
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...p }, ref) {
   return <textarea ref={ref} className={cn(fieldBase, 'min-h-[96px] py-2 leading-relaxed', className)} {...p} />
 })
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...p }, ref) {
   return (
-    <select ref={ref} className={cn(fieldBase, 'h-11 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9', className)}
+    <select ref={ref} className={cn(fieldBase, 'h-12 appearance-none rounded-full bg-[length:16px] bg-[right_16px_center] bg-no-repeat pl-5 pr-11', className)}
       style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364759A' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
       {...p}>
       {children}
@@ -127,9 +141,9 @@ export function Field({ label, hint, required, children, htmlFor, className }: {
 
 // ---------- Progress ----------
 export function Progress({ value, className, tone = 'teal' }: { value: number; className?: string; tone?: 'teal' | 'amber' | 'navy' }) {
-  const color = tone === 'amber' ? 'bg-amber-400' : tone === 'navy' ? 'bg-navy' : 'bg-teal-500'
+  const color = tone === 'amber' ? 'bg-amber-400' : tone === 'navy' ? 'bg-navy' : 'bg-navy dark:bg-teal-400'
   return (
-    <div className={cn('h-2 w-full overflow-hidden rounded-full bg-navy-50', className)} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-navy-100/70', className)} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
       <div className={cn('h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none', color)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   )
@@ -142,10 +156,10 @@ export function ScoreRing({ value, size = 56 }: { value: number; size?: number }
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={`Dopasowanie ${value} na 100`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgb(var(--navy-100))" strokeWidth="5" fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgb(var(--navy-100))" strokeWidth="3" fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums text-navy">{value}</span>
+      <span className="ib-num absolute inset-0 flex items-center justify-center text-base text-navy">{value}</span>
     </div>
   )
 }
