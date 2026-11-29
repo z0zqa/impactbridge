@@ -61,6 +61,10 @@ const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
   { id: 'spolecznosc', label: 'społeczność', re: /społeczn|community/i, w: 1 },
   { id: 'przestrzen', label: 'przestrzeń społeczna', re: /kiosk|świetlic|przestrze[ńn] (wspólna|społeczna)|community space|miejsce spotkań/i, w: 2 },
 ]
+/** Porównanie odporne na brak polskich znaków („zajecia dla osob starszych” = „zajęcia dla osób starszych”). */
+export const foldPl = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
+const FOLDED = new Map(CONCEPTS.map((c) => [c.id, new RegExp(foldPl(c.re.source), c.re.flags)]))
+const conceptIn = (c: { id: string; re: RegExp }, text: string, folded: string) => c.re.test(text) || (FOLDED.get(c.id)?.test(folded) ?? false)
 /** Pojęcia szerokie – pasują do wielu programów, więc same nie świadczą o dopasowaniu tematu projektu. */
 const BROAD = new Set(['lokalne', 'dzieci', 'mlodziez', 'edukacja', 'spolecznosc', 'wolontariat', 'obywatelskie'])
 const AREA_TO_CONCEPT: Record<string, string> = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc', zdrowie: 'zdrowie' }
@@ -158,7 +162,8 @@ export function informalPathOf(o: LiveOpportunity): InformalMode {
 
 export function projectConcepts(p: OrgProfile | null) {
   const text = lc([p?.projectTitle, p?.projectProblem, p?.projectActivities, p?.projectBeneficiaries, p?.projectImpact, p?.mission, p?.targetGroups])
-  const ids = new Set(CONCEPTS.filter((c) => c.re.test(text)).map((c) => c.id))
+  const folded = foldPl(text)
+  const ids = new Set(CONCEPTS.filter((c) => conceptIn(c, text, folded)).map((c) => c.id))
   for (const a of p?.areas ?? []) if (AREA_TO_CONCEPT[a]) ids.add(AREA_TO_CONCEPT[a])
   return CONCEPTS.filter((c) => ids.has(c.id))
 }
@@ -311,7 +316,8 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   // sam tytuł naboru nie wystarcza do oceny tematycznej – potrzebny opis celu z oficjalnego źródła, tematy z portalu albo dokumenty w bazie wiedzy
   const description = lc([cp.summary, kb?.sector, kb?.name])
   const enough = description.replace(/\s+/g, ' ').length >= 60
-  const matched = pc.filter((c) => c.re.test(callText))
+  const callFolded = foldPl(callText)
+  const matched = pc.filter((c) => conceptIn(c, callText, callFolded))
   const total = pc.reduce((a, c) => a + c.w, 0)
   const got = matched.reduce((a, c) => a + c.w, 0)
   const specific = matched.filter((c) => c.w >= 2)
@@ -327,12 +333,14 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     if (core.length && !matched.some((c) => core.includes(c))) thematicScore = Math.min(thematicScore, 30)
     if (cp.family === 'male_granty_lokalne' && localProject) thematicScore = Math.min(100, thematicScore + 15)
     const projText = lc([p?.projectTitle, p?.projectProblem, p?.projectActivities, p?.mission])
-    const focus = PROGRAMME_FOCUS.find((f) => f.re.test(`${o.programme_name ?? ''} ${o.call_name ?? ''}`) && !f.project.test(projText))
+    const focus = PROGRAMME_FOCUS.find((f) => f.re.test(`${o.programme_name ?? ''} ${o.call_name ?? ''}`) && !f.project.test(projText) && !new RegExp(foldPl(f.project.source), f.project.flags).test(foldPl(projText)))
     if (focus) thematicScore = Math.min(thematicScore, 25)
     // programy ogólne dla organizacji (rozwój instytucjonalny, dobro wspólne) – temat projektu nie jest kryterium dostępu
     const generalNgo = kb && /rozwój instytucjonalny|dobra wspólnego|organizacje obywatelskie|NOWEFIO|PROO/i.test(`${kb.sector ?? ''} ${kb.name} ${kb.programme}`)
-    if (generalNgo && !focus) { thematicScore = Math.max(thematicScore, 60); generalProgramme = true }
-    thematicExpl = generalNgo && !focus ? `${kb!.name}: program wspiera organizacje obywatelskie niezależnie od tematu ich działalności – oceniana jest jakość planu i potencjał organizacji, nie zbieżność tematyczna.` : focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
+    // bez żadnego wspólnego konkretnego tematu program ogólny jest „do sprawdzenia”: finansuje rozwój organizacji, nie ten projekt
+    // temat projektu nie jest tu kryterium – oceniamy jednakowo każdą uprawnioną organizację (bez szumu z list sfer pożytku publicznego w regulaminie)
+    if (generalNgo && !focus) { generalProgramme = true; thematicScore = 60 }
+    thematicExpl = generalNgo && !focus ? `${kb!.name}: program wspiera organizacje obywatelskie niezależnie od tematu ich działalności – oceniana jest jakość planu i potencjał organizacji, nie zbieżność tematyczna. Finansuje rozwój organizacji (zespół, strategia, zaplecze), a nie dowolny projekt – sprawdźcie, czy Wasze działania da się tak przedstawić.` : focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
   }
 
   const finScore = conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? 100 : conditions.find((c) => c.id === 'kwota')?.result === 'UNKNOWN' ? 50 : 0
@@ -353,7 +361,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const recommendation: Recommendation = failed.length ? 'niedostepny' : thematicScore == null || o.status === 'UNVERIFIED' ? 'brak_danych' : thematicScore < 35 ? 'slabe' : eligibility === 'UNKNOWN' ? 'do_sprawdzenia' : (relevance ?? 0) >= 80 && !generalProgramme ? 'bardzo_dobry' : 'polecany'
 
   const why = [
-    specific.length ? `Program wspiera ${specific.map((c) => c.label).join(', ')} – tak jak Wasz projekt.` : '',
+    generalProgramme ? 'Program ogólny dla organizacji obywatelskich – temat działalności nie ogranicza dostępu; finansuje rozwój organizacji.' : specific.length ? `Program wspiera ${specific.map((c) => c.label).join(', ')} – tak jak Wasz projekt.` : '',
     cp.family === 'male_granty_lokalne' ? 'To nabór małych grantów dla inicjatyw lokalnych.' : '',
     conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? 'Potrzebna kwota mieści się w zakresie dofinansowania.' : '',
     informal && path === 'direct' ? 'Grupy nieformalne mogą aplikować bezpośrednio.' : '',
@@ -369,9 +377,12 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     : thematicScore == null ? NO_DATA
     : recommendation === 'slabe' ? 'Słabe dopasowanie tematyczne – program ma inny cel niż Wasz projekt.'
     : `${why[0] ?? 'Program jest zbieżny z projektem.'}${eligibility === 'UNKNOWN' ? ' Część warunków formalnych trzeba potwierdzić.' : ''}`
-  return { eligibility, conditions, informalPath: informal ? path : 'nie_dotyczy', relevance, parts, recommendation, thematic: { score: thematicScore, matched: matched.map((c) => c.label), missing: pc.filter((c) => !matched.includes(c)).map((c) => c.label), explanation: thematicExpl }, financial: { needPln: need, minPln, maxPln, note: finNote }, why, problems, missing, howToApply, summary }
+  return { eligibility, conditions, informalPath: informal ? path : 'nie_dotyczy', relevance, parts, recommendation, thematic: { score: thematicScore, matched: generalProgramme ? [] : matched.map((c) => c.label), missing: generalProgramme ? [] : pc.filter((c) => !matched.includes(c)).map((c) => c.label), explanation: thematicExpl }, financial: { needPln: need, minPln, maxPln, note: finNote }, why, problems, missing, howToApply, summary }
 }
 
 const ORDER: Record<Recommendation, number> = { bardzo_dobry: 0, polecany: 1, do_sprawdzenia: 2, brak_danych: 3, slabe: 4, niedostepny: 5 }
 /** Ranking: najpierw nabory dostępne i trafne; formalnie niedostępne zawsze na końcu. */
-export const rankMatches = <T extends { m: LiveMatch }>(xs: T[]) => [...xs].sort((a, b) => ORDER[a.m.recommendation] - ORDER[b.m.recommendation] || (b.m.relevance ?? -1) - (a.m.relevance ?? -1))
+/** Ranking: rekomendacja, wynik, a przy remisie – bliższy termin, potem identyfikator (kolejność nie zależy od kolejności danych wejściowych). */
+export const rankMatches = <T extends { m: LiveMatch; o?: { id: string; deadline?: string | null } }>(xs: T[]) => [...xs].sort((a, b) =>
+  ORDER[a.m.recommendation] - ORDER[b.m.recommendation] || (b.m.relevance ?? -1) - (a.m.relevance ?? -1)
+  || (a.o?.deadline ?? '9999').localeCompare(b.o?.deadline ?? '9999') || (a.o?.id ?? '').localeCompare(b.o?.id ?? ''))

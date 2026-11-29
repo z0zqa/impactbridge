@@ -395,4 +395,10 @@ describe('rygorystyczne: ekstrakcja obszaru, wykluczenia, zapytania', () => {
       expect(new Set(all).size).toBe(all.length)
     }
   })
+  it('interpret: powtarzalny i odporny na brak polskich znaków', () => {
+    const pl = interpret({ text: 'Zajęcia ruchowe dla osób starszych, profilaktyka zdrowia i ochrona środowiska', profile: { city: 'Łódź', voivodeship: 'łódzkie' } })
+    const ascii = interpret({ text: 'Zajecia ruchowe dla osob starszych, profilaktyka zdrowia i ochrona srodowiska', profile: { city: 'Łódź', voivodeship: 'łódzkie' } })
+    expect(ascii.concepts.map((c) => c.id)).toEqual(pl.concepts.map((c) => c.id))
+    expect(JSON.stringify(interpret({ text: 'festiwal teatralny', profile: {} }))).toBe(JSON.stringify(interpret({ text: 'festiwal teatralny', profile: {} })))
+  })
 })

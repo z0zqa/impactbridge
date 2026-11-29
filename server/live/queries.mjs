@@ -38,13 +38,17 @@ export const conceptPattern = (id) => CONCEPTS.find((c) => c.id === id)?.re ?? n
 /** Obszary działalności z profilu → pojęcia wyszukiwania. */
 const AREA_TO_CONCEPT = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', zdrowie: 'zdrowie', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc' }
 
+const foldPl = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
+
 export function interpret({ text = '', profile = {}, filters = {} }) {
   const corpus = `${text} ${profile.projectTitle ?? ''} ${profile.projectProblem ?? ''} ${profile.projectActivities ?? ''} ${profile.projectBeneficiaries ?? ''} ${profile.mission ?? ''} ${profile.targetGroups ?? ''} ${profile.activities ?? ''} ${filters.topic ?? ''} ${filters.targetGroup ?? ''}`
   // najpierw pojęcia konkretne (np. retencja), potem ogólne (edukacja, lokalne, dzieci) – zapytania mają mieć temat projektu
   const GENERAL = new Set(['edukacja', 'lokalne', 'dzieci'])
   // obszary działalności wybrane w profilu też są tematami – nawet przy krótkim opisie projektu
   const fromAreas = new Set((Array.isArray(profile.areas) ? profile.areas : []).map((a) => AREA_TO_CONCEPT[a]).filter(Boolean))
-  const concepts = CONCEPTS.filter((c) => c.re.test(corpus) || fromAreas.has(c.id))
+  // opis wpisany bez polskich znaków („zajecia dla osob starszych”) rozpoznajemy tak samo
+  const folded = foldPl(corpus)
+  const concepts = CONCEPTS.filter((c) => c.re.test(corpus) || new RegExp(foldPl(c.re.source), c.re.flags).test(folded) || fromAreas.has(c.id))
   const ranked = [...concepts].sort((a, b) => (GENERAL.has(a.id) ? 1 : 0) - (GENERAL.has(b.id) ? 1 : 0))
   const amount = filters.maxAmount ?? text.match(/(\d{1,3}(?:[\s.]\d{3})+|\d+)\s*(?:tys\.?\s*)?(zł|pln)/i)?.[0] ?? (profile.fundingNeeded ? `${profile.fundingNeeded} zł` : null)
   const informal = /grup\p{L}*\s+nieformaln|nie\s+mamy\s+(osobowości|rejestracji|stowarzyszenia)|niezarejestrowan|bez\s+(osobowości\s+prawnej|rejestracji)|sąsiad\p{L}*\s+bez/iu.test(text) || profile.orgType === 'grupa_nieformalna'

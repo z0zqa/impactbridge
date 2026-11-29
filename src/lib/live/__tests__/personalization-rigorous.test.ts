@@ -186,3 +186,32 @@ describe('miejsca: przymiotniki w nazwach miast, ruchome „e”, wielkość lit
     expect(loc(base({ region }), P({ city: 'Rumia' })).result).toBe('FAIL')
   })
 })
+
+// ---------- 7. Losowość wyborów: kolejność, polskie znaki, programy ogólne (z audytu losowego) ----------
+describe('losowość wyborów', () => {
+  it('ranking nie zależy od kolejności danych: remis rozstrzyga termin, potem identyfikator', () => {
+    const p = P({ voivodeship: 'mazowieckie', city: 'Warszawa' })
+    const opps = Array.from({ length: 12 }, (_, i) => base({ id: `o${i}`, deadline: `2027-0${1 + (i % 3)}-15T12:00:00.000Z` }))
+    const r1 = rankMatches(opps.map((o) => ({ o, m: matchLive(o, p, null) }))).map((x) => x.o.id)
+    for (let k = 0; k < 20; k++) {
+      const shuffled = [...opps].sort(() => Math.random() - 0.5)
+      expect(rankMatches(shuffled.map((o) => ({ o, m: matchLive(o, p, null) }))).map((x) => x.o.id)).toEqual(r1)
+    }
+    expect(r1.slice(0, 4)).toEqual(['o0', 'o3', 'o6', 'o9']) // najbliższy termin pierwszy
+  })
+  it('opis bez polskich znaków daje ten sam wynik co z polskimi znakami', () => {
+    const pl = P({ projectTitle: 'Zajęcia dla osób starszych', projectActivities: 'Ćwiczenia ruchowe, profilaktyka zdrowia, spotkania klubu seniora w świetlicy.', areas: [] })
+    const ascii = { ...pl, projectTitle: 'Zajecia dla osob starszych', projectActivities: 'Cwiczenia ruchowe, profilaktyka zdrowia, spotkania klubu seniora w swietlicy.' }
+    const o = base()
+    const [a, b] = [matchLive(o, pl, null), matchLive(o, ascii, null)]
+    expect([b.recommendation, b.relevance, b.thematic.matched]).toEqual([a.recommendation, a.relevance, a.thematic.matched])
+    expect(a.thematic.matched.length).toBeGreaterThan(0)
+  })
+  it('program ogólny (PROO) – ta sama ocena dla każdej dziedziny projektu i bez udawanej zgodności tematów', () => {
+    const proo = base({ programme_name: 'PROO – Rządowy Program Rozwoju Organizacji Obywatelskich – Priorytet 1a', call_name: 'PROO 1a (2027)', institution: 'Narodowy Instytut Wolności – CRSO', grant_min: null, grant_max: null,
+      source_metadata: { call_profile: { family: 'inne', summary: 'Konkurs PROO. Sfery pożytku publicznego: kultura fizyczna i sport, ochrona zdrowia, kultura, ekologia.' } } })
+    const recs = [['sport', 'Treningi piłki nożnej dla młodzieży.'], ['kultura', 'Koncerty i spektakl teatralny.'], ['srodowisko', 'Łąka kwietna i edukacja ekologiczna.'], ['seniorzy', 'Zajęcia ruchowe dla seniorów.']].map(([a, acts]) => matchLive(proo, P({ areas: [a as OrgProfile['areas'][number]], projectTitle: 'Projekt', projectActivities: acts }), null))
+    expect(new Set(recs.map((m) => `${m.recommendation}|${m.relevance}`)).size).toBe(1)
+    for (const m of recs) { expect(m.thematic.matched).toEqual([]); expect(m.why.join(' ')).toMatch(/Program ogólny/); expect(m.recommendation).not.toBe('bardzo_dobry') }
+  })
+})
