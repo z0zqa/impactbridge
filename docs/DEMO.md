@@ -14,7 +14,8 @@ BRAVE_SEARCH_API_KEY=… ANTHROPIC_API_KEY=… ADMIN_TOKEN=… npm start
 
 - Nie uruchamiaj samego `vite` – interfejs bez serwera nie ma dostępu do API (moduł Network pokaże wtedy, że serwer nie odpowiada). Tryb deweloperski: `npm run dev` (serwer + interfejs razem).
 - Aplikacja: <http://localhost:8787>. Panel diagnostyczny (tylko dla zespołu): <http://localhost:8787/#/admin> z `ADMIN_TOKEN`.
-- Za firmowym proxy dodaj `NODE_USE_ENV_PROXY=1`.
+- Za proxy (ustawione `HTTPS_PROXY`) serwer sam włącza jego obsługę – bez niej oficjalne źródła byłyby nieosiągalne. Wyłączenie: `NODE_USE_ENV_PROXY=0`.
+- Jeśli źródło nie odpowie, wyniki pokazują „Nie udało się połączyć z: …” zamiast pustej listy.
 - Bez `BRAVE_SEARCH_API_KEY` wyszukiwanie korzysta tylko z API Komisji Europejskiej, stron NIW i serwisów dla NGO (granty.pl, grantowo.pl, dotacje-info.pl).
 - Bez `ANTHROPIC_API_KEY` asystent nie formułuje odpowiedzi (pokazuje ocenę warunków i fragmenty dokumentów), a szkice wniosku powstają z profilu i szablonów – aplikacja mówi to wprost.
 - **Przed prezentacją:** uruchom serwer ok. 2 minuty wcześniej – w tle wczytuje oficjalne strony NIW do pamięci podręcznej. Wykonaj jedno próbne wyszukiwanie. Wyszukiwanie ma limit 45 s (`SEARCH_BUDGET_MS`).

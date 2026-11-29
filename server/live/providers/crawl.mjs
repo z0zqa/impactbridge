@@ -2,7 +2,7 @@
  * Przeglądanie publicznych stron źródeł z rejestru (kind: 'crawl'): od stron startowych, po linkach pasujących do wzorca,
  * w obrębie domeny źródła, z limitem stron i głębokości. Szanuje robots.txt (przez fetcher).
  */
-export async function crawlSource(source, fetcher, { fresh = false, onError } = {}) {
+export async function crawlSource(source, fetcher, { fresh = false, onError, deadline = Infinity } = {}) {
   const seen = new Set()
   const pages = []
   let frontier = source.seeds.map((u) => ({ url: u, depth: 0 }))
@@ -10,6 +10,8 @@ export async function crawlSource(source, fetcher, { fresh = false, onError } = 
     const next = []
     for (const { url, depth } of frontier) {
       if (seen.has(url) || pages.length >= (source.maxPages ?? 25)) continue
+      // limit czasu wyszukiwania: kończymy na stronach już pobranych (świeże wpisy z pamięci podręcznej i tak są dostępne)
+      if (Date.now() > deadline) return pages
       seen.add(url)
       const doc = await fetcher.get(url, { fresh })
       if (!doc.text) { onError?.({ url, error: doc.error ?? `http_${doc.status}` }); continue }

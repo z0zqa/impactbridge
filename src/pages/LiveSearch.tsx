@@ -30,6 +30,9 @@ function SearchProgress() {
   )
 }
 
+/** Nazwa źródła dla użytkownika (bez technicznych przyrostków). */
+const srcLabel = (x: string) => x.replace(/^API /, '').replace(/ \(KE\)/, ' – Komisja Europejska').replace('Brave Search API', 'wyszukiwarka internetowa')
+
 export default function LiveSearch() {
   const { state, notify, workspace } = useStore()
   const profile = state.profile
@@ -41,6 +44,8 @@ export default function LiveSearch() {
   const [f, setF] = useState({ ...DEFAULT_FILTERS, voivodeship: profile?.voivodeship ?? '', applicant: profile?.orgType ?? '' })
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<SearchResponse | null>(null)
+  // źródła, z którymi nie udało się połączyć (a nie te wyłączone w konfiguracji)
+  const unreached = (res?.diagnostics.unavailable ?? []).filter((u) => u.connection).map((u) => u.provider)
   const [error, setError] = useState<string | null>(null)
   const [stored, setStored] = useState<LiveOpportunity[]>([])
   const [saved, setSaved] = useState<Set<string>>(new Set())
@@ -149,7 +154,8 @@ export default function LiveSearch() {
               <Button size="sm" variant="outline" className="mt-2" onClick={() => run({ pl: queries.pl.split('\n').filter(Boolean), en: queries.en.split('\n').filter(Boolean) })}>Szukaj ponownie z tymi zapytaniami</Button>
             </details>
           )}
-          <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.map((x) => x.replace(/^API /, '').replace(/ \(KE\)/, ' – Komisja Europejska').replace('Brave Search API', 'wyszukiwarka internetowa')).join(', ') || 'brak'}.</p>
+          {unreached.length > 0 && <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">Nie udało się połączyć z: {unreached.map(srcLabel).join(', ')}. Wyniki mogą być niepełne – spróbuj ponownie za chwilę.</p>}
+          <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.map(srcLabel).join(', ') || 'brak'}.</p>
           {!!res.diagnostics.aggregators?.length && (
             <p className="mt-1 text-xs text-navy-500">Serwisy dla NGO (tylko jako wskazówki – każdy nabór sprawdzamy u grantodawcy): {res.diagnostics.aggregators.map((a) => `${a.source} – ${a.found} ${a.found === 1 ? 'trop' : [2, 3, 4].includes(a.found % 10) && ![12, 13, 14].includes(a.found % 100) ? 'tropy' : 'tropów'}`).join(', ')}.</p>
           )}
@@ -162,7 +168,7 @@ export default function LiveSearch() {
       {informal && good.length > 0 && <p className="mb-3 text-sm text-violet-900">Jesteście grupą nieformalną: przy każdym naborze piszemy, czy możecie aplikować bezpośrednio, przez organizację-patrona, czy potrzebna jest rejestracja.</p>}
 
       {list.length === 0 ? (
-        <Card className="p-6 text-center text-sm text-navy-500">{res ? 'W sprawdzonych źródłach nie ma teraz naborów spełniających kryteria. Zmień opis lub filtry – nie pokazujemy przykładowych wyników zamiast prawdziwych.' : 'Opisz projekt i kliknij „Szukaj rzeczywistych naborów”.'}</Card>
+        <Card className="p-6 text-center text-sm text-navy-500">{!res ? 'Opisz projekt i kliknij „Szukaj rzeczywistych naborów”.' : unreached.length ? 'Nie udało się połączyć z częścią oficjalnych źródeł, więc nie wiemy, czy są pasujące nabory. Spróbuj ponownie za chwilę.' : 'W sprawdzonych źródłach nie ma teraz naborów spełniających kryteria. Zmień opis lub filtry – nie pokazujemy przykładowych wyników zamiast prawdziwych.'}</Card>
       ) : (
         <div className="space-y-4">
           {good.length === 0 && (

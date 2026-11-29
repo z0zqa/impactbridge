@@ -197,6 +197,17 @@ export function createAppServer(live = createLiveDeps()) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const server = createAppServer()
-  server.listen(PORT, () => log({ msg: `ImpactBridge server :${PORT}`, ai: HAS_KEY, model: HAS_KEY ? MODEL : null }))
+  // Za serwerem proxy (firmowa sieć, kontener w chmurze) wbudowany fetch Node'a nie korzysta z HTTPS_PROXY,
+  // a wtedy oficjalne źródła (API KE, strony NIW) są nieosiągalne. Uruchamiamy się ponownie z NODE_USE_ENV_PROXY=1
+  // (respektuje też NO_PROXY). Wyłączenie: NODE_USE_ENV_PROXY=0.
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy
+  if (proxy && process.env.NODE_USE_ENV_PROXY === undefined) {
+    const { spawn } = await import('node:child_process')
+    const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1' } })
+    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig))
+    child.on('exit', (code, sig) => process.exit(code ?? (sig ? 1 : 0)))
+  } else {
+    const server = createAppServer()
+    server.listen(PORT, () => log({ msg: `ImpactBridge server :${PORT}`, ai: HAS_KEY, model: HAS_KEY ? MODEL : null, proxy: process.env.NODE_USE_ENV_PROXY === '1' }))
+  }
 }

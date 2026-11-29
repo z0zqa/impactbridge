@@ -109,7 +109,7 @@ export interface SearchResponse {
   searchId: string | null
   interpretation: Interpretation
   results: LiveOpportunity[]
-  diagnostics: { providers: string[]; unavailable: { provider: string; reason: string }[]; errors: { url?: string; provider?: string; error: string }[]; aggregators?: { source: string; found: number }[] }
+  diagnostics: { providers: string[]; unavailable: { provider: string; reason?: string; connection?: boolean }[]; errors: { url?: string; provider?: string; error: string }[]; aggregators?: { source: string; found: number }[] }
 }
 
 export const STATUS_LABELS: Record<LiveStatus, string> = {

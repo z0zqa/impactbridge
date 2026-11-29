@@ -32,7 +32,7 @@ aplikacja ◄── /api/grants/* ──► dopasowanie PASS/FAIL/UNKNOWN + traf
 | Panel administratora `/#/admin` | `ADMIN_TOKEN` | panel niedostępny (403) |
 | Przeliczanie EUR → PLN | dostęp do api.nbp.pl | kwoty w EUR bez przeliczenia, bramka kwoty „Niepotwierdzony” |
 
-Uruchomienie: `npm start` (build + serwer na porcie 8787) albo `npm run dev` (serwer + Vite). Za proxy: `NODE_USE_ENV_PROXY=1 npm start`.
+Uruchomienie: `npm start` (build + serwer na porcie 8787) albo `npm run dev` (serwer + Vite). Za proxy (`HTTPS_PROXY`) serwer sam uruchamia się z `NODE_USE_ENV_PROXY=1`; źródło, które nie odpowie, jest pokazane jako „brak połączenia”, a nie jako przeszukane bez wyników.
 
 ## Dodawanie źródeł
 

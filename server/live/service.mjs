@@ -331,17 +331,21 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       try {
         for (const q of interp.queries.en.slice(0, 2)) for (const r of await ec.search(q, { includeClosed: filters.status === 'wszystkie' })) ids.add(persistEc(r))
         diag.providers.push(ec.label)
-      } catch (e) { diag.errors.push({ provider: ec.label, error: e.message }) }
+      } catch (e) { diag.errors.push({ provider: ec.label, error: e.message }); diag.unavailable.push({ provider: ec.label, reason: 'connection', connection: true }) }
     }
     mark('ue')
     // 2. Rejestr: oficjalne strony programów (Polska)
     if (scope !== 'miedzynarodowy') {
       for (const s of crawlSources) {
+        const name = s.name.split(' (')[0]
         try {
-          const pages = await crawlSource(s, fetcher, { onError: (e) => diag.errors.push(e) })
+          let failed = 0
+          const pages = await crawlSource(s, fetcher, { onError: (e) => { failed++; diag.errors.push(e) }, deadline: t0 + (deadline - t0) * 0.6 })
           for (const p of pages) for (const id of await recordsFromPage(p)) ids.add(id)
-          diag.providers.push(s.name.split(' (')[0])
-        } catch (e) { diag.errors.push({ provider: s.id, error: e.message }) }
+          // źródło „przeszukane” tylko wtedy, gdy udało się pobrać choć jedną stronę – inaczej mówimy o braku połączenia
+          if (pages.length || !failed) diag.providers.push(name)
+          else diag.unavailable.push({ provider: name, reason: 'connection', connection: true })
+        } catch (e) { diag.errors.push({ provider: s.id, error: e.message }); diag.unavailable.push({ provider: name, reason: 'connection', connection: true }) }
       }
     }
     mark('rejestr')
@@ -366,7 +370,11 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     mark('wyszukiwarka')
     // 4. Serwisy dla NGO (agregatory): tylko odkrywanie – każdy trop weryfikujemy u grantodawcy
     if (aggregators && scope !== 'miedzynarodowy' && deadline - Date.now() > 8000) {
-      const leads = rankLeads((await aggregatorLeads(interp, diag)).filter((l) => !seen.has(l.url)), interp).slice(0, 16)
+      const errBefore = diag.errors.length
+      const raw = await aggregatorLeads(interp, diag)
+      // żaden serwis nie odpowiedział (same błędy pobierania) – to brak połączenia, a nie „0 tropów”
+      if (!raw.length && diag.errors.length > errBefore) { diag.aggregators = []; diag.unavailable.push({ provider: 'Serwisy dla NGO', reason: 'connection', connection: true }) }
+      const leads = rankLeads(raw.filter((l) => !seen.has(l.url)), interp).slice(0, 16)
       for (const l of leads) seen.add(l.url)
       await pool(leads, 4, deadline, async (l) => { for (const id of await fromWebResult(l, diag, budget)) ids.add(id) }, diag)
       if (diag.aggregators.length) diag.providers.push('Serwisy dla NGO (granty.pl, grantowo.pl, dotacje-info.pl, fundusze.ngo.pl, witkac.pl)')

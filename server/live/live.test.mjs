@@ -300,3 +300,18 @@ describe('nabory kaskadowe KE (finansowanie organizacji trzecich)', () => {
     expect(dedupeKey(r)).not.toBe(dedupeKey({ call_reference: 'CERV-2025-DAPHNE' }))
   })
 })
+
+describe('brak połączenia ze źródłami', () => {
+  it('źródło, które nie odpowiedziało, nie trafia do „przeszukanych” – jest oznaczone jako brak połączenia', async () => {
+    const db = openDb(':memory:')
+    const fetcher = { get: async (url) => ({ url, status: 0, text: '', links: [], error: 'fetch failed' }) }
+    const ec = { label: 'API Funding & Tenders (KE)', search: async () => { throw new Error('fetch failed') } }
+    const crawl = [{ id: 'niw', name: 'Narodowy Instytut Wolności – CRSO (strony programów)', category: 'public', official: true, reliability: 1, country: 'PL', domains: ['niw.gov.pl'], kind: 'crawl', seeds: ['https://niw.gov.pl/'], follow: /niw\.gov\.pl/ }]
+    const service = createLiveService({ db, fetcher, ec, web: [], ai: null, sources: crawl, now: () => NOW })
+    const out = await service.search({ query: 'ogród deszczowy na osiedlu', filters: {} })
+    expect(out.results).toHaveLength(0)
+    expect(out.diagnostics.providers).toEqual([])
+    const offline = out.diagnostics.unavailable.filter((u) => u.connection).map((u) => u.provider)
+    expect(offline).toEqual(['API Funding & Tenders (KE)', 'Narodowy Instytut Wolności – CRSO'])
+  })
+})

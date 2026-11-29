@@ -288,7 +288,7 @@ Copy `.env.example` and set the variables on the server (they are never exposed 
 | `SEARCH_BUDGET_MS` | Optional | Time limit of one live search in ms (default `45000`); unfinished fetches complete in the background |
 | `LIVE_WARMUP` | Optional | `0` disables pre-loading official programme pages at server start |
 | `PORT` | Optional | Server port (default `8787`) |
-| `NODE_USE_ENV_PROXY` | Optional | Set to `1` when outbound traffic must go through `HTTPS_PROXY` |
+| `NODE_USE_ENV_PROXY` | Optional | Proxy support is switched on automatically when `HTTPS_PROXY`/`HTTP_PROXY` is set (the server restarts itself with `NODE_USE_ENV_PROXY=1`, honouring `NO_PROXY`). Set to `0` to opt out |
 
 Without any keys the application still works: official registers, knowledge base, matching, application forms, review, budget and export remain available; AI-only features show a short, user-friendly notice.
 
