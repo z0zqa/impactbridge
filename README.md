@@ -22,7 +22,7 @@ and connect with businesses and other organisations that can support the project
 
 <img src="docs/demo/zielony-zakatek-demo.gif" alt="ImpactBridge demo: Fundacja Zielony Zakątek – dashboard, grants, assistant, business partnership and messaging (fictional data)" width="100%" />
 
-<sub>20-second walkthrough of the fictional <b>Fundacja Zielony Zakątek</b> demo case — all organisations, calls and messages in the recording are fictional and labelled DEMO.</sub>
+<sub>22-second walkthrough of the fictional <b>Fundacja Zielony Zakątek</b> demo case — all organisations, calls and messages in the recording are fictional and labelled DEMO.</sub>
 
 </div>
 
@@ -34,7 +34,6 @@ and connect with businesses and other organisations that can support the project
 
 ## Table of contents
 
-- [Po polsku w skrócie](#po-polsku-w-skrócie)
 - [Why ImpactBridge](#why-impactbridge)
 - [Feature tour](#feature-tour)
 - [ImpactBridge Network](#impactbridge-network)
@@ -53,19 +52,6 @@ and connect with businesses and other organisations that can support the project
 - [Roadmap](#roadmap)
 - [Documentation](#documentation)
 - [About the project and licence](#about-the-project-and-licence)
-
-## Po polsku w skrócie
-
-**ImpactBridge** pomaga małym organizacjom – fundacjom, stowarzyszeniom, grupom nieformalnym i lokalnym inicjatywom – przejść od pomysłu na projekt do dobrze przygotowanego wniosku o grant, bez zgadywania i bez zmyślonych faktów.
-
-- **Szuka finansowania na żywo** w oficjalnych źródłach (Komisja Europejska, NIW-CRSO, strony grantodawców, serwisy dla NGO) i każdy termin sprawdza w oficjalnym dokumencie.
-- **Katalog 70 sprawdzonych grantodawców** – fundacje firm (ORLEN, PZU, PGE, Enea, KGHM, Totalizator Sportowy…), fundacje prywatne i operatorzy programów (Batory, Działaj Lokalnie, Aktywni Obywatele…), instytucje publiczne (NCK, PFRON, 16 wojewódzkich funduszy ochrony środowiska…) i źródła międzynarodowe.
-- **Mówi uczciwie, czy możecie aplikować** – każdy warunek: spełniony / niespełniony / do sprawdzenia, z cytatem z regulaminu. Wynik dopasowania to nie szansa na dofinansowanie.
-- **Pomaga napisać wniosek na właściwym wzorze** – z profilu organizacji, z pytaniami o brakujące informacje zamiast wymyślania.
-- **Sprawdza wniosek jak oceniający** – najpoważniejsze problemy, w tym formalne, na początku.
-- **ImpactBridge Network** – organizacje publikują prośby o wsparcie, firmy oferują sprzęt, wiedzę, wolontariat lub finansowanie; zaproszenia i wiadomości w jednym miejscu.
-
-Aplikacja powstała podczas **II edycji Ideathonu (28 listopada 2026)**. Zespół udostępnia ją **bezpłatnie** organizacjom pozarządowym, grupom nieformalnym, szkołom, instytucjom publicznym i projektom społecznym – na licencji niekomercyjnej. Nie zgadzamy się na komercyjne wykorzystanie, także przerobionych wersji. Szczegóły: [`NOTICE.md`](NOTICE.md) i [`LICENSE`](LICENSE).
 
 ## Why ImpactBridge
 
@@ -176,12 +162,12 @@ A second module connects **NGOs with businesses** — and NGOs with each other. 
 A complete, clickable story across both modules — **NGO profile → project → grant discovery → eligibility → assistant → business partnership → messaging** — using fictional, clearly labelled data.
 
 - **Organisation** — *Fundacja Zielony Zakątek*, a fictional local foundation (urban biodiversity, water retention, environmental education). No registry numbers, member counts or track record are invented — the app shows them as missing.
-- **Project** — *„Zielony Zakątek – osiedlowy ogród deszczowy”*: turning an unused paved area into a community rain garden. Illustrative budget of **PLN 15,000** in six lines (plants, rainwater tank, soil and materials, tools, workshops, logistics) and illustrative targets (1 rain garden, ~100 m², 80 native plants, 30 residents, 2 workshops) — presented as targets, never as measured results.
+- **Project** — *„Zielony Zakątek – osiedlowy ogród deszczowy”* (“a neighbourhood rain garden”): turning an unused paved area into a community rain garden. Illustrative budget of **PLN 15,000** in six lines (plants, rainwater tank, soil and materials, tools, workshops, logistics) and illustrative targets (1 rain garden, ~100 m², 80 native plants, 30 residents, 2 workshops) — presented as targets, never as measured results.
 - **Grants** — three fictional example calls show three outcomes (fits, amount mismatch, region mismatch); the live search runs on real sources with the project's themes and shows an honest result when no verified open call fits.
 - **Assistant** — project context panel and project-specific checks (budget consistency, missing information, weaknesses).
-- **Network** — the foundation's request *„Pomóż nam stworzyć osiedlowy ogród deszczowy!”*, the fictional company **EcoGarden Solutions** (native plants, tools, materials, employee volunteering, funding), a partnership request, acceptance and a message exchange; invitation and message texts are prepared so the flow needs no typing.
+- **Network** — the foundation's request *„Pomóż nam stworzyć osiedlowy ogród deszczowy!”* (“Help us create a neighbourhood rain garden!”), the fictional company **EcoGarden Solutions** (native plants, tools, materials, employee volunteering, funding), a partnership request, acceptance and a message exchange; invitation and message texts are prepared so the flow needs no typing.
 
-**Launch:** the *„Demo: Zielony Zakątek”* link in the landing-page footer, or open **`/#/demo/zielony-zakatek`** — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
+**Launch:** the *Demo: Zielony Zakątek* link in the landing-page footer, or open **`/#/demo/zielony-zakatek`** — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
 
 <img src="docs/screenshots/02-dashboard.jpg" alt="Dashboard of the demo foundation with the rain-garden project, budget and targets" width="100%" />
 
@@ -296,7 +282,7 @@ npm start
 
 The server scripts pass `--experimental-sqlite`, so Node 22.5–22.12 works too. Run the full app through the server (`npm start` or `npm run dev`) — the Vite UI alone cannot reach the API.
 
-Open the app, then **create your profile**, click **„Zobacz przykład”** for the bike-workshop sample, or open **`/#/demo/zielony-zakatek`** (also linked in the footer) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
+Open the app, then **create your profile**, click **„Zobacz przykład”** (“see an example”) for the bike-workshop sample, or open **`/#/demo/zielony-zakatek`** (also linked in the footer) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Configuration
 
@@ -414,7 +400,7 @@ ImpactBridge was created by the ImpactBridge team during the **2nd edition of Id
 - ✅ explicitly allowed for charitable organisations, educational institutions, public research, public safety or health organisations, environmental organisations and government institutions — **regardless of how they are funded**;
 - ❌ no commercial use — selling it, offering it as a paid service (SaaS), building it into a company's product or offering paid services based on it — including modified versions.
 
-Every copy must keep the licence and the required notice in [`NOTICE.md`](NOTICE.md), which also has a plain-language summary in Polish and the licences of third-party components (fonts, npm packages, documents in the knowledge base). PolyForm Noncommercial is a *source-available* licence, not an OSI-approved open-source licence. For uses outside these terms, contact the team via an issue in this repository.
+Every copy must keep the licence and the required notice in [`NOTICE.md`](NOTICE.md), which also has a plain-language summary and the licences of third-party components (fonts, npm packages, documents in the knowledge base). PolyForm Noncommercial is a *source-available* licence, not an OSI-approved open-source licence. For uses outside these terms, contact the team via an issue in this repository.
 
 ---
 

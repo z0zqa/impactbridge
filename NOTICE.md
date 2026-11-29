@@ -1,43 +1,43 @@
-Required Notice: Copyright (c) 2026 Zespół ImpactBridge – II edycja Ideathonu, 28.11.2026 (https://github.com/z0zqa/ideathon)
+Required Notice: Copyright (c) 2026 The ImpactBridge team – 2nd edition of Ideathon, 28 November 2026 (https://github.com/z0zqa/ideathon)
 
-# Licencja i informacje prawne
+# Licence and legal notices
 
-ImpactBridge powstał podczas **II edycji Ideathonu (28 listopada 2026)**. Zespół udostępnia go **bezpłatnie organizacjom pozarządowym, grupom nieformalnym, szkołom, instytucjom publicznym i projektom społecznym** – na licencji [PolyForm Noncommercial 1.0.0](LICENSE).
+ImpactBridge was created at the **2nd edition of Ideathon (28 November 2026)**. The team makes it available **free of charge to non-governmental organisations, informal groups, schools, public institutions and social projects** under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
-## W skrócie (streszczenie – wiążący jest tekst w pliku `LICENSE`)
+## In short (a summary – the binding text is in `LICENSE`)
 
-**Możesz – bez opłat i bez pytania o zgodę:**
+**You may – free of charge and without asking:**
 
-- używać aplikacji w fundacji, stowarzyszeniu, grupie nieformalnej, szkole, uczelni, bibliotece, urzędzie, instytucji kultury czy organizacji ochrony środowiska – niezależnie od tego, skąd pochodzi jej finansowanie,
-- uruchomić ją na własnym serwerze dla swojej organizacji albo sieci organizacji,
-- zmieniać kod, tłumaczyć, rozwijać i dzielić się zmienionymi wersjami – wyłącznie do celów niekomercyjnych,
-- używać jej prywatnie, do nauki, badań i testów.
+- use the application in a foundation, association, informal group, school, university, library, public office, cultural institution or environmental organisation – regardless of how that organisation is funded,
+- run it on your own server for your organisation or a network of organisations,
+- change the code, translate it, develop it further and share changed versions – for non-commercial purposes only,
+- use it privately, for learning, research and testing.
 
-**Nie możesz:**
+**You may not:**
 
-- wykorzystywać aplikacji ani jej przeróbek w celach komercyjnych – np. sprzedawać jej, udostępniać jako płatnej usługi (SaaS), wbudowywać w produkt firmy ani oferować na jej podstawie płatnych usług,
-- usuwać tej informacji (wiersza `Required Notice` powyżej) ani linku do licencji z kopii, które przekazujesz dalej.
+- use the application or modified versions of it for commercial purposes – for example sell it, offer it as a paid service (SaaS), build it into a company's product, or offer paid services based on it,
+- remove this notice (the `Required Notice` line above) or the link to the licence from copies you pass on.
 
-Chcesz użyć ImpactBridge w sposób, który nie mieści się w tej licencji? Napisz do zespołu (zgłoszenie w repozytorium) – licencjodawca może udzielić osobnej zgody.
+Want to use ImpactBridge in a way these terms do not cover? Contact the team (open an issue in this repository) – the licensor can grant a separate licence.
 
-> PolyForm Noncommercial nie jest licencją „open source” w rozumieniu OSI – to licencja z jawnym kodem źródłowym (*source-available*), która celowo wyklucza użycie komercyjne. To streszczenie nie jest poradą prawną.
+> PolyForm Noncommercial is not an "open source" licence as defined by the OSI. It is a *source-available* licence that deliberately excludes commercial use. This summary is not legal advice.
 
-### Nazwa i logo
+### Name and logo
 
-Licencja obejmuje oprogramowanie. Nazwa **ImpactBridge** i logo nie są licencjonowane jako znak innego produktu: zmieniona wersja udostępniana publicznie powinna wyraźnie informować, że jest wersją zmienioną, i nie sugerować, że pochodzi od zespołu ImpactBridge.
+The licence covers the software. The **ImpactBridge** name and logo are not licensed as the brand of another product: a modified version made public should state clearly that it is modified and should not suggest that it comes from the ImpactBridge team.
 
-## Komponenty zewnętrzne
+## Third-party components
 
-Elementy autorstwa osób trzecich zachowują swoje licencje:
+Third-party material keeps its own licence:
 
-| Element | Licencja |
+| Component | Licence |
 |---|---|
-| Krój **Poppins** (`src/assets/fonts/`) – Copyright 2020 The Poppins Project Authors | SIL Open Font License 1.1 – tekst: [`src/assets/fonts/OFL.txt`](src/assets/fonts/OFL.txt) |
-| Krój **Inter** (pakiet `@fontsource-variable/inter`) – Copyright 2016 The Inter Project Authors | SIL Open Font License 1.1 (w pakiecie) |
-| Biblioteki npm (React, React Router, Vite, Tailwind CSS, lucide-react, Anthropic SDK, Zod i in.) | licencje poszczególnych pakietów (głównie MIT, ISC, Apache-2.0) – zob. `node_modules/<pakiet>/LICENSE` |
-| Dokumenty w bazie wiedzy (`public/knowledge/`) – regulaminy, wzory formularzy, akty prawne, opisy programów | prawa ich autorów i wydawców (instytucji publicznych i grantodawców); udostępnione w celach informacyjnych z podaniem źródła |
-| Dane z oficjalnych źródeł pobierane w czasie działania (KE, NIW-CRSO, NBP, rejestry publiczne, strony grantodawców) | zasady ich wydawców; aplikacja przestrzega `robots.txt` i nie omija zabezpieczeń |
+| **Poppins** typeface (`src/assets/fonts/`) – Copyright 2020 The Poppins Project Authors | SIL Open Font License 1.1 – text: [`src/assets/fonts/OFL.txt`](src/assets/fonts/OFL.txt) |
+| **Inter** typeface (`@fontsource-variable/inter` package) – Copyright 2016 The Inter Project Authors | SIL Open Font License 1.1 (included in the package) |
+| npm packages (React, React Router, Vite, Tailwind CSS, lucide-react, Anthropic SDK, Zod and others) | the licence of each package (mostly MIT, ISC, Apache-2.0) – see `node_modules/<package>/LICENSE` |
+| Documents in the knowledge base (`public/knowledge/`) – regulations, application form templates, legal acts, programme descriptions | the rights of their authors and publishers (public institutions and funders); included for information, with the source stated |
+| Data fetched at run time from official sources (European Commission, NIW-CRSO, NBP, public registers, funders' websites) | the terms of their publishers; the application respects `robots.txt` and never bypasses access controls |
 
-## Brak gwarancji
+## No warranty
 
-Zgodnie z licencją oprogramowanie jest udostępniane „tak jak jest”. ImpactBridge nie składa wniosków, nie gwarantuje dofinansowania i nie zastępuje lektury regulaminu – przed złożeniem wniosku zawsze sprawdź aktualne zasady u grantodawcy.
+As the licence states, the software is provided "as is". ImpactBridge does not submit applications, does not guarantee funding and does not replace reading the call rules – always check the current rules with the funder before applying.
