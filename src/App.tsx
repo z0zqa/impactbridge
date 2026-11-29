@@ -1,38 +1,55 @@
+import { lazy, Suspense, type ComponentType } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppStoreProvider, useStore } from '@/store/AppStore'
 import { AppLayout } from '@/components/layout/AppLayout'
 import Welcome from '@/pages/Welcome'
 import Dashboard from '@/pages/Dashboard'
-import Profile from '@/pages/Profile'
-import Discover from '@/pages/Discover'
-import OpportunityDetail from '@/pages/OpportunityDetail'
-import Workspace from '@/pages/Workspace'
-import Review from '@/pages/Review'
-import Applications from '@/pages/Applications'
-import KnowledgeBase from '@/pages/KnowledgeBase'
-import LiveSearch from '@/pages/LiveSearch'
-import Funders from '@/pages/Funders'
-import LiveGrantDetail from '@/pages/LiveGrantDetail'
-import GrantAssistant from '@/pages/GrantAssistant'
-import Settings from '@/pages/Settings'
-import ContentBasePage from '@/pages/ContentBasePage'
-import AdminDiagnostics from '@/pages/AdminDiagnostics'
-import NetworkRoutes from '@/pages/network/NetworkRoutes'
-import DemoLauncher from '@/pages/DemoLauncher'
 import { NetworkProvider } from '@/store/NetworkStore'
+
+/**
+ * Ekrany ładowane dopiero przy pierwszym wejściu (mniejszy pierwszy plik JS). Po nowym wdrożeniu stary plik ekranu
+ * może już nie istnieć na serwerze – wtedy jednorazowo przeładowujemy stronę, żeby pobrać aktualną wersję.
+ */
+function lazyPage<T extends ComponentType<object>>(load: () => Promise<{ default: T }>) {
+  return lazy(() => load().then((m) => { try { sessionStorage.removeItem('ib_chunk_reload') } catch { /* brak dostępu */ } return m }).catch((e) => {
+    let reloaded = false
+    try { reloaded = sessionStorage.getItem('ib_chunk_reload') === '1'; sessionStorage.setItem('ib_chunk_reload', '1') } catch { /* brak dostępu */ }
+    if (!reloaded) { location.reload(); return new Promise<{ default: T }>(() => {}) }
+    throw e
+  }))
+}
+const Profile = lazyPage(() => import('@/pages/Profile'))
+const Discover = lazyPage(() => import('@/pages/Discover'))
+const OpportunityDetail = lazyPage(() => import('@/pages/OpportunityDetail'))
+const Workspace = lazyPage(() => import('@/pages/Workspace'))
+const Review = lazyPage(() => import('@/pages/Review'))
+const Applications = lazyPage(() => import('@/pages/Applications'))
+const KnowledgeBase = lazyPage(() => import('@/pages/KnowledgeBase'))
+const LiveSearch = lazyPage(() => import('@/pages/LiveSearch'))
+const Funders = lazyPage(() => import('@/pages/Funders'))
+const LiveGrantDetail = lazyPage(() => import('@/pages/LiveGrantDetail'))
+const GrantAssistant = lazyPage(() => import('@/pages/GrantAssistant'))
+const Settings = lazyPage(() => import('@/pages/Settings'))
+const ContentBasePage = lazyPage(() => import('@/pages/ContentBasePage'))
+const AdminDiagnostics = lazyPage(() => import('@/pages/AdminDiagnostics'))
+const NetworkRoutes = lazyPage(() => import('@/pages/network/NetworkRoutes'))
+const DemoLauncher = lazyPage(() => import('@/pages/DemoLauncher'))
+
+const PageFallback = () => <div className="space-y-4 pt-2" aria-busy="true" aria-label="Wczytywanie"><div className="skeleton h-12 w-2/3 rounded-2xl" /><div className="skeleton h-64 rounded-[1.75rem]" /></div>
 
 function Routed() {
   const { state, workspace } = useStore()
   const loc = useLocation()
   // panel administratora – osobna, chroniona strona (bez nawigacji użytkownika)
-  if (loc.pathname.startsWith('/admin')) return <AdminDiagnostics />
+  if (loc.pathname.startsWith('/admin')) return <Suspense fallback={null}><AdminDiagnostics /></Suspense>
   // stary adres scenariusza (Zielony Zakątek) prowadzi do obecnego demo
-  if (loc.pathname === '/demo/srebrny-krok' || loc.pathname === '/demo/zielony-zakatek') return <DemoLauncher />
+  if (loc.pathname === '/demo/srebrny-krok' || loc.pathname === '/demo/zielony-zakatek') return <Suspense fallback={null}><DemoLauncher /></Suspense>
   // moduł Network działa niezależnie od profilu grantowego (firmy nie potrzebują profilu NGO)
-  if (loc.pathname.startsWith('/siec')) return <AppLayout><Routes><Route path="/siec/*" element={<NetworkRoutes />} /></Routes></AppLayout>
+  if (loc.pathname.startsWith('/siec')) return <AppLayout><Routes><Route path="/siec/*" element={<Suspense fallback={<PageFallback />}><NetworkRoutes /></Suspense>} /></Routes></AppLayout>
   if (!state.started) return <Welcome />
   return (
     <AppLayout>
+      <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/profil" element={<Profile />} />
@@ -52,6 +69,7 @@ function Routed() {
         <Route path="/ustawienia" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </AppLayout>
   )
 }

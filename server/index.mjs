@@ -29,6 +29,8 @@ import { handleNetwork } from './network/routes.mjs'
 import { handleForms } from './forms/routes.mjs'
 import { logEvent, recentEvents, lastSuccess } from './live/diagnostics.mjs'
 import crypto from 'node:crypto'
+import { clientIp, createStatic, securityHeaders } from './http.mjs'
+import { rateLimit } from './live/routes.mjs'
 
 /** Panel diagnostyczny tylko dla administratorów: nagłówek X-Admin-Token zgodny z ADMIN_TOKEN. */
 function isAdmin(req) {
@@ -81,7 +83,7 @@ export function createLiveDeps(over = {}) {
 const log = (o) => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }))
 
 function send(res, status, body, headers = {}) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers })
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers })
   res.end(JSON.stringify(body))
 }
 
@@ -147,20 +149,26 @@ function errorStatus(e) {
   return [e.status ?? 500, e.status ? e.message : 'Wewnętrzny błąd serwera AI.']
 }
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
-function serveStatic(req, res) {
-  if (!fs.existsSync(DIST)) return send(res, 404, { error: 'Brak zbudowanej aplikacji (npm run build).' })
-  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-  const file = path.normalize(path.join(DIST, url === '/' ? 'index.html' : url))
-  if (!file.startsWith(DIST)) return send(res, 403, { error: 'Zabroniony adres' })
-  const target = fs.existsSync(file) && fs.statSync(file).isFile() ? file : path.join(DIST, 'index.html')
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(target)] ?? 'application/octet-stream' })
-  fs.createReadStream(target).pipe(res)
-}
+const serveStatic = createStatic(DIST)
 
 export function createAppServer(live = createLiveDeps()) {
- return http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x')
+ const server = http.createServer(async (req, res) => {
+  // nagłówki bezpieczeństwa dla każdej odpowiedzi; żaden błąd w obsłudze zapytania nie może zatrzymać procesu
+  for (const [k, v] of Object.entries(securityHeaders(req))) res.setHeader(k, v)
+  try { await handle(req, res) } catch (e) {
+    log({ route: req.url?.slice(0, 120), status: 500, error: e?.constructor?.name, msg: String(e?.message ?? e).slice(0, 200) })
+    if (!res.headersSent) send(res, 500, { error: 'Coś poszło nie tak. Spróbuj ponownie za chwilę.' }); else res.destroy()
+  }
+ })
+ // wolni lub zawieszeni klienci nie trzymają połączeń w nieskończoność
+ server.headersTimeout = 20_000
+ server.requestTimeout = 120_000
+ server.keepAliveTimeout = 5_000
+ return server
+
+ async function handle(req, res) {
+  let url
+  try { url = new URL(req.url, 'http://x') } catch { return send(res, 400, { error: 'Nieprawidłowy adres.' }) }
   if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY })
   if (url.pathname === '/api/admin/diagnostics') {
     if (!process.env.ADMIN_TOKEN) return send(res, 403, { error: 'Panel administratora nie jest skonfigurowany (ustaw ADMIN_TOKEN na serwerze).' })
@@ -183,6 +191,8 @@ export function createAppServer(live = createLiveDeps()) {
     const started = Date.now()
     if (req.method !== 'POST') return send(res, 405, { error: 'Użyj metody POST.' })
     if (!TASKS[task]) return send(res, 404, { error: 'Nieznane zadanie AI.' })
+    // każde zadanie to płatne wywołanie modelu – limit na adres, żeby jeden klient nie wyczerpał budżetu
+    if (!rateLimit(`ai:${clientIp(req)}`, 30, 10 * 60_000)) return send(res, 429, { error: 'Zbyt wiele zapytań do asystenta – spróbuj za kilka minut.' })
     if (!HAS_KEY) return send(res, 503, { code: 'ai_unavailable', error: 'Ta funkcja asystenta jest teraz niedostępna. Spróbuj ponownie później.' })
     try {
       const input = await readBody(req)
@@ -196,8 +206,8 @@ export function createAppServer(live = createLiveDeps()) {
     }
   }
   if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Nie znaleziono.' })
-  return serveStatic(req, res)
- })
+  return serveStatic(req, res, send)
+ }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -211,7 +221,21 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig))
     child.on('exit', (code, sig) => process.exit(code ?? (sig ? 1 : 0)))
   } else {
-    const server = createAppServer()
+    const live = createLiveDeps()
+    const server = createAppServer(live)
     server.listen(PORT, () => log({ msg: `ImpactBridge server :${PORT}`, ai: HAS_KEY, model: HAS_KEY ? MODEL : null, proxy: process.env.NODE_USE_ENV_PROXY === '1' }))
+    // błąd poza obsługą zapytania (np. w zadaniu w tle) zapisujemy w dzienniku zamiast zatrzymywać serwer
+    process.on('unhandledRejection', (e) => log({ msg: 'unhandledRejection', error: String(e?.message ?? e).slice(0, 300) }))
+    // łagodne zamknięcie (restart kontenera, wdrożenie): nie przyjmujemy nowych połączeń, kończymy trwające, zamykamy bazę
+    let closing = false
+    const shutdown = (sig) => {
+      if (closing) return
+      closing = true
+      log({ msg: `Zamykanie (${sig})` })
+      server.close(() => { try { live.db.raw?.close?.() } catch { /* baza już zamknięta */ } process.exit(0) })
+      server.closeIdleConnections?.()
+      setTimeout(() => process.exit(0), 10_000).unref()
+    }
+    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => shutdown(sig))
   }
 }

@@ -1,3 +1,4 @@
+import { clientIp } from '../http.mjs'
 /**
  * API modułu ImpactBridge Network (/api/network/*).
  * Każde wywołanie działa „jako” jedno z kont urządzenia (nagłówek X-Network-Account); serwer sprawdza,
@@ -16,7 +17,7 @@ export async function handleNetwork(req, res, url, { db, send, readBody }) {
   if (!p.startsWith('/api/network/')) return false
   const store = storeFor(db.raw ?? db)
   const uid = userIdFrom(req, res)
-  const ip = req.socket?.remoteAddress ?? 'x'
+  const ip = clientIp(req)
   const m = req.method
   try {
     // ---- konta urządzenia ----

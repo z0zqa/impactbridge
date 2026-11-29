@@ -7,6 +7,8 @@
 import { extractText } from './extract.mjs'
 import { parseFormStructure } from './parse.mjs'
 import { logEvent, markSuccess } from '../live/diagnostics.mjs'
+import { rateLimit } from '../live/routes.mjs'
+import { clientIp } from '../http.mjs'
 
 const MAX_FILE = 15 * 1024 * 1024
 
@@ -23,6 +25,8 @@ function readJson(req, limit) {
 export async function handleForms(req, res, url, { ai, send }) {
   if (url.pathname !== '/api/forms/parse') return false
   if (req.method !== 'POST') { send(res, 405, { error: 'Użyj metody POST.' }); return true }
+  // odczyt pliku (i ewentualnie model AI) jest kosztowny – limit na adres
+  if (!rateLimit(`fp:${clientIp(req)}`, 12, 10 * 60_000)) { send(res, 429, { error: 'Zbyt wiele wgranych plików – spróbuj za kilka minut.' }); return true }
   const body = await readJson(req, Math.ceil(MAX_FILE * 1.4))
   const name = String(body.name ?? 'formularz').slice(0, 200)
   if (typeof body.data !== 'string' || !body.data) { send(res, 400, { error: 'Brak pliku.' }); return true }

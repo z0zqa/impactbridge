@@ -280,6 +280,8 @@ Production build served by the Node server on port 8787:
 npm start
 ```
 
+For a production deployment (Docker image, systemd, reverse proxy, HTTPS, backups) see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 The server scripts pass `--experimental-sqlite`, so Node 22.5–22.12 works too. Run the full app through the server (`npm start` or `npm run dev`) — the Vite UI alone cannot reach the API.
 
 Open the app, then **create your profile**, click **„Zobacz przykład”** (“see an example”) for the bike-workshop sample, or open **`/#/demo/srebrny-krok`** (also linked in the footer) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
@@ -300,6 +302,7 @@ Copy `.env.example` and set the variables on the server (they are never exposed 
 | `SEARCH_BUDGET_MS` | Optional | Time limit of one live search in ms (default `45000`); unfinished fetches complete in the background |
 | `LIVE_WARMUP` | Optional | `0` disables pre-loading official programme pages at server start |
 | `PORT` | Optional | Server port (default `8787`) |
+| `TRUST_PROXY` | Production | `1` only behind your own reverse proxy (HTTPS): client IP for rate limits, `Secure` cookie, HSTS |
 | `NODE_USE_ENV_PROXY` | Optional | Proxy support is switched on automatically when `HTTPS_PROXY`/`HTTP_PROXY` is set (the server restarts itself with `NODE_USE_ENV_PROXY=1`, honouring `NO_PROXY`). Set to `0` to opt out |
 
 Without any keys the application still works: official registers, knowledge base, matching, application forms, review, budget and export remain available; AI-only features show a short, user-friendly notice.
@@ -314,15 +317,16 @@ npm test
 npm run typecheck
 ```
 
-- **176 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
-- **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
+- **269 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths), the HTTP layer (malformed and path-traversal URLs, security headers, compression and caching) and randomised checks of matching and the funder directory.
+- **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`, `AUDIT_LIVE_DIR`, `AUDIT_POOL` for the randomised audit) and print matching, retrieval and generation reports for manual review.
 - End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) the Srebrny Krok case study (27 checks, including a live search and protection of the user's own data) and a full functional audit of the whole app (32 checks) are run with Playwright before each release; a layout audit checks 14 screens at four widths for clipped or overflowing content.
 
 ## Project structure
 
 ```
 ├── server/
-│   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics, background warm-up
+│   ├── index.mjs            # HTTP server, AI tasks, admin diagnostics, background warm-up, graceful shutdown
+│   ├── http.mjs             # production HTTP layer: security headers, CSP, static files (gzip, cache), client IP
 │   ├── tasks.mjs            # AI task definitions (schemas, instructions, validation)
 │   ├── network/             # Network module: SQLite store, API, demo scenario
 │   ├── live/                # discovery, fetching, extraction, status, dedup, versions, assistant
@@ -342,7 +346,8 @@ npm run typecheck
 ├── public/brand/            # logo (navy and white)
 ├── public/knowledge/        # knowledge-base index and document chunks
 ├── scripts/dev.mjs          # npm run dev: API server + Vite together
-├── docs/                    # architecture, live search, funder directory, forms, knowledge base, demo script, GIF, screenshots
+├── docs/                    # architecture, deployment, live search, funder directory, forms, knowledge base, demo script, GIF, screenshots
+├── Dockerfile               # production image (non-root, health check, data volume)
 ├── LICENSE                  # PolyForm Noncommercial 1.0.0
 └── NOTICE.md                # required notice, Polish summary of the licence, third-party components
 ```
@@ -350,6 +355,7 @@ npm run typecheck
 ## Security and privacy
 
 - API keys live only in server environment variables; the browser talks to the app's own API.
+- Production hardening: Content-Security-Policy (own scripts only), anti-framing and other security headers, rate limits on every costly endpoint, request timeouts, graceful shutdown; a malformed request can never stop the server. Details in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - The organisation profile and drafts are stored **on the user's device**; there is no account system or cloud sync yet (the Settings page says so explicitly). Users can export or delete their data at any time.
 - Uploaded form files are processed in memory and not stored on the server.
 - The fetcher respects `robots.txt` (RFC 9309, including `*` and `$` wildcards), rate-limits per host and never bypasses logins or bot protection.
@@ -388,6 +394,7 @@ Detailed technical documentation:
 | [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) | Funded application examples in the knowledge base (style references, never rules) |
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
 | [`docs/FUNDERS.md`](docs/FUNDERS.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment: Docker, systemd, reverse proxy and HTTPS, backups, monitoring |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Srebrny Krok case study, GIF recording sequence |
 
 ## About the project and licence

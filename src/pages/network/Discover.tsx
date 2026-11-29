@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
 import { Button, EmptyState, PageHeader } from '@/components/ui'
@@ -19,7 +19,9 @@ function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; value: stri
 function Results<T>({ load, render, empty, deps }: { load: () => Promise<T[]>; render: (x: T, reload: () => void) => React.ReactNode; empty: string; deps: unknown[] }) {
   const [rows, setRows] = useState<T[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const run = useCallback(() => { load().then((r) => { setRows(r); setErr(null) }).catch((e) => setErr(e.message)) }, deps) // eslint-disable-line react-hooks/exhaustive-deps
+  // liczy się tylko odpowiedź na ostatnie zapytanie – starsza (np. sprzed zmiany filtra) nie może nadpisać nowszej
+  const seq = useRef(0)
+  const run = useCallback(() => { const n = ++seq.current; load().then((r) => { if (n === seq.current) { setRows(r); setErr(null) } }).catch((e) => { if (n === seq.current) setErr(e.message) }) }, deps) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { run() }, [run])
   if (err) return <ErrorNote text={err} retry={run} />
   if (!rows) return <Loading />

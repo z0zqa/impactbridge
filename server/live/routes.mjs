@@ -1,3 +1,4 @@
+import { clientIp, isHttps } from '../http.mjs'
 /**
  * Trasy API naborów na żywo. Dane użytkownika (zapisane nabory, historia) rozdzielone po identyfikatorze
  * z ciasteczka httpOnly (anonimowy użytkownik – bez zbędnych danych osobowych).
@@ -19,6 +20,8 @@ export function rateLimit(key, max, windowMs) {
   if (arr.length >= max) return false
   arr.push(t); hits.set(key, arr); return true
 }
+// sprzątanie: wpisy starsze niż najdłuższe okno (1 h) – mapa nie rośnie bez końca przy długim działaniu serwera
+setInterval(() => { const t = Date.now(); for (const [k, arr] of hits) if (!arr.length || t - arr[arr.length - 1] > 3600e3) hits.delete(k) }, 10 * 60_000).unref()
 
 const str = (v, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '')
 const PROFILE_KEYS = ['name', 'orgType', 'city', 'voivodeship', 'mission', 'areas', 'targetGroups', 'activities', 'previousProjects', 'members', 'volunteers', 'ownContribution', 'projectTitle', 'projectProblem', 'projectActivities', 'projectBeneficiaries', 'projectImpact', 'projectBudget', 'fundingNeeded', 'projectLocation', 'projectDurationMonths', 'projectParticipants', 'projectStart', 'registrationNumber']
@@ -54,7 +57,7 @@ export function userIdFrom(req, res) {
   const m = (req.headers.cookie ?? '').match(/(?:^|;\s*)ib_uid=([a-f0-9-]{36})/)
   if (m) return m[1]
   const id = crypto.randomUUID()
-  res.setHeader('Set-Cookie', `ib_uid=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`)
+  res.setHeader('Set-Cookie', `ib_uid=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${isHttps(req) ? '; Secure' : ''}`)
   return id
 }
 
@@ -68,7 +71,7 @@ export function integrationsStatus({ hasAi, model, web, ec, directEnabled }) {
 }
 
 export async function handleLive(req, res, url, { db, service, ai, send, readBody, status }) {
-  const ip = req.socket.remoteAddress ?? 'x'
+  const ip = clientIp(req)
   const p = url.pathname
   if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/funders' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
   const userId = userIdFrom(req, res)
