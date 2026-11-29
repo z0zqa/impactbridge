@@ -3,31 +3,44 @@ import { ArrowRight, FlaskConical, Handshake, Search, Sparkles } from 'lucide-re
 import { Badge, Button, Card, Progress } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
 import { formatPLN } from '@/lib/format'
-import { ZAKATEK_TARGETS } from '@/data/demoZakatek'
+import { SENIOR_TARGETS } from '@/data/demoSenior'
 
-/** Ilustracja ogrodu deszczowego (dekoracyjna): krople, rośliny rodzime, warstwa wody w podłożu. */
-export function RainGardenArt({ className }: { className?: string }) {
+/** Ilustracja projektu „Srebrny Krok” (dekoracyjna): parkowa alejka, drzewa i dwie osoby z kijkami do nordic walking. */
+export function SeniorWalkArt({ className }: { className?: string }) {
+  const walker = (x: number, s: number, shirt: string, k: number) => (
+    <g key={k} transform={`translate(${x} 112) scale(${s})`} strokeLinecap="round" strokeLinejoin="round">
+      {/* kijki */}
+      <path d="M-9 -24 L-16 2" stroke="#0A1F44" strokeWidth="1.8" />
+      <path d="M9 -22 L17 2" stroke="#0A1F44" strokeWidth="1.8" />
+      {/* nogi w kroku */}
+      <path d="M0 -12 L-7 2 M0 -12 L7 2" stroke="#12306B" strokeWidth="4" />
+      {/* tułów i ręce */}
+      <path d="M0 -12 L1 -32" stroke={shirt} strokeWidth="9" />
+      <path d="M1 -29 L-9 -24 M1 -29 L9 -22" stroke={shirt} strokeWidth="3.5" />
+      {/* głowa i siwe włosy */}
+      <circle cx="1.5" cy="-39" r="5.5" fill="#F3D7C2" />
+      <path d="M-4 -40 Q1.5 -48 7 -40 Q2 -43 -4 -40z" fill="#E6EAF2" />
+    </g>
+  )
   return (
     <svg viewBox="0 0 240 150" className={className} aria-hidden="true" role="presentation">
       <defs>
-        <linearGradient id="rg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#DCE8FB" /><stop offset="1" stopColor="#F3F7FE" /></linearGradient>
-        <linearGradient id="rg-soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#12306B" /><stop offset="1" stopColor="#0A1F44" /></linearGradient>
-        <linearGradient id="rg-water" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#2F6BFF" stopOpacity=".9" /><stop offset="1" stopColor="#8DB4FF" stopOpacity=".9" /></linearGradient>
+        <linearGradient id="sw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#DCE8FB" /><stop offset="1" stopColor="#F3F7FE" /></linearGradient>
+        <linearGradient id="sw-path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C9D6EE" /><stop offset="1" stopColor="#AFC1E3" /></linearGradient>
       </defs>
-      <rect width="240" height="150" rx="22" fill="url(#rg-sky)" />
-      {[[40, 18], [78, 30], [120, 14], [160, 26], [200, 16], [60, 46], [180, 44]].map(([x, y], i) => (
-        <path key={i} d={`M${x} ${y} q4 7 0 10 q-4 -3 0 -10z`} fill="#2F6BFF" opacity=".55" />
-      ))}
-      <path d="M0 104 Q60 92 120 100 T240 98 V150 H0z" fill="url(#rg-soil)" />
-      <path d="M58 112 Q120 132 182 112 Q120 124 58 112z" fill="url(#rg-water)" />
-      {[[48, 0.9], [70, 1.1], [96, 0.8], [146, 1], [170, 1.2], [194, 0.85]].map(([x, s], i) => (
+      <rect width="240" height="150" rx="22" fill="url(#sw-sky)" />
+      <circle cx="196" cy="34" r="14" fill="#F2C94C" opacity=".85" />
+      {[[28, 1.1], [62, 0.8], [214, 1], [176, 0.75]].map(([x, s], i) => (
         <g key={i} transform={`translate(${x} 104) scale(${s})`}>
-          <path d="M0 0 C-2 -14 -10 -20 -16 -22 C-8 -14 -6 -8 0 0z" fill="#41A35E" />
-          <path d="M0 0 C2 -16 10 -22 16 -24 C8 -15 6 -8 0 0z" fill="#2E8B57" />
-          <path d="M0 0 V-26" stroke="#2E8B57" strokeWidth="2" />
-          <circle cx="0" cy="-28" r="3.2" fill={i % 2 ? '#8DB4FF' : '#F2C94C'} />
+          <path d="M0 0 V-22" stroke="#12306B" strokeWidth="4" />
+          <circle cx="0" cy="-34" r="16" fill={i % 2 ? '#41A35E' : '#2E8B57'} />
+          <circle cx="-9" cy="-26" r="10" fill={i % 2 ? '#2E8B57' : '#41A35E'} />
         </g>
       ))}
+      <path d="M0 104 Q60 96 120 102 T240 100 V150 H0z" fill="#41A35E" opacity=".35" />
+      <path d="M40 150 Q110 112 236 106 L240 116 Q130 124 92 150z" fill="url(#sw-path)" />
+      {walker(104, 1, '#2F6BFF', 0)}
+      {walker(140, 0.92, '#14B8A6', 1)}
     </svg>
   )
 }
@@ -40,7 +53,7 @@ export function ProjectCard() {
   const { state, workspace } = useStore()
   const p = state.profile
   if (!p?.projectTitle) return null
-  const zakatek = workspace === 'sample' && state.demoCase === 'zakatek'
+  const showcase = workspace === 'sample' && state.demoCase === 'senior'
   const lines = state.content.budget.map((b) => ({ name: b.name, amount: (b.qty ?? 0) * (b.unitPrice ?? 0) })).filter((b) => b.amount > 0)
   const total = lines.reduce((a, b) => a + b.amount, 0)
   const basic = ['title', 'problem', 'objectives', 'target', 'activities', 'timeline', 'results', 'indicators', 'sustainability', 'team', 'budget', 'risks'] as const
@@ -52,7 +65,7 @@ export function ProjectCard() {
         <div className="p-6">
           <div className="flex flex-wrap items-center gap-2">
             <p className="ib-eyebrow">Bieżący projekt</p>
-            {zakatek && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>Demo – dane ilustracyjne</Badge>}
+            {showcase && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>Demo – dane ilustracyjne</Badge>}
           </div>
           <h2 className="mt-2 text-[1.75rem] font-normal leading-tight text-navy">{p.projectTitle}</h2>
           {p.projectLocation && <p className="mt-1 text-sm text-navy-500">{p.projectLocation}</p>}
@@ -74,15 +87,15 @@ export function ProjectCard() {
           <div className="mt-6 flex flex-wrap gap-2">
             <Link to="/finansowanie"><Button size="sm"><Search className="h-4 w-4" /> Szukaj finansowania</Button></Link>
             <Link to="/asystent"><Button size="sm" variant="outline"><Sparkles className="h-4 w-4" /> Asystent projektu</Button></Link>
-            {zakatek && <Link to="/siec"><Button size="sm" variant="outline"><Handshake className="h-4 w-4" /> Partnerzy biznesowi</Button></Link>}
+            {showcase && <Link to="/siec"><Button size="sm" variant="outline"><Handshake className="h-4 w-4" /> Partnerzy biznesowi</Button></Link>}
           </div>
         </div>
-        {zakatek && (
+        {showcase && (
           <div className="ib-well m-2 flex flex-col gap-4 p-5">
-            <RainGardenArt className="w-full rounded-[1.25rem]" />
+            <SeniorWalkArt className="w-full rounded-[1.25rem]" />
             <div>
               <p className="font-display text-sm text-navy-500">Rezultaty docelowe (ilustracyjne)</p>
-              <ul className="mt-2 space-y-1.5 text-sm">{ZAKATEK_TARGETS.map((t) => <li key={t.label} className="flex items-baseline gap-2"><b className="whitespace-nowrap tabular-nums text-navy">{t.value}</b><span className="text-navy-600">{t.label}</span></li>)}</ul>
+              <ul className="mt-2 space-y-1.5 text-sm">{SENIOR_TARGETS.map((t) => <li key={t.label} className="flex items-baseline gap-2"><b className="whitespace-nowrap tabular-nums text-navy">{t.value}</b><span className="text-navy-600">{t.label}</span></li>)}</ul>
               <p className="mt-2 text-xs text-navy-400">Cele, nie zmierzone efekty.</p>
             </div>
             <Link to="/przyklady/nabory" className="tap inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Przykładowe nabory dla projektu <ArrowRight className="h-4 w-4" /></Link>

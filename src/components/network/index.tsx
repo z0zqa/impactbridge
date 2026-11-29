@@ -9,11 +9,11 @@ import { net, type Filters } from '@/lib/network/api'
 import type { AccountKind, AnyProfile, BusinessProfile, Listing, NgoProfile, OrgCard } from '@/lib/network/types'
 import { OFFER_STATUS, REACH, REQUEST_STATUS, SUPPORT, THEMES, coopLabel, reachLabel, statusLabel, supportLabel, themeLabel } from '@/lib/network/vocab'
 
-/** Teksty scenariusza „Zielony Zakątek” (fikcyjne) – podpowiadane w polach, wysyła użytkownik. */
+/** Teksty scenariusza „Srebrny Krok” (fikcyjne) – podpowiadane w polach, wysyła użytkownik. */
 export const DEMO_TEXTS = {
-  invite: 'Dzień dobry! Chętnie wesprzemy Wasz osiedlowy ogród deszczowy – roślinami rodzimymi, narzędziami i wolontariatem pracowniczym.',
-  business: 'Dzień dobry! Chętnie wesprzemy Wasz projekt ogrodu deszczowego. Możemy przekazać rośliny rodzime i narzędzia ogrodnicze, a nasz kilkuosobowy zespół wolontariuszy pomoże przy sadzeniu.',
-  ngo: 'Dziękujemy! Wasze wsparcie naprawdę wiele zmieni. Chętnie omówimy materiały i wspólnie zorganizujemy osiedlowy dzień sadzenia.',
+  invite: 'Dzień dobry! Chętnie wesprzemy Wasze zajęcia dla seniorów z Pragi – kijkami do nordic walking, instruktorem i wolontariatem pracowniczym.',
+  business: 'Dzień dobry! Chętnie wesprzemy projekt Srebrny Krok. Możemy przekazać 30 par kijków do nordic walking, a nasz instruktor poprowadzi raz w miesiącu spacer z seniorami w ramach wolontariatu pracowniczego.',
+  ngo: 'Dziękujemy! To bardzo nam pomoże. Chętnie umówimy pierwszy wspólny spacer w parku i omówimy, kiedy możemy odebrać kijki.',
 }
 export const themesOf = (kind: AccountKind, p: AnyProfile) => (kind === 'ngo' ? (p as NgoProfile).themes : (p as BusinessProfile).csrFocus) ?? []
 export const supportOf = (kind: AccountKind, p: AnyProfile) => (kind === 'ngo' ? (p as NgoProfile).supportNeeded : (p as BusinessProfile).supportTypes) ?? []
@@ -90,7 +90,7 @@ export function ConnectModal({ open, onClose, org, listing, onDone }: { open: bo
   const { active } = useNetwork()
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const preset = active?.isDemo && active.profile.demoCase === 'zakatek' && active.kind === 'business' ? DEMO_TEXTS.invite : ''
+  const preset = active?.isDemo && active.profile.demoCase === 'senior' && active.kind === 'business' ? DEMO_TEXTS.invite : ''
   useEffect(() => { if (open) setMsg(preset) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const ok = msg.trim().length >= 10
   async function send() {

@@ -26,7 +26,7 @@ export interface PersistedState {
   recent: string[]
   demoMode: boolean
   /** Który przykładowy projekt jest otwarty (tylko w magazynie przykładu). */
-  demoCase?: 'rower' | 'zakatek'
+  demoCase?: 'rower' | 'senior'
   /** Użytkownik przeszedł ekran powitalny. */
   started: boolean
   /** Poprawki metadanych dokumentów bazy wiedzy wprowadzone w panelu administratora. */

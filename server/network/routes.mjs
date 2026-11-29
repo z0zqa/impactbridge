@@ -35,7 +35,7 @@ export async function handleNetwork(req, res, url, { db, send, readBody }) {
     }
     if (p === '/api/network/demo' && m === 'POST') {
       const b = await readBody(req)
-      const demoCase = b.case === 'zakatek' ? 'zakatek' : 'rower'
+      const demoCase = b.case === 'senior' ? 'senior' : 'rower'
       const existing = store.accountsOf(uid, `demo:${uid}`).filter((a) => a.profile.demoRole)
       const pick = (list) => ({ ngo: list.find((a) => a.kind === 'ngo' && (a.profile.demoCase ?? 'rower') === demoCase), business: list.find((a) => a.kind === 'business' && (a.profile.demoCase ?? 'rower') === demoCase) })
       let out = existing.length && !b.reset ? pick(existing) : null

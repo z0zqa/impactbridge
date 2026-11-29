@@ -11,6 +11,7 @@ import { search } from '@/knowledge/search'
 import { LiveStatusBadge } from '@/components/live/shared'
 import { AnswerView } from '@/components/live/AssistantPanel'
 import { cn } from '@/lib/format'
+import { assistantCalls } from '@/lib/live/personalize'
 
 interface Turn { role: 'user' | 'assistant'; text?: string; answer?: AssistantAnswer; local?: { title: string; items: CheckItem[] } }
 
@@ -30,10 +31,9 @@ export default function GrantAssistant() {
 
   useEffect(() => {
     Promise.all([liveApi.saved().catch(() => ({ saved: [] as { opportunity: LiveOpportunity }[] })), liveApi.list('OPEN,UPCOMING').catch(() => ({ results: [] as LiveOpportunity[] }))]).then(([s, l]) => {
-      const all = [...s.saved.map((x) => x.opportunity), ...l.results]
-      setContext(all.filter((x, i) => all.findIndex((y) => y.id === x.id) === i).slice(0, 30))
+      setContext(assistantCalls(s.saved.map((x) => x.opportunity), l.results, state.profile))
     })
-  }, [])
+  }, [state.profile])
   // przewijamy tylko listę wiadomości (nie całą stronę) – tak, by widać było ostatnie pytanie i POCZĄTEK odpowiedzi
   const list = useRef<HTMLDivElement>(null)
   const lastQuestion = useRef<HTMLDivElement>(null)

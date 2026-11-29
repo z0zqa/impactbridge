@@ -1,4 +1,4 @@
-import { zakatekOpportunities } from './demoZakatek'
+import { seniorOpportunities } from './demoSenior'
 import type { Opportunity } from '@/types'
 import { isoFromToday, monthFromToday } from '@/lib/format'
 import { KB_OPPORTUNITIES } from '@/knowledge/adapter'
@@ -341,14 +341,14 @@ export const OPPORTUNITIES: Opportunity[] = [
   },
 ]
 
-/** Fikcyjne nabory scenariusza „Zielony Zakątek” – osobna lista, widoczna tylko w tym przykładzie. */
-export const ZAKATEK_OPPORTUNITIES: Opportunity[] = zakatekOpportunities(OPPORTUNITIES[0])
-export type DemoCase = 'rower' | 'zakatek'
+/** Fikcyjne nabory scenariusza „Srebrny Krok” – osobna lista, widoczna tylko w tym przykładzie. */
+export const SENIOR_OPPORTUNITIES: Opportunity[] = seniorOpportunities(OPPORTUNITIES[0])
+export type DemoCase = 'rower' | 'senior'
 /** Fikcyjne nabory danego przykładowego projektu. */
-export const demoOpportunities = (c: DemoCase | undefined) => (c === 'zakatek' ? ZAKATEK_OPPORTUNITIES : OPPORTUNITIES)
+export const demoOpportunities = (c: DemoCase | undefined) => (c === 'senior' ? SENIOR_OPPORTUNITIES : OPPORTUNITIES)
 
 /** Nabory demonstracyjne oraz nabory zbudowane z rekordów programów w bazie wiedzy (id z prefiksem „kb:”). */
-export const getOpportunity = (id: string) => OPPORTUNITIES.find((o) => o.id === id) ?? ZAKATEK_OPPORTUNITIES.find((o) => o.id === id) ?? KB_OPPORTUNITIES.find((o) => o.id === id) ?? getLiveOpportunity(id)
+export const getOpportunity = (id: string) => OPPORTUNITIES.find((o) => o.id === id) ?? SENIOR_OPPORTUNITIES.find((o) => o.id === id) ?? KB_OPPORTUNITIES.find((o) => o.id === id) ?? getLiveOpportunity(id)
 export { KB_OPPORTUNITIES }
 
 export const FUNDERS = Array.from(new Set(OPPORTUNITIES.map((o) => o.funder))).sort()

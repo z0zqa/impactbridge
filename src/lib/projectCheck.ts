@@ -30,12 +30,16 @@ export function consistencyCheck(ctx: ProjectContext, c: ProjectContent): CheckI
   if (!ctx.budget.length) out.push({ status: 'missing', text: 'Budżet nie ma jeszcze pozycji – nie da się sprawdzić spójności kosztów z działaniami.' })
   else if (ctx.fundingNeeded && ctx.budgetTotal !== ctx.fundingNeeded) out.push({ status: 'warn', text: `Suma budżetu (${formatPLN(ctx.budgetTotal)}) różni się od potrzebnego finansowania (${formatPLN(ctx.fundingNeeded)}).` })
   else out.push({ status: 'ok', text: `Suma ${ctx.budget.length} pozycji budżetu = ${formatPLN(ctx.budgetTotal)} – zgodna z potrzebnym finansowaniem.` })
-  const acts = ctx.activities.toLowerCase()
-  const STEMS: [RegExp, RegExp][] = [[/rośl|sadzon/i, /sadzen|rośl/], [/zbiornik/i, /zbiornik/], [/ziemi|podło|materiał/i, /przygotowan|podło|teren/], [/narzędz|sprzęt/i, /narzędz|przygotowan|pielęgn|teren/], [/warsztat/i, /warsztat/], [/logistyk|realizac|koordyn/i, /koordyn|logistyk|dzień|dnia/]]
+  // pozycja budżetu „wynika z działań”, gdy rdzeń któregoś z jej znaczących słów pojawia się w opisie działań
+  // (porównanie bez polskich znaków: „zajęć” = „zajęcia”, „ogrodniczy” = „ogród”)
+  const fold = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
+  const acts = fold(ctx.activities)
+  const GENERIC = /^(projek|koszt|zakup|inne|mater|uslug|drobn|zwiaz|potrzeb)/
+  const stemsOf = (name: string) => fold(name).split(/[^a-z]+/).filter((w) => w.length >= 5).map((w) => w.slice(0, 5)).filter((w) => !GENERIC.test(w))
   for (const b of ctx.budget) {
-    const pair = STEMS.find(([n]) => n.test(b.name))
-    if (!pair) continue
-    out.push(pair[1].test(acts) ? { status: 'ok', text: `„${b.name}” wynika z opisanych działań.` } : { status: 'warn', text: `„${b.name}” – w opisie działań nie widać, czemu służy ten koszt.` })
+    const stems = stemsOf(b.name)
+    if (!stems.length) continue
+    out.push(stems.some((w) => acts.includes(w)) ? { status: 'ok', text: `„${b.name}” wynika z opisanych działań.` } : { status: 'warn', text: `„${b.name}” – w opisie działań nie widać, czemu służy ten koszt.` })
   }
   const results = (c.blocks.results?.content ?? '').split('\n').filter((l) => /^[•\-\d]/.test(l.trim()) && /\d/.test(l))
   const indicators = (c.blocks.indicators?.content ?? '').split('\n').filter((l) => l.trim())
@@ -54,16 +58,16 @@ export function missingInfo(p: OrgProfile): CheckItem[] {
   ask(!p.address || !p.email, 'Adres siedziby i e-mail kontaktowy organizacji.')
   ask(!p.previousProjects, 'Doświadczenie organizacji – czy realizowaliście podobne projekty? Część naborów to punktuje.')
   ask(!p.ownContribution, 'Czy możecie wnieść wkład własny (finansowy albo pracę wolontariuszy)?')
-  out.push({ status: 'missing', text: 'Zgoda właściciela lub zarządcy terenu na urządzenie ogrodu – zwykle wymagany załącznik.' })
+  out.push({ status: 'missing', text: 'Miejsce realizacji: zgoda lub umowa z właścicielem sali albo terenu (np. dom kultury, park) – zwykle wymagany załącznik.' })
   return out
 }
 
 /** Słabe strony propozycji – reguły na podstawie treści (bez oceny merytorycznej AI). */
 export function weaknesses(ctx: ProjectContext, p: OrgProfile): CheckItem[] {
   const out: CheckItem[] = []
-  if (!/\d/.test(ctx.problem)) out.push({ status: 'warn', text: 'Diagnoza problemu nie ma danych (np. powierzchnia terenu, liczba mieszkańców, zdjęcia zalewania) – komisje premiują konkretne, lokalne dane.' })
+  if (!/\d/.test(ctx.problem)) out.push({ status: 'warn', text: 'Diagnoza problemu nie ma danych (np. liczba mieszkańców w grupie docelowej, dane z ośrodka pomocy społecznej, wyniki ankiety) – komisje premiują konkretne, lokalne dane.' })
   if (!p.previousProjects) out.push({ status: 'warn', text: 'Brak opisu doświadczenia i zespołu – warto wskazać, kto poprowadzi prace i warsztaty.' })
-  if (!/utrzym|pielęgn|trwało|po zakończeniu/i.test(ctx.activities + ctx.results)) out.push({ status: 'warn', text: 'Nie opisano, kto będzie pielęgnował ogród po zakończeniu projektu (trwałość rezultatów).' })
-  if (!/partner|spółdzielni|gmin|szkoł/i.test(ctx.activities + ctx.beneficiaries)) out.push({ status: 'warn', text: 'Nie wskazano partnerów lokalnych (zarządca terenu, szkoła, rada osiedla) – wzmacniają wiarygodność.' })
+  if (!/utrzym|pielęgn|trwało|po zakończeniu|po projekcie/i.test(ctx.activities + ctx.results)) out.push({ status: 'warn', text: 'Nie opisano, co zostanie po zakończeniu projektu i kto to utrzyma (trwałość rezultatów).' })
+  if (!/partner|spółdzielni|gmin|szkoł|ośrod|przychodni|bibliotek/i.test(ctx.activities + ctx.beneficiaries)) out.push({ status: 'warn', text: 'Nie wskazano partnerów lokalnych (np. dom kultury, ośrodek pomocy społecznej, przychodnia, rada osiedla) – wzmacniają wiarygodność.' })
   return out
 }

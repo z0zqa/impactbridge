@@ -2,7 +2,7 @@
  * Klient API modułu Network. Każde wywołanie (poza wyborem konta) działa jako aktywne konto – nagłówek X-Network-Account.
  * Błędy serwera przychodzą jako zrozumiałe komunikaty; brak połączenia → ogólny komunikat bez szczegółów technicznych.
  */
-export type DemoCase = 'rower' | 'zakatek'
+export type DemoCase = 'rower' | 'senior'
 import type { Account, Connection, Conversation, Dashboard, Listing, Message, OrgCard, Brief } from './types'
 
 const BASE = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')

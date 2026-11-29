@@ -4,7 +4,7 @@ import { ArrowRight, Briefcase, Check, FileSearch, Handshake, HeartHandshake, In
 import { Badge, Button, Card, EmptyState } from '@/components/ui'
 import { ErrorNote, ListingEditor, Loading, OrgCardView, Tags, fmtTime, place, supportOf, themesOf } from '@/components/network'
 import { useStore } from '@/store/AppStore'
-import { RainGardenArt } from '@/components/ProjectCard'
+import { SeniorWalkArt } from '@/components/ProjectCard'
 import { useNetwork } from '@/store/NetworkStore'
 import { net } from '@/lib/network/api'
 import type { Connection, Dashboard as Dash } from '@/lib/network/types'
@@ -50,16 +50,16 @@ function Section({ title, icon, action, children }: { title: string; icon: React
 }
 
 /** Przewodnik po scenariuszu demo – sześć kroków ścieżki i szybkie przełączanie ról. */
-function ScenarioGuide({ role, demoCase }: { role: 'ngo' | 'business'; demoCase: 'rower' | 'zakatek' }) {
+function ScenarioGuide({ role, demoCase }: { role: 'ngo' | 'business'; demoCase: 'rower' | 'senior' }) {
   const { demoAccounts, switchTo } = useNetwork()
   const nav = useNavigate()
   const other = demoAccounts.find((a) => a.kind !== role && (a.profile.demoCase ?? 'rower') === demoCase)
-  const steps: [string, 'ngo' | 'business', string][] = demoCase === 'zakatek' ? [
-    ['Fundacja publikuje prośbę „Pomóż nam stworzyć osiedlowy ogród deszczowy!” (już opublikowana – w „Moje prośby”).', 'ngo', '/siec/ogloszenia'],
-    ['EcoGarden Solutions otwiera projekt fundacji: „Odkrywaj NGO” → „Prośby o wsparcie”.', 'business', '/siec/partnerzy?tab=ogloszenia'],
-    ['EcoGarden wysyła zaproszenie do współpracy (tekst jest przygotowany – wystarczy wysłać).', 'business', '/siec/partnerzy?tab=ogloszenia'],
+  const steps: [string, 'ngo' | 'business', string][] = demoCase === 'senior' ? [
+    ['Fundacja publikuje prośbę „Kijki, instruktorzy i wolontariusze dla seniorów z Pragi” (już opublikowana – w „Moje prośby”).', 'ngo', '/siec/ogloszenia'],
+    ['Kijki i Kroki otwiera projekt fundacji: „Odkrywaj NGO” → „Prośby o wsparcie”.', 'business', '/siec/partnerzy?tab=ogloszenia'],
+    ['Kijki i Kroki wysyła zaproszenie do współpracy (tekst jest przygotowany – wystarczy wysłać).', 'business', '/siec/partnerzy?tab=ogloszenia'],
     ['Fundacja przyjmuje zaproszenie w „Zaproszenia”.', 'ngo', '/siec/zaproszenia'],
-    ['EcoGarden pisze pierwszą wiadomość, fundacja odpowiada (teksty przygotowane).', role, '/siec/wiadomosci'],
+    ['Kijki i Kroki pisze pierwszą wiadomość, fundacja odpowiada (teksty przygotowane).', role, '/siec/wiadomosci'],
     ['Partnerstwo widać na obu pulpitach.', role, '/siec'],
   ] : [
     ['Organizacja publikuje prośbę o wsparcie (już opublikowana – możesz ją edytować w „Moje prośby”).', 'ngo', '/siec/ogloszenia'],
@@ -102,15 +102,15 @@ export default function NetworkDashboard() {
 
   const hero = ngo ? (
     <div className="ib-card relative mb-6 overflow-hidden rounded-[2rem] p-7">
-      {active.profile.demoCase === 'zakatek' && <div className="ib-well pointer-events-none absolute bottom-2 right-2 top-2 hidden w-[18rem] items-center p-4 xl:flex"><RainGardenArt className="w-full rounded-[1.25rem]" /></div>}
+      {active.profile.demoCase === 'senior' && <div className="ib-well pointer-events-none absolute bottom-2 right-2 top-2 hidden w-[18rem] items-center p-4 xl:flex"><SeniorWalkArt className="w-full rounded-[1.25rem]" /></div>}
       <div className="flex flex-wrap items-center gap-2"><Badge tone="teal" icon={<HeartHandshake className="h-3 w-3" />}>Pulpit organizacji</Badge></div>
       <h1 className="mt-3 text-[clamp(2rem,1.5rem+1.8vw,2.75rem)] font-normal leading-[1.1] text-navy xl:max-w-[calc(100%-20rem)]">{p.name}</h1>
       <p className="mt-2 max-w-3xl text-sm text-navy-600 xl:max-w-[calc(100%-20rem)]">{p.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5"><Tags ids={themesOf('ngo', p)} labels={themeLabel} /></div>
-      {active.profile.demoCase === 'zakatek' && (
+      {active.profile.demoCase === 'senior' && (
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          <span className="text-navy-600">Bieżący projekt: <b className="text-navy">Zielony Zakątek – osiedlowy ogród deszczowy</b></span>
-          <span className="text-navy-600">Potrzebne finansowanie: <b className="tabular-nums text-navy">15 000 zł</b> <span className="text-xs text-navy-400">(kwota ilustracyjna)</span></span>
+          <span className="text-navy-600">Bieżący projekt: <b className="text-navy">Srebrny Krok – ruch i profilaktyka dla seniorów z Pragi</b></span>
+          <span className="text-navy-600">Potrzebne finansowanie: <b className="tabular-nums text-navy">40 000 zł</b> <span className="text-xs text-navy-400">(kwota ilustracyjna)</span></span>
         </div>
       )}
       <div className="mt-4 flex flex-wrap gap-2">

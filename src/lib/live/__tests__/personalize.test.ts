@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Funder } from '@/lib/live/types'
 import type { OrgProfile } from '@/types'
-import { effectiveProfile, rankFunders, similarFunders, themesForAreas } from '@/lib/live/personalize'
+import { assistantCalls, effectiveProfile, rankFunders, similarFunders, themesForAreas } from '@/lib/live/personalize'
 import { matchLive } from '@/lib/live/matching'
 import { EMPTY_PROFILE } from '@/data/demoProfile'
 
@@ -69,5 +69,18 @@ describe('profil efektywny (filtry wyszukiwarki)', () => {
     const p = P({ orgType: 'fundacja', voivodeship: 'mazowieckie', city: 'Warszawa' })
     effectiveProfile(p, { applicant: 'stowarzyszenie', voivodeship: 'pomorskie' })
     expect([p.orgType, p.voivodeship, p.city]).toEqual(['fundacja', 'mazowieckie', 'Warszawa'])
+  })
+})
+
+describe('nabory w panelu asystenta', () => {
+  const O = (id: string, x: Record<string, unknown> = {}) => ({ id, programme_name: id, call_name: id, call_reference: null, institution: 'I', country: 'PL', region: null, sector: null, themes: [], eligible_applicants: ['organizacje pozarządowe'], informal_groups: { mode: 'unknown' as const, evidence: null }, deadline: '2027-01-15T15:00:00.000Z', opening_date: null, grant_min: 1000, grant_max: 50000, currency: 'PLN', own_contribution: null, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: [], max_duration: null, partnership: null, submission_method: null, application_form_url: null, official_source_url: 'https://example.org', documents: [], status: 'OPEN' as const, verification_status: 'zweryfikowany', status_reason: '', conflicts: [], last_checked_at: '', field_evidence: {}, form_structure: null, created_at: '', updated_at: '', source_metadata: { call_profile: { family: 'inne', summary: 'Program dla seniorów: ruch i profilaktyka zdrowia.' } }, ...x })
+  const p = P({ orgType: 'fundacja', voivodeship: 'mazowieckie', city: 'Warszawa', areas: ['seniorzy', 'zdrowie'], fundingNeeded: 40000, projectTitle: 'Ruch dla seniorów' })
+  it('zapisane na górze, potem dopasowane; nabory niedostępne dla organizacji pominięte', () => {
+    const saved = [O('zapisany')]
+    const open = [O('tylko-jst', { eligible_applicants: ['jednostki samorządu terytorialnego'] }), O('seniorzy'), O('zapisany')]
+    expect(assistantCalls(saved, open, p).map((o) => o.id)).toEqual(['zapisany', 'seniorzy'])
+  })
+  it('bez profilu – kolejność z serwera, bez duplikatów', () => {
+    expect(assistantCalls([O('a')], [O('b'), O('a'), O('c')], null).map((o) => o.id)).toEqual(['a', 'b', 'c'])
   })
 })

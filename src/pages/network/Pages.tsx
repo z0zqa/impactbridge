@@ -120,17 +120,17 @@ function Thread({ otherId, onSent }: { otherId: string; onSent: () => void }) {
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const end = useRef<HTMLDivElement>(null)
-  const zakatek = !!active?.isDemo && active.profile.demoCase === 'zakatek'
+  const showcase = !!active?.isDemo && active.profile.demoCase === 'senior'
   const [preset, setPreset] = useState(false)
   const load = useCallback(() => { net.conversation(otherId).then((x) => {
     setT(x); setErr(null); refreshUnread()
     // scenariusz demo: podpowiedź kolejnej wiadomości (pierwsza od firmy, odpowiedź fundacji) – wysyła użytkownik
-    if (zakatek && x.canWrite) {
+    if (showcase && x.canWrite) {
       const mine = x.messages.filter((m) => m.fromId === active?.id).length
       const text = active?.kind === 'business' && x.messages.length === 0 ? DEMO_TEXTS.business : active?.kind === 'ngo' && mine === 0 && x.messages.length > 0 ? DEMO_TEXTS.ngo : ''
       if (text) { setBody((b) => b || text); setPreset(true) }
     }
-  }).catch((e) => setErr(e.message)) }, [otherId, refreshUnread, zakatek, active?.id, active?.kind])
+  }).catch((e) => setErr(e.message)) }, [otherId, refreshUnread, showcase, active?.id, active?.kind])
   useEffect(() => { setT(null); load() }, [load])
   useEffect(() => { const i = setInterval(load, 8000); return () => clearInterval(i) }, [load])
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [t?.messages.length])

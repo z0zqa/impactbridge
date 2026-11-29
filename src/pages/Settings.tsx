@@ -101,9 +101,9 @@ export default function Settings() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-teal-700"><Bike className="h-5 w-5" /></div>
             <div className="flex-1 text-sm text-navy-600">
               <p className="font-semibold text-navy">Przykładowy projekt</p>
-              <p className="mt-1">Możesz zobaczyć, jak działa aplikacja, na przykładzie fundacji, która zakłada osiedlowy ogród deszczowy, albo sąsiedzkiej pracowni rowerowej. Przykłady są oddzielone od Twoich danych, a ich organizacje i nabory są fikcyjne.</p>
+              <p className="mt-1">Możesz zobaczyć, jak działa aplikacja, na przykładzie fundacji, która prowadzi zajęcia ruchowe i profilaktykę dla seniorów, albo sąsiedzkiej pracowni rowerowej. Przykłady są oddzielone od Twoich danych, a ich organizacje i nabory są fikcyjne.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => nav('/demo/zielony-zakatek')}>Uruchom demo: Zielony Zakątek</Button>
+                <Button size="sm" variant="outline" onClick={() => nav('/demo/srebrny-krok')}>Uruchom demo: Srebrny Krok</Button>
                 <Button size="sm" variant="outline" onClick={() => { loadDemo('rower'); notify('Otwarto przykład: pracownia rowerowa'); nav('/') }}>Przykład: pracownia rowerowa</Button>
                 <Button size="sm" variant="ghost" onClick={() => { enterSample(); nav('/') }}>Wróć do ostatniego przykładu</Button>
               </div>

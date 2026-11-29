@@ -9,7 +9,7 @@ import { liveToOpportunity } from '@/lib/live/adapter'
 import { DEFAULT_PREFS, activeWorkspace, localRepository, sampleRepository, setActiveWorkspace, type PersistedState, type Preferences, type Workspace } from '@/lib/storage'
 import { KB_OPPORTUNITIES, getOpportunity, demoOpportunities, type DemoCase } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
-import { ZAKATEK_PROFILE, zakatekContent } from '@/data/demoZakatek'
+import { SENIOR_PROFILE, seniorContent } from '@/data/demoSenior'
 import { matchAll } from '@/lib/matching'
 import { createDraft, emptyContent, normalizeContent } from '@/lib/application'
 
@@ -53,8 +53,8 @@ interface AppStore {
 
 const INITIAL: PersistedState = { version: 1, profile: null, applications: [], content: emptyContent(), favorites: [], recent: [], demoMode: false, started: false }
 
-const freshSample = (demoCase: DemoCase = 'rower'): PersistedState => demoCase === 'zakatek'
-  ? { ...INITIAL, content: zakatekContent(emptyContent()), profile: { ...ZAKATEK_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true, demoCase }
+const freshSample = (demoCase: DemoCase = 'rower'): PersistedState => demoCase === 'senior'
+  ? { ...INITIAL, content: seniorContent(emptyContent()), profile: { ...SENIOR_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true, demoCase }
   : { ...INITIAL, content: emptyContent(), profile: { ...DEMO_PROFILE, updatedAt: new Date().toISOString() }, demoMode: true, started: true, demoCase }
 /** Przykładowy projekt (pracownia rowerowa) – w osobnym magazynie, nigdy w danych użytkownika. */
 function sampleState(): PersistedState {

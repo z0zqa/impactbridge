@@ -224,7 +224,7 @@ export default function Welcome() {
               <p className="font-display text-sm text-white/50">Na start</p>
               <ul className="mt-4 space-y-2.5 font-display text-[0.9375rem] text-white/85">
                 <li><button onClick={() => openDemo()} className="hover:text-white">Przykładowy projekt</button></li>
-                <li><button onClick={() => nav('/demo/zielony-zakatek')} className="hover:text-white">Demo: Zielony Zakątek</button></li>
+                <li><button onClick={() => nav('/demo/srebrny-krok')} className="hover:text-white">Demo: Srebrny Krok</button></li>
                 <li><button onClick={() => scrollTo('jak-to-dziala')} className="hover:text-white">Jak to działa</button></li>
               </ul>
             </div>

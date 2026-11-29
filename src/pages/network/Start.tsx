@@ -27,7 +27,7 @@ export default function NetworkStart() {
     setBusy(true)
     try { await createAccount(kind, profile); notify(kind === 'ngo' ? 'Konto organizacji gotowe.' : 'Konto firmy gotowe.'); nav('/siec') } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
   }
-  async function demo(role: AccountKind, demoCase: 'rower' | 'zakatek' = 'rower') {
+  async function demo(role: AccountKind, demoCase: 'rower' | 'senior' = 'rower') {
     setBusy(true)
     try { await startDemo(role, false, demoCase); nav('/siec') } catch (e) { notify((e as Error).message, 'warn') } finally { setBusy(false) }
   }
@@ -77,11 +77,11 @@ export default function NetworkStart() {
           <p className="mt-1 max-w-3xl text-sm text-navy-600">Organizacje, firmy i wiadomości w scenariuszach są fikcyjne. Dane są oddzielone od prawdziwych kont i widzisz je tylko Ty.</p>
           <div className="mt-4 grid gap-3 lg:grid-cols-2">
             <div className="rounded-2xl border border-white/80 bg-white/60 p-4">
-              <p className="font-semibold text-navy">Fundacja Zielony Zakątek – osiedlowy ogród deszczowy</p>
-              <p className="mt-1 text-sm text-navy-600">Fundacja szuka partnerów do ogrodu deszczowego (budżet ilustracyjny 15 000 zł). Fikcyjna firma EcoGarden Solutions oferuje rośliny rodzime, narzędzia i wolontariat.</p>
+              <p className="font-semibold text-navy">Fundacja Srebrny Krok – ruch i profilaktyka dla seniorów</p>
+              <p className="mt-1 text-sm text-navy-600">Fundacja z warszawskiej Pragi szuka partnerów do zajęć ruchowych dla seniorów (budżet ilustracyjny 40 000 zł). Fikcyjny sklep sportowy Kijki i Kroki oferuje kijki do nordic walking, instruktora i wolontariat.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('ngo', 'zakatek')}><HeartHandshake className="h-4 w-4" /> Wejdź jako fundacja (demo)</Button>
-                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('business', 'zakatek')}><Briefcase className="h-4 w-4" /> Wejdź jako EcoGarden (demo)</Button>
+                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('ngo', 'senior')}><HeartHandshake className="h-4 w-4" /> Wejdź jako fundacja (demo)</Button>
+                <Button size="sm" variant="outline" loading={busy} onClick={() => demo('business', 'senior')}><Briefcase className="h-4 w-4" /> Wejdź jako Kijki i Kroki (demo)</Button>
               </div>
             </div>
             <div className="rounded-2xl border border-white/80 bg-white/60 p-4">

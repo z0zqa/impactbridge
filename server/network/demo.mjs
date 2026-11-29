@@ -9,27 +9,27 @@ const ago = (d, h = 0) => new Date(Date.now() - d * DAY - h * 3600e3).toISOStrin
 export const DEMO_NGO = 'Sąsiedzka Pracownia Rowerowa'
 export const DEMO_BUSINESS = 'Warsztatownia – narzędzia i serwis (firma fikcyjna)'
 
-export const DEMO_ZAKATEK = 'Fundacja Zielony Zakątek'
-export const DEMO_ECOGARDEN = 'EcoGarden Solutions (firma fikcyjna)'
+export const DEMO_SENIOR = 'Fundacja Srebrny Krok'
+export const DEMO_SPORT = 'Kijki i Kroki – sklep sportowy (firma fikcyjna)'
 
 const ACCOUNTS = [
-  { key: 'zakatek', kind: 'ngo', role: 'ngo', demoCase: 'zakatek', profile: {
-    name: DEMO_ZAKATEK, legalForm: 'Fundacja (profil demonstracyjny – fikcyjny)',
-    description: 'Fikcyjna lokalna fundacja, która poprawia miejskie otoczenie przez oddolne projekty ekologiczne: małą zieloną infrastrukturę, retencję wody deszczowej, bioróżnorodność i edukację ekologiczną.',
-    mission: 'Wspieramy lokalne inicjatywy środowiskowe, bioróżnorodność w mieście, retencję wody deszczowej i edukację ekologiczną.',
-    themes: ['ekologia', 'lokalne', 'edukacja', 'dzieci'], city: 'Poznań (lokalizacja przykładowa)', voivodeship: 'wielkopolskie', reach: 'lokalny',
-    website: '', contactName: 'Zespół fundacji (dane fikcyjne)', contactEmail: 'zielony-zakatek@example.org',
-    projects: 'Zielony Zakątek – osiedlowy ogród deszczowy: zamiana nieużywanego, wybetonowanego terenu w ogród zbierający wodę deszczową, z roślinami rodzimymi i warsztatami dla mieszkańców. Budżet ilustracyjny: 15 000 zł.',
-    supportNeeded: ['sprzet', 'rzeczowe', 'finansowe', 'wolontariat'],
-    supportNote: 'Rośliny rodzime, narzędzia ogrodnicze, materiały do przygotowania ogrodu, wkład finansowy i wolontariat pracowniczy przy sadzeniu.',
-    cooperation: ['wspolny-projekt', 'wiedza', 'wolontariusze'],
+  { key: 'srebrny', kind: 'ngo', role: 'ngo', demoCase: 'senior', profile: {
+    name: DEMO_SENIOR, legalForm: 'Fundacja (profil demonstracyjny – fikcyjny)',
+    description: 'Fikcyjna lokalna fundacja z warszawskiej Pragi: zajęcia ruchowe dla seniorów, spacery nordic walking, warsztaty profilaktyki zdrowia i spotkania sąsiedzkie.',
+    mission: 'Pomagamy osobom starszym dłużej zachować sprawność, zdrowie i kontakt z ludźmi – przez ruch, profilaktykę i spotkania w sąsiedztwie.',
+    themes: ['seniorzy', 'zdrowie', 'lokalne'], city: 'Warszawa (lokalizacja przykładowa)', voivodeship: 'mazowieckie', reach: 'lokalny',
+    website: '', contactName: 'Zespół fundacji (dane fikcyjne)', contactEmail: 'srebrny-krok@example.org',
+    projects: 'Srebrny Krok – ruch i profilaktyka dla seniorów z Pragi: zajęcia ruchowe dwa razy w tygodniu, nordic walking z instruktorem, konsultacje fizjoterapeuty i warsztaty o zdrowiu. Budżet ilustracyjny: 40 000 zł.',
+    supportNeeded: ['sprzet', 'finansowe', 'wolontariat', 'mentoring'],
+    supportNote: 'Kijki do nordic walking, drobny sprzęt do ćwiczeń, wkład finansowy, wolontariusze do klubu spacerowego i wsparcie instruktora.',
+    cooperation: ['wspolny-projekt', 'wolontariusze', 'wiedza'],
   } },
-  { key: 'ecogarden', kind: 'business', role: 'business', demoCase: 'zakatek', profile: {
-    name: DEMO_ECOGARDEN, industry: 'Ogrodnictwo i mała zielona infrastruktura',
-    description: 'Fikcyjna lokalna firma: artykuły ogrodnicze, rośliny rodzime i mała zielona infrastruktura (ogrody deszczowe, zbiorniki na deszczówkę).',
-    city: 'Poznań (lokalizacja przykładowa)', voivodeship: 'wielkopolskie', reach: 'regionalny', website: '', contactName: 'Zespół CSR (dane fikcyjne)', contactEmail: 'csr@example.com',
-    csrFocus: ['ekologia', 'lokalne', 'edukacja'], supportTypes: ['rzeczowe', 'sprzet', 'wolontariat', 'finansowe'],
-    csrNote: 'Przekazujemy rośliny rodzime i narzędzia, a nasz zespół pomaga przy sadzeniu w ramach wolontariatu pracowniczego (dane fikcyjne).',
+  { key: 'kijki', kind: 'business', role: 'business', demoCase: 'senior', profile: {
+    name: DEMO_SPORT, industry: 'Sprzęt sportowy i rekreacja',
+    description: 'Fikcyjny lokalny sklep sportowy z Pragi: sprzęt do nordic walking i rekreacji, serwis i porady instruktorów.',
+    city: 'Warszawa (lokalizacja przykładowa)', voivodeship: 'mazowieckie', reach: 'regionalny', website: '', contactName: 'Zespół CSR (dane fikcyjne)', contactEmail: 'csr@example.com',
+    csrFocus: ['seniorzy', 'zdrowie', 'lokalne'], supportTypes: ['sprzet', 'wolontariat', 'mentoring', 'finansowe'],
+    csrNote: 'Przekazujemy kijki i drobny sprzęt, a nasi instruktorzy prowadzą spacery z mieszkańcami w ramach wolontariatu pracowniczego (dane fikcyjne).',
   } },
   { key: 'pracownia', kind: 'ngo', role: 'ngo', demoCase: 'rower', profile: {
     name: DEMO_NGO, legalForm: 'Grupa nieformalna (4 osoby)',
@@ -88,17 +88,17 @@ const ACCOUNTS = [
 ]
 
 const LISTINGS = [
-  { owner: 'zakatek', status: 'open', at: ago(1, 5), data: {
-    title: 'Pomóż nam stworzyć osiedlowy ogród deszczowy!',
-    description: 'Szukamy lokalnych partnerów, którzy pomogą zamienić nieużywany, wybetonowany teren w mały ogród deszczowy. Chętnie przyjmiemy wsparcie w postaci roślin rodzimych, sprzętu ogrodniczego, materiałów, wkładu finansowego i wolontariatu pracowniczego.',
-    project: 'Zielony Zakątek – osiedlowy ogród deszczowy', supportTypes: ['sprzet', 'rzeczowe', 'finansowe', 'wolontariat'],
-    estimate: 'Szacunkowy budżet projektu: 15 000 zł (kwota ilustracyjna)', reach: 'lokalny', location: 'Poznań (lokalizacja przykładowa)',
+  { owner: 'srebrny', status: 'open', at: ago(1, 5), data: {
+    title: 'Kijki, instruktorzy i wolontariusze dla seniorów z Pragi',
+    description: 'Prowadzimy bezpłatne zajęcia ruchowe i spacery nordic walking dla osób 65+ z Pragi-Północ. Szukamy partnerów, którzy pomogą sprzętem (kijki, drobny sprzęt do ćwiczeń), wkładem finansowym, wsparciem instruktora albo wolontariuszami do klubu spacerowego.',
+    project: 'Srebrny Krok – ruch i profilaktyka dla seniorów z Pragi', supportTypes: ['sprzet', 'finansowe', 'wolontariat', 'mentoring'],
+    estimate: 'Szacunkowy budżet projektu: 40 000 zł (kwota ilustracyjna)', reach: 'lokalny', location: 'Warszawa, Praga-Północ (lokalizacja przykładowa)',
   } },
-  { owner: 'ecogarden', status: 'available', at: ago(4), data: {
-    title: 'Rośliny rodzime, narzędzia i wolontariat przy ogrodach deszczowych',
-    description: 'Przekażemy rośliny rodzime i narzędzia ogrodnicze, pomożemy dobrać materiały do przygotowania ogrodu i wyślemy kilkuosobowy zespół wolontariuszy na dzień sadzenia.',
-    supportTypes: ['rzeczowe', 'sprzet', 'wolontariat', 'finansowe'], reach: 'regionalny', location: 'województwo wielkopolskie',
-    conditions: 'Dla inicjatyw z województwa wielkopolskiego; termin wolontariatu do uzgodnienia (dane fikcyjne).',
+  { owner: 'kijki', status: 'available', at: ago(4), data: {
+    title: 'Kijki do nordic walking i spacery z instruktorem',
+    description: 'Przekażemy kijki do nordic walking i drobny sprzęt do ćwiczeń, a nasz instruktor raz w miesiącu poprowadzi spacer z grupą w ramach wolontariatu pracowniczego.',
+    supportTypes: ['sprzet', 'wolontariat', 'mentoring', 'finansowe'], reach: 'regionalny', location: 'Warszawa i okolice',
+    conditions: 'Dla inicjatyw z Warszawy i okolic; terminy spacerów do uzgodnienia (dane fikcyjne).',
   } },
   { owner: 'pracownia', status: 'open', at: ago(2), data: {
     title: 'Narzędzia, materiały i wolontariusze do pracowni rowerowej w kiosku',
@@ -133,5 +133,5 @@ export function seedDemo(store, uid) {
   const c2 = store.createConnection({ from: by.warsztatownia, to: by.zielone, message: 'Mamy dla Was zestaw narzędzi ogrodniczych.', at: ago(20) })
   store.respond(c2.id, by.zielone, 'accept', ago(19))
   store.addMessage({ from: by.zielone, to: by.warsztatownia, body: 'Dziękujemy – narzędzia już pracują w ogrodzie szkolnym!', at: ago(18) })
-  return { scope, ngo: by.pracownia, business: by.warsztatownia, cases: { rower: { ngo: by.pracownia, business: by.warsztatownia }, zakatek: { ngo: by.zakatek, business: by.ecogarden } } }
+  return { scope, ngo: by.pracownia, business: by.warsztatownia, cases: { rower: { ngo: by.pracownia, business: by.warsztatownia }, senior: { ngo: by.srebrny, business: by.kijki } } }
 }

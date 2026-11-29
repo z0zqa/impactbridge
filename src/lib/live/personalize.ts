@@ -1,6 +1,7 @@
 // Czyste funkcje personalizacji używane przez widoki (testowalne bez Reacta).
 import type { OrgProfile } from '@/types'
-import type { Funder } from '@/lib/live/types'
+import type { Funder, LiveOpportunity } from '@/lib/live/types'
+import { matchLive, rankMatches } from '@/lib/live/matching'
 import { EMPTY_PROFILE } from '@/data/demoProfile'
 
 /** Obszary działalności z profilu → tematy katalogu grantodawców (te same identyfikatory co w wyszukiwarce). */
@@ -44,4 +45,20 @@ export function similarFunders(funders: Funder[], concepts: string[], region?: s
     .sort((a, b) => b.score - a.score || a.f.name.localeCompare(b.f.name, 'pl'))
     .slice(0, limit)
     .map((x) => x.f)
+}
+
+/**
+ * Nabory w panelu asystenta: najpierw zapisane przez użytkownika (w jego kolejności), potem otwarte nabory
+ * uszeregowane według dopasowania do profilu – bez tych, do których organizacja nie może aplikować.
+ * Bez profilu: zapisane i otwarte w kolejności z serwera.
+ */
+export function assistantCalls(saved: LiveOpportunity[], open: LiveOpportunity[], profile: OrgProfile | null, limit = 30): LiveOpportunity[] {
+  const seen = new Set<string>()
+  const out: LiveOpportunity[] = []
+  const push = (o: LiveOpportunity) => { if (!seen.has(o.id)) { seen.add(o.id); out.push(o) } }
+  saved.forEach(push)
+  const rest = open.filter((o) => !seen.has(o.id))
+  if (!profile) rest.forEach(push)
+  else rankMatches(rest.map((o) => ({ o, m: matchLive(o, profile, null) }))).filter((x) => x.m.recommendation !== 'niedostepny').forEach((x) => push(x.o))
+  return out.slice(0, limit)
 }

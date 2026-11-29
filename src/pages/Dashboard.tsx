@@ -78,7 +78,7 @@ export default function Dashboard() {
       </div>
 
       <ProjectCard />
-      {sample && state.demoCase === 'zakatek' && <NetworkSummary />}
+      {sample && state.demoCase === 'senior' && <NetworkSummary />}
 
       {drafts.length > 0 && (
         <Card>
