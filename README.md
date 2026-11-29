@@ -20,9 +20,9 @@ and connect with businesses and other organisations that can support the project
 ![Claude](https://img.shields.io/badge/AI-Claude_(optional)-d97757)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-0A1F44)](LICENSE)
 
-<img src="docs/demo/zielony-zakatek-demo.gif" alt="ImpactBridge demo: Fundacja Zielony Zakątek – dashboard, grants, assistant, business partnership and messaging (fictional data)" width="100%" />
+<img src="docs/demo/srebrny-krok-demo.gif" alt="ImpactBridge demo: Fundacja Srebrny Krok – dashboard, live grant search with a real open call, assistant, business partnership and messaging" width="100%" />
 
-<sub>22-second walkthrough of the fictional <b>Fundacja Zielony Zakątek</b> demo case — all organisations, calls and messages in the recording are fictional and labelled DEMO.</sub>
+<sub>24-second walkthrough of the fictional <b>Fundacja Srebrny Krok</b> demo case. The organisation, the company, the messages and the example calls are fictional and labelled DEMO; the live-search frame shows a <b>real, open call</b> found by the app in official sources.</sub>
 
 </div>
 
@@ -37,7 +37,7 @@ and connect with businesses and other organisations that can support the project
 - [Why ImpactBridge](#why-impactbridge)
 - [Feature tour](#feature-tour)
 - [ImpactBridge Network](#impactbridge-network)
-- [Demo case study: Fundacja Zielony Zakątek](#demo-case-study-fundacja-zielony-zakątek)
+- [Demo case study: Fundacja Srebrny Krok](#demo-case-study-fundacja-srebrny-krok)
 - [Visual design](#visual-design)
 - [Design principles](#design-principles)
 - [How it works](#how-it-works)
@@ -119,7 +119,7 @@ The *Asystent grantowy* knows the current project — mission, activities, targe
 | **Budget logic** | Itemised lines, category totals, funding models (simplified grant, public task, lump sums), awarded-amount scenarios — changes are applied only after explicit approval and the original budget is kept. |
 | **Reports and follow-up documents** | Final reports separate *planned* from *actual* results; corrections and invoice descriptions never state that something was delivered or paid unless the user confirmed it. |
 | **Knowledge base** | 32 source documents (regulations, guides, official forms, legal acts, funded examples) with page-level citations and a source hierarchy — funded examples are style references, never rules. |
-| **Sample projects** | Two one-click demo scenarios (community rain garden, neighbourhood bike-repair workshop) stored separately from real user data; fictional calls are labelled and never appear in live results. |
+| **Sample projects** | Two one-click demo scenarios (exercise and health checks for seniors, neighbourhood bike-repair workshop) stored separately from real user data; fictional calls are labelled and never appear in live results. |
 | **Organisation registry check** | NIP/KRS verified against the Ministry of Finance VAT list, the KRS open API and the NIW-CRSO public-benefit list; every confirmed field shows its source. |
 | **Light and dark mode, mobile** | System, light or dark theme; spring-based sheets and drawers with drag-to-dismiss; respects reduced-motion, reduced-transparency and high-contrast settings. |
 | **Admin diagnostics** | Integration status, environment flags, database stats, search query log and errors — behind an admin token, never shown to regular users. |
@@ -143,7 +143,7 @@ A second module connects **NGOs with businesses** — and NGOs with each other. 
 - **Discovery** — search plus filters by thematic area, support type and place; every card explains *what is shared* (needs ↔ offered support, themes, region). Ranking is a transparent overlap score, not a recommendation engine.
 - **Partnership requests** — an introductory message is required; statuses *pending / accepted / declined*; duplicates are blocked in both directions; only the recipient can respond.
 - **Messaging** — persisted conversations between connected organisations, timestamps, unread counts, sender/recipient clearly distinguished; refresh-based (polling every 8 s), not real-time. Contact e-mail is revealed only after a request is accepted.
-- **Demonstration scenarios** — *Fundacja Zielony Zakątek* with *EcoGarden Solutions* (see below) and *Sąsiedzka Pracownia Rowerowa* with a fictional tool company, plus a few other fictional organisations. Each browser gets its own copy that can be reset; every item is labelled *Demo – fikcyjne* and demo data never appears next to real accounts.
+- **Demonstration scenarios** — *Fundacja Srebrny Krok* with the sports shop *Kijki i Kroki* (see below) and *Sąsiedzka Pracownia Rowerowa* with a fictional tool company, plus a few other fictional organisations. Each browser gets its own copy that can be reset; every item is labelled *Demo – fikcyjne* and demo data never appears next to real accounts.
 
 <img src="docs/screenshots/12-network-ngo-dashboard.jpg" alt="NGO dashboard in the Network module (demo scenario)" width="100%" />
 
@@ -157,19 +157,19 @@ A second module connects **NGOs with businesses** — and NGOs with each other. 
 
 **Persistence.** Profiles, listings, requests and messages live in the server's SQLite database (`net_*` tables in the same file as the grant data). Accounts belong to the browser's device cookie — there are no passwords in this prototype; one device can hold several accounts and switch between them. Every query is limited to the acting account's *scope*: `real` for real accounts, `demo:<device>` for the fictional scenario.
 
-## Demo case study: Fundacja Zielony Zakątek
+## Demo case study: Fundacja Srebrny Krok
 
-A complete, clickable story across both modules — **NGO profile → project → grant discovery → eligibility → assistant → business partnership → messaging** — using fictional, clearly labelled data.
+A complete, clickable story across both modules — **NGO profile → project → real grant search → eligibility → assistant → business partnership → messaging** — using a fictional, clearly labelled organisation.
 
-- **Organisation** — *Fundacja Zielony Zakątek*, a fictional local foundation (urban biodiversity, water retention, environmental education). No registry numbers, member counts or track record are invented — the app shows them as missing.
-- **Project** — *„Zielony Zakątek – osiedlowy ogród deszczowy”* (“a neighbourhood rain garden”): turning an unused paved area into a community rain garden. Illustrative budget of **PLN 15,000** in six lines (plants, rainwater tank, soil and materials, tools, workshops, logistics) and illustrative targets (1 rain garden, ~100 m², 80 native plants, 30 residents, 2 workshops) — presented as targets, never as measured results.
-- **Grants** — three fictional example calls show three outcomes (fits, amount mismatch, region mismatch); the live search runs on real sources with the project's themes and shows an honest result when no verified open call fits.
-- **Assistant** — project context panel and project-specific checks (budget consistency, missing information, weaknesses).
-- **Network** — the foundation's request *„Pomóż nam stworzyć osiedlowy ogród deszczowy!”* (“Help us create a neighbourhood rain garden!”), the fictional company **EcoGarden Solutions** (native plants, tools, materials, employee volunteering, funding), a partnership request, acceptance and a message exchange; invitation and message texts are prepared so the flow needs no typing.
+- **Organisation** — *Fundacja Srebrny Krok*, a fictional local foundation from Warsaw's Praga district (exercise, health prevention and social contact for older people). No registry numbers, member counts or track record are invented — the app shows them as missing.
+- **Project** — *„Srebrny Krok – ruch i profilaktyka dla seniorów z Pragi”* (“exercise and health checks for seniors”): exercise classes twice a week, nordic walking with an instructor, physiotherapist consultations and simple screenings, six health workshops and a walking club. Illustrative budget of **PLN 40,000** in six lines and illustrative targets (60 participants, 80 classes, 6 workshops, 60 consultations, 1 walking club) — presented as targets, never as measured results.
+- **Grants** — the **live search** runs on real sources (European Commission, NIW-CRSO, tracked funder pages, web search, NGO portals) and, for this profile, finds a real open call that fits (*PROO 1a 2027*, deadline read from the official page), plus weaker matches with explanations. Three fictional example calls additionally show three eligibility outcomes (fits, amount mismatch, region mismatch). The case was chosen because real open calls exist for it — the app never invents results.
+- **Assistant** — project context panel, calls ranked by the profile, project-specific checks (budget consistency, missing information, weaknesses).
+- **Network** — the foundation's request *„Kijki, instruktorzy i wolontariusze dla seniorów z Pragi”* (“poles, instructors and volunteers for seniors”), the fictional sports shop **Kijki i Kroki** (nordic-walking poles, an instructor's employee volunteering, funding), a partnership request, acceptance and a message exchange; invitation and message texts are prepared so the flow needs no typing.
 
-**Launch:** the *Demo: Zielony Zakątek* link in the landing-page footer, or open **`/#/demo/zielony-zakatek`** — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
+**Launch:** the *Demo: Srebrny Krok* link in the landing-page footer, or open **`/#/demo/srebrny-krok`** (the old `/#/demo/srebrny-krok` link still works) — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
 
-<img src="docs/screenshots/02-dashboard.jpg" alt="Dashboard of the demo foundation with the rain-garden project, budget and targets" width="100%" />
+<img src="docs/screenshots/02-dashboard.jpg" alt="Dashboard of the demo foundation with the seniors project, budget and targets" width="100%" />
 
 ## Visual design
 
@@ -282,7 +282,7 @@ npm start
 
 The server scripts pass `--experimental-sqlite`, so Node 22.5–22.12 works too. Run the full app through the server (`npm start` or `npm run dev`) — the Vite UI alone cannot reach the API.
 
-Open the app, then **create your profile**, click **„Zobacz przykład”** (“see an example”) for the bike-workshop sample, or open **`/#/demo/zielony-zakatek`** (also linked in the footer) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
+Open the app, then **create your profile**, click **„Zobacz przykład”** (“see an example”) for the bike-workshop sample, or open **`/#/demo/srebrny-krok`** (also linked in the footer) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Configuration
 
@@ -316,7 +316,7 @@ npm run typecheck
 
 - **176 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
-- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) the Zielony Zakątek case study (26 checks, including a live search and protection of the user's own data) and a full functional audit of the whole app (32 checks) are run with Playwright before each release; a layout audit checks 14 screens at four widths for clipped or overflowing content.
+- End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) the Srebrny Krok case study (27 checks, including a live search and protection of the user's own data) and a full functional audit of the whole app (32 checks) are run with Playwright before each release; a layout audit checks 14 screens at four widths for clipped or overflowing content.
 
 ## Project structure
 
@@ -336,7 +336,7 @@ npm run typecheck
 │   ├── components/          # UI kit, workspace editors, reviewer, assistant panel
 │   ├── forms/               # form templates and field composition
 │   ├── knowledge/           # programme records, retrieval (BM25), form matching
-│   ├── data/                # sample projects (bike workshop, Zielony Zakątek) and fictional example calls
+│   ├── data/                # sample projects (bike workshop, Srebrny Krok) and fictional example calls
 │   ├── lib/                 # matching, review, project checks, budget, reports, network client
 │   └── store/               # app state (user vs sample workspace), Network accounts
 ├── public/brand/            # logo (navy and white)
@@ -388,7 +388,7 @@ Detailed technical documentation:
 | [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) | Funded application examples in the knowledge base (style references, never rules) |
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
 | [`docs/FUNDERS.md`](docs/FUNDERS.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
-| [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Zielony Zakątek case study, GIF recording sequence |
+| [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Srebrny Krok case study, GIF recording sequence |
 
 ## About the project and licence
 

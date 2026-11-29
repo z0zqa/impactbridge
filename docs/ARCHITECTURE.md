@@ -22,7 +22,7 @@ Network module              ───────────▶ /api/network/* 
 ```
 src/
   types.ts                 domain model (profile, call, match, application, budget)
-  data/                    sample projects (bike workshop, Zielony Zakątek), fictional calls, application sections
+  data/                    sample projects (bike workshop, Srebrny Krok), fictional calls, application sections
   forms/                   form templates and composing fields from the content base
   knowledge/               programme records from the knowledge base, BM25 retrieval, form matching
   lib/
@@ -87,7 +87,7 @@ scripts/                   knowledge-base build, development mode (server + Vite
 server/network/
   store.mjs      tables net_accounts, net_listings, net_connections, net_messages (same SQLite file), validation, matching
   routes.mjs     API /api/network/* – acting "as" an account (X-Network-Account header), owner = device cookie
-  demo.mjs       fictional per-device demo worlds: "Pracownia Rowerowa" and "Zielony Zakątek" (EcoGarden Solutions)
+  demo.mjs       fictional per-device demo worlds: "Pracownia Rowerowa" and "Srebrny Krok" (sports shop Kijki i Kroki)
 src/
   store/NetworkStore.tsx     device accounts, active account, unread counter
   lib/network/               API client, types, vocabulary (vocab.json – shared with the server)
@@ -103,8 +103,8 @@ src/
 
 ## Demo scenarios
 
-* **Sample project** (grant module) – separate data storage (`sampleRepository`), the user's account is untouched. `demoCase`: `rower` (Sąsiedzka Pracownia Rowerowa) or `zakatek` (Fundacja Zielony Zakątek – profile, content blocks, a six-line budget totalling PLN 15,000, illustrative targets; `src/data/demoZakatek.ts`). Fictional calls for each scenario: `demoOpportunities(demoCase)`.
-* **Entry point** `#/demo/zielony-zakatek` (`src/pages/DemoLauncher.tsx`) – a fresh sample project and a fresh Network demo world, then the foundation's dashboard. The landing page links to it from the footer; demo data never appears on the landing page itself.
+* **Sample project** (grant module) – separate data storage (`sampleRepository`), the user's account is untouched. `demoCase`: `rower` (Sąsiedzka Pracownia Rowerowa) or `senior` (Fundacja Srebrny Krok – profile, content blocks, a six-line budget totalling PLN 40,000, illustrative targets; `src/data/demoSenior.ts`). Fictional calls for each scenario: `demoOpportunities(demoCase)`.
+* **Entry point** `#/demo/srebrny-krok` (old `#/demo/zielony-zakatek` redirects) (`src/pages/DemoLauncher.tsx`) – a fresh sample project and a fresh Network demo world, then the foundation's dashboard. The landing page links to it from the footer; demo data never appears on the landing page itself.
 * **Assistant** – `src/lib/projectCheck.ts`: the project context sent to the server (`context.project`, with an `illustrative` flag) and rules-based checks without AI (budget consistency, gaps, weaknesses).
 
 ## Visual design

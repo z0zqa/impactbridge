@@ -23,21 +23,24 @@ BRAVE_SEARCH_API_KEY=… ANTHROPIC_API_KEY=… ADMIN_TOKEN=… npm start
 - **Before presenting:** start the server about 2–3 minutes early – in the background it loads NIW pages and funders' websites into the cache. Run one test search. A search is limited to 45 s (`SEARCH_BUDGET_MS`).
 - Data: `data/impactbridge.sqlite` (calls, Network module). The grant profile and applications live in the browser.
 
-## Main scenario – “Zielony Zakątek” (about 3 min; 22-second GIF)
+## Main scenario – “Srebrny Krok” (about 3 min; 24-second GIF)
 
-Recording (22 s, fictional data): [`docs/demo/zielony-zakatek-demo.gif`](demo/zielony-zakatek-demo.gif)
+Recording (24 s): [`docs/demo/srebrny-krok-demo.gif`](demo/srebrny-krok-demo.gif) – the organisation, the company, the messages and the example calls are fictional; the live-search frame shows a real call.
 
-Entry: the **Demo: Zielony Zakątek** link in the landing-page footer, or **`/#/demo/zielony-zakatek`** – every launch starts both modules from a fresh state (the sample project has separate storage; the user's own account and applications are untouched). The foundation, the company, the example calls and the messages are fictional and labelled as such.
+Entry: the **Demo: Srebrny Krok** link in the landing-page footer, or **`/#/demo/srebrny-krok`** (the old `/#/demo/zielony-zakatek` link still works) – every launch starts both modules from a fresh state (the sample project has separate storage; the user's own account and applications are untouched). The foundation, the company, the example calls and the messages are fictional and labelled as such.
 
-1. The foundation's **Dashboard**: the project *Zielony Zakątek – osiedlowy ogród deszczowy* (a neighbourhood rain garden), funding need PLN 15,000, a six-line budget (total equal to the need), illustrative targets, partners from Network.
-2. **Przykładowe nabory dla projektu** (example calls for the project, on the project card) → *Mikrogranty „Zielona Retencja”* (fictional) – eligibility check. Optionally **Znajdź finansowanie → Szukaj rzeczywistych naborów** (find funding → search real calls; real sources, and an honest empty state if nothing fits).
-   Optionally: **Grantodawcy** (funders) in the menu – the directory of 70 verified funders with theme and region filters; below search results – *Kto jeszcze finansuje podobne projekty* (who else funds similar projects).
-3. **Asystent projektu** (project assistant): the panel *Co asystent wie o projekcie* (what the assistant knows about the project) → **Sprawdź spójność działań, rezultatów i budżetu** (check consistency of activities, results and budget – rules, no AI) / *Czego brakuje do wniosku?* (what is missing from the application?).
-4. **Partnerzy biznesowi** (business partners) → Network, the foundation's dashboard → **Znajdź partnerów** (find partners): EcoGarden Solutions.
-5. Account menu → **Przełącz na: EcoGarden Solutions** (switch to) → **Odkrywaj NGO → Prośby o wsparcie** (discover NGOs → support requests) → *Pomóż nam stworzyć osiedlowy ogród deszczowy!* → **Zaproś do współpracy** (invite to partner; text prepared) → **Wyślij** (send).
-6. Switch to the foundation → **Zaproszenia → Przyjmij** (invitations → accept). Switch to EcoGarden → **Wiadomości** (messages) → prepared message → **Wyślij**. Switch to the foundation → prepared reply → **Wyślij**.
+1. The foundation's **Dashboard**: the project *Srebrny Krok – ruch i profilaktyka dla seniorów z Pragi* (exercise and health checks for seniors), funding need PLN 40,000, a six-line budget (total equal to the need), illustrative targets, partners from Network.
+2. **Znajdź finansowanie → Szukaj rzeczywistych naborów** (find funding → search real calls): a real search of official sources (about 20–40 s). For this profile it finds a real open call that fits (*PROO 1a 2027*, deadline from the official NIW page), weaker matches and calls that are not available, each with reasons; below – *Kto jeszcze finansuje podobne projekty* (who else funds similar projects).
+   Then **Przykładowe nabory dla projektu** (example calls, on the project card) → *Granty „Aktywny Senior w mieście”* (fictional) – the eligibility check condition by condition.
+   Optionally: **Grantodawcy** (funders) in the menu – the directory of 70 verified funders with theme and region filters.
+3. **Asystent projektu** (project assistant): the panel *Co asystent wie o projekcie* (what the assistant knows about the project) and the calls ranked for the profile → **Sprawdź spójność działań, rezultatów i budżetu** (check consistency of activities, results and budget – rules, no AI) / *Czego brakuje do wniosku?* (what is missing from the application?).
+4. **Partnerzy biznesowi** (business partners) → Network, the foundation's dashboard → **Znajdź partnerów** (find partners): the sports shop Kijki i Kroki.
+5. Account menu → **Przełącz na: Kijki i Kroki** (switch to) → **Odkrywaj NGO → Prośby o wsparcie** (discover NGOs → support requests) → *Kijki, instruktorzy i wolontariusze dla seniorów z Pragi* → **Zaproś do współpracy** (invite to partner; text prepared) → **Wyślij** (send).
+6. Switch to the foundation → **Zaproszenia → Przyjmij** (invitations → accept). Switch to the shop → **Wiadomości** (messages) → prepared message → **Wyślij**. Switch to the foundation → prepared reply → **Wyślij**.
 
-You can rehearse the path once and then open `/#/demo/zielony-zakatek` again – everything returns to the initial state.
+You can rehearse the path once and then open `/#/demo/srebrny-krok` again – everything returns to the initial state.
+
+**Why this case:** the demo profile was chosen after test searches with several fictional organisations – at the end of November most local calls are closed, and a PLN 15,000 project (the previous rain-garden case) was below the minimum of the open national calls. A seniors' health project of PLN 40,000 has a real, open call to show.
 
 ## Additional scenario – Sąsiedzka Pracownia Rowerowa (a neighbourhood bike workshop)
 
