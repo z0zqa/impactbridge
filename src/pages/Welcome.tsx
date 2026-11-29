@@ -81,10 +81,10 @@ export default function Welcome() {
             </div>
           </div>
 
-          <div className="relative" aria-label="Przykład działania aplikacji (projekt fikcyjny)">
+          <div className="relative flex flex-col gap-3" aria-label="Przykład działania aplikacji (projekt fikcyjny)">
             <div aria-hidden="true" className="ib-glow absolute left-[60%] top-[45%] h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 opacity-60" />
             {/* 1 · projekt */}
-            <div className="relative rounded-[1.75rem] bg-white p-5 shadow-[0_24px_48px_-28px_rgb(10_31_68/0.25)] sm:mr-16 sm:p-6">
+            <div className="relative rounded-[1.75rem] bg-white p-5 shadow-[0_24px_48px_-28px_rgb(10_31_68/0.25)] sm:p-6">
               <p className="font-display text-sm text-[#4B5F85]"><span className="text-[#0A1F44]">1</span> · Wasz projekt <span className="text-[#7A8BAE]">(przykład fikcyjny)</span></p>
               <p className="mt-2 font-display text-[1.25rem] leading-7 tracking-[-0.02em]">{DEMO_PROFILE.projectTitle}</p>
               <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
@@ -93,7 +93,7 @@ export default function Welcome() {
               </div>
             </div>
             {/* 2 · warunki z regulaminu (prawdziwa ocena liczona w aplikacji) */}
-            <div className="ib-glass relative -mt-4 rounded-[2rem] p-5 sm:ml-12 sm:p-6">
+            <div className="ib-glass relative rounded-[1.75rem] p-5 sm:p-6">
               <div className="flex items-start gap-4">
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-sm text-[#4B5F85]"><span className="text-[#0A1F44]">2</span> · Warunki z regulaminu</p>
@@ -116,7 +116,7 @@ export default function Welcome() {
               <p className="mt-3 flex items-center gap-1 text-xs text-[#4B5F85]"><ArrowUpRight className="h-3.5 w-3.5" /> każdy warunek ze źródłem: profil albo przepis</p>
             </div>
             {/* 3 · wynik */}
-            <div className="ib-ink relative -mt-4 rounded-[1.75rem] p-5 sm:mr-24 sm:p-6">
+            <div className="ib-ink relative rounded-[1.75rem] p-5 sm:p-6">
               <p className="font-display text-sm text-white/60"><span className="text-white">3</span> · Uczciwy wynik</p>
               <p className="mt-2 text-[0.9375rem] leading-6 text-white/85">{demo.legalFail ? 'Grupa nieformalna nie złoży tego wniosku sama – pokazujemy ścieżkę przez organizację-patrona.' : 'Widzisz, co jest spełnione, czego brakuje i gdzie to sprawdzić.'}</p>
               <button onClick={() => openDemo('/finansowanie/kb:maly-grant-19a')} className="pressable mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 font-display text-sm font-medium text-[#0A1F44]">Zobacz pełną ocenę <span aria-hidden="true">→</span></button>
