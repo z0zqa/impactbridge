@@ -1,31 +1,30 @@
-# Kontekst prawny – jak ImpactBridge korzysta z przepisów
+# Legal context – how ImpactBridge uses Polish law
 
-Źródła (przekazane przez zespół):
-* Ustawa z 24 kwietnia 2003 r. o działalności pożytku publicznego i o wolontariacie – **tekst jednolity Dz.U. 2019 poz. 688**.
-* Rozporządzenie Przewodniczącego Komitetu do spraw Pożytku Publicznego z 24 października 2018 r. w sprawie wzorów ofert,
-  ramowych wzorów umów i wzorów sprawozdań – **Dz.U. 2018 poz. 2057**.
+Sources (provided by the team):
+* Act of 24 April 2003 on Public Benefit Activity and Volunteer Work (*Ustawa o działalności pożytku publicznego i o wolontariacie*) – **consolidated text, Journal of Laws 2019 item 688**.
+* Regulation of the Chair of the Public Benefit Committee of 24 October 2018 on offer templates, framework agreement templates and report templates – **Journal of Laws 2018 item 2057**.
 
-> Tekst jednolity pochodzi z 2019 r. Przepisy mogły się od tego czasu zmienić, dlatego aplikacja zawsze pokazuje
-> zastrzeżenie i odsyła do aktualnego tekstu ustawy oraz uchwał gminy. To informacja ogólna, nie porada prawna.
+> The consolidated text dates from 2019. The law may have changed since, so the app always shows a disclaimer and
+> points users to the current text of the Act and to their municipality's resolutions. This is general information, not legal advice.
 
-## Co z tego wynika dla produktu
+## What this means for the product
 
-| Przepis | Wykorzystanie w aplikacji |
+| Provision | Use in the app |
 |---|---|
-| art. 3 ust. 2 – definicja organizacji pozarządowej | Wyjaśnienie w profilu, dlaczego grupa nieformalna często potrzebuje partnera |
-| art. 4 ust. 1 – sfery zadań publicznych | Profil pokazuje sfery odpowiadające obszarom działalności; eksport oferty proponuje „Rodzaj zadania publicznego” (do weryfikacji) |
-| art. 12 – wniosek z własnej inicjatywy | Karta „Ścieżki ustawowe poza konkursami” |
-| art. 14–15 – treść oferty i kryteria oceny | Dobre praktyki (co ocenia urząd, w tym wkład wolontariuszy) |
-| art. 19a – mały grant (do 10 000 zł, do 90 dni, do 20 000 zł rocznie) | Ścieżka oceniana wobec kwoty i czasu trwania z profilu |
-| art. 19b–19h – inicjatywa lokalna | Ścieżka dostępna bezpośrednio dla mieszkańców, także grup nieformalnych; sfery z art. 19b ust. 1; wkład pracy społecznej |
-| art. 44 ust. 4, art. 46 ust. 3 – wolontariat | Poprawiona praktyka o wkładzie niefinansowym (pisemne porozumienie przy świadczeniach powyżej 30 dni, NNW przy krótszych) |
-| Rozporządzenie, zał. nr 1 – wzór oferty | Każda sekcja wniosku pokazuje odpowiadające jej pole wzoru; eksport „Układ urzędowej oferty (.doc)” z sekcjami I–VII, tabelą źródeł finansowania wyliczoną z profilu i niezaznaczonymi oświadczeniami |
+| Art. 3(2) – definition of a non-governmental organisation | The profile explains why an informal group often needs a partner organisation |
+| Art. 4(1) – spheres of public tasks | The profile shows the spheres matching the organisation's areas; the offer export proposes the “type of public task” (to be verified) |
+| Art. 12 – an offer on the organisation's own initiative | The card *Ścieżki ustawowe poza konkursami* (statutory routes outside competitions) |
+| Art. 14–15 – content of the offer and evaluation criteria | Best practices (what the office evaluates, including volunteers' contribution) |
+| Art. 19a – small grant (up to PLN 10,000, up to 90 days, up to PLN 20,000 per year) | A route assessed against the amount and duration in the profile |
+| Art. 19b–19h – local initiative | A route open directly to residents, including informal groups; spheres from Art. 19b(1); contribution of voluntary work |
+| Art. 44(4), Art. 46(3) – volunteering | Corrected practice on non-financial contribution (a written agreement for engagements longer than 30 days, accident insurance for shorter ones) |
+| Regulation, Annex 1 – offer template | Every application section shows the matching field of the template; the export *Układ urzędowej oferty (.doc)* (official offer layout) has sections I–VII, a funding-sources table calculated from the profile and unticked declarations |
 
-Kod: `src/data/legal.ts`, `src/lib/legal.ts`, `src/lib/offerTemplate.ts`, `src/components/LegalPathways.tsx`.
-Nowe praktyki w `src/data/bestPractices.ts` mają źródło „Ustawa o pożytku publicznym” lub „Wzór oferty (rozporządzenie 2018)”.
+Code: `src/data/legal.ts`, `src/lib/legal.ts`, `src/lib/offerTemplate.ts`, `src/components/LegalPathways.tsx`.
+New practices in `src/data/bestPractices.ts` cite either the Act or the 2018 offer template regulation as their source.
 
-## Czego świadomie nie robimy
+## What we deliberately do not do
 
-* Nie oceniamy statusu OPP ani obowiązków sprawozdawczych – poza zakresem MVP.
-* Nie zaznaczamy oświadczeń z sekcji VII oferty – robi to osoba upoważniona.
-* Nie zakładamy, że gmina ma uchwałę o inicjatywie lokalnej ani jakie przyjęła kryteria – użytkownik dostaje to jako krok do sprawdzenia.
+* We do not assess public-benefit (OPP) status or reporting obligations – outside the MVP scope.
+* We do not tick the declarations in section VII of the offer – an authorised person must do that.
+* We do not assume that a municipality has a resolution on local initiatives or which criteria it adopted – the user gets this as a step to check.

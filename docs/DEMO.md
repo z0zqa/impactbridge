@@ -1,8 +1,10 @@
-# Scenariusz prezentacji
+# Presentation script
 
-## Uruchomienie
+The interface is in Polish. Button and screen names are quoted as they appear in the app, with an English gloss.
 
-Wymagania: Node.js ≥ 22.5 (zalecane 22.21+), `npm install` wykonane raz.
+## Running the app
+
+Requirements: Node.js ≥ 22.5 (22.21+ recommended), `npm install` run once.
 
 ```bash
 npm install
@@ -12,60 +14,61 @@ npm install
 BRAVE_SEARCH_API_KEY=… ANTHROPIC_API_KEY=… ADMIN_TOKEN=… npm start
 ```
 
-- Nie uruchamiaj samego `vite` – interfejs bez serwera nie ma dostępu do API (moduł Network pokaże wtedy, że serwer nie odpowiada). Tryb deweloperski: `npm run dev` (serwer + interfejs razem).
-- Aplikacja: <http://localhost:8787>. Panel diagnostyczny (tylko dla zespołu): <http://localhost:8787/#/admin> z `ADMIN_TOKEN`.
-- Za proxy (ustawione `HTTPS_PROXY`) serwer sam włącza jego obsługę – bez niej oficjalne źródła byłyby nieosiągalne. Wyłączenie: `NODE_USE_ENV_PROXY=0`.
-- Jeśli źródło nie odpowie, wyniki pokazują „Nie udało się połączyć z: …” zamiast pustej listy.
-- Bez `BRAVE_SEARCH_API_KEY` wyszukiwanie korzysta tylko z API Komisji Europejskiej, stron NIW i serwisów dla NGO (granty.pl, grantowo.pl, dotacje-info.pl).
-- Bez `ANTHROPIC_API_KEY` asystent nie formułuje odpowiedzi (pokazuje ocenę warunków i fragmenty dokumentów), a szkice wniosku powstają z profilu i szablonów – aplikacja mówi to wprost.
-- **Przed prezentacją:** uruchom serwer ok. 2 minuty wcześniej – w tle wczytuje oficjalne strony NIW do pamięci podręcznej. Wykonaj jedno próbne wyszukiwanie. Wyszukiwanie ma limit 45 s (`SEARCH_BUDGET_MS`).
-- Dane: `data/impactbridge.sqlite` (nabory, moduł Network). Profil grantowy i wnioski są w przeglądarce.
+- Do not run `vite` alone – without the server the interface has no API (the Network module then reports that the server is not responding). Development mode: `npm run dev` (server and interface together).
+- App: <http://localhost:8787>. Diagnostics panel (team only): <http://localhost:8787/#/admin> with `ADMIN_TOKEN`.
+- Behind a proxy (`HTTPS_PROXY` set) the server switches proxy support on by itself – without it official sources would be unreachable. Opt out with `NODE_USE_ENV_PROXY=0`.
+- If a source does not respond, the results say *Nie udało się połączyć z: …* (“could not connect to: …”) instead of showing an empty list.
+- Without `BRAVE_SEARCH_API_KEY` the search uses the European Commission API, NIW pages, tracked funders' websites and NGO information services (granty.pl, grantowo.pl, dotacje-info.pl).
+- Without `ANTHROPIC_API_KEY` the assistant does not compose answers (it shows the eligibility assessment and document passages) and application drafts are built from the profile and templates – the app says so explicitly.
+- **Before presenting:** start the server about 2–3 minutes early – in the background it loads NIW pages and funders' websites into the cache. Run one test search. A search is limited to 45 s (`SEARCH_BUDGET_MS`).
+- Data: `data/impactbridge.sqlite` (calls, Network module). The grant profile and applications live in the browser.
 
-## Scenariusz główny – „Zielony Zakątek” (ok. 3 min; nagranie GIF 20 s)
+## Main scenario – “Zielony Zakątek” (about 3 min; 22-second GIF)
 
-Gotowe nagranie (20 s, dane fikcyjne): [`docs/demo/zielony-zakatek-demo.gif`](demo/zielony-zakatek-demo.gif)
+Recording (22 s, fictional data): [`docs/demo/zielony-zakatek-demo.gif`](demo/zielony-zakatek-demo.gif)
 
-Wejście: link **Demo: Zielony Zakątek** w stopce strony powitalnej albo adres **`/#/demo/zielony-zakatek`** – za każdym razem świeży stan w obu modułach (przykładowy projekt ma osobny magazyn; konto użytkownika i jego wnioski zostają bez zmian). Fundacja, firma, nabory przykładowe i wiadomości są fikcyjne i tak oznaczone.
+Entry: the **Demo: Zielony Zakątek** link in the landing-page footer, or **`/#/demo/zielony-zakatek`** – every launch starts both modules from a fresh state (the sample project has separate storage; the user's own account and applications are untouched). The foundation, the company, the example calls and the messages are fictional and labelled as such.
 
-1. **Dashboard** fundacji: projekt „Zielony Zakątek – osiedlowy ogród deszczowy”, potrzebne finansowanie 15 000 zł, budżet 6 pozycji (suma zgodna z potrzebą), rezultaty docelowe (ilustracyjne), partnerzy z Network.
-2. **Przykładowe nabory dla projektu** (karta projektu) → *Mikrogranty „Zielona Retencja”* (fikcyjny) – ocena warunków. Opcjonalnie **Znajdź finansowanie → Szukaj rzeczywistych naborów** (prawdziwe źródła; jeśli nic nie pasuje – uczciwy pusty stan).
-   Opcjonalnie: **Grantodawcy** w menu – katalog 70 sprawdzonych grantodawców (fundacje firm i prywatne, instytucje publiczne, UE), z filtrem tematu i województwa; pod wynikami wyszukiwania – „Kto jeszcze finansuje podobne projekty”.
-3. **Asystent projektu**: panel „Co asystent wie o projekcie” → **Sprawdź spójność działań, rezultatów i budżetu** (reguły, bez AI) / „Czego brakuje do wniosku?”.
-4. **Partnerzy biznesowi** → Network, pulpit fundacji → **Znajdź partnerów**: EcoGarden Solutions.
-5. Menu konta → **Przełącz na: EcoGarden Solutions** → **Odkrywaj NGO → Prośby o wsparcie** → „Pomóż nam stworzyć osiedlowy ogród deszczowy!” → **Zaproś do współpracy** (tekst przygotowany) → **Wyślij**.
-6. Przełącz na fundację → **Zaproszenia → Przyjmij**. Przełącz na EcoGarden → **Wiadomości** → wiadomość przygotowana → **Wyślij**. Przełącz na fundację → odpowiedź przygotowana → **Wyślij**.
+1. The foundation's **Dashboard**: the project *Zielony Zakątek – osiedlowy ogród deszczowy* (a neighbourhood rain garden), funding need PLN 15,000, a six-line budget (total equal to the need), illustrative targets, partners from Network.
+2. **Przykładowe nabory dla projektu** (example calls for the project, on the project card) → *Mikrogranty „Zielona Retencja”* (fictional) – eligibility check. Optionally **Znajdź finansowanie → Szukaj rzeczywistych naborów** (find funding → search real calls; real sources, and an honest empty state if nothing fits).
+   Optionally: **Grantodawcy** (funders) in the menu – the directory of 70 verified funders with theme and region filters; below search results – *Kto jeszcze finansuje podobne projekty* (who else funds similar projects).
+3. **Asystent projektu** (project assistant): the panel *Co asystent wie o projekcie* (what the assistant knows about the project) → **Sprawdź spójność działań, rezultatów i budżetu** (check consistency of activities, results and budget – rules, no AI) / *Czego brakuje do wniosku?* (what is missing from the application?).
+4. **Partnerzy biznesowi** (business partners) → Network, the foundation's dashboard → **Znajdź partnerów** (find partners): EcoGarden Solutions.
+5. Account menu → **Przełącz na: EcoGarden Solutions** (switch to) → **Odkrywaj NGO → Prośby o wsparcie** (discover NGOs → support requests) → *Pomóż nam stworzyć osiedlowy ogród deszczowy!* → **Zaproś do współpracy** (invite to partner; text prepared) → **Wyślij** (send).
+6. Switch to the foundation → **Zaproszenia → Przyjmij** (invitations → accept). Switch to EcoGarden → **Wiadomości** (messages) → prepared message → **Wyślij**. Switch to the foundation → prepared reply → **Wyślij**.
 
-Przed nagraniem możesz przejść ścieżkę raz, a potem uruchomić `/#/demo/zielony-zakatek` ponownie – wszystko wraca do stanu początkowego.
+You can rehearse the path once and then open `/#/demo/zielony-zakatek` again – everything returns to the initial state.
 
-## Scenariusz dodatkowy – Sąsiedzka Pracownia Rowerowa
+## Additional scenario – Sąsiedzka Pracownia Rowerowa (a neighbourhood bike workshop)
 
-### Część 1 – finansowanie grantowe (przykładowy projekt)
+### Part 1 – grant funding (sample project)
 
-Ekran powitalny → **Zobacz przykład**: Sąsiedzka Pracownia Rowerowa (grupa nieformalna, Łódź-Teofilów, pracownia naprawy rowerów dla dzieci 8–14 lat w nieużywanym kiosku, ok. 35 000 zł). Dane przykładu są oddzielone od konta użytkownika.
+Landing page → **Zobacz przykład** (see an example): Sąsiedzka Pracownia Rowerowa (an informal group in Łódź-Teofilów, a bike-repair workshop for children aged 8–14 in an unused kiosk, about PLN 35,000). The sample data is kept separate from the user's account.
 
-1. **Profil organizacji** – co już wiemy i czego brakuje (gotowość 85%).
-2. **Znajdź finansowanie** → **Szukaj rzeczywistych naborów** (do 45 s). Pokaż „Jak zrozumieliśmy Twoją potrzebę” i przeszukane źródła.
-3. Wynik jest uczciwy: grupa nieformalna nie może sama złożyć większości wniosków. Rozwiń **Brak dopasowania** → np. *NOWEFIO – Priorytety 2–4 (2027)*: warunek niespełniony (forma prawna, minimum 100 000 zł).
-4. Otwórz nabór: status, termin i kwota **z dosłownym cytatem** z regulaminu, **Otwórz oficjalne źródło**.
-5. Wróć: **Programy opisane w bazie wiedzy** → *Mały grant (art. 19a)* → **Przygotuj wniosek** (ostrzeżenie: wymagana organizacja – ścieżka przez organizację-patrona).
-6. Wniosek: oficjalny wzór formularza, pola z profilu, pytania o brakujące informacje. **Baza treści projektu → Propozycje dla pustych bloków** (z AI: szkic modelu; bez AI: szablony z profilu, oznaczone).
-7. **Sprawdź jakość wniosku** – najpoważniejsze problemy, ryzyko formalne na pierwszym miejscu.
-8. **Asystent grantowy** – pytanie: „Czy jako grupa nieformalna możemy dostać mały grant z art. 19a?”.
+1. **Profil organizacji** (organisation profile) – what is known and what is missing (85% ready).
+2. **Znajdź finansowanie** → **Szukaj rzeczywistych naborów** (up to 45 s). Show *Jak zrozumieliśmy Twoją potrzebę* (how we understood your need) and the sources searched.
+3. The result is honest: an informal group cannot apply on its own for most calls. Expand **Brak dopasowania** (no match) → e.g. *NOWEFIO – Priorytety 2–4 (2027)*: condition not met (legal form, minimum PLN 100,000).
+4. Open the call: status, deadline and amount **with a verbatim quote** from the rules, **Otwórz oficjalne źródło** (open the official source).
+5. Go back: **Programy opisane w bazie wiedzy** (programmes in the knowledge base) → *Mały grant (art. 19a)* (small grant) → **Przygotuj wniosek** (prepare an application; warning: an organisation is required – the route through a host organisation).
+6. Application: the official form template, fields from the profile, questions about missing information. **Baza treści projektu → Propozycje dla pustych bloków** (project content base → proposals for empty blocks; with AI: a model draft; without AI: templates from the profile, labelled).
+7. **Sprawdź jakość wniosku** (check application quality) – the most serious problems, formal risk first.
+8. **Asystent grantowy** (grant assistant) – question: *Czy jako grupa nieformalna możemy dostać mały grant z art. 19a?* (can we get an art. 19a small grant as an informal group?).
 
-### Część 2 – ImpactBridge Network
+### Part 2 – ImpactBridge Network
 
-Przełącznik **Network** w menu → przy scenariuszu „Sąsiedzka Pracownia Rowerowa” **Wejdź jako organizacja (demo)**. Wszystkie organizacje, firmy, oferty i wiadomości w tym widoku są fikcyjne (pasek u góry, plakietki na kartach). **Zresetuj scenariusz** w menu konta przywraca stan początkowy.
+The **Network** switch in the menu → for the bike-workshop scenario **Wejdź jako organizacja (demo)** (enter as an organisation). All organisations, companies, offers and messages in this view are fictional (banner at the top, badges on cards). **Zresetuj scenariusz** (reset scenario) in the account menu restores the initial state.
 
-1. Pulpit organizacji → **Moje prośby**: „Narzędzia, materiały i wolontariusze do pracowni rowerowej w kiosku” (ok. 35 000 zł – kwota przykładowa). Można edytować albo dodać nową prośbę.
-2. Menu konta → **Przełącz na: Warsztatownia (firma fikcyjna)** → pulpit firmy.
-3. **Odkrywaj NGO** → wpisz „rower” → karta Pracowni z opisem wspólnych cech → zakładka **Prośby o wsparcie** → **Zaproś do współpracy** z krótką wiadomością.
-4. Przełącz na organizację → **Zaproszenia** → **Przyjmij** (zaproszenie od Budmatu można odrzucić).
-5. **Wiadomości** → wyślij wiadomość; przełącz na firmę i odpowiedz.
-6. Partnerstwo widać na obu pulpitach. Odśwież stronę – wszystko zostaje.
-7. Opcjonalnie: **Znajdź partnerów** z filtrem „Wsparcie finansowe” i **Społeczność NGO**.
+1. Organisation dashboard → **Moje prośby** (my requests): *Narzędzia, materiały i wolontariusze do pracowni rowerowej w kiosku* (tools, materials and volunteers for the kiosk workshop; about PLN 35,000 – an example amount). You can edit it or add a new request.
+2. Account menu → **Przełącz na: Warsztatownia (firma fikcyjna)** → the company dashboard.
+3. **Odkrywaj NGO** → type “rower” (bike) → the workshop's card with the shared features explained → tab **Prośby o wsparcie** → **Zaproś do współpracy** with a short message.
+4. Switch to the organisation → **Zaproszenia** → **Przyjmij** (the invitation from Budmat can be declined).
+5. **Wiadomości** → send a message; switch to the company and reply.
+6. The partnership is visible on both dashboards. Refresh the page – everything persists.
+7. Optionally: **Znajdź partnerów** with the *Wsparcie finansowe* (financial support) filter and **Społeczność NGO** (NGO community).
 
-## Uczciwość wobec widowni
-- Wynik „Dopasowanie do projektu” to nie szansa na dofinansowanie.
-- Nabory bez potwierdzenia w oficjalnym źródle mają status „Niezweryfikowany” i nie są polecane.
-- Treści z serwisów dla NGO (agregatorów) są tylko wskazówką – nabór potwierdzamy u grantodawcy, a kwot z agregatora nie używamy.
-- Fundacje, firmy, wiadomości w scenariuszach Network i przykładowe nabory w przykładowych projektach są fikcyjne i tak oznaczone; kwoty i rezultaty scenariuszy są ilustracyjne.
+## Honesty towards the audience
+
+- The *Dopasowanie do projektu* (fit to the project) score is not a probability of funding.
+- Calls not confirmed by an official source are *Niezweryfikowany* (unverified) and are never recommended.
+- Content from NGO information services (aggregators) is only a lead – the call is confirmed with the funder and aggregator amounts are never used.
+- Foundations, companies and messages in the Network scenarios and the example calls in sample projects are fictional and labelled; amounts and results in the scenarios are illustrative.

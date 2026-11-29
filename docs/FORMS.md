@@ -1,91 +1,72 @@
-# Formularze wniosków – „każdy jest inny”
+# Application forms – “every one is different”
 
-## Wnioski z analizy przykładowych formularzy
+## Lessons from analysing sample forms
 
-| Formularz | Co go wyróżnia |
+| Form | What makes it distinctive |
 |---|---|
-| Formularz online fundacji regionalnej (Google Forms, PFES 2025) | ~20 pól, limity 4000/3000/2000/1000 znaków, pytania łączone (cel + działania + miejsce), Agenda 2030, zgody RODO; **nie zapisuje wersji roboczej** |
-| Uproszczona oferta art. 19a + instrukcja gminy | maks. 90 dni (daty dzienne), cel jako „pożądany stan”, rezultaty w tabeli, wycena wkładu osobowego/rzeczowego, kosztorys „z dotacji / z innych źródeł”, oświadczenia ze skreśleniami |
-| Zaktualizowana kalkulacja kosztów (19a) | sama tabela: rodzaj kosztu · wartość · z dotacji |
-| Wniosek EFS+ (SOWA) | wskaźniki z podziałem K/M/ogółem, zadania z datami, budżet w metodach uproszczonych, zasady horyzontalne, uzasadnienie każdego kryterium dostępu |
-| EU CERV – Part B | dokument do 45 stron po angielsku, sekcje Relevance / Quality / Impact / Work plan, pakiety prac, rezultaty (maks. 20) |
-| Mały grant 3–5 tys. zł („Wolontariat blisko nas”, Makroregion 2) | limity 400–1000 znaków, osobne pola liczbowe (odbiorcy, wolontariusze), maks. 4 rezultaty z limitami na komórkę, budżet brutto w kategoriach programowe/administracyjne/pozostałe, sprzęt ≤ 30%, zakaz zakupów od osób powiązanych |
-| EKS – projekty solidarnościowe (ESC30-SOL) | grupy młodych ludzi (także nieformalne), sekcje o grupie, uczeniu się i coachu, **brak kosztorysu – ryczałt miesięczny**, streszczenie po angielsku, oświadczenie o autorstwie treści |
-| EKS – projekty wolontariackie (ESC51-VTJ) | wymaga akredytacji (Quality Label); niemal wyłącznie tabele liczbowe (uczestnicy, dni, podróże) – **świadomie bez szablonu**: tu automatyczna narracja nie pomaga |
-| Uproszczona oferta 19a (wzór urzędowy, Dz.U. 2018 poz. 2055) | potwierdza strukturę szablonu „Oferta 19a” |
-| Mikrodotacja gminna przez operatora (przykładowo wypełniony wniosek 2024) | grupy nieformalne (min. 3 osoby) przez opiekuna-NGO, formuła celu „wzrost … wśród N … w okresie … poprzez …”, maks. 3 cele, rezultaty „Ad 1.” do celów, **kalkulacja kosztu przy każdym działaniu**, godziny pracy społecznej z wyceną |
-| Instrukcja wypełnienia oferty (wzór 2018, gmina) | daty dd/mm/rrrr, opis „gdzie / dla kogo / jak” z liczbą zajęć, rezultaty przypisane do działań, koszty administracyjne jako osobna część, kolumna podwykonawstwa, tytuł na wszystkich materiałach |
-| Korekta oferty (gmina) | **etap po decyzji**: przy niższej dotacji – skorygowany harmonogram i kosztorys zgodne z przyznaną kwotą |
-| Uproszczone sprawozdanie 19a + instrukcja | opis wykonania (cel, miejsce, odbiorcy, wkład osobowy/rzeczowy), rezultaty z weryfikacją, wydatki „umowa / faktycznie” z podziałem na dotację i inne źródła; kryteria kompletności i prawidłowości |
-| Erasmus+ KA210-SCH i KA210-YOU (małe partnerstwa) | **ten sam formularz w różnych sektorach** (szkoły, młodzież, dorośli, VET, sport); partner zagraniczny obowiązkowy; ryczałt rozdzielany na działania z opisem treści, grupy, związku z celami, rezultatów i uzasadnieniem kwoty; streszczenie po angielsku |
-| Przykładowy opis faktury (gmina) | **etap realizacji**: każdy dokument opisany – umowa, zadanie, przeznaczenie, podział finansowania (dotacja / środki własne / poza zadaniem), VAT, podpisy merytoryczny i rachunkowy, data zapłaty |
-| Sprawozdanie i uproszczone sprawozdanie (wzory .docx) | potwierdzają strukturę szablonów sprawozdań |
-| Sprawozdanie z wykonania zadania (art. 18 ust. 4) + instrukcja | **etap po grancie**: rezultaty i działania „plan → wykonanie” z przyczynami odstępstw, wydatki „zgodnie z umową / faktycznie poniesione”, rozliczenie według źródeł |
+| Online form of a regional foundation (Google Forms, PFES 2025) | ~20 fields, limits of 4000/3000/2000/1000 characters, combined questions (objective + activities + place), Agenda 2030, GDPR consents; **does not save a draft** |
+| Simplified art. 19a offer + a municipality's instructions | max. 90 days (exact dates), the objective as a “desired state”, results in a table, valuation of personal/in-kind contribution, cost estimate “from the grant / from other sources”, declarations with crossings-out |
+| Updated cost calculation (19a) | just a table: type of cost · value · from the grant |
+| ESF+ application (SOWA) | indicators split by women/men/total, tasks with dates, budget in simplified cost options, horizontal principles, justification of every access criterion |
+| EU CERV – Part B | a document of up to 45 pages in English, Relevance / Quality / Impact / Work plan sections, work packages, deliverables (max. 20) |
+| Small grant of PLN 3,000–5,000 (“Wolontariat blisko nas”, Macro-region 2) | limits of 400–1000 characters, separate numeric fields (beneficiaries, volunteers), max. 4 results with per-cell limits, gross budget in programme/administrative/other categories, equipment ≤ 30%, no purchases from related persons |
+| European Solidarity Corps – solidarity projects (ESC30-SOL) | groups of young people (informal too), sections on the group, learning and the coach, **no cost estimate – a monthly lump sum**, summary in English, a declaration of authorship of the content |
+| European Solidarity Corps – volunteering projects (ESC51-VTJ) | requires accreditation (Quality Label); almost entirely numeric tables (participants, days, travel) – **deliberately without a template**: automatic narrative does not help here |
+| Simplified 19a offer (official template, Journal of Laws 2018 item 2055) | confirms the structure of the “Offer 19a” template |
+| A municipal micro-grant through an operator (sample completed application, 2024) | informal groups (at least 3 people) through a host NGO, an objective formula “increase in … among N … over … through …”, max. 3 objectives, results “re 1.” linked to objectives, **a cost calculation for every activity**, hours of voluntary work with valuation |
+| Instructions for completing an offer (2018 template, municipality) | dates dd/mm/yyyy, a “where / for whom / how” description with the number of sessions, results linked to activities, administrative costs as a separate part, a subcontracting column, the title on all materials |
+| Offer correction (municipality) | **after the decision**: with a lower grant – a corrected schedule and cost estimate matching the awarded amount |
+| Simplified 19a report + instructions | description of delivery (objective, place, beneficiaries, personal/in-kind contribution), results with verification, expenses “per agreement / actual” split by grant and other sources; completeness and correctness criteria |
+| Erasmus+ KA210-SCH and KA210-YOU (small-scale partnerships) | **the same form across sectors** (schools, youth, adults, VET, sport); a foreign partner is mandatory; a lump sum allocated to activities with content, group, link to objectives, results and a justification of the amount; summary in English |
+| Sample invoice description (municipality) | **during delivery**: every document described – agreement, task, purpose, split of funding (grant / own funds / outside the task), VAT, substantive and accounting signatures, payment date |
+| Report and simplified report (.docx templates) | confirm the structure of the report templates |
+| Report on task delivery (art. 18(4)) + instructions | **after the grant**: results and activities “plan → delivery” with reasons for deviations, expenses “per agreement / actually incurred”, settlement by source |
 
-Dodatkowe wnioski z drugiej partii:
-* **Limity bywają bardzo krótkie** (400–800 znaków) – skracanie i redagowanie pod limit to kluczowa funkcja, nie dodatek.
-* **Nie każdy formularz ma kosztorys** (ryczałty w EKS) i **nie każdy jest narracyjny** (ESC51) – szablon decyduje, czego wymagać.
-* **Liczby to osobne pola** (odbiorcy, wolontariusze) – przechowujemy je strukturalnie (profil), a nie tylko w tekście.
-* **Cykl życia grantu nie kończy się na wniosku** – sprawozdanie korzysta z tego samego planu (wskaźniki, działania, budżet),
-  więc strukturalna baza treści daje wartość także przy rozliczeniu.
-* **Cykl grantu to wiele dokumentów o różnej formie:** wniosek → korekta (gdy przyznano mniej) → opisy faktur w trakcie realizacji → sprawozdanie częściowe/końcowe. Wszystkie korzystają z tego samego planu i budżetu.
-* **Formy różnią się też technicznie:** formularz online bez wersji roboczej, generator/portal (EU, SOWA), plik Word do wypełnienia „w białych polach”, PDF, opis nanoszony na fakturę. Dlatego eksport jest „pole po polu”, w układzie dokumentu (.doc) i jako dane (.json).
-* **Jeden formularz może obsługiwać wiele programów** (KA210 w pięciu sektorach) – szablon może mieć wariant zamiast kopii.
-* **Oświadczenia o autorstwie** (EKS) wzmacniają zasadę: asystent podpowiada strukturę i braki, ale treść redaguje i zatwierdza wnioskodawca.
+Further lessons from the second batch:
+* **Limits can be very short** (400–800 characters) – condensing and editing to a limit is a core feature, not an extra.
+* **Not every form has a cost estimate** (lump sums in the European Solidarity Corps) and **not every form is narrative** (ESC51) – the template decides what to require.
+* **Numbers are separate fields** (beneficiaries, volunteers) – we store them as structured data (profile), not only in text.
+* **The grant life cycle does not end with the application** – the report uses the same plan (indicators, activities, budget), so a structured content base pays off at settlement too.
+* **A grant cycle means many documents in different forms:** application → correction (when less is awarded) → invoice descriptions during delivery → interim/final report. All of them use the same plan and budget.
+* **Forms also differ technically:** an online form without drafts, a generator/portal (EU, SOWA), a Word file to fill in “in the white boxes”, a PDF, a description written on an invoice. That is why export is “field by field”, in the document layout (.doc) and as data (.json).
+* **One form can serve many programmes** (KA210 in five sectors) – a template can have a variant instead of a copy.
+* **Declarations of authorship** (European Solidarity Corps) reinforce the principle: the assistant suggests structure and gaps, but the applicant writes and approves the content.
 
-Wspólne jest **znaczenie**, nie **układ**: prawie każdy formularz pyta o problem, cel, odbiorców, działania, rezultaty,
-zespół i budżet – ale w innych polach, kolejności, z innymi limitami i w innych tabelach. Do tego dochodzą pola
-specyficzne (Agenda 2030, równość K/M, KPON, zgody), których nie ma gdzie indziej.
+What is shared is **meaning**, not **layout**: almost every form asks about the problem, objective, audience, activities, results, team and budget – but in different fields, order, limits and tables. On top of that come specific fields (Agenda 2030, gender equality, the UN Convention on the Rights of Persons with Disabilities, consents) that appear nowhere else.
 
-## Architektura
+## Architecture
 
 ```
-Profil (dane formalne, misja, zasoby, pomysł)  ─┐
-Baza treści projektu (23 bloki + budżet)        ├──>  silnik składania  ──>  pola konkretnego formularza
-Szablon formularza (pola, limity, reguły)       ─┘        (src/forms/compose.ts)
+Profile (formal data, mission, resources, idea)    ─┐
+Project content base (23 blocks + budget)           ├──>  composition engine  ──>  fields of a specific form
+Form template (fields, limits, rules)              ─┘        (src/forms/compose.ts)
 ```
 
-* **Baza treści projektu** (`ProjectContent`, `state.content`) – wspólna dla wszystkich wniosków.
-  12 bloków podstawowych + 11 dodatkowych (streszczenie, wolontariusze, społeczność, partnerzy, zarządzanie, komunikacja,
-  równość szans, dostępność, środowisko, Agenda 2030, inne źródła) + **budżet strukturalny** (pozycja, działanie,
-  jednostka, ilość, cena, rodzaj finansowania, źródło ceny, uzasadnienie). Asystent działa na blokach.
-* **Szablon formularza** (`src/forms/templates.ts`) – deklaratywny opis pól: typ, limit znaków, bloki i pola profilu,
-  z których pole się składa, nagłówki dla pól łączonych, układ tabeli budżetu, reguły (90 dni, 10 000 zł, wkład
-  niefinansowy poza dotacją, zgodność kwot, język). `criteriaFields` dodaje pole uzasadnienia dla każdego kryterium naboru.
-* **Silnik składania** – pole w trybie „auto” jest składane na bieżąco z bazy (poprawa bloku od razu widoczna we
-  wszystkich formularzach). Ręczna edycja „zamraża” pole tylko w tym wniosku; „Przywróć z bazy” wraca do trybu auto.
-  Za długie pola są skracane przez obcięcie akapitów/zdań i oznaczane do weryfikacji (model AI mógłby streszczać).
-* **Pola decyzyjne** (wybory, oświadczenia, zgody) nigdy nie są wypełniane automatycznie.
-* **Agregacja** – dla każdego formularza aplikacja pokazuje, czego brakuje (dane profilu, puste bloki, bloki z lukami,
-  budżet) i w ilu szablonach dany blok jest używany – żeby uzupełnić informację raz.
-* **Eksport** – w układzie formularza (.doc), „pole po polu” z licznikami znaków (.txt – do wklejania do formularzy online
-  i generatorów) oraz dane strukturalne (.json).
+* **Project content base** (`ProjectContent`, `state.content`) – shared by all applications. 12 core blocks + 11 additional ones (summary, volunteers, community, partners, management, communication, equal opportunities, accessibility, environment, Agenda 2030, other sources) + a **structured budget** (line, activity, unit, quantity, price, funding type, price source, justification). The assistant works on blocks.
+* **Form template** (`src/forms/templates.ts`) – a declarative description of fields: type, character limit, the blocks and profile fields a field is composed from, headings for combined fields, budget table layout, rules (90 days, PLN 10,000, non-financial contribution outside the grant, consistency of amounts, language). `criteriaFields` adds a justification field for every criterion of the call.
+* **Composition engine** – a field in “auto” mode is composed live from the content base (an improved block is immediately visible in all forms). Manual editing “freezes” the field in that application only; *Przywróć z bazy* (restore from the base) returns it to auto mode. Fields that are too long are shortened by dropping paragraphs/sentences and flagged for verification.
+* **Decision fields** (choices, declarations, consents) are never filled in automatically.
+* **Aggregation** – for every form the app shows what is missing (profile data, empty blocks, blocks with gaps, budget) and in how many templates a block is used – so information is filled in once.
+* **Export** – in the form layout (.doc), “field by field” with character counters (.txt – for pasting into online forms and generators) and as structured data (.json).
 
-Dostępne szablony wniosków: formularz ogólny, formularz online fundacji, mały grant (3–5 tys. zł), uproszczona oferta 19a,
-oferta wg wzoru 2018, wniosek EFS+ (SOWA), wniosek UE Part B, projekt solidarnościowy EKS, mikrodotacja gminna, Erasmus+ KA210 (z wyborem sektora).
-Dokumenty po decyzji tworzy się z listy wniosków: „Korekta po przyznaniu dotacji” (reguła: suma z dotacji = przyznana kwota)
-oraz „Przygotuj sprawozdanie” (dla oferty 19a – uproszczone sprawozdanie, w pozostałych przypadkach – pełne).
-Przy każdej pozycji budżetu jest „Opis faktury do tej pozycji” – szkic opisu dokumentu księgowego z podziałem finansowania
-(dla wkładu niefinansowego – informacja, jak go dokumentować zamiast faktury) – szkielet „plan → wykonanie” powstaje z bloków
-„Wskaźniki” i „Planowane działania”, a wydatki faktyczne wpisuje się przy pozycjach budżetu. Wniosek może zmienić szablon – np. ten sam projekt przygotować jako ofertę 19a do gminy.
+Available application templates: general form, a foundation's online form, small grant (PLN 3,000–5,000), simplified 19a offer, offer per the 2018 template, ESF+ application (SOWA), EU application Part B, European Solidarity Corps solidarity project, municipal micro-grant, Erasmus+ KA210 (with sector choice). Post-decision documents are created from the application list: *Korekta po przyznaniu dotacji* (correction after the award; rule: grant total = awarded amount) and *Przygotuj sprawozdanie* (prepare a report; for a 19a offer – the simplified report, otherwise the full one). Every budget line has *Opis faktury do tej pozycji* (invoice description for this line) – a draft description of the accounting document with the funding split (for non-financial contribution – how to document it instead of an invoice). The “plan → delivery” skeleton is built from the *indicators* and *planned activities* blocks, and actual expenses are entered at the budget lines. An application can switch template – for example the same project prepared as a 19a offer to a municipality.
 
-## Jak dodać nowy formularz
+## Adding a new form
 
-1. Dopisz obiekt `FormTemplate` w `src/forms/templates.ts` (pola, limity, bloki, reguły, notatki).
-2. Jeśli formularz pyta o coś nowego, dodaj blok w `src/data/sections.ts` i szablon asystenta w `demoProvider`.
-3. Przypisz `formId` do naboru.
+1. Add a `FormTemplate` object in `src/forms/templates.ts` (fields, limits, blocks, rules, notes).
+2. If the form asks about something new, add a block in `src/data/sections.ts` and an assistant template in `demoProvider`.
+3. Assign the `formId` to the call.
 
-Docelowo szablony mogą powstawać półautomatycznie z dokumentów naboru (parsowanie wzoru wniosku → propozycja
-`FormTemplate` do zatwierdzenia przez redakcję), a mapowanie pól na bloki może sugerować model AI.
+In future, templates could be created semi-automatically from call documents (parsing the application template → a proposed `FormTemplate` for editorial approval), and an AI model could suggest the field-to-block mapping.
 
-## Wgrany wzór formularza (Word / PDF)
+## Uploaded form template (Word / PDF)
 
-Gdy grantodawca ma własny wzór (albo nowszą wersję niż w bazie wiedzy), użytkownik wgrywa plik w zakładce „Formularz” wniosku.
+When a funder has its own template (or a newer version than the knowledge base), the user uploads the file in the application's *Formularz* (form) tab.
 
-1. **Odczyt tekstu** (`server/forms/extract.mjs`, plik nie jest zapisywany na serwerze): PDF z warstwą tekstową (`pdftotext`), DOCX i ODT (odczyt archiwum bez zależności), DOC/RTF przez LibreOffice (`soffice`). Skany PDF nie są obsługiwane – użytkownik dostaje komunikat.
-2. **Struktura**: z modelem AI – `readForm` (każde pole z cytatem sprawdzanym w tekście dokumentu); bez modelu lub przy błędzie – reguły (`server/forms/parse.mjs`): sekcje (I., CZĘŚĆ A, nagłówki Worda, WIELKIE LITERY, numeracja nadrzędna), pola (1., 2.1, I.1.1., listy numerowane, komórki tabel, pytania), limity znaków, obowiązkowość (*, „jeśli dotyczy”), typ pola, instrukcje i podpunkty, oświadczenia jako jedno pole, kosztorys jako pole budżetu.
-3. **Podgląd** (`FormImportModal`): użytkownik poprawia nazwy, typy, limity, obowiązkowość, kolejność; usuwa i dodaje pola; widzi, skąd pole będzie uzupełniane. Nic nie trafia do wniosku bez zatwierdzenia.
-4. **Szablon** (`formFromUpload`, status dopasowania `wgrany`): pola dopasowane do bloków treści składają się z bazy treści projektu; pozostałe pola tekstowe dostają propozycję asystenta dla konkretnego pytania (`draftFormField`) albo odpowiedź użytkownika. Brakujące fakty wracają jako pytania przy polu i blokują zatwierdzenie.
-5. **Wypełnij szablon** – jedna akcja: puste bloki (z AI albo z profilu) + propozycje dla pól bez odpowiednika (tylko z AI; bez modelu – jasna informacja). Eksport zachowuje kolejność i nazwy pól wgranego wzoru. „Wróć do szablonu naboru” przywraca poprzedni szablon bez utraty treści.
+1. **Text extraction** (`server/forms/extract.mjs`; the file is not stored on the server): PDF with a text layer (`pdftotext`), DOCX and ODT (archive reading without dependencies), DOC/RTF through LibreOffice (`soffice`). Scanned PDFs are not supported – the user gets a message.
+2. **Structure**: with an AI model – `readForm` (every field with a quote checked against the document text); without a model or on error – rules (`server/forms/parse.mjs`): sections (I., PART A, Word headings, CAPITALS, top-level numbering), fields (1., 2.1, I.1.1., numbered lists, table cells, questions), character limits, required markers (*, “if applicable”), field type, instructions and sub-points, declarations as one field, the cost estimate as a budget field.
+3. **Preview** (`FormImportModal`): the user corrects names, types, limits, required flags and order; removes and adds fields; sees where each field will be filled from. Nothing goes into the application without approval.
+4. **Template** (`formFromUpload`, match status `wgrany` – uploaded): fields matched to content blocks are composed from the project content base; other text fields get an assistant proposal for that specific question (`draftFormField`) or the user's answer. Missing facts come back as questions at the field and block approval.
+5. **Fill in the template** – one action: empty blocks (with AI or from the profile) + proposals for fields without a counterpart (AI only; without a model – a clear notice). Export keeps the order and names of the uploaded template's fields. *Wróć do szablonu naboru* (back to the call's template) restores the previous template without losing content.
 
-Ograniczenia: tabele w PDF o układzie wielokolumnowym bywają odczytywane z przestawionymi etykietami (do poprawienia w podglądzie); pola wyboru w PDF są rozpoznawane jako tekst.
+Limitations: multi-column tables in PDFs are sometimes read with labels shifted (fixable in the preview); checkboxes in PDFs are recognised as text.

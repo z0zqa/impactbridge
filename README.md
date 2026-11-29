@@ -228,7 +228,7 @@ flowchart LR
 |---|---|---|---|
 | European Commission — Funding & Tenders portal | Official API | EU calls (Erasmus+, CERV, LIFE, ESC, Horizon, Digital Europe…) | Live |
 | Narodowy Instytut Wolności — CRSO (NOWEFIO, PROO and others) | Official website + PDF regulations | Polish government programmes for NGOs | Live |
-| **Funder directory — 70 verified funders** ([list](docs/GRANTODAWCY.md)): corporate foundations (ORLEN, PZU, PGE, Enea, TAURON, KGHM, JSW, Totalizator Sportowy, LOTTO, Erste, BNP Paribas, Orange, Veolia, E.ON…), private foundations and programme operators (Batory, Active Citizens Fund, PAFW, Działaj Lokalnie, Gotowi na Przyszłość…), public institutions (KPRM, NCK, Ministry of Culture, PFRON, 16 regional environmental funds…), international (FWPN, PNWM, Visegrad Fund, EEA grants, US Embassy) | Official websites, each checked by hand (29.11.2026) | *Grantodawcy* page and “who else funds similar projects” suggestions; 17 funder sites tracked automatically for open calls | Live |
+| **Funder directory — 70 verified funders** ([list](docs/FUNDERS.md)): corporate foundations (ORLEN, PZU, PGE, Enea, TAURON, KGHM, JSW, Totalizator Sportowy, LOTTO, Erste, BNP Paribas, Orange, Veolia, E.ON…), private foundations and programme operators (Batory, Active Citizens Fund, PAFW, Działaj Lokalnie, Gotowi na Przyszłość…), public institutions (KPRM, NCK, Ministry of Culture, PFRON, 16 regional environmental funds…), international (FWPN, PNWM, Visegrad Fund, EEA grants, US Embassy) | Official websites, each checked by hand (29.11.2026) | *Grantodawcy* page and “who else funds similar projects” suggestions; 17 funder sites tracked automatically for open calls | Live |
 | Brave Search API | Web search | Organisers' pages, local and foundation calls | Live (requires key) |
 | Polish public registers — VAT taxpayer list (MF), KRS open API (MS), public-benefit (OPP) list (NIW-CRSO) | Official APIs / XLSX | Verifying the organisation profile (name, NIP, REGON, address, OPP status) | Live; an unavailable register is shown as *not checked*, never as *not found* |
 | Granty.pl, Grantowo.pl | Aggregators — public WordPress search API | Discovery leads; most articles link to the funder's page | Live |
@@ -376,7 +376,7 @@ npm run typecheck
 
 ## Documentation
 
-Detailed technical documentation (in Polish):
+Detailed technical documentation:
 
 | Document | Topic |
 |---|---|
@@ -387,7 +387,7 @@ Detailed technical documentation (in Polish):
 | [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) | Grant-writing best practices used by the reviewer |
 | [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) | Funded application examples in the knowledge base (style references, never rules) |
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
-| [`docs/GRANTODAWCY.md`](docs/GRANTODAWCY.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
+| [`docs/FUNDERS.md`](docs/FUNDERS.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Zielony Zakątek case study, GIF recording sequence |
 
 ## About the project and licence

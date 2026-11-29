@@ -1,43 +1,43 @@
-# Baza wiedzy, dopasowanie formularzy i AI
+# Knowledge base, form matching and AI
 
-## Baza wiedzy (`knowledge/`, `public/knowledge/`, `src/knowledge/`)
+## Knowledge base (`knowledge/`, `public/knowledge/`, `src/knowledge/`)
 
-- **Źródło metadanych:** `knowledge/registry.json` – kuratorowane metadane 32 dokumentów (tytuł, instytucja, program, edycja, akcja, sektor, kraj, typ, data, okres, wersja, status, URL, powiązane formularze/programy). Brak informacji w dokumencie = `null` – nic nie jest zgadywane.
-- **14 kategorii:** regulamin, przewodnik programu, poradnik, formularz, instrukcja, ustawa, rozporządzenie, decyzja/ocena, przykład dofinansowanego wniosku, przykład wypełnienia, sprawozdanie, korekta/aktualizacja, rozliczenie finansowe, materiał informacyjny. (Żaden wgrany dokument nie jest regulaminem naboru – dlatego część faktów ma status „do weryfikacji”.)
-- **Wiarygodność 1–4:** 1 wiążące oficjalne, 2 oficjalne wyjaśniające, 3 przykłady (nie reguły), 4 pomocnicze. Aktualność: aktualny / historyczny / do sprawdzenia.
-- **Indeks:** `npm run build:knowledge` (wymaga `KB_SOURCE_DIR`, `pdftotext`, `soffice`) wyodrębnia tekst strona po stronie, usuwa powtarzane nagłówki i dane kontaktowe (e-mail, telefon, rachunek, PESEL), dzieli na fragmenty z numerem strony i sekcją, wykrywa duplikaty/wersje (wspólne 5-gramy) i zapisuje `public/knowledge/manifest.json` + `docs/<id>.json`. Oryginalnych plików nie ma w repozytorium.
-- **Wyszukiwanie** (`src/knowledge/search.ts`, w przeglądarce): BM25 + lekki stemming PL/EN + słownik PL↔EN + filtry metadanych + wzmocnienie kontekstu (program, edycja, akcja, sektor, formularz, temat sekcji) + kara dla dokumentów historycznych i przykładów. Odpowiedź jest „potwierdzona” tylko przy wystarczającym wyniku i pokryciu zapytania – inaczej: „Nie znaleziono wystarczającego potwierdzenia w bazie wiedzy.” Semantyczne opracowanie odpowiedzi robi serwer AI wyłącznie na zwróconych fragmentach.
-- **Panel administratora:** `#/wiedza` – metadane, edycja (zapis lokalny, oryginał bez zmian), duplikaty/wersje, rozbieżności, pytania do bazy.
-- **Źródła w UI:** „Źródła wykorzystane przez ImpactBridge” / „Źródła i podstawa odpowiedzi” – dokument, strona, sekcja, fragment, typ, data/wersja, link (albo informacja o braku adresu).
+- **Metadata source:** `knowledge/registry.json` – curated metadata for 32 documents (title, institution, programme, edition, action, sector, country, type, date, period, version, status, URL, related forms and programmes). Information missing from a document is `null` – nothing is guessed.
+- **14 categories:** call rules, programme guide, handbook, form, instructions, act, regulation, decision/assessment, funded application example, completed-form example, report, correction/update, financial settlement, information material. (None of the bundled documents is the rulebook of a specific open call – which is why some facts have the status *to be verified*.)
+- **Reliability 1–4:** 1 binding official, 2 official explanatory, 3 examples (not rules), 4 supporting. Currency: current / historical / to be checked.
+- **Index:** `npm run build:knowledge` (requires `KB_SOURCE_DIR`, `pdftotext`, `soffice`) extracts text page by page, removes repeated headers and contact data (e-mail, phone, bank account, PESEL), splits it into chunks with page number and section, detects duplicates and versions (shared 5-grams) and writes `public/knowledge/manifest.json` + `docs/<id>.json`. The original files are not in the repository.
+- **Retrieval** (`src/knowledge/search.ts`, in the browser): BM25 + light PL/EN stemming + a PL↔EN dictionary + metadata filters + context boosting (programme, edition, action, sector, form, section topic) + a penalty for historical documents and examples. An answer is *confirmed* only with a sufficient score and query coverage – otherwise the app says that no sufficient confirmation was found in the knowledge base. The AI server phrases answers using only the returned passages.
+- **Admin view:** `#/wiedza` – metadata, editing (saved locally, the original untouched), duplicates and versions, discrepancies, questions to the knowledge base.
+- **Sources in the UI:** every answer lists the document, page, section, passage, type, date or version and link (or states that no address is available).
 
-## Programy i formularze
+## Programmes and forms
 
-- `src/knowledge/programmes.ts` – rekordy: PROO 1a 2027, NOWEFIO 2027 P2, Erasmus+ KA210-YOU/SCH 2027, EKS ESC30 2027, art. 19a, konkurs ofert art. 14, Fundusz Inicjatyw MRW 2026 (historyczny). Każdy fakt ma cytat; testy sprawdzają, że cytat istnieje w indeksie.
-- `src/knowledge/formMatch.ts` – statusy: potwierdzony / odtworzony z podręcznika / demo / alternatywny / niezgodny / brak. Sprawdza rodzaj dokumentu (wniosek ≠ sprawozdanie ≠ korekta), sektor (KA210-YOU ≠ SCH), zgodność z naborem. Przy braku formularza: przeszukanie bazy, wgranie oficjalnego pliku albo świadomy wybór szablonu alternatywnego (oznaczany w UI i eksporcie).
+- `src/knowledge/programmes.ts` – records: PROO 1a 2027, NOWEFIO 2027 P2, Erasmus+ KA210-YOU/SCH 2027, European Solidarity Corps ESC30 2027, art. 19a small grant, art. 14 open competition, Fundusz Inicjatyw MRW 2026 (historical). Every fact has a quote; tests check that the quote exists in the index.
+- `src/knowledge/formMatch.ts` – statuses: confirmed / reconstructed from the guide / demo / alternative / incompatible / missing. It checks the document type (application ≠ report ≠ correction), sector (KA210-YOU ≠ SCH) and fit with the call. Without a form: search the knowledge base, upload the official file, or knowingly choose an alternative template (labelled in the UI and the export).
 
-## Asystent pól
+## Field assistant
 
-- Propozycje nie zawierają znaczników `[UZUPEŁNIJ]` – `src/lib/ai/markers.ts` usuwa fragmenty bez danych i przenosi pytania do panelu „Brakujące informacje”; odpowiedzi trafiają do banku (`content.answers`) i są używane ponownie we wszystkich formularzach.
-- Statusy pól: Puste, Uzupełniono z profilu, Propozycja AI, Wymaga weryfikacji, Zatwierdzone przez użytkownika, Nie dotyczy. Postęp = pola zatwierdzone/nie dotyczy.
-- Limity: `src/lib/condense.ts` usuwa całe zdania o najniższej wartości (ogólniki), nigdy nie tnie w połowie zdania; pominięte zdania są pokazywane. Z serwerem AI: „Przeredaguj do limitu”.
+- Proposals never contain `[UZUPEŁNIJ]` (“fill in”) markers – `src/lib/ai/markers.ts` removes passages without data and moves the questions to the *missing information* panel; answers go to a reusable bank (`content.answers`) shared by all forms.
+- Field statuses: empty, filled from the profile, AI proposal, needs verification, approved by the user, not applicable. Progress counts only approved or not-applicable fields.
+- Character limits: `src/lib/condense.ts` removes whole sentences of the lowest value (generic phrases) and never cuts a sentence in half; removed sentences are shown. With the AI server: *rewrite to the limit*.
 
-## Recenzja, budżet, dokumenty po przyznaniu
+## Review, budget, documents after award
 
-- `src/lib/review.ts` – wymiary A–H, ustalenia z polem, problemem, uzasadnieniem, wymogiem, rekomendacją i cytatem. Orientacyjna punktacja tylko dla wag z dokumentów (PROO, NOWEFIO, KA210 z progami).
-- `src/lib/budget.ts` – walidacja (kalkulacje, źródła cen, sumy, zakres, wkład własny, reguły programów, jednakowe kwoty) i „przyznano niższą kwotę” (różnica, scenariusze, wersja robocza, zatwierdzenie, zachowanie budżetu pierwotnego – bez cięcia proporcjonalnego).
-- `src/lib/report.ts` – sprawozdanie: plan z kopii wniosku vs wykonanie wpisywane przez użytkownika.
-- `src/lib/invoice.ts` – opis faktury: oświadczenia o dostawie/zapłacie/sprawdzeniu tylko po potwierdzeniu.
-- Załączniki: statusy Wymagany/Opcjonalny/Dodany/Brak/Wymaga aktualizacji/Nie dotyczy, pliki w IndexedDB, propozycja przeniesienia KRS/NIP/REGON do profilu.
+- `src/lib/review.ts` – dimensions A–H; each finding has the field, the problem, the reasoning, the requirement, a recommendation and a quote. Indicative scoring only where the documents publish weights (PROO, NOWEFIO, KA210 with thresholds).
+- `src/lib/budget.ts` – validation (calculations, price sources, totals, ranges, own contribution, programme rules, suspiciously equal amounts) and *a lower amount was awarded* (difference, scenarios, draft version, approval, the original budget kept – no proportional cuts).
+- `src/lib/report.ts` – final report: the plan from the copy of the application vs what the user enters as delivered.
+- `src/lib/invoice.ts` – invoice descriptions: statements about delivery, payment or checking only after the user confirms them.
+- Attachments: statuses required / optional / added / missing / needs update / not applicable, files in IndexedDB, a proposal to copy KRS/NIP/REGON numbers into the profile.
 
-## Serwer AI (`server/`)
+## AI server (`server/`)
 
 ```bash
 ANTHROPIC_API_KEY=… npm run server
 ```
 
-- Klucz wyłącznie w zmiennej środowiskowej serwera. Bez klucza `/api/health` zwraca `ai:false`; użytkownik widzi krótką informację tylko przy próbie użycia funkcji AI, a szczegóły są w panelu administratora.
-- Osobne zadania (`server/tasks.mjs`): draft-field, kb-answer, condense, review-application, analyze-opportunity, identify-form, check-eligibility, budget-support, report-assist, classify-document – każde z własnym promptem i schematem (structured outputs przez `client.beta.messages.parse`).
-- Model `claude-opus-5-5` (zmiana: `IMPACTBRIDGE_MODEL`), z włączonym serwerowym fallbackiem przy odmowie (`fallbacks: "default"`).
-- Walidacja wyjścia: cytaty tylko z przekazanych fragmentów, liczby spoza danych oznaczane do weryfikacji, kontrola limitu znaków, obsługa odmowy/limitów/błędów dostawcy.
-- Logi: tylko nazwa zadania, czas i status – bez treści wniosków.
-- `npm start` buduje frontend i serwuje go z tego samego procesu; w `npm run dev` Vite przekazuje `/api` do portu 8787.
+- The key lives only in a server environment variable. Without it `/api/health` returns `ai:false`; the user sees a short notice only when trying an AI feature, and the details are in the admin panel.
+- Separate tasks (`server/tasks.mjs`): draft-field, kb-answer, condense, review-application, analyze-opportunity, identify-form, check-eligibility, budget-support, report-assist, classify-document – each with its own prompt and schema (structured outputs via `client.beta.messages.parse`).
+- The model is set with `IMPACTBRIDGE_MODEL`, with the server-side fallback on refusal enabled (`fallbacks: "default"`).
+- Output validation: quotes only from the passages provided, numbers absent from the input flagged for verification, character-limit checks, handling of refusals, rate limits and provider errors.
+- Logs: task name, time and status only – never application content.
+- `npm start` builds the frontend and serves it from the same process; in `npm run dev` Vite proxies `/api` to port 8787.
