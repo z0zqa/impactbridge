@@ -178,4 +178,4 @@ const WFOS = [
 
 export const ALL_FUNDERS = [...FUNDERS, ...WFOS].map((f) => ({ official: true, reliability: 1, ...f }))
 
-export const FUNDER_TYPES = { korporacyjna: 'Fundacje korporacyjne', prywatna: 'Fundacje prywatne i operatorzy', publiczna: 'Instytucje publiczne', zagraniczna: 'Współpraca międzynarodowa' }
+export const FUNDER_TYPES = { korporacyjna: 'Fundacje korporacyjne', prywatna: 'Fundacje prywatne i operatorzy', publiczna: 'Instytucje publiczne', ue: 'Unia Europejska', samorzadowa: 'Samorządy', zagraniczna: 'Współpraca międzynarodowa' }

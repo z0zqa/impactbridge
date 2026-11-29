@@ -38,6 +38,10 @@ Uruchomienie: `npm start` (build + serwer na porcie 8787) albo `npm run dev` (se
 
 Wpis w `server/live/registry.mjs`: `kind: 'crawl'` (strony startowe + wzorzec linków), `'ec_api'`, `'search'` (dostępne tylko przez wyszukiwarkę; `siteQuery` = osobne zapytania `site:`), `'wp_api'` (publiczne API wyszukiwania WordPressa) i `'index'` (publiczny indeks naborów udostępniony robotom). `official: false` oznacza agregator. Serwisy blokujące roboty (fundusze.ngo.pl – Cloudflare, tabela konkursów witkac.pl – HTTP 403) nie są pobierane; korzystamy tylko z tytułów i opisów w wynikach wyszukiwarki.
 
+## Katalog grantodawców
+
+70 zweryfikowanych grantodawców (fundacje korporacyjne i prywatne, instytucje publiczne, UE, samorządy, współpraca międzynarodowa), z czego 17 stron śledzi serwer. Szczegóły, metoda weryfikacji i pełna lista: [`docs/GRANTODAWCY.md`](GRANTODAWCY.md).
+
 ## Testy
 
 `server/live/live.test.mjs` – lokalne strony testowe (tylko w teście): grupy nieformalne, termin i status, wygasły nabór, nieistniejący grant, konflikt agregator/oficjalne, odświeżenie z wersjonowaniem, robots.txt, rozdzielenie użytkowników, brak kluczy, odrzucanie dowodów spoza dokumentu, odczyt formularza. `src/lib/live/__tests__/live.test.ts` – dopasowanie i wniosek z oficjalnego formularza.

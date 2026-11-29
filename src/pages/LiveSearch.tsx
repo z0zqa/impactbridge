@@ -10,6 +10,7 @@ import { matchLive, rankMatches, type Fx } from '@/lib/live/matching'
 import { KB_OPPORTUNITIES } from '@/data/opportunities'
 import { BookOpen, FlaskConical } from 'lucide-react'
 import { GrantCard } from '@/components/live/GrantCard'
+import { SimilarFunders } from '@/components/live/SimilarFunders'
 import { CoverageNote, EligBadge, LiveStatusBadge, RecBadge, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { VOIVODESHIPS, ORG_TYPE_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/format'
@@ -155,7 +156,9 @@ export default function LiveSearch() {
             </details>
           )}
           {unreached.length > 0 && <p className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">Nie udało się połączyć z: {unreached.map(srcLabel).join(', ')}. Wyniki mogą być niepełne – spróbuj ponownie za chwilę.</p>}
-          <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.map(srcLabel).join(', ') || 'brak'}.</p>
+          {res.diagnostics.providers.length > 4
+            ? <details className="mt-3 text-xs text-navy-500"><summary className="cursor-pointer">Przeszukane źródła: {res.diagnostics.providers.slice(0, 3).map(srcLabel).join(', ')} i {res.diagnostics.providers.length - 3} innych</summary><p className="mt-1">{res.diagnostics.providers.map(srcLabel).join(', ')}.</p></details>
+            : <p className="mt-3 text-xs text-navy-500">Przeszukane źródła: {res.diagnostics.providers.map(srcLabel).join(', ') || 'brak'}.</p>}
           {!!res.diagnostics.aggregators?.length && (
             <p className="mt-1 text-xs text-navy-500">Serwisy dla NGO (tylko jako wskazówki – każdy nabór sprawdzamy u grantodawcy): {res.diagnostics.aggregators.map((a) => `${a.source} – ${a.found} ${a.found === 1 ? 'trop' : [2, 3, 4].includes(a.found % 10) && ![12, 13, 14].includes(a.found % 100) ? 'tropy' : 'tropów'}`).join(', ')}.</p>
           )}
@@ -201,6 +204,8 @@ export default function LiveSearch() {
           )}
         </div>
       )}
+
+      {res && <SimilarFunders concepts={res.interpretation.concepts.map((c) => c.id)} region={profile?.voivodeship || null} />}
 
       <Card className="mt-6 p-5">
         <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Programy opisane w bazie wiedzy</p>

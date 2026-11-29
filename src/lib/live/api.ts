@@ -29,6 +29,7 @@ export const liveApi = {
   /** Odczyt struktury wgranego wzoru formularza (PDF z tekstem, DOCX, ODT, DOC). Plik nie jest zapisywany na serwerze. */
   parseForm: async (file: File) => req<ParsedForm>('/forms/parse', { method: 'POST', body: JSON.stringify({ name: file.name, data: await toBase64(file) }) }),
   integrations: () => req<Integrations>('/integrations'),
+  funders: () => req<import('./types').FundersResponse>('/funders'),
   search: (query: string, filters: Record<string, unknown>, profile: OrgProfile | null) => req<SearchResponse>('/grants/search', { method: 'POST', body: JSON.stringify({ query, filters, profile }) }),
   list: (status?: string) => req<{ results: LiveOpportunity[] }>(`/grants${status ? `?status=${status}` : ''}`),
   get: (id: string) => req<{ opportunity: LiveOpportunity; versions: { version: number; changed_fields: string[]; created_at: string; deadline: string | null; status: string; grant_max: number | null }[]; log: { checked_at: string; outcome: string; detail: string }[] }>(`/grants/${id}`),

@@ -4,6 +4,8 @@
  */
 import crypto from 'node:crypto'
 import { SOURCES, CATEGORY_LABELS } from './registry.mjs'
+import { FUNDER_TYPES } from './funders.mjs'
+import { CONCEPT_LABELS } from './queries.mjs'
 import { isStale } from './status.mjs'
 import { passagesForOpportunity } from './passages.mjs'
 import { logEvent, markSuccess } from './diagnostics.mjs'
@@ -68,7 +70,7 @@ export function integrationsStatus({ hasAi, model, web, ec, directEnabled }) {
 export async function handleLive(req, res, url, { db, service, ai, send, readBody, status }) {
   const ip = req.socket.remoteAddress ?? 'x'
   const p = url.pathname
-  if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
+  if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/funders' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
   const userId = userIdFrom(req, res)
 
   if (p === '/api/fx/eur') {
@@ -90,6 +92,11 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     const st = status()
     send(res, 200, { assistant: !!st.ai.connected, liveSearch: !!st.live, webSearch: st.search.some((x) => x.connected), officialSources: !!st.sources.registry })
     return true
+  }
+  if (p === '/api/funders') {
+    // katalog grantodawców dla użytkownika: tylko źródła z adresem strony (bez agregatorów i szczegółów technicznych)
+    const funders = SOURCES.filter((s) => s.url && s.type).map((s) => ({ id: s.id, name: s.name, type: s.type, url: s.url, region: s.region ?? null, themes: s.themes ?? [], tags: s.tags ?? [], applicants: s.applicants ?? null, note: s.note ?? null, tracked: s.kind === 'crawl' || s.kind === 'ec_api', verified: s.verified ?? null }))
+    send(res, 200, { funders, types: FUNDER_TYPES, themes: CONCEPT_LABELS }); return true
   }
   if (p === '/api/sources') { send(res, 200, { categories: CATEGORY_LABELS, sources: SOURCES.map(({ follow, ...s }) => ({ ...s, follow: follow ? String(follow) : null })) }); return true }
 

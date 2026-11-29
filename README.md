@@ -157,7 +157,7 @@ A complete, clickable story across both modules — **NGO profile → project �
 - **Assistant** — project context panel and project-specific checks (budget consistency, missing information, weaknesses).
 - **Network** — the foundation's request *„Pomóż nam stworzyć osiedlowy ogród deszczowy!”*, the fictional company **EcoGarden Solutions** (native plants, tools, materials, employee volunteering, funding), a partnership request, acceptance and a message exchange; invitation and message texts are prepared so the flow needs no typing.
 
-**Launch:** the *„Uruchom demo: Zielony Zakątek”* link on the landing page, or open **`/#/demo/zielony-zakatek`** — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
+**Launch:** the *„Demo: Zielony Zakątek”* link in the landing-page footer, or open **`/#/demo/zielony-zakatek`** — every launch resets the scenario in both modules without touching the user's own data. Step-by-step script: [`docs/DEMO.md`](docs/DEMO.md).
 
 <img src="docs/screenshots/02-dashboard.jpg" alt="Dashboard of the demo foundation with the rain-garden project, budget and targets" width="100%" />
 
@@ -217,6 +217,7 @@ flowchart LR
 |---|---|---|---|
 | European Commission — Funding & Tenders portal | Official API | EU calls (Erasmus+, CERV, LIFE, ESC, Horizon, Digital Europe…) | Live |
 | Narodowy Instytut Wolności — CRSO (NOWEFIO, PROO and others) | Official website + PDF regulations | Polish government programmes for NGOs | Live |
+| **Funder directory — 70 verified funders** ([list](docs/GRANTODAWCY.md)): corporate foundations (ORLEN, PZU, PGE, Enea, TAURON, KGHM, JSW, Totalizator Sportowy, LOTTO, Erste, BNP Paribas, Orange, Veolia, E.ON…), private foundations and programme operators (Batory, Active Citizens Fund, PAFW, Działaj Lokalnie, Gotowi na Przyszłość…), public institutions (KPRM, NCK, Ministry of Culture, PFRON, 16 regional environmental funds…), international (FWPN, PNWM, Visegrad Fund, EEA grants, US Embassy) | Official websites, each checked by hand (29.11.2026) | *Grantodawcy* page and “who else funds similar projects” suggestions; 17 funder sites tracked automatically for open calls | Live |
 | Brave Search API | Web search | Organisers' pages, local and foundation calls | Live (requires key) |
 | Polish public registers — VAT taxpayer list (MF), KRS open API (MS), public-benefit (OPP) list (NIW-CRSO) | Official APIs / XLSX | Verifying the organisation profile (name, NIP, REGON, address, OPP status) | Live; an unavailable register is shown as *not checked*, never as *not found* |
 | Granty.pl, Grantowo.pl | Aggregators — public WordPress search API | Discovery leads; most articles link to the funder's page | Live |
@@ -270,7 +271,7 @@ npm start
 
 The server scripts pass `--experimental-sqlite`, so Node 22.5–22.12 works too. Run the full app through the server (`npm start` or `npm run dev`) — the Vite UI alone cannot reach the API.
 
-Open the app, then **create your profile**, click **„Zobacz przykład”** for the bike-workshop sample, or **„Uruchom demo: Zielony Zakątek”** (`/#/demo/zielony-zakatek`) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
+Open the app, then **create your profile**, click **„Zobacz przykład”** for the bike-workshop sample, or open **`/#/demo/zielony-zakatek`** (also linked in the footer) for the full case study. Start the server a minute or two before a demo: it pre-loads official programme pages in the background. A step-by-step presentation script is in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Configuration
 
@@ -302,7 +303,7 @@ npm test
 npm run typecheck
 ```
 
-- **175 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
+- **176 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths).
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`) and print matching, retrieval and generation reports for manual review.
 - End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) and the Zielony Zakątek case study (27 checks, including a live search and protection of the user's own data) were exercised with Playwright during development.
 
@@ -372,6 +373,7 @@ Detailed technical documentation (in Polish):
 | [`docs/BEST_PRACTICES.md`](docs/BEST_PRACTICES.md) | Grant-writing best practices used by the reviewer |
 | [`docs/FUNDED_EXAMPLES.md`](docs/FUNDED_EXAMPLES.md) | Funded application examples in the knowledge base (style references, never rules) |
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
+| [`docs/GRANTODAWCY.md`](docs/GRANTODAWCY.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Zielony Zakątek case study, GIF recording sequence |
 
 ---

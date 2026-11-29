@@ -25,10 +25,11 @@ BRAVE_SEARCH_API_KEY=… ANTHROPIC_API_KEY=… ADMIN_TOKEN=… npm start
 
 Gotowe nagranie (20 s, dane fikcyjne): [`docs/demo/zielony-zakatek-demo.gif`](demo/zielony-zakatek-demo.gif)
 
-Wejście: przycisk **Uruchom demo: Zielony Zakątek** na stronie powitalnej albo adres **`/#/demo/zielony-zakatek`** – za każdym razem świeży stan w obu modułach (przykładowy projekt ma osobny magazyn; konto użytkownika i jego wnioski zostają bez zmian). Fundacja, firma, nabory przykładowe i wiadomości są fikcyjne i tak oznaczone.
+Wejście: link **Demo: Zielony Zakątek** w stopce strony powitalnej albo adres **`/#/demo/zielony-zakatek`** – za każdym razem świeży stan w obu modułach (przykładowy projekt ma osobny magazyn; konto użytkownika i jego wnioski zostają bez zmian). Fundacja, firma, nabory przykładowe i wiadomości są fikcyjne i tak oznaczone.
 
 1. **Dashboard** fundacji: projekt „Zielony Zakątek – osiedlowy ogród deszczowy”, potrzebne finansowanie 15 000 zł, budżet 6 pozycji (suma zgodna z potrzebą), rezultaty docelowe (ilustracyjne), partnerzy z Network.
 2. **Przykładowe nabory dla projektu** (karta projektu) → *Mikrogranty „Zielona Retencja”* (fikcyjny) – ocena warunków. Opcjonalnie **Znajdź finansowanie → Szukaj rzeczywistych naborów** (prawdziwe źródła; jeśli nic nie pasuje – uczciwy pusty stan).
+   Opcjonalnie: **Grantodawcy** w menu – katalog 70 sprawdzonych grantodawców (fundacje firm i prywatne, instytucje publiczne, UE), z filtrem tematu i województwa; pod wynikami wyszukiwania – „Kto jeszcze finansuje podobne projekty”.
 3. **Asystent projektu**: panel „Co asystent wie o projekcie” → **Sprawdź spójność działań, rezultatów i budżetu** (reguły, bez AI) / „Czego brakuje do wniosku?”.
 4. **Partnerzy biznesowi** → Network, pulpit fundacji → **Znajdź partnerów**: EcoGarden Solutions.
 5. Menu konta → **Przełącz na: EcoGarden Solutions** → **Odkrywaj NGO → Prośby o wsparcie** → „Pomóż nam stworzyć osiedlowy ogród deszczowy!” → **Zaproś do współpracy** (tekst przygotowany) → **Wyślij**.

@@ -30,6 +30,8 @@ const CONCEPTS = [
 const VOIV_EN = { 'dolnośląskie': 'Lower Silesia', 'mazowieckie': 'Masovia', 'małopolskie': 'Lesser Poland', 'łódzkie': 'Łódź region' }
 
 /** Krótkie hasła do wyszukiwarek serwisów (WordPress szuka wszystkich słów naraz – więc 1–2 słowa). */
+/** Polskie nazwy pojęć (tematów) – do katalogu grantodawców i podpowiedzi. */
+export const CONCEPT_LABELS = Object.fromEntries(CONCEPTS.map((c) => [c.id, c.pl]))
 export const conceptKeywords = (ids) => [...new Set(CONCEPTS.filter((c) => ids.includes(c.id)).flatMap((c) => c.kw.split('|')))]
 export const conceptPattern = (id) => CONCEPTS.find((c) => c.id === id)?.re ?? null
 

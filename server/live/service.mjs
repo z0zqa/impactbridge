@@ -376,7 +376,9 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     // 4. Serwisy dla NGO (agregatory): tylko odkrywanie – każdy trop weryfikujemy u grantodawcy
     if (aggregators && scope !== 'miedzynarodowy' && deadline - Date.now() > 8000) {
       const errBefore = diag.errors.length
-      const raw = await aggregatorLeads(interp, diag)
+      // pobranie list tropów też mieści się w limicie (zostawiamy ~3 s na weryfikację i odpowiedź)
+      let leadTimer
+      const raw = await Promise.race([aggregatorLeads(interp, diag), new Promise((r) => { leadTimer = setTimeout(() => r([]), Math.max(0, deadline - Date.now() - 3000)) })]).finally(() => clearTimeout(leadTimer))
       // żaden serwis nie odpowiedział (same błędy pobierania) – to brak połączenia, a nie „0 tropów”
       if (!raw.length && diag.errors.length > errBefore) { diag.aggregators = []; diag.unavailable.push({ provider: 'Serwisy dla NGO', reason: 'connection', connection: true }) }
       const leads = rankLeads(raw.filter((l) => !seen.has(l.url)), interp).slice(0, 16)

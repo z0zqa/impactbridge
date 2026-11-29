@@ -10,6 +10,7 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/profil', label: 'Profil organizacji', icon: Building2 },
   { to: '/finansowanie', label: 'Znajdź finansowanie', icon: Search },
+  { to: '/grantodawcy', label: 'Grantodawcy', icon: Landmark },
   { to: '/asystent', label: 'Asystent grantowy', icon: Sparkles },
   { to: '/wnioski', label: 'Moje wnioski', icon: FileText },
   { to: '/wiedza', label: 'Baza wiedzy', icon: Library },

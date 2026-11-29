@@ -122,3 +122,16 @@ export const INFORMAL_LABELS: Record<InformalMode, string> = {
   other_entity: 'Wymagany inny rodzaj podmiotu',
   unknown: 'Brak informacji o grupach nieformalnych',
 }
+
+/** Grantodawca z katalogu (zweryfikowane źródło finansowania). */
+export interface Funder {
+  id: string; name: string; type: string; url: string; region: string | null
+  themes: string[]; tags: string[]; applicants: string | null; note: string | null
+  /** strona programów śledzona automatycznie przez serwer */
+  tracked: boolean
+  verified: { at: string; how: 'strona' | 'indeks' } | null
+}
+export interface FundersResponse { funders: Funder[]; types: Record<string, string>; themes: Record<string, string> }
+
+/** Rodzaj grantodawcy w liczbie pojedynczej (etykieta karty). */
+export const FUNDER_TYPE_ONE: Record<string, string> = { korporacyjna: 'Fundacja korporacyjna', prywatna: 'Fundacja prywatna / operator programu', publiczna: 'Instytucja publiczna', ue: 'Unia Europejska', samorzadowa: 'Samorządy', zagraniczna: 'Współpraca międzynarodowa' }

@@ -11,6 +11,7 @@ import Review from '@/pages/Review'
 import Applications from '@/pages/Applications'
 import KnowledgeBase from '@/pages/KnowledgeBase'
 import LiveSearch from '@/pages/LiveSearch'
+import Funders from '@/pages/Funders'
 import LiveGrantDetail from '@/pages/LiveGrantDetail'
 import GrantAssistant from '@/pages/GrantAssistant'
 import Settings from '@/pages/Settings'
@@ -35,6 +36,7 @@ function Routed() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/finansowanie" element={<LiveSearch />} />
+        <Route path="/grantodawcy" element={<Funders />} />
         <Route path="/finansowanie/:id" element={<OpportunityDetail />} />
         <Route path="/granty" element={<Navigate to="/finansowanie" replace />} />
         <Route path="/granty/:id" element={<LiveGrantDetail />} />
