@@ -191,6 +191,11 @@ export function excerptFor(text: string, terms: string[], size = 320) {
 }
 
 export interface SearchOptions { filters?: RetrievalFilters; context?: RetrievalContext; limit?: number; perDoc?: number }
+/**
+ * Przykłady wniosków (dofinansowane, przykładowo wypełnione) to materiał, z którego asystent uczy się struktury odpowiedzi –
+ * nie są źródłem zasad ani odpowiedzią dla użytkownika. Trafiają do wyników tylko na wyraźne żądanie (filtr kategorii albo poziomu 3–4).
+ */
+export const isExampleDoc = (d: { category: string }) => d.category === 'przyklad_dofinansowany' || d.category === 'przyklad_wypelnienia'
 export interface SearchResult { hits: SearchHit[]; sufficient: boolean; queryTerms: string[] }
 
 /** Minimalne pokrycie zapytania przez najlepszy fragment, by uznać odpowiedź za potwierdzoną. */
@@ -216,7 +221,8 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<S
   const weights = expand(q)
   for (const [re, extra] of INTENTS) if (re.test(query)) for (const t of tokens(extra)) if (!weights.has(t)) weights.set(t, 0.6)
   const manifest = await loadManifest()
-  const docs = manifest.documents.filter((d) => passFilters(d, opts.filters))
+  const wantsExamples = opts.filters?.categories?.some((c) => isExampleDoc({ category: c })) || opts.filters?.levels?.some((l) => l >= 3)
+  const docs = manifest.documents.filter((d) => passFilters(d, opts.filters) && (wantsExamples || !isExampleDoc(d)))
   const indexed = await Promise.all(docs.map(async (d) => ({ doc: d, idx: await indexDoc(d.id) })))
   const N = indexed.reduce((a, x) => a + x.idx.length, 0) || 1
   const avg = indexed.reduce((a, x) => a + x.idx.reduce((s, c) => s + c.len, 0), 0) / N || 1

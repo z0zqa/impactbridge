@@ -47,6 +47,7 @@ and connect with businesses and other organisations that can support the project
 - [Configuration](#configuration)
 - [Testing](#testing)
 - [Project structure](#project-structure)
+- [Before you deploy it publicly](#before-you-deploy-it-publicly)
 - [Security and privacy](#security-and-privacy)
 - [Known limitations](#known-limitations)
 - [Roadmap](#roadmap)
@@ -118,7 +119,7 @@ The *Asystent grantowy* knows the current project — mission, activities, targe
 |---|---|
 | **Budget logic** | Itemised lines, category totals, funding models (simplified grant, public task, lump sums), awarded-amount scenarios — changes are applied only after explicit approval and the original budget is kept. |
 | **Reports and follow-up documents** | Final reports separate *planned* from *actual* results; corrections and invoice descriptions never state that something was delivered or paid unless the user confirmed it. |
-| **Knowledge base** | 32 source documents (regulations, guides, official forms, legal acts, funded examples) with page-level citations and a source hierarchy — funded examples are style references, never rules. |
+| **Knowledge base** | 32 source documents (regulations, guides, official forms, legal acts) with page-level citations and a source hierarchy. Public examples of funded applications are background learning material for answer structures — never rules, never cited as sources and hidden from the default list. |
 | **Sample projects** | Two one-click demo scenarios (exercise and health checks for seniors, neighbourhood bike-repair workshop) stored separately from real user data; fictional calls are labelled and never appear in live results. |
 | **Organisation registry check** | NIP/KRS verified against the Ministry of Finance VAT list, the KRS open API and the NIW-CRSO public-benefit list; every confirmed field shows its source. |
 | **Light and dark mode, mobile** | System, light or dark theme; spring-based sheets and drawers with drag-to-dismiss; respects reduced-motion, reduced-transparency and high-contrast settings. |
@@ -351,6 +352,16 @@ npm run typecheck
 ├── LICENSE                  # PolyForm Noncommercial 1.0.0
 └── NOTICE.md                # required notice, Polish summary of the licence, third-party components
 ```
+
+## Before you deploy it publicly
+
+This repository is published as source code. Whoever runs a public instance is its operator and is responsible for:
+
+- **a privacy notice (GDPR/RODO):** the Network module stores organisation names and contact e-mails on the server, so the operator must name the data controller;
+- **access control and moderation:** Network accounts are bound to a browser cookie, with no passwords, e-mail verification or abuse reporting;
+- **hosting:** HTTPS, a persistent disk for the SQLite file, backups and the API keys.
+
+Technical deployment steps are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Security and privacy
 

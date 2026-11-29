@@ -6,3 +6,6 @@ dist
 !.env.example
 *.tsbuildinfo
 /data/
+
+# narzędzia robocze asystenta (nie są częścią aplikacji)
+.claude/

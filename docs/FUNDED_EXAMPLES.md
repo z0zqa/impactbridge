@@ -1,6 +1,6 @@
 # Patterns from funded applications
 
-Five applications provided by the team as examples of projects that received funding:
+Five publicly available applications of funded projects, downloaded from the internet. They are **background material**: the assistant learns answer structures from them (the `pat-*` practices and the answer skeletons below). They are not sources of rules, they are not cited in assistant answers, and they are not shown in the default document list — only in a collapsed *learning material* section of the knowledge base page.
 
 | Short name in the app | Application | Scale | Usefulness for small initiatives |
 |---|---|---|---|

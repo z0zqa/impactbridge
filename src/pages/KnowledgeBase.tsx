@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, BookOpen, Copy as CopyIcon, Files, Library, Pencil, RotateCcw, Search, Sparkles } from 'lucide-react'
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Textarea } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
-import { loadManifest, locate, search, type SearchResult } from '@/knowledge/search'
+import { isExampleDoc, loadManifest, locate, search, type SearchResult } from '@/knowledge/search'
 import { CATEGORY_LABELS, LEVEL_LABELS, NO_SOURCE_MESSAGE, VALIDITY_LABELS, type DocCategory, type KbDocument, type KbManifest, type SourceRef } from '@/knowledge/types'
 import { PROGRAMMES, getProgramme } from '@/knowledge/programmes'
 import { SourceItem, type ResolvedSource } from '@/components/knowledge/SourcesPanel'
@@ -53,7 +53,10 @@ export default function KnowledgeBase() {
 
   const docs = useMemo(() => (manifest?.documents ?? []).filter((d) =>
     (!f.text || `${d.title} ${d.programme ?? ''} ${d.institution ?? ''}`.toLowerCase().includes(f.text.toLowerCase()))
-    && (!f.category || d.category === f.category) && (!f.level || String(d.level) === f.level) && (!f.validity || d.validity === f.validity)), [manifest, f])
+    && (!f.category || d.category === f.category) && (!f.level || String(d.level) === f.level) && (!f.validity || d.validity === f.validity)
+    // przykłady wniosków nie są na liście domyślnie – to materiał do nauki wzorców (widoczne po wybraniu ich typu)
+    && (f.category ? true : !isExampleDoc(d))), [manifest, f])
+  const examples = useMemo(() => (manifest?.documents ?? []).filter(isExampleDoc), [manifest])
   const byId = (id: string) => manifest?.documents.find((d) => d.id === id)
 
   async function ask() {
@@ -81,7 +84,7 @@ export default function KnowledgeBase() {
 
   return (
     <div>
-      <PageHeader title="Baza wiedzy" description="Dokumenty źródłowe, z których korzysta ImpactBridge: regulaminy, przewodniki, wzory formularzy, akty prawne i przykłady. Każda odpowiedź asystenta wskazuje dokument, stronę i fragment." />
+      <PageHeader title="Baza wiedzy" description="Dokumenty źródłowe, z których korzysta ImpactBridge: regulaminy, przewodniki, wzory formularzy i akty prawne. Każda odpowiedź asystenta wskazuje dokument, stronę i fragment." />
       {error && <Card className="mb-4 border-red-200 p-4 text-sm text-red-700">{error}</Card>}
 
       {/* Pytanie do bazy wiedzy */}
@@ -113,7 +116,7 @@ export default function KnowledgeBase() {
       {/* Dokumenty */}
       <Card className="mb-5">
         <div className="border-b border-navy-100 p-5">
-          <p className="flex items-center gap-2 font-semibold text-navy"><Library className="h-5 w-5 text-teal-600" /> Dokumenty ({manifest?.documents.length ?? '…'})</p>
+          <p className="flex items-center gap-2 font-semibold text-navy"><Library className="h-5 w-5 text-teal-600" /> Dokumenty ({manifest ? docs.length : '…'})</p>
           <p className="mt-1 text-sm text-navy-500">Metadane pochodzą z dokumentów – puste pola oznaczają brak informacji (nie zgadujemy). Administrator może je poprawić; oryginalne pliki nie są usuwane ani nadpisywane.</p>
           <div className="mt-3 grid gap-2 md:grid-cols-4">
             <Input value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder="Szukaj po tytule, programie…" aria-label="Filtr tekstowy" />
@@ -150,6 +153,13 @@ export default function KnowledgeBase() {
             </li>
           ))}
         </ul>
+        {!f.category && examples.length > 0 && (
+          <details className="border-t border-navy-100 px-5 py-3.5 text-sm">
+            <summary className="cursor-pointer text-navy-500">Materiały do nauki wzorców ({examples.length}) – publiczne przykłady wniosków</summary>
+            <p className="mt-2 text-navy-500">Z tych przykładów asystent wyciąga strukturę dobrych odpowiedzi (szkielety w formularzu). Nie są źródłem zasad i nie pojawiają się w odpowiedziach jako cytowane dokumenty.</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-navy-600">{examples.map((d) => <li key={d.id}>{d.title}</li>)}</ul>
+          </details>
+        )}
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">

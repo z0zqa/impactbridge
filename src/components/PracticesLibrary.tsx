@@ -32,7 +32,7 @@ export function PracticesLibrary() {
           {Object.values(PRACTICE_SOURCES).filter((s) => !s.id.startsWith('w-')).map((s) => (
             <FilterChip key={s.id} active={source === s.id} onClick={() => setSource(s.id)}>{s.short}</FilterChip>
           ))}
-          <FilterChip active={source === 'wnioski'} onClick={() => setSource('wnioski')}>Dofinansowane wnioski (5)</FilterChip>
+          <FilterChip active={source === 'wnioski'} onClick={() => setSource('wnioski')}>Wzorce z przykładów wniosków</FilterChip>
         </div>
       </div>
 
