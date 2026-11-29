@@ -230,7 +230,7 @@ export default function Welcome() {
             </div>
           </div>
         </div>
-        <div className="mx-auto max-w-[1296px] px-5 xl:px-0"><div className="h-px bg-white/[0.14]" /><p className="py-5 text-[0.8125rem] text-white/50">© 2026 ImpactBridge · prototyp</p></div>
+        <div className="mx-auto max-w-[1296px] px-5 xl:px-0"><div className="h-px bg-white/[0.14]" /><p className="py-5 text-[0.8125rem] leading-relaxed text-white/60">© 2026 Zespół ImpactBridge · powstało podczas II edycji Ideathonu (28.11.2026) · bezpłatnie dla organizacji społecznych – <a href="https://github.com/z0zqa/ideathon/blob/claude/amazing-maxwell-pvq06w/NOTICE.md" target="_blank" rel="noreferrer noopener" className="underline underline-offset-2 hover:text-white">licencja niekomercyjna</a></p></div>
       </footer>
     </div>
   )
