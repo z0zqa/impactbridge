@@ -62,7 +62,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
         <Card className="flex flex-col p-2">
           <div className="ib-well flex-1 p-5">
             <div className="flex items-center justify-between"><p className="font-display text-sm text-navy-500">Gotowość organizacji</p><Building2 className="h-4 w-4 text-navy-300" /></div>
@@ -117,7 +117,7 @@ export default function Dashboard() {
       </Card>
 
       {(recent.length > 0 || p) && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {recent.length > 0 && (
             <Card>
               <CardHeader><CardTitle>Ostatnio przeglądane</CardTitle></CardHeader>

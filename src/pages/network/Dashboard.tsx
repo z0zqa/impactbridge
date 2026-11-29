@@ -1,4 +1,3 @@
-import { BridgeArt } from '@/components/BridgeArt'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Briefcase, Check, FileSearch, Handshake, HeartHandshake, Inbox, MessageSquare, Plus, Send, X } from 'lucide-react'
@@ -120,8 +119,7 @@ export default function NetworkDashboard() {
       </div>
     </div>
   ) : (
-    <div className="ib-ink ib-stack relative mb-6 overflow-hidden rounded-[2rem] p-7 text-white">
-      <BridgeArt variant="line" tone="white" reflection={false} className="absolute -right-10 -top-6 w-[26rem] opacity-30" />
+    <div className="ib-ink relative mb-6 rounded-[2rem] p-7 text-white">
       <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium"><Briefcase className="h-3 w-3" /> Pulpit firmy</span></div>
       <h1 className="mt-3 text-[clamp(2rem,1.5rem+1.8vw,2.75rem)] font-normal leading-[1.1]">{p.name}</h1>
       <p className="mt-1 max-w-3xl text-sm text-navy-200">{p.description}</p>

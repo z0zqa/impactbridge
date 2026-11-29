@@ -83,10 +83,10 @@ export default function Settings() {
           <div className="flex-1 text-sm text-navy-600">
             <p className="font-semibold text-navy">Wygląd</p>
             <p className="mt-1 text-navy-500">Wybór dotyczy tego urządzenia.</p>
-            <div role="radiogroup" aria-label="Wygląd" className="mt-3 inline-flex rounded-xl bg-navy-50 p-1">
+            <div role="radiogroup" aria-label="Wygląd" className="mt-3 grid w-full max-w-sm grid-cols-3 rounded-full bg-navy-50 p-1">
               {([['system', 'Systemowy', Monitor], ['light', 'Jasny', Sun], ['dark', 'Ciemny', Moon]] as const).map(([v, label, Icon]) => (
                 <button key={v} role="radio" aria-checked={theme === v} onClick={() => { setTheme(v); setThemePref(v) }}
-                  className={cn('pressable flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium', theme === v ? 'bg-surface text-navy shadow-card' : 'text-navy-500 hover:text-navy')}>
+                  className={cn('pressable flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-medium', theme === v ? 'bg-surface text-navy shadow-card' : 'text-navy-500 hover:text-navy')}>
                   <Icon className="h-4 w-4" /> {label}
                 </button>
               ))}

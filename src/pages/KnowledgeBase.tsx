@@ -134,9 +134,9 @@ export default function KnowledgeBase() {
                   {d.containsPersonalData && <Badge tone="violet">dane kontaktowe usunięte</Badge>}
                   {overrides[d.id] && <Badge tone="blue">metadane poprawione ręcznie</Badge>}
                 </summary>
-                <div className="mt-3 grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm [overflow-wrap:anywhere] md:grid-cols-2">
                   {(['institution', 'programme', 'edition', 'action', 'sector', 'country', 'publicationDate', 'applicablePeriod', 'version', 'officialStatus', 'language', 'pages', 'originalFile', 'sourceUrl'] as (keyof KbDocument)[]).map((k) => (
-                    <p key={k}><span className="text-navy-400">{FIELD_LABELS[k] ?? k}: </span><span className="text-navy-700">{d[k] == null || d[k] === '' ? <i className="text-navy-300">brak danych</i> : String(d[k])}</span></p>
+                    <p key={k}><span className="text-navy-400">{FIELD_LABELS[k] ?? k}: </span><span className="text-navy-700">{d[k] == null || d[k] === '' ? <i className="text-navy-400">brak danych</i> : String(d[k])}</span></p>
                   ))}
                   <p className="md:col-span-2"><span className="text-navy-400">Wiarygodność: </span>{LEVEL_LABELS[d.level]} · <span className="text-navy-400">Aktualność: </span>{VALIDITY_LABELS[d.validity]}</p>
                   {d.notes && <p className="md:col-span-2 text-navy-600"><span className="text-navy-400">Uwagi: </span>{d.notes}</p>}
