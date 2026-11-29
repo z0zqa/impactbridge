@@ -53,3 +53,15 @@ describe('personalizacja dopasowania do profilu organizacji', () => {
     expect(c.expect(m)).toBeNull()
   })
 })
+
+describe('personalizacja: ogólne słowa, programy rozwoju organizacji, skala europejska', () => {
+  const ECO = P({ orgType: 'stowarzyszenie', city: 'Poznań', voivodeship: 'wielkopolskie', areas: ['srodowisko', 'edukacja', 'spolecznosc'], fundingNeeded: 30000, projectTitle: 'Zielone podwórko', projectActivities: 'Ogród deszczowy, rośliny rodzime, warsztaty ekologiczne.' })
+  it('program młodzieżowej sieci UE nie pasuje do ogrodu deszczowego przez ogólne słowa „lokalne, edukacja”', () => {
+    const eyt = base({ country: 'UE', call_name: 'European Youth Together 2027', eligible_applicants: [], grant_min: null, grant_max: null, source_metadata: { call_profile: { family: 'edukacja_mlodziez', summary: 'Networks of youth organisations working on local grassroots participation and non-formal education across Europe.' } } })
+    expect(matchLive(eyt, ECO, null).recommendation).toBe('slabe')
+  })
+  it('wydarzenie europejskie na dużą skalę jest niedostępne dla lokalnego projektu', () => {
+    const big = base({ country: 'UE', call_name: 'Large scale not-for-profit European sport event', eligible_applicants: [], grant_min: null, grant_max: null })
+    expect(matchLive(big, SENIOR_WAW, null).recommendation).toBe('niedostepny')
+  })
+})

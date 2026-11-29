@@ -61,6 +61,8 @@ const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
   { id: 'spolecznosc', label: 'społeczność', re: /społeczn|community/i, w: 1 },
   { id: 'przestrzen', label: 'przestrzeń społeczna', re: /kiosk|świetlic|przestrze[ńn] (wspólna|społeczna)|community space|miejsce spotkań/i, w: 2 },
 ]
+/** Pojęcia szerokie – pasują do wielu programów, więc same nie świadczą o dopasowaniu tematu projektu. */
+const BROAD = new Set(['lokalne', 'dzieci', 'mlodziez', 'edukacja', 'spolecznosc', 'wolontariat', 'obywatelskie'])
 const AREA_TO_CONCEPT: Record<string, string> = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc', zdrowie: 'zdrowie' }
 
 /**
@@ -221,7 +223,10 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
 
   // ---------- typ projektu (istota programu) ----------
   const pc = projectConcepts(p)
-  const localProject = pc.some((c) => ['lokalne', 'dzieci', 'przestrzen', 'wolontariat'].includes(c.id))
+  // projekt jest lokalny także wtedy, gdy organizacja działa w konkretnym mieście (a nie ogólnopolsko)
+  const nationalProject = /^\s*polska\b|ogólnopolsk|cały kraj|całej polsce/i.test(p?.projectLocation ?? '')
+  const localProject = pc.some((c) => ['lokalne', 'dzieci', 'przestrzen', 'wolontariat'].includes(c.id)) || (!!(p?.city || p?.projectLocation) && !nationalProject)
+  if (/large[- ]scale|european (sport )?events?\b/i.test(`${o.call_name ?? ''} ${o.programme_name ?? ''}`) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Skala projektu', result: 'FAIL', mandatory: true, detail: 'To nabór na przedsięwzięcia o skali europejskiej (wiele krajów, duże wydarzenia) – nie finansuje lokalnych projektów jednej organizacji.' })
   if (RESEARCH_FAMILY.has(family) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Rodzaj projektu', result: 'FAIL', mandatory: true, detail: `To ${FAMILY_LABEL[family]}${cp.action_types ? ` (${cp.action_types})` : ''}. Nie finansuje lokalnych inicjatyw społecznych – wspólne ogólne słowa w opisie nie oznaczają dopasowania.` })
 
   const region = `${o.call_name ?? ''}`.match(PARTNER_REGION)?.[1]
@@ -273,18 +278,22 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const got = matched.reduce((a, c) => a + c.w, 0)
   const specific = matched.filter((c) => c.w >= 2)
   let thematicScore: number | null = null
+  let generalProgramme = false
   let thematicExpl = NO_DATA
   if (!pc.length) thematicExpl = 'Opis projektu w profilu jest zbyt krótki, aby ocenić dopasowanie tematyczne.'
   else if (enough) {
     thematicScore = Math.min(100, Math.round((got / Math.max(1, Math.min(total, 9))) * 100))
     if (!specific.length) thematicScore = Math.min(thematicScore, 20)
+    // ogólne pojęcia (lokalne, edukacja, dzieci…) nie wystarczą, jeśli projekt ma własne, konkretne tematy i żaden nie pasuje
+    const core = pc.filter((c) => c.w >= 3 && !BROAD.has(c.id))
+    if (core.length && !matched.some((c) => core.includes(c))) thematicScore = Math.min(thematicScore, 30)
     if (cp.family === 'male_granty_lokalne' && localProject) thematicScore = Math.min(100, thematicScore + 15)
     const projText = lc([p?.projectTitle, p?.projectProblem, p?.projectActivities, p?.mission])
     const focus = PROGRAMME_FOCUS.find((f) => f.re.test(`${o.programme_name ?? ''} ${o.call_name ?? ''}`) && !f.project.test(projText))
     if (focus) thematicScore = Math.min(thematicScore, 25)
     // programy ogólne dla organizacji (rozwój instytucjonalny, dobro wspólne) – temat projektu nie jest kryterium dostępu
     const generalNgo = kb && /rozwój instytucjonalny|dobra wspólnego|organizacje obywatelskie|NOWEFIO|PROO/i.test(`${kb.sector ?? ''} ${kb.name} ${kb.programme}`)
-    if (generalNgo && !focus) thematicScore = Math.max(thematicScore, 60)
+    if (generalNgo && !focus) { thematicScore = Math.max(thematicScore, 60); generalProgramme = true }
     thematicExpl = generalNgo && !focus ? `${kb!.name}: program wspiera organizacje obywatelskie niezależnie od tematu ich działalności – oceniana jest jakość planu i potencjał organizacji, nie zbieżność tematyczna.` : focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
   }
 
@@ -302,7 +311,8 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   ]
   const relevance = failed.length || thematicScore == null || o.status === 'UNVERIFIED' ? null : parts.reduce((a, x) => a + x.points, 0)
   // nabór bez potwierdzonego terminu w oficjalnym źródle nie jest rekomendowany – nie wiemy, czy w ogóle można aplikować
-  const recommendation: Recommendation = failed.length ? 'niedostepny' : thematicScore == null || o.status === 'UNVERIFIED' ? 'brak_danych' : thematicScore < 35 ? 'slabe' : eligibility === 'UNKNOWN' ? 'do_sprawdzenia' : (relevance ?? 0) >= 80 ? 'bardzo_dobry' : 'polecany'
+  // program rozwoju organizacji (PROO, NOWEFIO) nie jest „bardzo dobrym” dopasowaniem konkretnego projektu – temat nie był oceniany
+  const recommendation: Recommendation = failed.length ? 'niedostepny' : thematicScore == null || o.status === 'UNVERIFIED' ? 'brak_danych' : thematicScore < 35 ? 'slabe' : eligibility === 'UNKNOWN' ? 'do_sprawdzenia' : (relevance ?? 0) >= 80 && !generalProgramme ? 'bardzo_dobry' : 'polecany'
 
   const why = [
     specific.length ? `Program wspiera ${specific.map((c) => c.label).join(', ')} – tak jak Wasz projekt.` : '',

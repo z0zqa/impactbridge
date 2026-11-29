@@ -10,6 +10,8 @@ import { cn } from '@/lib/format'
 
 const ORDER = ['korporacyjna', 'prywatna', 'publiczna', 'ue', 'samorzadowa', 'zagraniczna']
 const ONE = FUNDER_TYPE_ONE
+/** Obszary działalności z profilu → tematy katalogu (te same identyfikatory co w wyszukiwarce). */
+const AREA_TO_THEME: Record<string, string> = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', zdrowie: 'zdrowie', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc' }
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -31,6 +33,9 @@ export default function Funders() {
   // domyślnie województwo z profilu (wpisy regionalne z innych województw chowamy dopiero po wyborze)
   useEffect(() => { if (state.profile?.voivodeship) setRegion(state.profile.voivodeship) }, [state.profile?.voivodeship])
 
+  // personalizacja: najpierw grantodawcy, których tematy pokrywają się z obszarami działalności z profilu
+  const mine = useMemo(() => new Set((state.profile?.areas ?? []).map((a) => AREA_TO_THEME[a]).filter(Boolean)), [state.profile?.areas])
+  const fit = (f: Funder) => f.themes.filter((t) => mine.has(t)).length + (f.region && f.region === region ? 2 : 0)
   const regions = useMemo(() => [...new Set((data?.funders ?? []).map((f) => f.region).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'pl')), [data])
   const list = useMemo(() => {
     if (!data) return []
@@ -40,8 +45,9 @@ export default function Funders() {
       .filter((f) => !theme || f.themes.includes(theme))
       .filter((f) => !region || !f.region || f.region === region)
       .filter((f) => !nq || norm(`${f.name} ${f.note ?? ''} ${f.tags.join(' ')} ${f.applicants ?? ''} ${f.themes.map((t) => data.themes[t] ?? t).join(' ')}`).includes(nq))
-      .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || a.name.localeCompare(b.name, 'pl'))
-  }, [data, type, theme, region, q])
+      .sort((a, b) => fit(b) - fit(a) || ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || a.name.localeCompare(b.name, 'pl'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, type, theme, region, q, mine])
   const count = (t: string) => (data?.funders ?? []).filter((f) => f.type === t && (!region || !f.region || f.region === region)).length
 
   return (
@@ -75,11 +81,12 @@ export default function Funders() {
 
       {error && <Card className="p-6 text-center text-sm text-navy-600">Nie udało się wczytać katalogu. {error}</Card>}
       {!data && !error && <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-56 rounded-[1.75rem]" />)}</div>}
+      {data && mine.size > 0 && <p className="text-sm text-navy-500">Kolejność: najpierw grantodawcy wspierający obszary z Waszego profilu ({[...mine].map((t) => data.themes[t] ?? t).join(', ')}).</p>}
       {data && <p className="text-sm text-navy-500" aria-live="polite">{list.length} {list.length === 1 ? 'grantodawca' : [2, 3, 4].includes(list.length % 10) && ![12, 13, 14].includes(list.length % 100) ? 'grantodawcy' : 'grantodawców'}</p>}
       {data && list.length === 0 && <Card className="p-6 text-center text-sm text-navy-500">Brak grantodawców dla tych filtrów. Zmień temat albo wyczyść wyszukiwanie.</Card>}
 
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {data && list.map((f) => <FunderCard key={f.id} f={f} typeLabel={ONE[f.type] ?? data.types[f.type] ?? f.type} themes={data.themes} />)}
+        {data && list.map((f) => <FunderCard key={f.id} f={f} typeLabel={ONE[f.type] ?? data.types[f.type] ?? f.type} themes={data.themes} mine={mine} />)}
       </ul>
 
       {data && <p className="text-xs leading-relaxed text-navy-500">Każdy adres sprawdziliśmy ręcznie: stronę pobraną bezpośrednio albo – gdy strona blokuje automaty – potwierdzoną w indeksie wyszukiwarki. Kwot i terminów tu nie podajemy, bo zmieniają się co edycję; przed złożeniem wniosku zawsze czytaj aktualny regulamin u grantodawcy.</p>}
@@ -87,7 +94,8 @@ export default function Funders() {
   )
 }
 
-function FunderCard({ f, typeLabel, themes }: { f: Funder; typeLabel: string; themes: Record<string, string> }) {
+function FunderCard({ f, typeLabel, themes, mine }: { f: Funder; typeLabel: string; themes: Record<string, string>; mine: Set<string> }) {
+  const shared = f.themes.filter((t) => mine.has(t))
   return (
     <li className="ib-card flex flex-col rounded-[1.75rem] p-2">
       <div className="ib-well flex-1 p-5">
@@ -96,6 +104,7 @@ function FunderCard({ f, typeLabel, themes }: { f: Funder; typeLabel: string; th
           {f.tracked && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-[0.6875rem] font-medium text-teal-700" title="Serwer sam sprawdza stronę programów i dodaje nabory do wyników wyszukiwania"><Radar className="h-3 w-3" aria-hidden="true" />śledzimy</span>}
         </div>
         <h2 className="mt-2 text-[1.1875rem] font-medium leading-snug tracking-[-0.02em] text-navy">{f.name}</h2>
+        {shared.length > 0 && <p className="mt-2 inline-flex rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-800">Pasuje do profilu: {shared.map((t) => themes[t] ?? t).join(', ')}</p>}
         {f.note && <p className="mt-2 text-sm leading-relaxed text-navy-600">{f.note}</p>}
         {f.applicants && <p className="mt-2 text-sm leading-relaxed text-navy-600"><span className="text-navy-500">Kto może: </span>{f.applicants}</p>}
         <div className="mt-3 flex flex-wrap gap-1.5">
