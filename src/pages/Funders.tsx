@@ -7,11 +7,10 @@ import type { Funder, FundersResponse } from '@/lib/live/types'
 import { FUNDER_TYPE_ONE } from '@/lib/live/types'
 import { useStore } from '@/store/AppStore'
 import { cn } from '@/lib/format'
+import { rankFunders, themesForAreas } from '@/lib/live/personalize'
 
 const ORDER = ['korporacyjna', 'prywatna', 'publiczna', 'ue', 'samorzadowa', 'zagraniczna']
 const ONE = FUNDER_TYPE_ONE
-/** Obszary działalności z profilu → tematy katalogu (te same identyfikatory co w wyszukiwarce). */
-const AREA_TO_THEME: Record<string, string> = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', zdrowie: 'zdrowie', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc' }
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -34,19 +33,15 @@ export default function Funders() {
   useEffect(() => { if (state.profile?.voivodeship) setRegion(state.profile.voivodeship) }, [state.profile?.voivodeship])
 
   // personalizacja: najpierw grantodawcy, których tematy pokrywają się z obszarami działalności z profilu
-  const mine = useMemo(() => new Set((state.profile?.areas ?? []).map((a) => AREA_TO_THEME[a]).filter(Boolean)), [state.profile?.areas])
-  const fit = (f: Funder) => f.themes.filter((t) => mine.has(t)).length + (f.region && f.region === region ? 2 : 0)
+  const mine = useMemo(() => themesForAreas(state.profile?.areas), [state.profile?.areas])
   const regions = useMemo(() => [...new Set((data?.funders ?? []).map((f) => f.region).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'pl')), [data])
   const list = useMemo(() => {
     if (!data) return []
     const nq = norm(q.trim())
-    return data.funders
+    return rankFunders(data.funders
       .filter((f) => !type || f.type === type)
       .filter((f) => !theme || f.themes.includes(theme))
-      .filter((f) => !region || !f.region || f.region === region)
-      .filter((f) => !nq || norm(`${f.name} ${f.note ?? ''} ${f.tags.join(' ')} ${f.applicants ?? ''} ${f.themes.map((t) => data.themes[t] ?? t).join(' ')}`).includes(nq))
-      .sort((a, b) => fit(b) - fit(a) || ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || a.name.localeCompare(b.name, 'pl'))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      .filter((f) => !nq || norm(`${f.name} ${f.note ?? ''} ${f.tags.join(' ')} ${f.applicants ?? ''} ${f.themes.map((t) => data.themes[t] ?? t).join(' ')}`).includes(nq)), mine, region)
   }, [data, type, theme, region, q, mine])
   const count = (t: string) => (data?.funders ?? []).filter((f) => f.type === t && (!region || !f.region || f.region === region)).length
 

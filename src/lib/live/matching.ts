@@ -98,16 +98,47 @@ const FAMILY_LABEL: Record<string, string> = {
 /** Województwa jako całe słowa z odmianą (mazowieckie / mazowieckiego / mazowieckim); „pomorskie” ≠ „kujawsko-pomorskie”, „opolskie” ≠ „małopolskie”. */
 const VOIV_STEMS: [string, string][] = [['dolnośląskie', 'dolnośląsk'], ['kujawsko-pomorskie', 'kujawsko-pomorsk'], ['lubelskie', 'lubelsk'], ['lubuskie', 'lubusk'], ['łódzkie', 'łódzk'], ['małopolskie', 'małopolsk'], ['mazowieckie', 'mazowieck'], ['opolskie', 'opolsk'], ['podkarpackie', 'podkarpack'], ['podlaskie', 'podlask'], ['pomorskie', 'pomorsk'], ['śląskie', 'śląsk'], ['świętokrzyskie', 'świętokrzysk'], ['warmińsko-mazurskie', 'warmińsko-mazursk'], ['wielkopolskie', 'wielkopolsk'], ['zachodniopomorskie', 'zachodniopomorsk']]
 export function voivodeshipsIn(text: string): string[] {
-  const t = text.toLowerCase()
-  return VOIV_STEMS.filter(([, stem]) => new RegExp(`(?<![\\p{L}-])${stem}(ie|iego|im|a|iej)?(?![\\p{L}-])`, 'u').test(t)).map(([v]) => v)
+  return VOIV_STEMS.filter(([, stem]) => {
+    const re = new RegExp(`(?<![\\p{L}-])${stem}(ie|iego|im|a|iej)?(?![\\p{L}-])`, 'giu')
+    for (const m of text.matchAll(re)) {
+      // „Biała Podlaska”, „Ruda Śląska”, „Ostrów Mazowiecka” – przymiotnik pisany wielką literą tuż po nazwie miejscowości to część jej nazwy
+      const before = text.slice(0, m.index).match(/(\p{Lu}[\p{L}.]*)\s+$/u)?.[1]
+      if (/^\p{Lu}/u.test(m[0]) && before && !/^(woj|wojew|województw)/iu.test(before)) continue
+      return true
+    }
+    return false
+  }).map(([v]) => v)
 }
 const NATIONWIDE = /cał(a|ej|ą|y|ego)\s+(polsk|kraj)|ogólnopolsk|terenie\s+(całego\s+)?kraju|z\s+całej\s+polski|nationwide|whole of poland|\bpolska\b/i
-/** Rdzeń nazwy miejscowości – porównanie odmian („Łódź” / „Łodzi”, „Gdańsk” / „Gdańska”, „Kraków” / „Krakowa”). */
-const placeStem = (w: string) => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z]/g, '').slice(0, 4)
-const PLACE_STOP = /^(gmin|miast|powia|teren|mies|orga|z|w|na|do|dla|obsz|woje|okol)/
-function placesIn(text: string): string[] {
-  return (text.match(/\p{Lu}[\p{L}-]{2,}/gu) ?? []).map((w) => placeStem(w)).filter((w) => w.length >= 4 && !PLACE_STOP.test(w))
+
+/**
+ * Nazwy miejscowości: porównujemy rdzenie po odcięciu końcówek przypadków („Krakowa”, „Łodzi”, „Warszawie”, „Zielonej Górze”),
+ * a nazwa wielowyrazowa musi zgadzać się w całości („Jelenia Góra” ≠ „Zielona Góra”, „Nowy Targ” ≠ „Nowy Sącz”).
+ * Pełne rdzenie (a nie 4 litery) odróżniają „Lublin” od „Lubliniec” i „Radom” od „Radomsko”.
+ */
+const IRREGULAR: Record<string, string> = { bialegostoku: 'bialystok', bialymstoku: 'bialystok', bialystoku: 'bialystok' }
+const ENDINGS = ['iego', 'ach', 'ami', 'ego', 'emu', 'iem', 'iej', 'ie', 'ia', 'iu', 'ej', 'ym', 'im', 'em', 'y', 'a', 'u', 'e', 'i', 'o']
+const PLACE_STOP = /^(gmin|miast|miejsk|wiejsk|powiat|teren|mieszk|organiz|wojew|obszar|okolic|stoleczn|dzielnic|osiedl|solectw|program|konkurs|nabor|fundusz|fundacj|stowarzysz|polsk|rzeczpospolit)|^(oraz|lub|dla)$/
+function placeStem(word: string): string {
+  let w = word.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z]/g, '')
+  if (IRREGULAR[w]) return IRREGULAR[w]
+  if (w.endsWith('rze')) return w.slice(0, -3) + 'r' // Górze → gór
+  if (w.endsWith('cie') && w.length > 5) return w.slice(0, -3) + 't' // Sopocie → sopot
+  for (const e of ENDINGS) if (w.endsWith(e) && w.length - e.length >= 3) { w = w.slice(0, -e.length); break }
+  return w
 }
+/** Ruchome „e” (Mielec / Mielca, Lubliniec / Lublińca): „mielec” i „mielc” to ten sam rdzeń. */
+const sameStem = (a: string, b: string) => a === b || a.replace(/e(?=[^aeiouy]$)/, '') === b.replace(/e(?=[^aeiouy]$)/, '')
+const placeWords = (phrase: string) => phrase.split(/[\s-]+/).map((w) => ({ raw: w, stem: placeStem(w) })).filter((w) => w.stem.length >= 3 && !PLACE_STOP.test(w.stem)).map((w) => w.stem)
+/** Frazy z nazwami miejscowości w opisie obszaru naboru (kolejne wyrazy od wielkiej litery, rozdzielone przecinkami, „i”, „oraz”). */
+function placesIn(text: string): string[][] {
+  return (text.match(/\p{Lu}[\p{L}]+(?:(?:\s+|-)\p{Lu}[\p{L}]+)*/gu) ?? []).map(placeWords).filter((ws) => ws.length > 0)
+}
+/** Rdzenie miejsc z profilu: cała nazwa miasta (także wpisana małą literą) i nazwy własne z miejsca realizacji projektu. */
+function ownPlaceStems(city: string | undefined, projectLocation: string | undefined): string[] {
+  return [...placeWords(city ?? ''), ...placesIn(projectLocation ?? '').flat()]
+}
+const placeMatches = (call: string[][], own: string[]) => call.some((phrase) => phrase.every((w) => own.some((o) => sameStem(o, w))))
 
 const lc = (s: unknown) => (Array.isArray(s) ? s.join(' ') : String(s ?? '')).toLowerCase()
 const pln = (n: number | null) => (n == null ? '—' : `${Math.round(n).toLocaleString('pl-PL')} zł`)
@@ -116,7 +147,9 @@ const money = (n: number | null, cur: string | null) => (n == null ? '—' : `${
 export function informalPathOf(o: LiveOpportunity): InformalMode {
   const mode = o.informal_groups?.mode ?? 'unknown'
   if (mode !== 'unknown') return mode
-  const ea = (o.eligible_applicants ?? []).join(' ')
+  const all = o.eligible_applicants ?? []
+  if (all.includes('wyłączone: grupy nieformalne')) return 'registered_only'
+  const ea = all.filter((x) => !x.startsWith('wyłączone:')).join(' ')
   if (/grupy nieformalne/.test(ea)) return 'direct'
   if (ea && /(organizacje pozarządowe|fundacje|stowarzyszenia)/.test(ea)) return 'registered_only'
   if (ea && /(jednostki samorządu|szkoły|przedsiębiorstwa)/.test(ea)) return 'other_entity'
@@ -145,6 +178,8 @@ export function kbProgrammeFor(o: Pick<LiveOpportunity, 'call_name' | 'programme
     return new RegExp(`(^|[^0-9a-z])${act.replace(/[-+]/g, '.')}($|[^0-9a-z])`, 'i').test(text) || (k.callId ? text.includes(k.callId) : false)
   })
 }
+/** Etykieta wykluczenia z regulaminu („z wyłączeniem fundacji” → 'wyłączone: fundacje'). */
+const ORG_EXCLUDED: Record<string, string> = { fundacja: 'fundacje', stowarzyszenie: 'stowarzyszenia', stowarzyszenie_zwykle: 'stowarzyszenia zwykłe', grupa_nieformalna: 'grupy nieformalne' }
 const ORG_LABEL: Record<string, string> = { fundacja: 'Fundacja', stowarzyszenie: 'Stowarzyszenie rejestrowe', stowarzyszenie_zwykle: 'Stowarzyszenie zwykłe', grupa_nieformalna: 'Grupa nieformalna', inna: 'Wasza forma prawna' }
 const KB_MODE_FOR: Record<string, string[]> = { stowarzyszenie: ['stowarzyszenie'], fundacja: ['fundacja'], stowarzyszenie_zwykle: ['stowarzyszenie_zwykle'], grupa_nieformalna: ['grupa_nieformalna'] }
 
@@ -187,7 +222,9 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     const has = (l: string) => ea.includes(l)
     const ngoAll = has('organizacje pozarządowe') || has('podmioty z art. 3 ust. 3')
     const t = p.orgType
+    const excludedMe = ORG_EXCLUDED[t] && has(`wyłączone: ${ORG_EXCLUDED[t]}`)
     const res: CondResult = !ea.length ? 'UNKNOWN'
+      : excludedMe ? 'FAIL'
       : t === 'fundacja' ? (ngoAll || has('fundacje') ? 'PASS' : 'FAIL')
       : t === 'stowarzyszenie' ? (ngoAll || has('stowarzyszenia') ? 'PASS' : 'FAIL')
       : t === 'stowarzyszenie_zwykle' ? (has('stowarzyszenia zwykłe') || has('organizacje pozarządowe') ? 'PASS' : has('stowarzyszenia') ? 'UNKNOWN' : 'FAIL')
@@ -195,6 +232,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     const label = ORG_LABEL[t] ?? 'Wasza forma prawna'
     const detail = !ea.length ? 'Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.'
       : res === 'PASS' ? `Uprawnieni: ${ea.join(', ')}.`
+      : excludedMe ? `Regulamin wyklucza tę formę prawną (${ORG_EXCLUDED[t]}) – ${label.toLowerCase()} nie może złożyć wniosku.`
       : res === 'FAIL' ? `Uprawnieni według źródła: ${ea.join(', ')} – ${label.toLowerCase()} nie jest wśród nich.`
       : t === 'stowarzyszenie_zwykle' ? `Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy obejmuje to stowarzyszenia zwykłe (bez osobowości prawnej).`
       : `Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy Wasza forma prawna jest wśród nich.`
@@ -208,13 +246,13 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   else if (o.region) {
     const vs = voivodeshipsIn(o.region)
     const places = vs.length ? [] : placesIn(o.region)
-    const own = [p?.city, p?.projectLocation].filter(Boolean).join(' ')
-    const ownPlaces = new Set(placesIn(own))
+    const own = [p?.city, p?.projectLocation].filter(Boolean).join(', ')
+    const ownPlaces = ownPlaceStems(p?.city, p?.projectLocation)
     if (vs.length && !p?.voivodeship) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Nabór dotyczy: ${o.region}. W profilu nie podano województwa – uzupełnij je, aby to sprawdzić.`, evidence: ev('region') })
     else if (vs.length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: vs.includes(p!.voivodeship) ? 'PASS' : 'FAIL', mandatory: true, detail: vs.includes(p!.voivodeship) ? `Nabór obejmuje woj. ${p!.voivodeship}.` : `Nabór jest ograniczony do: ${vs.map((v) => `woj. ${v}`).join(', ')}; Wasza organizacja: woj. ${p!.voivodeship}.`, evidence: ev('region') ?? o.region })
-    else if (places.length && !ownPlaces.size) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Nabór dotyczy: ${o.region}. W profilu nie podano miejscowości – sprawdź, czy działacie na tym terenie.`, evidence: ev('region') })
+    else if (places.length && !ownPlaces.length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Nabór dotyczy: ${o.region}. W profilu nie podano miejscowości – sprawdź, czy działacie na tym terenie.`, evidence: ev('region') })
     else if (places.length) {
-      const hit = places.some((x) => ownPlaces.has(x))
+      const hit = placeMatches(places, ownPlaces)
       add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: hit ? 'PASS' : 'FAIL', mandatory: true, detail: hit ? `Nabór dotyczy: ${o.region} – tak jak Wasz projekt.` : `Nabór jest ograniczony do: ${o.region}; Wasza organizacja i projekt: ${own}.`, evidence: ev('region') ?? o.region })
     } else add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Obszar naboru: ${o.region} – sprawdź, czy obejmuje Wasz projekt.`, evidence: ev('region') })
   }
@@ -234,7 +272,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   if (region && !projectAbroad) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Zasięg geograficzny projektu', result: 'FAIL', mandatory: true, detail: `Nabór dotyczy współpracy z organizacjami z regionu ${REGION_PL[region.toLowerCase()] ?? region} – Wasz projekt jest realizowany ${p?.projectLocation ? `tu: ${p.projectLocation}` : 'w Polsce'} i nie przewiduje takich partnerów.` })
 
   // ---------- C. finansowy ----------
-  const need = p?.fundingNeeded ?? null
+  const need = p?.fundingNeeded != null && p.fundingNeeded > 0 ? p.fundingNeeded : null // 0 zł = nie podano kwoty
   const rate = o.currency === 'EUR' ? fx?.rate ?? null : 1
   const minPln = o.grant_min != null && rate ? o.grant_min * rate : null
   const maxPln = o.grant_max != null && rate ? o.grant_max * rate : null

@@ -5,6 +5,7 @@ import { Card } from '@/components/ui'
 import { liveApi } from '@/lib/live/api'
 import type { FundersResponse } from '@/lib/live/types'
 import { FUNDER_TYPE_ONE } from '@/lib/live/types'
+import { similarFunders } from '@/lib/live/personalize'
 
 /**
  * „Kto jeszcze finansuje podobne projekty” – grantodawcy z katalogu dobrani do tematów rozpoznanych w opisie projektu
@@ -13,16 +14,7 @@ import { FUNDER_TYPE_ONE } from '@/lib/live/types'
 export function SimilarFunders({ concepts, region }: { concepts: string[]; region?: string | null }) {
   const [data, setData] = useState<FundersResponse | null>(null)
   useEffect(() => { liveApi.funders().then(setData).catch(() => setData(null)) }, [])
-  const top = useMemo(() => {
-    if (!data || !concepts.length) return []
-    const want = new Set(concepts)
-    return data.funders
-      .filter((f) => !f.region || f.region === region)
-      .map((f) => ({ f, score: f.themes.filter((t) => want.has(t)).length * 2 + (f.region && f.region === region ? 1 : 0) + (f.type === 'korporacyjna' || f.type === 'prywatna' ? 0.5 : 0) }))
-      .filter((x) => x.score >= 2)
-      .sort((a, b) => b.score - a.score || a.f.name.localeCompare(b.f.name, 'pl'))
-      .slice(0, 6)
-  }, [data, concepts, region])
+  const top = useMemo(() => (data ? similarFunders(data.funders, concepts, region).map((f) => ({ f })) : []), [data, concepts, region])
   if (!top.length || !data) return null
   return (
     <Card className="mt-6 p-5">

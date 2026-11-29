@@ -12,6 +12,7 @@ import { BookOpen, FlaskConical } from 'lucide-react'
 import { GrantCard } from '@/components/live/GrantCard'
 import { EligibilityBadge } from '@/components/domain'
 import { SimilarFunders } from '@/components/live/SimilarFunders'
+import { effectiveProfile } from '@/lib/live/personalize'
 import { CoverageNote, EligBadge, LiveStatusBadge, RecBadge, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { VOIVODESHIPS, ORG_TYPE_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/format'
@@ -81,7 +82,7 @@ export default function LiveSearch() {
   const list = useMemo(() => {
     const base = res ? res.results : stored
     // filtry „Typ wnioskodawcy” i „Województwo” pozwalają sprawdzić inny wariant niż w profilu (np. aplikowanie jako stowarzyszenie)
-    const who = profile ? { ...profile, orgType: (f.applicant || profile.orgType) as typeof profile.orgType, voivodeship: (f.voivodeship || profile.voivodeship) as typeof profile.voivodeship } : null
+    const who = effectiveProfile(profile, f)
     const kind = (o: LiveOpportunity) => (o.country === 'UE' ? 'ue' : /fundacj|fundusz lokaln|stowarzysz/i.test(o.institution ?? '') ? 'prywatny' : 'publiczny')
     return rankMatches(base
       .map((o) => ({ o, m: matchLive(o, who, fx) }))

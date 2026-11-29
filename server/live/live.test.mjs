@@ -348,3 +348,51 @@ describe('personalizacja: obszar naboru, wnioskodawcy, interpretacja profilu', (
     expect(bikes.queries.pl.join(' ')).not.toMatch(/dzieci/)
   })
 })
+
+describe('rygorystyczne: ekstrakcja obszaru, wykluczenia, zapytania', () => {
+  const V = [['dolnośląskie', 'dolnośląskiego'], ['kujawsko-pomorskie', 'kujawsko-pomorskiego'], ['lubelskie', 'lubelskiego'], ['lubuskie', 'lubuskiego'], ['łódzkie', 'łódzkiego'], ['małopolskie', 'małopolskiego'], ['mazowieckie', 'mazowieckiego'], ['opolskie', 'opolskiego'], ['podkarpackie', 'podkarpackiego'], ['podlaskie', 'podlaskiego'], ['pomorskie', 'pomorskiego'], ['śląskie', 'śląskiego'], ['świętokrzyskie', 'świętokrzyskiego'], ['warmińsko-mazurskie', 'warmińsko-mazurskiego'], ['wielkopolskie', 'wielkopolskiego'], ['zachodniopomorskie', 'zachodniopomorskiego']]
+  it('findRegion: każde z 16 województw w 3 typowych sformułowaniach → właściwe województwo w mianowniku', async () => {
+    const { findRegion } = await import('./extract.mjs')
+    const bad = []
+    for (const [nom, gen] of V) for (const t of [`Konkurs skierowany jest do organizacji z terenu województwa ${gen}.`, `O dotację mogą ubiegać się stowarzyszenia z województwa ${gen}.`, `Projekty muszą być realizowane na terenie województwa ${gen}; wnioski składają fundacje.`]) {
+      const r = findRegion(t)?.region
+      if (r !== `województwo ${nom}`) bad.push(`${t} → ${r}`)
+    }
+    expect(bad).toEqual([])
+  })
+  it('findRegion: nie zgaduje z siedziby grantodawcy, adresu ani historii', async () => {
+    const { findRegion } = await import('./extract.mjs')
+    for (const t of ['Fundacja ma siedzibę w Warszawie przy ul. Prostej 1.', 'Biuro fundacji: Gdańsk, ul. Długa 5.', 'Od 2005 roku działamy na terenie województwa pomorskiego.', 'Nasza fundacja działa na terenie całego kraju od 2005 roku.', 'Zapraszamy na konferencję w Krakowie.']) expect([t, findRegion(t)]).toEqual([t, null])
+  })
+  it('findRegion: wiele województw w jednym zdaniu', async () => {
+    const { findRegion } = await import('./extract.mjs')
+    expect(findRegion('Konkurs jest skierowany do organizacji z województwa pomorskiego, kujawsko-pomorskiego i warmińsko-mazurskiego.')?.region).toBe('województwo pomorskie, kujawsko-pomorskie, warmińsko-mazurskie')
+  })
+  it('findApplicants: wykluczenia stają się etykietami „wyłączone: …”, limity wniosków nie są wykluczeniem', async () => {
+    const { findApplicants, normalizeApplicants } = await import('./extract.mjs')
+    const L = (t) => findApplicants(t).map((a) => a.label)
+    expect(L('Oferty mogą składać organizacje pozarządowe, z wyłączeniem fundacji.')).toEqual(['organizacje pozarządowe', 'wyłączone: fundacje'])
+    expect(L('Konkurs skierowany jest do organizacji pozarządowych. Z udziału w konkursie wyłączone są stowarzyszenia zwykłe oraz grupy nieformalne.')).toEqual(['organizacje pozarządowe', 'wyłączone: stowarzyszenia zwykłe', 'wyłączone: grupy nieformalne'])
+    expect(L('Fundacje nie mogą ubiegać się o dotację w tym konkursie; wnioski składają stowarzyszenia.')).toEqual(['wyłączone: fundacje'])
+    expect(L('O dotację mogą ubiegać się fundacje. Fundacje nie mogą składać więcej niż jednego wniosku.')).toEqual(['fundacje'])
+    expect(L('Konkurs jest skierowany do organizacji pozarządowych działających poza dużymi miastami oraz grup nieformalnych.')).toEqual(['organizacje pozarządowe', 'grupy nieformalne'])
+    expect(L('Wnioski mogą składać stowarzyszenia i fundacje. Fundacje rodzinne nie mogą ubiegać się o dotację.')).toEqual(['fundacje', 'stowarzyszenia'])
+    expect(normalizeApplicants(['organizacje pozarządowe z wyłączeniem fundacji'])).toEqual(['organizacje pozarządowe', 'wyłączone: fundacje'])
+  })
+  it('interpret: 500 losowych profili – zapytania bez pustych, zduplikowanych spacji, „undefined” i „null”', () => {
+    let seed = 7
+    const r = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296 }
+    const pick = (xs) => xs[Math.floor(r() * xs.length)]
+    const AREAS = ['seniorzy', 'zdrowie', 'sport', 'kultura', 'edukacja', 'srodowisko', 'dzieci', 'mlodziez', 'wlaczenie', 'spolecznosc', 'mobilnosc', 'nieznany']
+    for (let i = 0; i < 500; i++) {
+      const profile = { orgType: pick(['', 'fundacja', 'stowarzyszenie', 'grupa_nieformalna', undefined]), city: pick(['', 'Gdańsk', '  Łódź ', undefined, null]), voivodeship: pick(['', 'pomorskie', undefined]), areas: pick([[], undefined, 'seniorzy', [pick(AREAS), pick(AREAS)]]), projectLocation: pick(['', 'Polska', 'Kleszczów', undefined]), fundingNeeded: pick([null, 0, 15000, undefined]), projectTitle: pick(['', 'Ogród deszczowy', undefined, 'Klub seniora 60+']) }
+      const res = interpret({ text: pick(['', 'Szukamy grantu', 'warsztaty dla dzieci 20 000 zł', 'festiwal']), profile, filters: pick([{}, { voivodeship: 'mazowieckie' }, { city: 'Radom' }]) })
+      const all = [...(res.queries.pl ?? []), ...(res.queries.en ?? [])]
+      for (const q of all) {
+        expect(q.trim().length).toBeGreaterThan(3)
+        expect(q).not.toMatch(/undefined|\bnull\b|NaN|\s{2,}|^\s|\s$/)
+      }
+      expect(new Set(all).size).toBe(all.length)
+    }
+  })
+})

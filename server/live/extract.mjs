@@ -115,19 +115,54 @@ const APPLICANTS = [
   ['podmioty z art. 3 ust. 3', /art\.?\s*3\s*ust\.?\s*3/i],
 ]
 
+const EXCL_BEFORE = /(?<![\p{L}])(z\s+wyłączeniem|z\s+wyjątkiem|wyłączając|za\s+wyjątkiem|excluding|except(\s+for)?|nie\s+mogą\s+(się\s+)?(ubiegać|składać|aplikować|być)|nie\s+są\s+uprawnion\p{L}*|wyłączon\p{L}*\s+(są|z)?)(?![\p{L}])/iu
+const EXCL_AFTER = /^\s*(nie\s+mogą|nie\s+może|nie\s+są\s+uprawnion|są\s+wyłączon|są\s+wykluczon|are\s+not\s+eligible|cannot\s+apply)/iu
+/**
+ * Czy wzmianka o wnioskodawcy stoi w klauzuli wykluczenia („z wyłączeniem fundacji”, „fundacje nie mogą składać wniosków”).
+ * Patrzymy na krótki fragment przed wzmianką w obrębie zdania – jeśli po słowie wykluczenia pada znów „mogą/uprawnione”, to już osobna klauzula pozytywna.
+ */
+function isExcluded(text, index, length) {
+  const before = text.slice(Math.max(0, index - 70), index).split(/[.;:\n]/).pop()
+  const ex = before.match(new RegExp(EXCL_BEFORE.source + '(?![\\s\\S]*(mogą|może|uprawnion|zapraszamy|can apply|are eligible))[\\s\\S]*$', 'iu'))
+  const after = text.slice(index + length, index + length + 90)
+  // „fundacje nie mogą złożyć więcej niż jednego wniosku” to limit, nie wykluczenie
+  return Boolean(ex) || (EXCL_AFTER.test(after) && !/więcej\s+niż|ponad|kolejn|jednocześnie|drugiego|\bmore than/iu.test(after))
+}
+/** Etykiety z tekstu: zwykłe („fundacje”) albo wykluczone („wyłączone: fundacje”). Wykluczenie ma pierwszeństwo przed wzmianką pozytywną. */
+function labelsIn(text) {
+  const out = new Map()
+  for (const [label, re] of APPLICANTS) {
+    const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')
+    for (const m of text.matchAll(g)) {
+      const excluded = isExcluded(text, m.index, m[0].length)
+      const prev = out.get(label)
+      if (!prev || (excluded && !prev.excluded)) out.set(label, { label, excluded, index: m.index, length: m[0].length })
+    }
+  }
+  return [...out.values()]
+}
+const asLabel = (x) => (x.excluded ? `wyłączone: ${x.label}` : x.label)
+
 /** Wartości opisowe (np. z modelu AI: „fundacje i stowarzyszenia z Pomorza”) → te same etykiety co reguły; nierozpoznane pomijamy (wynik „do sprawdzenia”, nie odrzucenie). */
 export function normalizeApplicants(values) {
   const text = (Array.isArray(values) ? values : [values]).filter(Boolean).join(' ; ')
-  return APPLICANTS.filter(([, re]) => re.test(text)).map(([label]) => label)
+  return labelsIn(text).sort((a, b) => APPLICANTS.findIndex(([l]) => l === a.label) - APPLICANTS.findIndex(([l]) => l === b.label)).map(asLabel)
 }
 
 export function findApplicants(text) {
   const found = []
   // typowe sformułowania regulaminów i ogłoszeń: „o dotację mogą ubiegać się”, „oferty mogą składać”, „konkurs skierowany jest do”…
   const scope = text.match(/(o\s+(dotację|dofinansowanie|grant|wsparcie)\w*\s+mo(gą|że)\s+(ubiegać\s+się|wnioskować)|uprawnion\w*\s+(do\s+(składania|udziału|złożenia)|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać|wziąć\s+udział)|wnioskodawcą\s+mo(że|gą)\s+być|wnioskodawcami\s+mogą\s+być|(oferty|wnioski|zgłoszenia)\s+mo(gą|że)\s+(składać|złożyć)|do\s+konkursu\s+mogą\s+przystąpić|konkurs\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*|przeznaczon\w*)\s+(jest\s+)?do|program\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*)\s+do|granty\s+(są\s+)?przeznaczone\s+dla|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
-  for (const [label, re] of APPLICANTS) {
-    const m = scope.match(re)
-    if (m) found.push({ label, evidence: sentenceAround(scope, m.index, m[0].length) })
+  for (const x of labelsIn(scope).sort((a, b) => APPLICANTS.findIndex(([l]) => l === a.label) - APPLICANTS.findIndex(([l]) => l === b.label))) found.push({ label: asLabel(x), evidence: sentenceAround(scope, x.index, x.length) })
+  // wykluczenia bywają w innym miejscu regulaminu („Z udziału w konkursie wyłączone są fundacje…”)
+  const head = text.slice(0, 30000)
+  for (const m of head.matchAll(/[^.;\n]*(wyłącz\p{L}*|wyklucz\p{L}*|wyjątki\p{L}*|nie\s+mogą\s+(się\s+)?(ubiegać|składać|aplikować)|nie\s+są\s+uprawnion\p{L}*)[^.;\n]*/giu)) {
+    if (!/wnios|ofert|dotac|dofinans|konkurs|grant|ubiega|udział/i.test(m[0])) continue
+    for (const x of labelsIn(m[0])) if (x.excluded) {
+      const i = found.findIndex((f) => f.label === x.label || f.label === `wyłączone: ${x.label}`)
+      const item = { label: `wyłączone: ${x.label}`, evidence: m[0].trim() }
+      if (i >= 0) found[i] = item; else found.push(item)
+    }
   }
   return found
 }
