@@ -1,12 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Briefcase, Building2, Check, Minus, Users } from 'lucide-react'
 import { Logo } from '@/components/layout/AppLayout'
 import { useStore } from '@/store/AppStore'
-import { DEMO_PROFILE, EMPTY_PROFILE } from '@/data/demoProfile'
-import { KB_OPPORTUNITIES } from '@/knowledge/adapter'
-import { matchOpportunity } from '@/lib/matching'
-import { profileCompletion } from '@/lib/profile'
+import { EMPTY_PROFILE } from '@/data/demoProfile'
 import { cn } from '@/lib/format'
 import { ArrowButton } from '@/components/ui'
 import type { CheckStatus, OrgType } from '@/types'
@@ -32,13 +29,6 @@ export default function Welcome() {
   const [role, setRole] = useState<OrgType | 'firma'>('fundacja')
   const [region, setRegion] = useState('')
 
-  // prawdziwa ocena aplikacji: przykładowy projekt × mały grant z art. 19a (opis programu z bazy wiedzy)
-  const demo = useMemo(() => {
-    const o = KB_OPPORTUNITIES.find((x) => x.id === 'kb:maly-grant-19a') ?? KB_OPPORTUNITIES[0]
-    const m = matchOpportunity(DEMO_PROFILE, o)
-    const rows = m.checks.filter((c) => c.mandatory).slice(0, 4)
-    return { o, m, rows, met: rows.filter((c) => c.status === 'spelnione').length, readiness: profileCompletion(DEMO_PROFILE).pct, legalFail: m.checks.some((c) => c.id === 'legal' && c.status === 'niespelnione') }
-  }, [])
 
   // przy „ogranicz ruch” bez animowanego przewijania
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
@@ -67,7 +57,7 @@ export default function Welcome() {
       </header>
 
       <main className="relative">
-        {/* HERO – po lewej obietnica; po prawej to, co aplikacja naprawdę robi: projekt → warunki z regulaminu → uczciwy wynik */}
+        {/* HERO – po lewej obietnica, po prawej trzy kroki pracy w aplikacji (bez danych przykładowych – demo jest opcją) */}
         <section className="mx-auto grid grid-cols-1 max-w-[1296px] gap-12 px-5 pb-20 pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-center lg:gap-10 lg:pt-20 xl:px-0">
           <div>
             <p className="font-display text-[0.9375rem] text-[#4B5F85]">Oficjalne źródła · cytaty z regulaminów</p>
@@ -81,80 +71,53 @@ export default function Welcome() {
             </div>
           </div>
 
-          <div className="relative flex flex-col gap-3" aria-label="Przykład działania aplikacji (projekt fikcyjny)">
+          {/* jak to działa – trzy kroki, równe karty w trzech materiałach */}
+          <ol id="jak-to-dziala" className="relative flex scroll-mt-28 flex-col gap-3" aria-label="Jak to działa">
             <div aria-hidden="true" className="ib-glow absolute left-[60%] top-[45%] h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 opacity-60" />
-            {/* 1 · projekt */}
-            <div className="relative rounded-[1.75rem] bg-white p-5 shadow-[0_24px_48px_-28px_rgb(10_31_68/0.25)] sm:p-6">
-              <p className="font-display text-sm text-[#4B5F85]"><span className="text-[#0A1F44]">1</span> · Wasz projekt <span className="text-[#7A8BAE]">(przykład fikcyjny)</span></p>
-              <p className="mt-2 font-display text-[1.25rem] leading-7 tracking-[-0.02em]">{DEMO_PROFILE.projectTitle}</p>
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-                <p className="text-sm text-[#4B5F85]">{DEMO_PROFILE.name} · {DEMO_PROFILE.city}</p>
-                {DEMO_PROFILE.fundingNeeded && <p className="ib-num text-[1.75rem] font-light leading-none">{DEMO_PROFILE.fundingNeeded.toLocaleString('pl-PL')}<span className="ib-sub text-[1.125rem]"> zł</span></p>}
+            <li className="relative rounded-[1.75rem] bg-white p-6 shadow-[0_24px_48px_-28px_rgb(10_31_68/0.25)]">
+              <p className="font-display text-sm text-[#4B5F85]"><span className="text-[#0A1F44]">1</span> · Profil</p>
+              <p className="mt-2 font-display text-[1.25rem] leading-7 tracking-[-0.02em]">Opisujecie organizację i projekt – raz</p>
+              <p className="mt-2 text-[0.9375rem] leading-6 text-[#4B5F85]">Te same informacje trafiają do każdego formularza. Nie przepisujecie ich od nowa.</p>
+            </li>
+            <li className="ib-glass relative rounded-[1.75rem] p-6">
+              <p className="font-display text-sm text-[#4B5F85]"><span className="text-[#0A1F44]">2</span> · Warunki z dowodem</p>
+              <p className="mt-2 font-display text-[1.25rem] leading-7 tracking-[-0.02em]">Sprawdzamy warunki w oficjalnych regulaminach</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(['spelnione', 'do_weryfikacji', 'niespelnione'] as CheckStatus[]).map((k) => (
+                  <span key={k} className="inline-flex h-9 items-center gap-2 rounded-full bg-white/75 pl-1.5 pr-3.5 text-[0.8125rem] font-medium"><span className={cn('grid h-6 w-6 place-items-center rounded-full text-white', STATUS[k].bg)} aria-hidden="true">{STATUS[k].glyph}</span><span className={STATUS[k].color}>{STATUS[k].label}</span></span>
+                ))}
               </div>
-            </div>
-            {/* 2 · warunki z regulaminu (prawdziwa ocena liczona w aplikacji) */}
-            <div className="ib-glass relative rounded-[1.75rem] p-5 sm:p-6">
-              <div className="flex items-start gap-4">
-                <div className="min-w-0 flex-1">
-                  <p className="font-display text-sm text-[#4B5F85]"><span className="text-[#0A1F44]">2</span> · Warunki z regulaminu</p>
-                  <p className="mt-2 font-display text-[1.0625rem] leading-6 tracking-[-0.01em]">{demo.o.name}</p>
-                </div>
-                <p className="ib-num shrink-0 text-[2.25rem] font-light leading-none" aria-label={`Spełnione warunki: ${demo.met} z ${demo.rows.length}`}>{demo.met}<span className="ib-sub">/{demo.rows.length}</span></p>
-              </div>
-              <ul className="mt-4 space-y-2">
-                {demo.rows.map((c) => {
-                  const st = STATUS[c.status]
-                  return (
-                    <li key={c.id} className="flex items-center gap-3 rounded-full bg-white/70 py-1.5 pl-1.5 pr-3">
-                      <span className="grid grid-cols-1 h-9 w-9 shrink-0 place-items-center rounded-full bg-white" aria-hidden="true"><span className={cn('grid h-5 w-5 place-items-center rounded-full text-white', st.bg)}>{st.glyph}</span></span>
-                      <p className="min-w-0 flex-1 font-display text-[0.875rem] leading-5">{c.label}</p>
-                      <p className={cn('shrink-0 text-xs font-medium', st.color)}>{st.label}</p>
-                    </li>
-                  )
-                })}
-              </ul>
-              <p className="mt-3 flex items-center gap-1 text-xs text-[#4B5F85]"><ArrowUpRight className="h-3.5 w-3.5" /> każdy warunek ze źródłem: profil albo przepis</p>
-            </div>
-            {/* 3 · wynik */}
-            <div className="ib-ink relative rounded-[1.75rem] p-5 sm:p-6">
-              <p className="font-display text-sm text-white/60"><span className="text-white">3</span> · Uczciwy wynik</p>
-              <p className="mt-2 text-[0.9375rem] leading-6 text-white/85">{demo.legalFail ? 'Grupa nieformalna nie złoży tego wniosku sama – pokazujemy ścieżkę przez organizację-patrona.' : 'Widzisz, co jest spełnione, czego brakuje i gdzie to sprawdzić.'}</p>
-              <button onClick={() => openDemo('/finansowanie/kb:maly-grant-19a')} className="pressable mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 font-display text-sm font-medium text-[#0A1F44]">Zobacz pełną ocenę <span aria-hidden="true">→</span></button>
-            </div>
-          </div>
+              <p className="mt-3 text-[0.9375rem] leading-6 text-[#4B5F85]">Każdy warunek z cytatem i linkiem do źródła: Komisja Europejska, NIW-CRSO, organizatorzy konkursów.</p>
+            </li>
+            <li className="ib-ink relative rounded-[1.75rem] p-6">
+              <p className="font-display text-sm text-white/60"><span className="text-white">3</span> · Wniosek</p>
+              <p className="mt-2 font-display text-[1.25rem] leading-7 tracking-[-0.02em]">Przygotowujecie wniosek na oficjalnym wzorze</p>
+              <p className="mt-2 text-[0.9375rem] leading-6 text-white/75">Z pytaniami o braki i oceną jakości przed złożeniem. Niczego nie składamy za Was.</p>
+            </li>
+          </ol>
         </section>
 
-        {/* DWA MODUŁY – Network (biel z kieszenią) i scenariusz demo (granat) */}
-        <section className="mx-auto max-w-[1296px] px-5 pb-20 xl:px-0" aria-label="Moduły ImpactBridge">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-3 rounded-[2rem] bg-white p-3 shadow-[0_30px_60px_-30px_rgb(10_31_68/0.25)] md:flex-row">
-              <div className="ib-well flex flex-col p-6 md:w-[58%] sm:p-7">
-                <p className="font-display text-[clamp(2.25rem,1.6rem+2.2vw,3.5rem)] leading-[0.98] tracking-[-0.04em]">NGO <span className="ib-sub">+ firmy</span></p>
-                <div className="mt-8 space-y-2">
-                  <div className="rounded-[1.25rem] bg-white px-4 py-3">
-                    <p className="font-display text-xs text-[#4B5F85]">Prośba organizacji</p>
-                    <p className="mt-0.5 text-sm">Narzędzia, materiały i wolontariusze do pracowni rowerowej</p>
-                  </div>
-                  <p className="pl-4 font-display text-xs text-[#1E4DB7]">↕ wspólne: sprzęt, wolontariat · to samo województwo</p>
-                  <div className="rounded-[1.25rem] bg-white px-4 py-3">
-                    <p className="font-display text-xs text-[#4B5F85]">Oferta firmy</p>
-                    <p className="mt-0.5 text-sm">Zestawy narzędzi i dzień wolontariatu pracowniczego</p>
-                  </div>
+        {/* DWA MODUŁY – równe karty: biel z szarą kieszenią */}
+        <section className="mx-auto max-w-[1296px] px-5 pb-16 xl:px-0" aria-label="Moduły ImpactBridge">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {[
+              { big: 'Granty', sub: 'z oficjalnych źródeł', side: ['Finansowanie', 'grantowe'], items: ['Nabory dopasowane do projektu', 'Ocena warunków z dowodami', 'Wniosek na oficjalnym wzorze'], desc: 'Szukamy w oficjalnych źródłach i mówimy wprost, czego nie da się potwierdzić.', cta: 'Utwórz profil', go: startProfile },
+              { big: 'NGO', sub: '+ firmy', side: ['ImpactBridge', 'Network'], items: ['Prośby organizacji o wsparcie', 'Oferty firm: sprzęt, wiedza, wolontariat', 'Zaproszenia i wiadomości'], desc: 'Pokazujemy, co łączy prośbę organizacji z ofertą firmy. Resztę ustalacie bezpośrednio.', cta: 'Network', go: () => nav('/siec') },
+            ].map((m) => (
+              <div key={m.big} className="flex flex-col gap-3 rounded-[2rem] bg-white p-3 shadow-[0_30px_60px_-30px_rgb(10_31_68/0.25)] sm:flex-row">
+                <div className="ib-well flex flex-col p-6 sm:w-[55%] sm:p-7">
+                  <p className="font-display text-[clamp(2.25rem,1.6rem+2.2vw,3.25rem)] leading-[1] tracking-[-0.04em]">{m.big}<span className="ib-sub block">{m.sub}</span></p>
+                  <ul className="mt-8 space-y-2">
+                    {m.items.map((t) => <li key={t} className="flex items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#EEF3FD] text-[#1E4DB7]"><Check className="h-3.5 w-3.5" strokeWidth={2.5} /></span>{t}</li>)}
+                  </ul>
                 </div>
-                <p className="mt-4 text-xs text-[#4B5F85]">Przykład z wersji demo – organizacje i firmy fikcyjne.</p>
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                  <p className="font-display text-[0.9375rem] leading-6 text-[#4B5F85] sm:text-right">{m.side[0]}<br />{m.side[1]}</p>
+                  <p className="mt-6 text-sm leading-6 text-[#4B5F85] sm:mt-auto">{m.desc}</p>
+                  <div className="mt-6 flex sm:justify-end"><ArrowButton onClick={m.go}>{m.cta}</ArrowButton></div>
+                </div>
               </div>
-              <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <p className="font-display text-[0.9375rem] leading-6 text-[#4B5F85] md:text-right">ImpactBridge Network<br />Współpraca z firmami</p>
-                <p className="mt-6 text-sm leading-6 text-[#4B5F85] md:mt-auto">Organizacje publikują prośby o wsparcie, firmy – oferty. Pokazujemy, co ich łączy; resztę ustalacie w zaproszeniu i wiadomościach.</p>
-                <div className="mt-6 flex md:justify-end"><ArrowButton onClick={() => nav('/siec')}>Network</ArrowButton></div>
-              </div>
-            </div>
-            <button onClick={() => nav('/demo/zielony-zakatek')} className="ib-ink pressable group flex min-h-[16rem] flex-col rounded-[2rem] p-7 text-left">
-              <span className="font-display text-sm text-white/60">Scenariusz demo · dane fikcyjne</span>
-              <span className="mt-3 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] leading-[1.05] tracking-[-0.03em]">Zielony Zakątek</span>
-              <span className="mt-3 max-w-[30ch] text-[0.9375rem] leading-6 text-white/75">Fundacja szuka 15 000 zł na osiedlowy ogród deszczowy i partnera biznesowego. Cała ścieżka w kilka minut.</span>
-              <span className="mt-auto self-end pt-6 font-display text-[0.9375rem] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">Uruchom demo: Zielony Zakątek →</span>
-            </button>
+            ))}
           </div>
         </section>
 
@@ -181,27 +144,6 @@ export default function Welcome() {
                 </div>
               )
             })}
-          </div>
-        </section>
-
-        {/* JAK TO DZIAŁA – granatowa karta */}
-        <section id="jak-to-dziala" className="mx-auto max-w-[1296px] scroll-mt-24 px-5 py-10 xl:px-0">
-          <div className="ib-ink ib-stack relative overflow-hidden rounded-[2.5rem] px-7 py-14 sm:px-14">
-            <h2 className={cn(H2, 'max-w-[760px]')}>Od opisu projektu do wniosku <span className="text-white/45">– z dowodem przy każdym kroku</span></h2>
-            <ol className="mt-14 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ['Profil raz', 'Opisujecie organizację i projekt. Te same informacje trafiają do każdego formularza.'],
-                ['Oficjalne źródła', 'Szukamy w API Komisji Europejskiej, na stronach NIW-CRSO i organizatorów. Agregatory są tylko wskazówką.'],
-                ['Warunki z dowodami', 'Każdy warunek: spełniony, niespełniony albo do sprawdzenia – z cytatem z regulaminu.'],
-                ['Wniosek i kontrola', 'Formularz na oficjalnym wzorze, pytania o braki i ocena jakości przed złożeniem.'],
-              ].map(([t, d], i) => (
-                <li key={t} className="border-t border-white/15 pt-6">
-                  <span className="ib-num text-[2.75rem] font-light leading-none text-white/35">{String(i + 1).padStart(2, '0')}</span>
-                  <p className="mt-5 font-display text-[1.25rem] tracking-[-0.02em]">{t}</p>
-                  <p className="mt-2.5 text-[0.9375rem] leading-6 text-white/70">{d}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
@@ -282,6 +224,7 @@ export default function Welcome() {
               <p className="font-display text-sm text-white/50">Na start</p>
               <ul className="mt-4 space-y-2.5 font-display text-[0.9375rem] text-white/85">
                 <li><button onClick={() => openDemo()} className="hover:text-white">Przykładowy projekt</button></li>
+                <li><button onClick={() => nav('/demo/zielony-zakatek')} className="hover:text-white">Demo: Zielony Zakątek</button></li>
                 <li><button onClick={() => scrollTo('jak-to-dziala')} className="hover:text-white">Jak to działa</button></li>
               </ul>
             </div>
