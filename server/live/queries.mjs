@@ -19,7 +19,7 @@ const CONCEPTS = [
   { id: 'mobilnosc', kw: 'rower', pl: 'zrównoważona mobilność', en: 'sustainable mobility', re: /rower|mobilnoś|transport|bike/i },
   { id: 'kultura', kw: 'kultura', pl: 'kultura', en: 'culture', re: /kultur|teatr|muzyk|sztuk|festiwal|dziedzictw/i },
   { id: 'sport', kw: 'sport', pl: 'sport i rekreacja', en: 'sport', re: /sport|ruch|rekreac|aktywność fizyczn/i },
-  { id: 'seniorzy', kw: 'seniorzy', pl: 'seniorzy', en: 'senior citizens', re: /senior|osób starszych|60\+/i },
+  { id: 'seniorzy', kw: 'seniorzy', pl: 'seniorzy', en: 'senior citizens', re: /senior|os[oó]b\p{L}* starsz|starsz\p{L}* (osob|ludz|mieszka)|\b[67]0\+|65\+/iu },
   { id: 'zdrowie', kw: 'zdrowie|profilaktyka', pl: 'zdrowie', en: 'health', re: /zdrow|profilakty/i },
   { id: 'infrastruktura', kw: 'świetlica', pl: 'przestrzeń społeczna', en: 'community space', re: /kiosk|świetlic|przestrzeń|lokal|remont|adaptac/i },
   { id: 'obywatelskie', kw: 'obywatel', pl: 'aktywność obywatelska', en: 'civic participation', re: /obywatel|partycypac|demokrac|rzecznictw/i },
@@ -35,11 +35,16 @@ export const CONCEPT_LABELS = Object.fromEntries(CONCEPTS.map((c) => [c.id, c.pl
 export const conceptKeywords = (ids) => [...new Set(CONCEPTS.filter((c) => ids.includes(c.id)).flatMap((c) => c.kw.split('|')))]
 export const conceptPattern = (id) => CONCEPTS.find((c) => c.id === id)?.re ?? null
 
+/** Obszary działalności z profilu → pojęcia wyszukiwania. */
+const AREA_TO_CONCEPT = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', zdrowie: 'zdrowie', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc' }
+
 export function interpret({ text = '', profile = {}, filters = {} }) {
-  const corpus = `${text} ${profile.projectTitle ?? ''} ${profile.projectProblem ?? ''} ${profile.projectActivities ?? ''} ${profile.projectBeneficiaries ?? ''} ${profile.mission ?? ''} ${filters.topic ?? ''} ${filters.targetGroup ?? ''}`
+  const corpus = `${text} ${profile.projectTitle ?? ''} ${profile.projectProblem ?? ''} ${profile.projectActivities ?? ''} ${profile.projectBeneficiaries ?? ''} ${profile.mission ?? ''} ${profile.targetGroups ?? ''} ${profile.activities ?? ''} ${filters.topic ?? ''} ${filters.targetGroup ?? ''}`
   // najpierw pojęcia konkretne (np. retencja), potem ogólne (edukacja, lokalne, dzieci) – zapytania mają mieć temat projektu
   const GENERAL = new Set(['edukacja', 'lokalne', 'dzieci'])
-  const concepts = CONCEPTS.filter((c) => c.re.test(corpus))
+  // obszary działalności wybrane w profilu też są tematami – nawet przy krótkim opisie projektu
+  const fromAreas = new Set((Array.isArray(profile.areas) ? profile.areas : []).map((a) => AREA_TO_CONCEPT[a]).filter(Boolean))
+  const concepts = CONCEPTS.filter((c) => c.re.test(corpus) || fromAreas.has(c.id))
   const ranked = [...concepts].sort((a, b) => (GENERAL.has(a.id) ? 1 : 0) - (GENERAL.has(b.id) ? 1 : 0))
   const amount = filters.maxAmount ?? text.match(/(\d{1,3}(?:[\s.]\d{3})+|\d+)\s*(?:tys\.?\s*)?(zł|pln)/i)?.[0] ?? (profile.fundingNeeded ? `${profile.fundingNeeded} zł` : null)
   const informal = /grup\p{L}*\s+nieformaln|nie\s+mamy\s+(osobowości|rejestracji|stowarzyszenia)|niezarejestrowan|bez\s+(osobowości\s+prawnej|rejestracji)|sąsiad\p{L}*\s+bez/iu.test(text) || profile.orgType === 'grupa_nieformalna'
@@ -60,9 +65,9 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
     informal ? `Działaj Lokalnie ${yy} ${region ?? ''} grupy nieformalne` : `konkurs dotacje organizacje pozarządowe ${yy} ${plKeys.slice(0, 2).join(' ')}`,
     national ? `ogólnopolski otwarty konkurs ofert ${yy} ministerstwo ${specific[0] ?? plKeys[0] ?? ''}` : null,
     `nabór wniosków ${y} ${y + 1} konkurs grantowy ${plKeys.slice(0, 3).join(' ')}`,
-    national ? `konkurs ofert ${yy} przeciwdziałanie przemocy wobec dzieci ochrona dzieci organizacje pozarządowe` : `mikrogranty inicjatywy lokalne ${yy} ${specific[0] ?? plKeys[0] ?? ''}`,
+    national ? `ogólnopolski konkurs grantowy ${yy} ${specific.slice(0, 2).join(' ') || plKeys[0] || ''} organizacje pozarządowe` : `mikrogranty inicjatywy lokalne ${yy} ${specific[0] ?? plKeys[0] ?? ''}`,
     `program grantowy fundacji ${yy} ${specific[0] ?? plKeys[0] ?? ''} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'}`,
-    concepts.some((c) => c.id === 'mobilnosc' || c.id === 'gospodarka-obiegu') ? `grant ${y} edukacja ekologiczna rowerowa naprawa dzieci` : `regulamin konkursu grantowego ${y} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'} ${plKeys[0] ?? ''}`,
+    `regulamin konkursu grantowego ${y} ${informal ? 'grupy nieformalne' : 'organizacje pozarządowe'} ${specific[1] ?? plKeys[0] ?? ''}`,
   ].filter(Boolean).map((q) => q.replace(/\s+/g, ' ').trim())
   const enKeys = concepts.slice(0, 4).map((c) => c.en)
   const en = enKeys.length ? [enKeys.slice(0, 3).join(' '), enKeys.slice(0, 2).join(' ') + ' civil society'] : ['civil society organisations']

@@ -10,13 +10,14 @@ import { matchLive, rankMatches, type Fx } from '@/lib/live/matching'
 import { KB_OPPORTUNITIES } from '@/data/opportunities'
 import { BookOpen, FlaskConical } from 'lucide-react'
 import { GrantCard } from '@/components/live/GrantCard'
+import { EligibilityBadge } from '@/components/domain'
 import { SimilarFunders } from '@/components/live/SimilarFunders'
 import { CoverageNote, EligBadge, LiveStatusBadge, RecBadge, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { VOIVODESHIPS, ORG_TYPE_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/format'
 
 type Mode = 'opis' | 'filtry'
-const DEFAULT_FILTERS = { country: 'PL', voivodeship: '', applicant: '', topic: '', targetGroup: '', minAmount: '', maxAmount: '', deadlineBefore: '', programmeType: '', scope: 'wszystkie', ownContribution: '', status: 'otwarte' }
+const DEFAULT_FILTERS = { voivodeship: '', applicant: '', topic: '', targetGroup: '', minAmount: '', maxAmount: '', deadlineBefore: '', programmeType: '', scope: 'wszystkie', ownContribution: '', status: 'otwarte' }
 
 const FIELD_PL: Record<string, string> = { deadline: 'termin', opening_date: 'data otwarcia', status: 'status', grant_min: 'kwota minimalna', grant_max: 'kwota maksymalna', eligible_applicants: 'uprawnieni wnioskodawcy', documents: 'dokumenty', required_documents: 'wymagane dokumenty', own_contribution: 'wkład własny', submission_method: 'sposób składania' }
 
@@ -35,7 +36,7 @@ function SearchProgress() {
 const srcLabel = (x: string) => x.replace(/^API /, '').replace(/ \(KE\)/, ' – Komisja Europejska').replace('Brave Search API', 'wyszukiwarka internetowa')
 
 export default function LiveSearch() {
-  const { state, notify, workspace } = useStore()
+  const { state, notify, workspace, matches } = useStore()
   const profile = state.profile
   const { capabilities, offline } = useCapabilities()
   const [fx, setFx] = useState<Fx | null>(null)
@@ -79,8 +80,12 @@ export default function LiveSearch() {
 
   const list = useMemo(() => {
     const base = res ? res.results : stored
+    // filtry „Typ wnioskodawcy” i „Województwo” pozwalają sprawdzić inny wariant niż w profilu (np. aplikowanie jako stowarzyszenie)
+    const who = profile ? { ...profile, orgType: (f.applicant || profile.orgType) as typeof profile.orgType, voivodeship: (f.voivodeship || profile.voivodeship) as typeof profile.voivodeship } : null
+    const kind = (o: LiveOpportunity) => (o.country === 'UE' ? 'ue' : /fundacj|fundusz lokaln|stowarzysz/i.test(o.institution ?? '') ? 'prywatny' : 'publiczny')
     return rankMatches(base
-      .map((o) => ({ o, m: matchLive(o, profile, fx) }))
+      .map((o) => ({ o, m: matchLive(o, who, fx) }))
+      .filter(({ o }) => !f.programmeType || kind(o) === f.programmeType)
       .filter(({ o }) => (f.status === 'otwarte' ? o.status === 'OPEN' || o.status === 'UPCOMING' : f.status === 'zweryfikowane' ? o.status !== 'UNVERIFIED' : true))
       .filter(({ o }) => !f.maxAmount || o.grant_min == null || o.currency === 'EUR' || o.grant_min <= Number(f.maxAmount))
       .filter(({ o }) => !f.minAmount || o.grant_max == null || o.currency === 'EUR' || o.grant_max >= Number(f.minAmount))
@@ -121,7 +126,6 @@ export default function LiveSearch() {
           <Textarea value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-[110px] text-base" placeholder="Opisz, czego potrzebuje Twoja organizacja… np. „Potrzebujemy 30 000 zł na warsztaty edukacyjne dla młodzieży w małej miejscowości.”" aria-label="Opisz, czego potrzebuje Twoja organizacja" />
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
-            <Field label="Kraj finansowania"><Select value={f.country} onChange={(e) => set('country', e.target.value)}><option value="PL">Polska</option><option value="UE">Unia Europejska</option><option value="">Wszystkie</option></Select></Field>
             <Field label="Województwo"><Select value={f.voivodeship} onChange={(e) => set('voivodeship', e.target.value)}><option value="">Dowolne</option>{VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>
             <Field label="Typ wnioskodawcy"><Select value={f.applicant} onChange={(e) => set('applicant', e.target.value)}><option value="">Dowolny</option>{Object.entries(ORG_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
             <Field label="Temat projektu"><Input value={f.topic} onChange={(e) => set('topic', e.target.value)} placeholder="np. edukacja ekologiczna" /></Field>
@@ -210,7 +214,8 @@ export default function LiveSearch() {
       <Card className="mt-6 p-5">
         <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Programy opisane w bazie wiedzy</p>
         <p className="mt-1 text-sm text-navy-500">Zasady programów (np. PROO, NOWEFIO, Erasmus+, mały grant z art. 19a) na podstawie oficjalnych dokumentów. To opis programów, nie aktualne ogłoszenia – terminy sprawdzaj w wynikach wyszukiwania.</p>
-        <ul className="mt-3 grid gap-2 md:grid-cols-2">{KB_OPPORTUNITIES.filter((o) => o.status !== 'zamkniety').map((o) => <li key={o.id}><Link to={`/finansowanie/${o.id}`} className="text-sm font-medium text-teal-800 hover:underline">{o.name}</Link></li>)}</ul>
+        {/* kolejność i ocena według profilu organizacji: najpierw programy, do których możecie aplikować i które pasują tematycznie */}
+        <ul className="mt-3 grid gap-2 md:grid-cols-2">{KB_OPPORTUNITIES.filter((o) => o.status !== 'zamkniety').map((o) => ({ o, m: matches[o.id] })).sort((a, b) => (a.m ? (a.m.eligibility === 'niespelnione' ? 1 : 0) : 0) - (b.m ? (b.m.eligibility === 'niespelnione' ? 1 : 0) : 0) || (b.m?.score ?? 0) - (a.m?.score ?? 0)).map(({ o, m }) => <li key={o.id} className="flex flex-wrap items-center gap-2"><Link to={`/finansowanie/${o.id}`} className="text-sm font-medium text-teal-800 hover:underline">{o.name}</Link>{m && <EligibilityBadge value={m.eligibility} />}</li>)}</ul>
       </Card>
       {workspace === 'sample' && (
         <Card className="mt-4 border-dashed p-5">

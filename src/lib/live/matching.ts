@@ -53,7 +53,7 @@ const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
   { id: 'wlaczenie', label: 'włączenie społeczne', re: /włączeni|wykluczen|inclusion|integracj|niepełnospraw/i, w: 3 },
   { id: 'kultura', label: 'kultura', re: /kultur|culture|creative|artyst|dziedzictw/i, w: 3 },
   { id: 'sport', label: 'sport', re: /\bsport/i, w: 3 },
-  { id: 'seniorzy', label: 'seniorzy', re: /senior|older people|osób starszych/i, w: 3 },
+  { id: 'seniorzy', label: 'seniorzy', re: /senior|older people|os[oó]b\p{L}* starsz|starsz\p{L}* (osob|ludz|mieszka)|\b[67]0\+|65\+/iu, w: 3 },
   { id: 'zdrowie', label: 'zdrowie i profilaktyka', re: /zdrow|profilakty|health|ochron\p{L}* zdrowia|terapi|rehabilit/iu, w: 3 },
   { id: 'cyfrowe', label: 'kompetencje cyfrowe', re: /cyfrow|digital|komputer|internet|technologi\p{L}* informac/iu, w: 3 },
   { id: 'obywatelskie', label: 'aktywność obywatelska', re: /obywatel|civic|civil society|partycypac|demokrac/i, w: 2 },

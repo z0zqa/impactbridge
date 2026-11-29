@@ -320,3 +320,31 @@ describe('brak połączenia ze źródłami', () => {
     expect(out.diagnostics.errors.some((e) => String(e.url ?? '').includes('fundacja.test'))).toBe(true)
   })
 })
+
+describe('personalizacja: obszar naboru, wnioskodawcy, interpretacja profilu', () => {
+  it('odczytuje obszar naboru z cytatem i nie myli województw', async () => {
+    const { findRegion } = await import('./extract.mjs')
+    expect(findRegion('Konkurs skierowany jest do organizacji pozarządowych z terenu województwa pomorskiego.')?.region).toBe('województwo pomorskie')
+    expect(findRegion('Projekty realizowane na terenie województwa kujawsko-pomorskiego. Zgłoszenia mogą składać stowarzyszenia.')?.region).toBe('województwo kujawsko-pomorskie')
+    expect(findRegion('O dotację mogą ubiegać się organizacje działające na terenie Gminy Kleszczów.')?.region).toBe('Gminy Kleszczów')
+    expect(findRegion('Program ma charakter ogólnopolski.')?.region).toBe('cała Polska')
+    // zdanie o grantodawcy, nie o naborze
+    expect(findRegion('Nasza fundacja działa na terenie całego kraju od 2005 roku.')).toBeNull()
+  })
+  it('rozpoznaje uprawnionych wnioskodawców w typowych sformułowaniach i normalizuje wartości z AI', async () => {
+    const { findApplicants, normalizeApplicants } = await import('./extract.mjs')
+    expect(findApplicants('Oferty mogą składać organizacje pozarządowe oraz podmioty wymienione w art. 3 ust. 3 ustawy.').map((a) => a.label)).toEqual(['organizacje pozarządowe', 'podmioty z art. 3 ust. 3'])
+    expect(findApplicants('Konkurs skierowany jest do stowarzyszeń zwykłych i grup nieformalnych.').map((a) => a.label)).toEqual(['stowarzyszenia zwykłe', 'grupy nieformalne'])
+    expect(normalizeApplicants(['Fundacje i stowarzyszenia z Pomorza'])).toEqual(['fundacje', 'stowarzyszenia'])
+    expect(normalizeApplicants(['podmioty prowadzące działalność pożytku publicznego'])).toEqual([])
+  })
+  it('obszary działalności z profilu są tematami wyszukiwania; brak cudzych tematów w zapytaniach', () => {
+    const seniors = interpret({ text: 'Szukamy dofinansowania.', profile: { orgType: 'fundacja', city: 'Warszawa', voivodeship: 'mazowieckie', areas: ['seniorzy', 'zdrowie'] } })
+    expect(seniors.concepts.map((c) => c.id)).toEqual(expect.arrayContaining(['seniorzy', 'zdrowie']))
+    expect(seniors.queries.pl.join(' ')).toMatch(/seniorzy/)
+    const culture = interpret({ text: 'Festiwal teatralny', profile: { orgType: 'fundacja', projectLocation: 'Polska', areas: ['kultura'] } })
+    expect(culture.queries.pl.join(' ')).not.toMatch(/przemocy|dzieci/)
+    const bikes = interpret({ text: 'Warsztaty naprawy rowerów dla seniorów', profile: { orgType: 'stowarzyszenie', city: 'Poznań' } })
+    expect(bikes.queries.pl.join(' ')).not.toMatch(/dzieci/)
+  })
+})

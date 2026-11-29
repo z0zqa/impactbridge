@@ -1,6 +1,5 @@
-// AUDYT (opt-in): AUDIT_PERS=1 npx vitest run src/lib/live/__tests__/audit-personalization.test.ts
-// Zestawia różne organizacje z typowymi naborami i wypisuje rozbieżności z oczekiwaniami osoby z organizacji.
-import { describe, it } from 'vitest'
+// Personalizacja dopasowania: różne organizacje × typowe nabory – oczekiwania osoby z organizacji (regresja audytu 29.11.2026).
+import { describe, expect, it } from 'vitest'
 import type { LiveOpportunity } from '@/lib/live/types'
 import type { OrgProfile } from '@/types'
 import { matchLive } from '@/lib/live/matching'
@@ -48,15 +47,9 @@ const CASES: Case[] = [
   { name: 'Wkład własny wymagany, organizacja: brak', p: P({ ...SENIOR_WAW, ownContribution: 'brak' }), o: base({ own_contribution: 'wymagany wkład własny w wysokości 10%' }), expect: (m) => cond(m, 'wklad')?.result === 'FAIL' ? null : `wkład=${cond(m, 'wklad')?.result}` },
 ]
 
-describe.skipIf(!process.env.AUDIT_PERS)('audyt personalizacji dopasowania', () => {
-  it('wypisuje rozbieżności', () => {
-    let bad = 0
-    for (const c of CASES) {
-      const m = matchLive({ ...c.o, id: `opp_${c.name.length}` }, c.p, { rate: 4.25, date: '2026-11-27', table: 'x', source: 'NBP' })
-      const err = c.expect(m)
-      if (err) bad++
-      console.log(`${err ? '✗' : '✓'} ${c.name}${err ? ` → ${err}` : ''}`)
-    }
-    console.log(`\n${bad} rozbieżności na ${CASES.length} przypadków`)
+describe('personalizacja dopasowania do profilu organizacji', () => {
+  it.each(CASES.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+    const m = matchLive({ ...c.o, id: `opp_${c.name.length}` }, c.p, { rate: 4.25, date: '2026-11-27', table: 'x', source: 'NBP' })
+    expect(c.expect(m)).toBeNull()
   })
 })

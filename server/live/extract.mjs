@@ -103,8 +103,8 @@ export function findAmounts(text) {
 const APPLICANTS = [
   ['organizacje pozarządowe', /organizacj\w*\s+pozarządow|art\.?\s*3\s*ust\.?\s*2|\bNGOs?\b|non-governmental organi[sz]ations/i],
   ['fundacje', /\bfundacj(e|i|om)\b/i],
-  ['stowarzyszenia', /\bstowarzysze(nia|ń|niom)\b(?!\s+zwykł)/i],
-  ['stowarzyszenia zwykłe', /stowarzyszeni\w*\s+zwykł/i],
+  ['stowarzyszenia', /\bstowarzysze(nia|ń|niom|niami)(?![\p{L}])(?!\s+zwykł)/iu],
+  ['stowarzyszenia zwykłe', /stowarzysze\p{L}*\s+zwykł/iu],
   ['grupy nieformalne', /grup\p{L}*\s+nieformaln|informal group/iu],
   ['koła gospodyń wiejskich', /koł\w*\s+gospodyń/i],
   ['spółdzielnie socjalne', /spółdzielni\w*\s+socjaln/i],
