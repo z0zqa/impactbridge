@@ -101,7 +101,7 @@ export default function Welcome() {
         <section className="mx-auto max-w-[1296px] px-5 pb-16 xl:px-0" aria-label="Moduły ImpactBridge">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {[
-              { big: 'Granty', sub: 'z oficjalnych źródeł', side: ['Finansowanie', 'grantowe'], items: ['Nabory dopasowane do projektu', 'Ocena warunków z dowodami', 'Wniosek na oficjalnym wzorze'], desc: 'Szukamy w oficjalnych źródłach i mówimy wprost, czego nie da się potwierdzić.', cta: 'Utwórz profil', go: startProfile },
+              { big: 'Granty', sub: '+ dowody', side: ['Finansowanie', 'grantowe'], items: ['Nabory dopasowane do projektu', 'Ocena warunków z dowodami', 'Wniosek na oficjalnym wzorze'], desc: 'Szukamy w oficjalnych źródłach i mówimy wprost, czego nie da się potwierdzić.', cta: 'Utwórz profil', go: startProfile },
               { big: 'NGO', sub: '+ firmy', side: ['ImpactBridge', 'Network'], items: ['Prośby organizacji o wsparcie', 'Oferty firm: sprzęt, wiedza, wolontariat', 'Zaproszenia i wiadomości'], desc: 'Pokazujemy, co łączy prośbę organizacji z ofertą firmy. Resztę ustalacie bezpośrednio.', cta: 'Network', go: () => nav('/siec') },
             ].map((m) => (
               <div key={m.big} className="flex flex-col gap-3 rounded-[2rem] bg-white p-3 shadow-[0_30px_60px_-30px_rgb(10_31_68/0.25)] sm:flex-row">
