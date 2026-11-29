@@ -17,7 +17,8 @@ export default function Profile() {
   const { state, saveProfile, notify, workspace } = useStore()
   const nav = useNavigate()
   const [p, setP] = useState<OrgProfile>(() => ({ ...EMPTY_PROFILE, ...(state.profile ?? {}) }))
-  const [step, setStep] = useState(() => (state.profile ? STEP_COUNT : 0))
+  // podsumowanie tylko dla profilu z nazwą; świeży profil (np. z formularza na stronie powitalnej) zaczyna od kroku 1
+  const [step, setStep] = useState(() => (state.profile?.name?.trim() ? STEP_COUNT : 0))
   const [dirty, setDirty] = useState(false)
   const completion = useMemo(() => profileCompletion(p), [p])
 

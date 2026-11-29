@@ -45,10 +45,11 @@ export default function AdminDiagnostics() {
         <div className="mb-6 flex items-center justify-between"><Logo /><Link to="/" className="text-sm text-teal-700 underline">Wróć do aplikacji</Link></div>
         <h1 className="flex items-center gap-2 text-2xl font-semibold text-navy"><ShieldAlert className="h-6 w-6 text-teal-600" /> Diagnostyka (administrator)</h1>
         <Card className="mt-4 p-4">
-          <label className="flex flex-wrap items-center gap-2 text-sm"><KeyRound className="h-4 w-4 text-navy-400" /> Token administratora
-            <Input type="password" value={token} onChange={(e) => setToken(e.target.value)} className="w-72" aria-label="Token administratora" />
-            <Button size="sm" onClick={() => load()} loading={busy}><RefreshCw className="h-4 w-4" /> Wczytaj</Button>
-          </label>
+          <form className="flex flex-wrap items-center gap-2 text-sm" onSubmit={(e) => { e.preventDefault(); void load() }}>
+            <label className="flex items-center gap-2" htmlFor="admin-token"><KeyRound className="h-4 w-4 text-navy-400" /> Token administratora</label>
+            <Input id="admin-token" type="password" value={token} onChange={(e) => setToken(e.target.value)} className="w-72" autoComplete="current-password" />
+            <Button size="sm" type="submit" loading={busy}><RefreshCw className="h-4 w-4" /> Wczytaj</Button>
+          </form>
           {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
         </Card>
         {d && (
