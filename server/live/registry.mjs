@@ -10,9 +10,11 @@
  * `official: false` = agregator – pomaga odkryć nabór, ale nie wystarcza do weryfikacji.
  * Domeny oficjalne służą do rozpoznania, czy znaleziony adres jest źródłem grantodawcy.
  */
+import { ALL_FUNDERS } from './funders.mjs'
+
 export const SOURCES = [
   // --- Polska: instytucje publiczne ---
-  { id: 'niw', name: 'Narodowy Instytut Wolności – CRSO (PROO, NOWEFIO, Korpus Solidarności, MMS, Fundusz Młodzieżowy…)', category: 'pl_public', official: true, reliability: 1, country: 'PL',
+  { id: 'niw', name: 'Narodowy Instytut Wolności – CRSO (PROO, NOWEFIO, Korpus Solidarności, MMS, Fundusz Młodzieżowy…)', category: 'pl_public', official: true, reliability: 1, country: 'PL', core: true,
     domains: ['niw.gov.pl'], kind: 'crawl', seeds: ['https://niw.gov.pl/nasze-programy/'],
     follow: /niw\.gov\.pl\/(nasze-programy|ivy-2026)\/[^?#]*(edycja-202[6-9]|nabor|konkurs|ogloszenie|moc-malych|fundusz-mlodziezowy|korpus-solidarnosci|uniwersytety|rohis|inicjatywa|pamiec|organizacje-poradnicze|miedzynarodowe-domy)/i,
     maxPages: 60, depth: 2, themes: ['społeczeństwo obywatelskie', 'organizacje pozarządowe', 'inicjatywy lokalne', 'wolontariat', 'młodzież'] },
@@ -31,11 +33,8 @@ export const SOURCES = [
     domains: ['erasmusplus.org.pl', 'frse.org.pl', 'eks.org.pl'], kind: 'search' },
   { id: 'interreg', name: 'Programy Interreg z udziałem Polski', category: 'eu', official: true, reliability: 1, country: 'EU',
     domains: ['interreg-central.eu', 'interreg-baltic.eu', 'southbaltic.eu', 'interreg.eu', 'plsk.eu', 'pl-cz.eu', 'interreg-npl.eu'], kind: 'search' },
-  // --- prywatne / korporacyjne ---
-  { id: 'fundacje-korporacyjne', name: 'Fundacje korporacyjne i bankowe (np. Fundacja Orlen, PZU, PKO BP, BGK, Santander)', category: 'private', official: true, reliability: 1, country: 'PL',
-    domains: ['fundacja.orlen.pl', 'pzu.pl', 'fundacjapkobp.pl', 'fundacjabgk.pl', 'santander.pl', 'fundacjapge.pl', 'fundacjaenerga.pl', 'tauron.pl', 'lotto.pl'], kind: 'search' },
-  { id: 'fundacje-prywatne', name: 'Fundacje prywatne i programy grantowe (np. Fundacja Batorego, PAFW, FRSI)', category: 'private', official: true, reliability: 1, country: 'PL',
-    domains: ['batory.org.pl', 'pafw.pl', 'frsi.org.pl', 'dzialajlokalnie.pl', 'fundacjawspomaganiawsi.pl', 'ceo.org.pl', 'fundusze-ekologiczne'], kind: 'search', themes: ['inicjatywy lokalne', 'grupy nieformalne', 'edukacja'] },
+  // --- grantodawcy: fundacje korporacyjne i prywatne, instytucje publiczne, źródła zagraniczne (zweryfikowany katalog) ---
+  ...ALL_FUNDERS,
   // --- system organizatorów konkursów (strony publikuje sam urząd / grantodawca) ---
   { id: 'witkac', name: 'Witkac.pl – generator wniosków samorządów i instytucji (ogłoszenia konkursów publikuje organizator)', category: 'pl_public', official: true, reliability: 2, country: 'PL',
     domains: ['witkac.pl'], kind: 'search', siteQuery: true,
@@ -70,4 +69,4 @@ export function sourceForUrl(url, sources = SOURCES) {
 
 export const isOfficialUrl = (url, sources = SOURCES) => sourceForUrl(url, sources)?.official === true
 
-export const CATEGORY_LABELS = { pl_public: 'Polskie finansowanie publiczne', eu: 'Unia Europejska', private: 'Fundacje prywatne i korporacyjne', aggregator: 'Agregatory (tylko odkrywanie)' }
+export const CATEGORY_LABELS = { pl_public: 'Polskie finansowanie publiczne', eu: 'Unia Europejska', private: 'Fundacje prywatne i korporacyjne', foreign: 'Współpraca międzynarodowa', aggregator: 'Agregatory (tylko odkrywanie)' }

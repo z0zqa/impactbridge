@@ -160,7 +160,8 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
 
   async function recordsFromPage(doc, { fresh = false, official } = {}) {
     let x = extractFromDocument(doc)
-    if (ai?.extract) x = await ai.extract(doc, x).catch(() => x)
+    // model AI (płatny) tylko dla stron, które w ogóle mówią o naborze – przy wielu śledzonych grantodawcach to istotny koszt
+    if (ai?.extract && /nab[oó]r|konkurs|termin|wnios|grant|dotacj/i.test(doc.text ?? '')) x = await ai.extract(doc, x).catch(() => x)
     x = dropWeakEvidence(x)
     if (!looksLikeCall(doc, x)) return []
     const allDocsObs = await enrichWithDocs(x, { fresh })
@@ -336,7 +337,10 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     mark('ue')
     // 2. Rejestr: oficjalne strony programów (Polska)
     if (scope !== 'miedzynarodowy') {
-      for (const s of crawlSources) {
+      // najpierw główne źródła, potem grantodawcy pasujący tematycznie do projektu (limit czasu nie starcza na wszystkich przy zimnej pamięci)
+      const want = new Set((interp.concepts ?? []).map((c) => c.id))
+      const rel = (s) => (s.core ? 100 : (s.themes ?? []).filter((t) => want.has(t)).length)
+      for (const s of [...crawlSources].sort((a, b) => rel(b) - rel(a))) {
         const name = s.name.split(' (')[0]
         try {
           let failed = 0
@@ -344,8 +348,9 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
           for (const p of pages) for (const id of await recordsFromPage(p)) ids.add(id)
           // źródło „przeszukane” tylko wtedy, gdy udało się pobrać choć jedną stronę – inaczej mówimy o braku połączenia
           if (pages.length || !failed) diag.providers.push(name)
-          else diag.unavailable.push({ provider: name, reason: 'connection', connection: true })
-        } catch (e) { diag.errors.push({ provider: s.id, error: e.message }); diag.unavailable.push({ provider: name, reason: 'connection', connection: true }) }
+          // ostrzeżenie dla użytkownika tylko przy głównych źródłach; niedostępna strona pojedynczej fundacji trafia do diagnostyki
+          else if (s.core) diag.unavailable.push({ provider: name, reason: 'connection', connection: true })
+        } catch (e) { diag.errors.push({ provider: s.id, error: e.message }); if (s.core) diag.unavailable.push({ provider: name, reason: 'connection', connection: true }) }
       }
     }
     mark('rejestr')
@@ -416,7 +421,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     }
   }
 
-  /** Rozgrzewka po starcie serwera: oficjalne strony programów (NIW) trafiają do pamięci podręcznej przed pierwszym wyszukiwaniem. */
+  /** Rozgrzewka (po starcie i co ~6 h): strony NIW i śledzonych grantodawców trafiają do pamięci podręcznej przed wyszukiwaniem. */
   async function warmup() {
     const t = Date.now()
     for (const s of crawlSources) {

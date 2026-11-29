@@ -16,14 +16,17 @@ const TIMEOUT = 20000
 const MAX_BYTES = 12 * 1024 * 1024
 const HOST_GAP_MS = 800
 
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', oacute: 'ó', Oacute: 'Ó', ndash: '–', mdash: '—', bdquo: '„', rdquo: '”', ldquo: '“', hellip: '…' }
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', oacute: 'ó', Oacute: 'Ó', ndash: '–', mdash: '—', bdquo: '„', rdquo: '”', ldquo: '“', hellip: '…', raquo: '»', laquo: '«', rsquo: '’', lsquo: '‘', sbquo: '‚', bull: '•', middot: '·', euro: '€', copy: '©', reg: '®', shy: '' }
 export const decodeEntities = (s) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => {
   if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return Number.isFinite(n) ? String.fromCodePoint(n) : m }
   return ENT[e] ?? m
 })
 
 export function htmlToDoc(html, baseUrl) {
-  const title = decodeEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(/\s+/g, ' ').trim())
+  const clean = (t) => decodeEntities((t ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+  let title = clean(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1])
+  // uszkodzony tytuł (np. komunikat systemu CMS zamiast nazwy) – bierzemy og:title albo pierwszy nagłówek
+  if (!title || /<|meta name|are set by|\$\{|undefined/i.test(title)) title = clean(html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i)?.[1]) || clean(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1])
   const published = html.match(/<meta[^>]+property=["']article:(?:published|modified)_time["'][^>]+content=["']([^"']+)/i)?.[1]
     ?? html.match(/<time[^>]+datetime=["']([^"']+)/i)?.[1] ?? null
   const links = []

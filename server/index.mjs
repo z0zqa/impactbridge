@@ -69,7 +69,11 @@ export function createLiveDeps(over = {}) {
   const service = createLiveService({ db, fetcher, ec, web, ai, sources: over.sources, now: over.now, aggregators: over.aggregators ?? (over.fetcher ? false : DIRECT) })
   const directEnabled = over.directEnabled ?? DIRECT
   // tylko w prawdziwym uruchomieniu (nie w testach z podstawionym fetcherem): pierwsze wyszukiwanie nie czeka na wolne strony źródłowe
-  if (DIRECT && !over.fetcher && !over.db && process.env.LIVE_WARMUP !== '0') setTimeout(() => { service.warmup().catch(() => {}) }, 1500).unref()
+  if (DIRECT && !over.fetcher && !over.db && process.env.LIVE_WARMUP !== '0') {
+    setTimeout(() => { service.warmup().catch(() => {}) }, 1500).unref()
+    // strony grantodawców w pamięci podręcznej żyją 6 h – odświeżamy je w tle, żeby wyszukiwanie korzystało z gotowych stron
+    setInterval(() => { service.warmup().catch(() => {}) }, 6 * 3600e3 - 5 * 60e3).unref()
+  }
   const status = () => integrationsStatus({ hasAi: !!ai, model: MODEL, web, ec, directEnabled })
   return { db, fetcher, service, ai, status }
 }

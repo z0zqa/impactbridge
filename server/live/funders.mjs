@@ -1,0 +1,181 @@
+/**
+ * KATALOG GRANTODAWCÓW (research 29.11.2026)
+ *
+ * Każdy wpis sprawdzono na żywo: adres strony programów, właściciel domeny i robots.txt.
+ *  - verified.how = 'strona'  – strona pobrana i przeczytana (HTTP 200, robots.txt zezwala),
+ *  - verified.how = 'indeks'  – strona blokuje automaty albo jest nieosiągalna z serwera testowego;
+ *                               istnienie i adres potwierdzone w indeksie wyszukiwarki (wyniki z oficjalnej domeny).
+ * Nie wpisujemy kwot ani terminów – zmieniają się co edycję; aplikacja odczytuje je ze stron naborów.
+ * `kind: 'crawl'` = serwer sam śledzi stronę programów (z limitem stron, w pamięci podręcznej);
+ * `kind: 'search'` = tylko katalog + rozpoznanie oficjalnej domeny (strona blokuje automaty albo działa w JS).
+ * `themes` – identyfikatory pojęć z queries.mjs (do podpowiedzi „kto finansuje podobne projekty”).
+ *
+ * Odrzucone przy weryfikacji (nie dodawać bez ponownego sprawdzenia):
+ *  - fundacjabgk.pl – domena przekierowuje na serwis hazardowy,
+ *  - fpds.pl – domena przekierowuje na niezwiązaną stronę (restauracja),
+ *  - rownacszanse.pl – nieważny certyfikat; program „Równać Szanse” prowadzi Fundacja Gotowi na Przyszłość,
+ *  - santander.pl/fundacja – bank działa jako Erste; fundacja: fundacja.erste.pl.
+ */
+const V = (how) => ({ at: '2026-11-29', how })
+const grantLinks = (host, extra = '') => new RegExp(`${host.replace(/\./g, '\\.')}\\/[^?#]*(grant|konkurs|nab[oó]r|dotacj|program|regulamin|wniosk${extra})`, 'i')
+
+export const FUNDERS = [
+  // ---------------- Fundacje korporacyjne ----------------
+  { id: 'f-orlen', name: 'Fundacja ORLEN', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.orlen.pl'],
+    url: 'https://fundacja.orlen.pl/pl/obszary-programowe', kind: 'search',
+    themes: ['lokalne', 'edukacja', 'mlodziez', 'obywatelskie', 'srodowisko', 'sport'], tags: ['bezpieczeństwo (OSP)', 'koła naukowe'],
+    applicants: 'organizacje pozarządowe, OSP, szkoły i uczelnie – zależnie od programu',
+    note: 'Kilka programów grantowych w roku (m.in. edukacja obywatelska młodzieży, bezpieczeństwo lokalne, granty dla kół naukowych). Strona działa w przeglądarce (JavaScript).', verified: V('strona') },
+  { id: 'f-pzu', name: 'Fundacja PZU', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.pzu.pl'],
+    url: 'https://fundacja.pzu.pl/dotacje', kind: 'crawl', seeds: ['https://fundacja.pzu.pl/dotacje'], follow: grantLinks('fundacja.pzu.pl'), maxPages: 8, depth: 1,
+    themes: ['edukacja', 'kultura', 'zdrowie', 'obywatelskie', 'lokalne'], tags: ['bezpieczeństwo'],
+    applicants: 'organizacje pozarządowe (wnioski przez formularz online)', note: 'Konkursy dotacyjne fundacji; wnioski wyłącznie przez formularz na stronie.', verified: V('strona') },
+  { id: 'f-pge', name: 'Fundacja PGE', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacjapge.pl'],
+    url: 'https://fundacjapge.pl/', kind: 'search', themes: ['lokalne', 'edukacja', 'wolontariat', 'srodowisko'],
+    applicants: 'instytucje i organizacje (darowizny), programy partnerskie', note: 'Darowizny według regulaminu i programy ogłaszane na stronie; partner konkursu grantowego na Pomorzu.', verified: V('indeks') },
+  { id: 'f-energa', name: 'Fundacja Energa', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['grupa.energa.pl/otoczenie/fundacja'],
+    url: 'https://grupa.energa.pl/otoczenie/fundacja', kind: 'search', themes: ['lokalne', 'edukacja', 'zdrowie'],
+    applicants: 'organizacje i instytucje – według zasad fundacji', note: 'Fundacja grupy energetycznej (ORLEN); zasady wsparcia na stronie fundacji.', verified: V('strona') },
+  { id: 'f-enea', name: 'Fundacja Enea', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['enea.pl/strona-korporacyjna/fundacja-enea', 'enea.pl/uploads-ev2/fundacja', 'media.enea.pl'],
+    url: 'https://www.enea.pl/strona-korporacyjna/fundacja-enea', kind: 'search', themes: ['lokalne', 'kultura', 'sport', 'edukacja'], tags: ['KGW', 'OSP', 'historia lokalna'],
+    applicants: 'podmioty niedziałające dla zysku (fundacje, stowarzyszenia, szkoły…)', note: 'Programy grantowe (m.in. historia lokalna, koła gospodyń wiejskich, OSP) i wsparcie według regulaminu.', verified: V('strona') },
+  { id: 'f-tauron', name: 'Fundacja TAURON', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.tauron.pl'],
+    url: 'https://fundacja.tauron.pl/', kind: 'search', themes: ['lokalne', 'edukacja', 'wlaczenie'],
+    applicants: 'według zasad fundacji', note: 'Strona działa w przeglądarce (JavaScript) – programy sprawdź bezpośrednio.', verified: V('strona') },
+  { id: 'f-kghm', name: 'Fundacja KGHM Polska Miedź', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacjakghm.pl'],
+    url: 'http://fundacjakghm.pl/dla-instytucji', kind: 'search', themes: ['zdrowie', 'edukacja', 'sport', 'kultura'],
+    applicants: 'instytucje i organizacje (darowizny); osobne konkursy', note: 'Wnioski o darowizny w trybie ciągłym w obszarach: zdrowie i bezpieczeństwo, nauka i edukacja, sport, kultura.', verified: V('indeks') },
+  { id: 'f-jsw', name: 'Fundacja JSW', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacjajsw.pl'],
+    url: 'https://www.fundacjajsw.pl/', kind: 'crawl', seeds: ['https://www.fundacjajsw.pl/'], follow: grantLinks('fundacjajsw.pl'), maxPages: 6, depth: 1,
+    themes: ['zdrowie', 'edukacja', 'sport', 'kultura'], applicants: 'instytucje i organizacje', note: 'Fundacja Jastrzębskiej Spółki Węglowej; wsparcie projektów instytucji i organizacji.', verified: V('strona') },
+  { id: 'f-totalizator', name: 'Fundacja Totalizatora Sportowego', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.totalizator.pl'],
+    url: 'https://www.fundacja.totalizator.pl/', kind: 'crawl', seeds: ['https://www.fundacja.totalizator.pl/'], follow: /fundacja\.totalizator\.pl\/[^?#]*(program|nab[oó]r|grant|odpowiedzialni|kultura|ekolog|rozwoj|komunikat)/i, maxPages: 8, depth: 1,
+    themes: ['kultura', 'srodowisko', 'wlaczenie', 'edukacja'], tags: ['dziedzictwo', 'pomoc społeczna'],
+    applicants: 'organizacje pozarządowe i instytucje (wnioski online)', note: 'Programy grantowe (m.in. kultura i dziedzictwo, ekologia, pomoc społeczna); status naborów na stronie fundacji.', verified: V('strona') },
+  { id: 'f-lotto', name: 'Fundacja LOTTO im. Haliny Konopackiej', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacjalotto.pl'],
+    url: 'https://www.fundacjalotto.pl/', kind: 'crawl', seeds: ['https://www.fundacjalotto.pl/'], follow: grantLinks('fundacjalotto.pl'), maxPages: 6, depth: 1,
+    themes: ['sport', 'dzieci', 'mlodziez', 'zdrowie'], applicants: 'organizacje pozarządowe, samorządy, szkoły, instytucje', note: 'Program grantów na sport i aktywność fizyczną.', verified: V('strona') },
+  { id: 'f-erste', name: 'Fundacja Erste (dawniej Fundacja Santander)', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.erste.pl', 'esg.erste.pl'],
+    url: 'https://fundacja.erste.pl/', kind: 'crawl', seeds: ['https://fundacja.erste.pl/'], follow: grantLinks('fundacja.erste.pl'), maxPages: 6, depth: 1,
+    themes: ['edukacja', 'lokalne', 'srodowisko', 'wlaczenie'], applicants: 'według regulaminów programów', note: 'Programy grantowe banku Erste (wcześniej Santander Bank Polska).', verified: V('strona') },
+  { id: 'f-bnp', name: 'Fundacja BNP Paribas', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['bnpparibas.pl/fundacja'],
+    url: 'https://www.bnpparibas.pl/fundacja', kind: 'crawl', seeds: ['https://www.bnpparibas.pl/fundacja'], follow: /bnpparibas\.pl\/fundacja\/[^?#]*/i, maxPages: 6, depth: 1,
+    themes: ['edukacja', 'kultura', 'wlaczenie', 'mlodziez'], applicants: 'według programów fundacji', note: 'Programy edukacyjne, kulturalne i społeczne fundacji banku.', verified: V('strona') },
+  { id: 'f-ing', name: 'Fundacja ING Dzieciom', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['ingdzieciom.pl'],
+    url: 'https://www.ingdzieciom.pl/', kind: 'search', themes: ['dzieci', 'edukacja'], applicants: 'według programów fundacji', note: 'Fundacja banku ING skupiona na dzieciach.', verified: V('strona') },
+  { id: 'f-orange', name: 'Fundacja Orange', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.orange.pl'],
+    url: 'https://fundacja.orange.pl/', kind: 'search', themes: ['cyfrowe', 'edukacja', 'dzieci'], applicants: 'głównie szkoły i przedszkola (programy edukacyjne, mikrogranty)', note: 'Programy edukacji cyfrowej; część z mikrograntami dla szkół.', verified: V('strona') },
+  { id: 'f-veolia', name: 'Fundacja Veolia Polska', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['fundacja.veolia.pl'],
+    url: 'https://www.fundacja.veolia.pl/partnership-care', kind: 'search', themes: ['srodowisko', 'gospodarka-obiegu', 'retencja', 'lokalne'],
+    applicants: 'organizacje pozarządowe, instytucje, spółdzielnie, grupy nieformalne, samorządy', note: 'Konkurs „Wspólnie dla Regionu” – projekty transformacji ekologicznej (energia, woda, gospodarka obiegu zamkniętego). Strona chroniona przed automatami.', verified: V('indeks') },
+  { id: 'f-eon', name: 'Fundacja E.ON w Polsce', type: 'korporacyjna', category: 'private', country: 'PL', domains: ['eondlaklimatu.pl'],
+    url: 'https://eondlaklimatu.pl/', kind: 'search', themes: ['srodowisko', 'edukacja'], applicants: 'organizacje non-profit, start-upy, instytucje edukacyjne i naukowe', note: 'Program grantowy na projekty klimatyczne (część międzynarodowego programu E.ON).', verified: V('strona') },
+
+  // ---------------- Fundacje prywatne i operatorzy programów ----------------
+  { id: 'f-batory', name: 'Fundacja im. Stefana Batorego – programy dotacyjne', type: 'prywatna', category: 'private', country: 'PL', domains: ['batory.org.pl'],
+    url: 'https://www.batory.org.pl/programy-dotacyjne/o-dotacjach/', kind: 'crawl', seeds: ['https://www.batory.org.pl/programy-dotacyjne/o-dotacjach/'], follow: /batory\.org\.pl\/(programy-?dotacyjne|202[6-9]\/[^?#]*(konkurs|nab[oó]r|dotacj))/i, maxPages: 10, depth: 1,
+    themes: ['obywatelskie', 'rozwoj-org', 'lokalne'], applicants: 'organizacje pozarządowe', note: 'Dotacje na demokrację, społeczeństwo obywatelskie i rozwój organizacji.', verified: V('strona') },
+  { id: 'f-aktywni', name: 'Aktywni Obywatele – Fundusz Krajowy (Fundusze EOG)', type: 'prywatna', category: 'private', country: 'PL', domains: ['aktywniobywatele.org.pl'],
+    url: 'https://aktywniobywatele.org.pl/', kind: 'crawl', seeds: ['https://aktywniobywatele.org.pl/'], follow: grantLinks('aktywniobywatele.org.pl'), maxPages: 8, depth: 1,
+    themes: ['obywatelskie', 'rozwoj-org', 'wlaczenie'], applicants: 'organizacje pozarządowe', note: 'Program finansowany z Funduszy EOG i norweskich, operator: konsorcjum z Fundacją Batorego. Sprawdź aktualną edycję.', verified: V('strona') },
+  { id: 'f-prp', name: 'Program Równych Praw (Fundacja Batorego)', type: 'prywatna', category: 'private', country: 'PL', domains: ['programrownychpraw.batory.org.pl'],
+    url: 'https://programrownychpraw.batory.org.pl/', kind: 'crawl', seeds: ['https://programrownychpraw.batory.org.pl/'], follow: grantLinks('programrownychpraw.batory.org.pl'), maxPages: 6, depth: 1,
+    themes: ['wlaczenie', 'obywatelskie'], applicants: 'organizacje społeczne', note: 'Dotacje na równość i przeciwdziałanie dyskryminacji.', verified: V('strona') },
+  { id: 'f-pafw', name: 'Polsko-Amerykańska Fundacja Wolności', type: 'prywatna', category: 'private', country: 'PL', domains: ['pafw.pl'],
+    url: 'https://pafw.pl/', kind: 'search', themes: ['lokalne', 'edukacja', 'mlodziez', 'obywatelskie'], applicants: 'przez programy prowadzone przez organizacje-operatorów', note: 'Fundator programów takich jak „Działaj Lokalnie” i „Równać Szanse” – granty przyznają ich operatorzy.', verified: V('strona') },
+  { id: 'f-dl', name: 'Działaj Lokalnie (Akademia Rozwoju Filantropii, PAFW)', type: 'prywatna', category: 'private', country: 'PL', domains: ['dzialajlokalnie.pl'],
+    url: 'https://dzialajlokalnie.pl/', kind: 'crawl', seeds: ['https://dzialajlokalnie.pl/'], follow: grantLinks('dzialajlokalnie.pl'), maxPages: 8, depth: 1,
+    themes: ['lokalne', 'obywatelskie', 'wolontariat'], tags: ['grupy nieformalne'], applicants: 'organizacje pozarządowe i grupy nieformalne (przez lokalne Ośrodki Działaj Lokalnie)',
+    note: 'Konkursy grantowe ogłaszane przez lokalne Ośrodki Działaj Lokalnie – dobre źródło dla małych organizacji i grup nieformalnych.', verified: V('strona') },
+  { id: 'f-gnp', name: 'Fundacja Gotowi na Przyszłość (program „Równać Szanse”)', type: 'prywatna', category: 'private', country: 'PL', domains: ['gotowinaprzyszlosc.pl'],
+    url: 'https://www.gotowinaprzyszlosc.pl/', kind: 'crawl', seeds: ['https://www.gotowinaprzyszlosc.pl/'], follow: grantLinks('gotowinaprzyszlosc.pl', '|rownac'), maxPages: 6, depth: 1,
+    themes: ['mlodziez', 'edukacja', 'lokalne'], tags: ['małe miejscowości'], applicants: 'organizacje i instytucje pracujące z młodzieżą', note: 'Operator programu „Równać Szanse” (młodzież z małych miejscowości).', verified: V('strona') },
+  { id: 'f-arfp', name: 'Akademia Rozwoju Filantropii w Polsce', type: 'prywatna', category: 'private', country: 'PL', domains: ['filantropia.org.pl'],
+    url: 'https://www.filantropia.org.pl/', kind: 'search', themes: ['lokalne', 'obywatelskie', 'rozwoj-org'], applicants: 'organizacje pozarządowe, grupy nieformalne', note: 'Operator programów grantowych (m.in. „Działaj Lokalnie”).', verified: V('strona') },
+  { id: 'f-ffl', name: 'Federacja Funduszy Lokalnych w Polsce', type: 'prywatna', category: 'private', country: 'PL', domains: ['ffl.org.pl'],
+    url: 'https://www.ffl.org.pl/', kind: 'search', themes: ['lokalne', 'obywatelskie'], applicants: 'organizacje i grupy z obszaru działania funduszu lokalnego', note: 'Sieć lokalnych fundacji grantodawczych – sprawdź, czy w Twoim regionie działa fundusz lokalny.', verified: V('strona') },
+  { id: 'f-fww', name: 'Fundacja Wspomagania Wsi', type: 'prywatna', category: 'private', country: 'PL', domains: ['fundacjawspomaganiawsi.pl'],
+    url: 'https://fundacjawspomaganiawsi.pl/', kind: 'search', themes: ['lokalne', 'edukacja'], tags: ['wieś'], applicants: 'organizacje i inicjatywy wiejskie', note: 'Programy dla społeczności wiejskich.', verified: V('strona') },
+  { id: 'f-fob', name: 'Fundusz Obywatelski im. Ludwiki i Henryka Wujców', type: 'prywatna', category: 'private', country: 'PL', domains: ['funduszobywatelski.pl'],
+    url: 'https://www.funduszobywatelski.pl/', kind: 'search', themes: ['obywatelskie'], applicants: 'organizacje i inicjatywy obywatelskie', note: 'Wsparcie działań na rzecz demokracji – finansowane z darowizn obywateli.', verified: V('strona') },
+  { id: 'f-frsi', name: 'Fundacja Rozwoju Społeczeństwa Informacyjnego', type: 'prywatna', category: 'private', country: 'PL', domains: ['frsi.org.pl'],
+    url: 'https://frsi.org.pl/', kind: 'search', themes: ['cyfrowe', 'edukacja'], tags: ['biblioteki'], applicants: 'biblioteki, organizacje', note: 'Programy wspierające biblioteki i kompetencje cyfrowe.', verified: V('strona') },
+  { id: 'f-up', name: 'Up Foundation – Fundusz Inicjowania Rozwoju (Pomorze)', type: 'prywatna', category: 'private', country: 'PL', region: 'pomorskie', domains: ['upfoundation.pl'],
+    url: 'https://upfoundation.pl/', kind: 'search', themes: ['lokalne', 'srodowisko'], applicants: 'organizacje z województwa pomorskiego', note: 'Międzysektorowy konkurs grantowy na Pomorzu (partnerzy m.in. fundacje firm energetycznych).', verified: V('strona') },
+
+  // ---------------- Instytucje publiczne (poza NIW, które jest w rejestrze osobno) ----------------
+  { id: 'p-pozytek', name: 'Komitet do spraw Pożytku Publicznego (KPRM) – nabory dla NGO, FERS', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['gov.pl/web/pozytek'],
+    url: 'https://www.gov.pl/web/pozytek', kind: 'crawl', seeds: ['https://www.gov.pl/web/pozytek'], follow: /gov\.pl\/web\/pozytek\/[^?#]*(nab[oó]r|konkurs|dotacj|fers|grant)/i, maxPages: 8, depth: 1,
+    themes: ['rozwoj-org', 'obywatelskie'], applicants: 'organizacje pozarządowe', note: 'Ogłoszenia konkursów dla organizacji (m.in. FERS – rozwój potencjału NGO).', verified: V('strona') },
+  { id: 'p-nck', name: 'Narodowe Centrum Kultury – dotacje i stypendia', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['nck.pl'],
+    url: 'https://nck.pl/dotacje-i-stypendia', kind: 'crawl', seeds: ['https://nck.pl/dotacje-i-stypendia'], follow: /nck\.pl\/dotacje-i-stypendia\/[^?#]+/i, maxPages: 10, depth: 1,
+    themes: ['kultura', 'lokalne', 'edukacja'], applicants: 'instytucje kultury, organizacje pozarządowe (zależnie od programu)', note: 'Programy dotacyjne w kulturze (np. dla domów kultury i inicjatyw lokalnych).', verified: V('strona') },
+  { id: 'p-mkidn', name: 'Ministerstwo Kultury – programy i projekty', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['gov.pl/web/kultura'],
+    url: 'https://www.gov.pl/web/kultura/programy-i-projekty', kind: 'search', themes: ['kultura'], tags: ['dziedzictwo'], applicants: 'organizacje pozarządowe, instytucje kultury, samorządy', note: 'Programy Ministra (nabory zwykle jesienią na kolejny rok).', verified: V('strona') },
+  { id: 'p-pfron', name: 'PFRON – konkursy dla organizacji pozarządowych', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['pfron.gov.pl', 'pfron.org.pl'],
+    url: 'https://www.pfron.gov.pl/organizacje-pozarzadowe/', kind: 'crawl', seeds: ['https://www.pfron.gov.pl/organizacje-pozarzadowe/'], follow: /pfron\.gov\.pl\/(organizacje-pozarzadowe\/[^?#]+|aktualnosci\/szczegoly-aktualnosci\/news\/[^?#]*(konkurs|nab[oó]r|grant))/i, maxPages: 10, depth: 1,
+    themes: ['wlaczenie', 'zdrowie', 'edukacja'], tags: ['niepełnosprawność'], applicants: 'organizacje pozarządowe działające na rzecz osób z niepełnosprawnościami', note: 'Konkursy na zadania dla osób z niepełnosprawnościami.', verified: V('strona') },
+  { id: 'p-ik', name: 'Instytut Książki', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['instytutksiazki.pl'],
+    url: 'https://www.instytutksiazki.pl/', kind: 'search', themes: ['kultura', 'edukacja'], tags: ['czytelnictwo', 'biblioteki'], applicants: 'biblioteki, organizacje, instytucje kultury', note: 'Programy wspierające czytelnictwo i biblioteki.', verified: V('strona') },
+  { id: 'p-nimit', name: 'Narodowy Instytut Muzyki i Tańca', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['nimit.pl'],
+    url: 'https://nimit.pl/', kind: 'search', themes: ['kultura'], tags: ['muzyka', 'taniec'], applicants: 'organizacje i instytucje z obszaru muzyki i tańca', note: 'Programy dotacyjne w obszarze muzyki i tańca.', verified: V('strona') },
+  { id: 'p-nikidw', name: 'Narodowy Instytut Kultury i Dziedzictwa Wsi', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['nikidw.edu.pl'],
+    url: 'https://nikidw.edu.pl/', kind: 'search', themes: ['kultura', 'lokalne'], tags: ['wieś', 'dziedzictwo'], applicants: 'organizacje i instytucje działające na wsi', note: 'Programy dotyczące kultury i dziedzictwa wsi.', verified: V('strona') },
+  { id: 'p-muzhp', name: 'Muzeum Historii Polski', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['muzhp.pl'],
+    url: 'https://muzhp.pl/', kind: 'search', themes: ['kultura', 'edukacja', 'obywatelskie'], tags: ['historia'], applicants: 'organizacje pozarządowe (programy edukacji historycznej)', note: 'Programy dotacyjne edukacji historycznej i obywatelskiej.', verified: V('strona') },
+  { id: 'p-polonika', name: 'Instytut Polonika', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['polonika.pl'],
+    url: 'https://polonika.pl/', kind: 'search', themes: ['kultura'], tags: ['dziedzictwo za granicą'], applicants: 'organizacje i instytucje', note: 'Programy ochrony polskiego dziedzictwa kulturowego za granicą.', verified: V('strona') },
+  { id: 'p-msit', name: 'Ministerstwo Sportu i Turystyki – programy', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['gov.pl/web/sport'],
+    url: 'https://www.gov.pl/web/sport', kind: 'search', themes: ['sport', 'dzieci', 'mlodziez'], applicants: 'kluby, organizacje, samorządy (zależnie od programu)', note: 'Programy sportowe ministerstwa (część prowadzą operatorzy krajowi).', verified: V('strona') },
+  { id: 'p-mrpips', name: 'Ministerstwo Rodziny, Pracy i Polityki Społecznej – programy', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['gov.pl/web/rodzina'],
+    url: 'https://www.gov.pl/web/rodzina', kind: 'search', themes: ['seniorzy', 'wlaczenie', 'dzieci'], applicants: 'organizacje pozarządowe, samorządy', note: 'Programy społeczne (m.in. dla seniorów i rodzin).', verified: V('strona') },
+  { id: 'p-ksow', name: 'Krajowa Sieć Obszarów Wiejskich (KSOW)', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['ksow.pl'],
+    url: 'https://ksow.pl/', kind: 'search', themes: ['lokalne', 'kultura'], tags: ['wieś', 'LGD'], applicants: 'partnerzy KSOW, organizacje wiejskie', note: 'Informacje o naborach dla obszarów wiejskich, w tym przez lokalne grupy działania.', verified: V('strona') },
+  { id: 'p-ppnw', name: 'Fundacja „Pomoc Polakom na Wschodzie” im. Jana Olszewskiego', type: 'publiczna', category: 'pl_public', country: 'PL', domains: ['pol.org.pl'],
+    url: 'https://pol.org.pl/', kind: 'crawl', seeds: ['https://pol.org.pl/'], follow: grantLinks('pol.org.pl'), maxPages: 6, depth: 1,
+    themes: ['kultura', 'edukacja'], tags: ['Polonia'], applicants: 'organizacje polonijne i działające na rzecz Polaków na Wschodzie', note: 'Dofinansowanie projektów polonijnych (fundacja Skarbu Państwa).', verified: V('strona') },
+
+  // ---------------- Współpraca międzynarodowa i źródła zagraniczne ----------------
+  { id: 'z-fwpn', name: 'Fundacja Współpracy Polsko-Niemieckiej', type: 'zagraniczna', category: 'foreign', country: 'PL', domains: ['fwpn.org.pl'],
+    url: 'https://fwpn.org.pl/', kind: 'crawl', seeds: ['https://fwpn.org.pl/'], follow: grantLinks('fwpn.org.pl', '|wspier|zasady'), maxPages: 6, depth: 1,
+    themes: ['kultura', 'edukacja', 'obywatelskie'], tags: ['polsko-niemieckie'], applicants: 'instytucje i organizacje realizujące projekty polsko-niemieckie', note: 'Dofinansowanie wspólnych projektów polskich i niemieckich partnerów.', verified: V('strona') },
+  { id: 'z-pnwm', name: 'Polsko-Niemiecka Współpraca Młodzieży', type: 'zagraniczna', category: 'foreign', country: 'PL', domains: ['pnwm.org'],
+    url: 'https://pnwm.org/', kind: 'search', themes: ['mlodziez', 'edukacja'], tags: ['wymiana młodzieży'], applicants: 'szkoły, organizacje, instytucje (wymiany młodzieży)', note: 'Dofinansowanie polsko-niemieckich (i trójstronnych) wymian młodzieży.', verified: V('strona') },
+  { id: 'z-ivf', name: 'Międzynarodowy Fundusz Wyszehradzki', type: 'zagraniczna', category: 'foreign', country: 'EU', domains: ['visegradfund.org'],
+    url: 'https://www.visegradfund.org/', kind: 'search', themes: ['kultura', 'edukacja', 'obywatelskie', 'mlodziez'], tags: ['V4'], applicants: 'organizacje z partnerami z krajów V4', note: 'Granty na projekty z partnerami z Czech, Słowacji i Węgier.', verified: V('strona') },
+  { id: 'z-eea', name: 'Fundusze EOG i norweskie', type: 'zagraniczna', category: 'foreign', country: 'EU', domains: ['eeagrants.org'],
+    url: 'https://eeagrants.org/', kind: 'search', themes: ['obywatelskie', 'srodowisko', 'wlaczenie'], applicants: 'przez programy krajowe (np. Aktywni Obywatele)', note: 'Mechanizm finansowy Islandii, Liechtensteinu i Norwegii – w Polsce przez programy operatorów.', verified: V('strona') },
+  { id: 'z-ecf', name: 'European Cultural Foundation', type: 'zagraniczna', category: 'foreign', country: 'EU', domains: ['culturalfoundation.eu'],
+    url: 'https://culturalfoundation.eu/', kind: 'search', themes: ['kultura', 'obywatelskie'], applicants: 'organizacje kulturalne i obywatelskie w Europie', note: 'Granty na współpracę kulturalną w Europie.', verified: V('strona') },
+  { id: 'z-usemb', name: 'Ambasada USA w Polsce – program grantowy', type: 'zagraniczna', category: 'foreign', country: 'PL', domains: ['pl.usembassy.gov'],
+    url: 'https://pl.usembassy.gov/education-culture/aps/', kind: 'search', themes: ['edukacja', 'mlodziez', 'obywatelskie'], applicants: 'organizacje non-profit, instytucje edukacyjne publiczne, absolwenci programów wymiany', note: 'Granty dyplomacji publicznej; projekt musi mieć związek ze Stanami Zjednoczonymi.', verified: V('indeks') },
+]
+
+/** Wojewódzkie fundusze ochrony środowiska – m.in. programy edukacji ekologicznej (osobny wpis na województwo). */
+const WFOS = [
+  ['mazowieckie', 'Warszawie', 'wfosigw.pl', 'https://wfosigw.pl/', 'indeks'],
+  ['małopolskie', 'Krakowie', 'wfos.krakow.pl', 'https://www.wfos.krakow.pl/', 'strona'],
+  ['śląskie', 'Katowicach', 'wfosigw.katowice.pl', 'https://wfosigw.katowice.pl/', 'strona'],
+  ['dolnośląskie', 'Wrocławiu', 'wfosigw.wroclaw.pl', 'https://wfosigw.wroclaw.pl/', 'indeks'],
+  ['pomorskie', 'Gdańsku', 'wfos.gdansk.pl', 'https://www.wfos.gdansk.pl/', 'indeks'],
+  ['wielkopolskie', 'Poznaniu', 'wfosgw.poznan.pl', 'https://www.wfosgw.poznan.pl/', 'strona'],
+  ['łódzkie', 'Łodzi', 'wfosigw.lodz.pl', 'https://www.wfosigw.lodz.pl/', 'strona'],
+  ['lubelskie', 'Lublinie', 'wfos.lublin.pl', 'https://www.wfos.lublin.pl/', 'strona'],
+  ['podkarpackie', 'Rzeszowie', 'wfosigw.rzeszow.pl', 'https://www.wfosigw.rzeszow.pl/', 'strona'],
+  ['świętokrzyskie', 'Kielcach', 'wfos.com.pl', 'http://www.wfos.com.pl/', 'indeks'],
+  ['warmińsko-mazurskie', 'Olsztynie', 'wfosigw.olsztyn.pl', 'https://wfosigw.olsztyn.pl/', 'strona'],
+  ['podlaskie', 'Białymstoku', 'wfosigw.bialystok.pl', 'https://wfosigw.bialystok.pl/', 'indeks'],
+  ['opolskie', 'Opolu', 'wfosigw.opole.pl', 'https://www.wfosigw.opole.pl/', 'strona'],
+  ['kujawsko-pomorskie', 'Toruniu', 'wfosigw.torun.pl', 'https://www.wfosigw.torun.pl/', 'indeks'],
+  ['zachodniopomorskie', 'Szczecinie', 'wfos.szczecin.pl', 'https://www.wfos.szczecin.pl/', 'strona'],
+  ['lubuskie', 'Zielonej Górze', 'wfosigw.zgora.pl', 'https://wfosigw.zgora.pl/', 'strona'],
+].map(([region, city, domain, url, how]) => ({
+  id: `wfos-${region.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z]+/g, '-')}`,
+  name: `WFOŚiGW w ${city}`, type: 'publiczna', category: 'pl_public', country: 'PL', region, domains: [domain], url, kind: 'search',
+  themes: ['srodowisko', 'edukacja', 'retencja', 'bioroznorodnosc'], tags: ['edukacja ekologiczna'],
+  applicants: 'samorządy, szkoły, organizacje pozarządowe – zależnie od programu', note: `Wojewódzki fundusz ochrony środowiska (woj. ${region}) – m.in. programy edukacji ekologicznej.`, verified: V(how),
+}))
+
+export const ALL_FUNDERS = [...FUNDERS, ...WFOS].map((f) => ({ official: true, reliability: 1, ...f }))
+
+export const FUNDER_TYPES = { korporacyjna: 'Fundacje korporacyjne', prywatna: 'Fundacje prywatne i operatorzy', publiczna: 'Instytucje publiczne', zagraniczna: 'Współpraca międzynarodowa' }
