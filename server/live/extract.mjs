@@ -101,9 +101,9 @@ export function findAmounts(text) {
 // ---------- Wnioskodawcy i grupy nieformalne ----------
 
 const APPLICANTS = [
-  ['organizacje pozarządowe', /organizacj\w*\s+pozarządow/i],
+  ['organizacje pozarządowe', /organizacj\w*\s+pozarządow|art\.?\s*3\s*ust\.?\s*2|\bNGOs?\b|non-governmental organi[sz]ations/i],
   ['fundacje', /\bfundacj(e|i|om)\b/i],
-  ['stowarzyszenia', /\bstowarzysze(nia|ń)\b/i],
+  ['stowarzyszenia', /\bstowarzysze(nia|ń|niom)\b(?!\s+zwykł)/i],
   ['stowarzyszenia zwykłe', /stowarzyszeni\w*\s+zwykł/i],
   ['grupy nieformalne', /grup\p{L}*\s+nieformaln|informal group/iu],
   ['koła gospodyń wiejskich', /koł\w*\s+gospodyń/i],
@@ -112,16 +112,56 @@ const APPLICANTS = [
   ['szkoły i placówki oświatowe', /\bszkoł|placówk\w*\s+oświat|school/i],
   ['osoby fizyczne', /osob\w*\s+fizyczn|individuals/i],
   ['przedsiębiorstwa', /przedsiębior|\bSME\b|enterprises/i],
+  ['podmioty z art. 3 ust. 3', /art\.?\s*3\s*ust\.?\s*3/i],
 ]
+
+/** Wartości opisowe (np. z modelu AI: „fundacje i stowarzyszenia z Pomorza”) → te same etykiety co reguły; nierozpoznane pomijamy (wynik „do sprawdzenia”, nie odrzucenie). */
+export function normalizeApplicants(values) {
+  const text = (Array.isArray(values) ? values : [values]).filter(Boolean).join(' ; ')
+  return APPLICANTS.filter(([, re]) => re.test(text)).map(([label]) => label)
+}
 
 export function findApplicants(text) {
   const found = []
-  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant)\w*\s+mogą\s+ubiegać\s+się|uprawnion\w*\s+(do\s+składania|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać)|wnioskodawcą\s+mo(że|gą)\s+być|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
+  // typowe sformułowania regulaminów i ogłoszeń: „o dotację mogą ubiegać się”, „oferty mogą składać”, „konkurs skierowany jest do”…
+  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant|wsparcie)\w*\s+mo(gą|że)\s+(ubiegać\s+się|wnioskować)|uprawnion\w*\s+(do\s+(składania|udziału|złożenia)|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać|wziąć\s+udział)|wnioskodawcą\s+mo(że|gą)\s+być|wnioskodawcami\s+mogą\s+być|(oferty|wnioski|zgłoszenia)\s+mo(gą|że)\s+(składać|złożyć)|do\s+konkursu\s+mogą\s+przystąpić|konkurs\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*|przeznaczon\w*)\s+(jest\s+)?do|program\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*)\s+do|granty\s+(są\s+)?przeznaczone\s+dla|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
   for (const [label, re] of APPLICANTS) {
     const m = scope.match(re)
     if (m) found.push({ label, evidence: sentenceAround(scope, m.index, m[0].length) })
   }
   return found
+}
+
+// ---------- Obszar naboru ----------
+
+const VOIV_STEMS = ['dolnośląsk', 'kujawsko-pomorsk', 'lubelsk', 'lubusk', 'łódzk', 'małopolsk', 'mazowieck', 'opolsk', 'podkarpack', 'podlask', 'pomorsk', 'śląsk', 'świętokrzysk', 'warmińsko-mazursk', 'wielkopolsk', 'zachodniopomorsk']
+const VOIV_NAME = Object.fromEntries(VOIV_STEMS.map((st) => [st, `${st}ie`]))
+const CALL_WORDS = /konkurs|nab[oó]r|wniosk|ofert|grant|dotac|dofinansow|uprawni|mogą|może\s+(się\s+)?ubiegać|zgłosze|projekt\w*\s+realizowan/i
+const VOIV_RE = new RegExp(`(?<![\\p{L}-])(${VOIV_STEMS.join('|')})(ie|iego|im|a|iej)?(?![\\p{L}-])`, 'giu')
+/**
+ * Obszar, którego dotyczy nabór – tylko z kontekstu uprawnień lub realizacji („z terenu województwa…”, „na terenie Gminy…”,
+ * „dla mieszkańców…”, „ogólnopolski”). Zwraca krótki opis obszaru i zdanie-dowód; bez kontekstu – nic (nie zgadujemy).
+ */
+export function findRegion(text) {
+  const head = text.slice(0, 30000)
+  const nationwide = head.match(/(konkurs|nab[oó]r|program)\w*\s+(ma\s+charakter\s+)?ogólnopolsk\w*|z\s+terenu\s+całej\s+polski|na\s+terenie\s+całego\s+kraju|z\s+całej\s+polski/i)
+  const ctx = /(z\s+terenu|na\s+terenie|działając\w*\s+(na\s+terenie|w)|siedzib\w*\s+(na\s+terenie|w)|dla\s+mieszkańców|mieszkańc\w+|realizowan\w*\s+(na\s+terenie|w)|w\s+województwie|z\s+województwa|obszar\w*\s+(realizacji|naboru))/i
+  for (const m of head.matchAll(/(z\s+terenu|na\s+terenie|dla\s+mieszkańców|z\s+województwa|w\s+województwie|siedzib\w*\s+na\s+terenie)\s+([^.;:\n]{3,90})/gi)) {
+    const sentence = sentenceAround(head, m.index, m[0].length)
+    // zdanie musi dotyczyć naboru (a nie np. historii grantodawcy: „nasza fundacja działa na terenie całego kraju”)
+    if (!ctx.test(sentence) || !CALL_WORDS.test(sentence)) continue
+    const tail = m[2]
+    if (/całego\s+kraju|całej\s+polski|polski\b/i.test(tail) && !VOIV_RE.test(tail)) { VOIV_RE.lastIndex = 0; return { region: 'cała Polska', evidence: sentence } }
+    VOIV_RE.lastIndex = 0
+    const voivs = [...tail.matchAll(VOIV_RE)].map((x) => x[0])
+    VOIV_RE.lastIndex = 0
+    if (voivs.length && /wojew/i.test(m[0] + tail)) return { region: `województwo ${[...new Set(voivs.map((v) => VOIV_NAME[VOIV_STEMS.find((st) => v.toLowerCase().startsWith(st))] ?? v))].join(', ')}`, evidence: sentence }
+    // gmina / miasto / powiat z nazwą własną (wielka litera)
+    const place = tail.match(/^(?:(?:gminy|miasta|powiatu|m\.\s*st\.|miasta\s+stołecznego|gminy\s+miejskiej|gminy\s+wiejskiej|dzielnicy)\s+)?((?:\p{Lu}[\p{L}-]+)(?:\s+\p{Lu}[\p{L}-]+)?)/iu)
+    if (place && /\p{Lu}/u.test(place[1]) && !/^(Polski|Rzeczypospolitej|RP|Unii|UE)\b/.test(place[1])) return { region: tail.slice(0, place.index + place[0].length).trim(), evidence: sentence }
+  }
+  if (nationwide && (nationwide[1] || CALL_WORDS.test(sentenceAround(head, nationwide.index, nationwide[0].length)))) return { region: 'cała Polska', evidence: sentenceAround(head, nationwide.index, nationwide[0].length) }
+  return null
 }
 
 /** Grupy nieformalne: bezpośrednio / przez organizację-patrona / tylko zarejestrowane / nieznane – zawsze z dowodem. */
@@ -231,6 +271,8 @@ export function extractFromDocument(doc) {
   if (informal.evidence) ev('informal_groups', informal.evidence)
   const own = ownContribution(text)
   if (own) ev('own_contribution', own.evidence)
+  const area = findRegion(text)
+  if (area) ev('region', area.evidence)
   const sub = submissionMethod(text)
   if (sub) ev('submission_method', sub)
   const cancelled = isCancelled(text)
@@ -248,7 +290,7 @@ export function extractFromDocument(doc) {
   if (duration) ev('max_duration', duration)
   return {
     deadline, opening_date: opening, grant_min: amounts.min, grant_max: amounts.max, currency: amounts.currency,
-    eligible_applicants: applicants.map((a) => a.label), informal_groups: informal, own_contribution: own?.value ?? null,
+    eligible_applicants: applicants.map((a) => a.label), informal_groups: informal, own_contribution: own?.value ?? null, region: area?.region ?? null,
     submission_method: sub, partnership, max_duration: duration, documents, application_form_url: form?.url ?? null,
     cancelled: !!cancelled, closed: !!closed, themes: findThemes(text.slice(0, 20000)), call_reference: reference, rows, evidence,
   }

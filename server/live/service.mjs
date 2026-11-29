@@ -168,10 +168,12 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     let docsObs = allDocsObs
     const programme = programmeFromUrl(doc.url, doc.title)
     const commonFor = (docsObs) => {
-    const pick = (f) => x[f] ?? docsObs.map((o) => o.data[f]).find((v) => v != null && (!Array.isArray(v) || v.length)) ?? null
+    // pusta lista na stronie naboru (np. brak sekcji o wnioskodawcach) nie zasłania danych z regulaminu
+    const present = (v) => v != null && (!Array.isArray(v) || v.length)
+    const pick = (f) => (present(x[f]) ? x[f] : null) ?? docsObs.map((o) => o.data[f]).find(present) ?? null
     return {
       programme_name: programme, institution: sourceForUrl(doc.url, sources)?.name?.split(' (')[0] ?? new URL(doc.url).host,
-      country: sourceForUrl(doc.url, sources)?.country ?? null, themes: [...new Set([...x.themes, ...docsObs.flatMap((o) => o.data.themes)])].slice(0, 10),
+      country: sourceForUrl(doc.url, sources)?.country ?? (/\.pl$/i.test(new URL(doc.url).hostname) ? 'PL' : null), region: pick('region'), themes: [...new Set([...x.themes, ...docsObs.flatMap((o) => o.data.themes)])].slice(0, 10),
       eligible_applicants: pick('eligible_applicants') ?? [], informal_groups: [x.informal_groups, ...docsObs.map((o) => o.data.informal_groups)].find((i) => i && i.mode !== 'unknown') ?? { mode: 'unknown', evidence: null },
       own_contribution: pick('own_contribution'), submission_method: pick('submission_method'), partnership: pick('partnership'), max_duration: pick('max_duration'),
       currency: pick('currency'), grant_min: pick('grant_min'), grant_max: pick('grant_max'),
