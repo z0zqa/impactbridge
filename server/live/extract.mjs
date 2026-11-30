@@ -124,7 +124,8 @@ const EXCL_AFTER = /^\s*(nie\s+mogą|nie\s+może|nie\s+są\s+uprawnion|są\s+wy�
 function isExcluded(text, index, length) {
   const before = text.slice(Math.max(0, index - 70), index).split(/[.;:\n]/).pop()
   const ex = before.match(new RegExp(EXCL_BEFORE.source + '(?![\\s\\S]*(mogą|może|uprawnion|zapraszamy|can apply|are eligible))[\\s\\S]*$', 'iu'))
-  const after = text.slice(index + length, index + length + 90)
+  // reguła etykiety dopasowuje rdzeń („organizacje pozarządow”) – resztę wyrazu pomijamy, zanim sprawdzimy „nie mogą”
+  const after = text.slice(index + length, index + length + 90).replace(/^\p{L}*(?:\s+terytorialn\p{L}*)?/u, '')
   // „fundacje nie mogą złożyć więcej niż jednego wniosku” to limit, nie wykluczenie
   return Boolean(ex) || (EXCL_AFTER.test(after) && !/więcej\s+niż|ponad|kolejn|jednocześnie|drugiego|\bmore than/iu.test(after))
 }
@@ -152,7 +153,7 @@ export function normalizeApplicants(values) {
 export function findApplicants(text) {
   const found = []
   // typowe sformułowania regulaminów i ogłoszeń: „o dotację mogą ubiegać się”, „oferty mogą składać”, „konkurs skierowany jest do”…
-  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant|wsparcie)\w*\s+mo(gą|że)\s+(ubiegać\s+się|wnioskować)|uprawnion\w*\s+(do\s+(składania|udziału|złożenia)|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać|wziąć\s+udział)|wnioskodawcą\s+mo(że|gą)\s+być|wnioskodawcami\s+mogą\s+być|(oferty|wnioski|zgłoszenia)\s+mo(gą|że)\s+(składać|złożyć)|do\s+konkursu\s+mogą\s+przystąpić|konkurs\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*|przeznaczon\w*)\s+(jest\s+)?do|program\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*)\s+do|granty\s+(są\s+)?przeznaczone\s+dla|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
+  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant|wsparcie)\w*\s+mo(gą|że)\s+(ubiegać\s+się|wnioskować)|uprawnion\w*\s+(do\s+(składania|udziału|złożenia)|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać|wziąć\s+udział)|wnioskodawcą\s+mo(że|gą)\s+być|wnioskodawcami\s+mogą\s+być|(oferty|wnioski|zgłoszenia)\s+mo(gą|że)\s+(składać|złożyć)|do\s+konkursu\s+mogą\s+przystąpić|(konkurs|program|nab[oó]r)\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*|przeznaczon\w*)\s+(jest\s+)?(do|dla)|(granty|dotacje|środki)\s+(są\s+)?przeznaczone\s+(są\s+)?dla|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
   for (const x of labelsIn(scope).sort((a, b) => APPLICANTS.findIndex(([l]) => l === a.label) - APPLICANTS.findIndex(([l]) => l === b.label))) found.push({ label: asLabel(x), evidence: sentenceAround(scope, x.index, x.length) })
   // wykluczenia bywają w innym miejscu regulaminu („Z udziału w konkursie wyłączone są fundacje…”)
   const head = text.slice(0, 30000)
@@ -177,12 +178,19 @@ const VOIV_RE = new RegExp(`(?<![\\p{L}-])(${VOIV_STEMS.join('|')})(ie|iego|im|a
  * Obszar, którego dotyczy nabór – tylko z kontekstu uprawnień lub realizacji („z terenu województwa…”, „na terenie Gminy…”,
  * „dla mieszkańców…”, „ogólnopolski”). Zwraca krótki opis obszaru i zdanie-dowód; bez kontekstu – nic (nie zgadujemy).
  */
+/** Jedno zdanie wokół dopasowania (do kropki lub końca wiersza) – kontekst naboru nie może pochodzić z sąsiedniego zdania. */
+const sentenceStrict = (text, index, len = 0) => {
+  const start = Math.max(text.lastIndexOf('\n', index), text.lastIndexOf('. ', index) + 1, index - 300)
+  const ends = [text.indexOf('. ', index + len), text.indexOf('.\n', index + len), text.indexOf('\n', index + len)].filter((x) => x >= 0)
+  const end = ends.length ? Math.min(...ends) + 1 : text.length
+  return text.slice(Math.max(0, start), Math.min(end, index + len + 300)).replace(/\s+/g, ' ').trim()
+}
 export function findRegion(text) {
   const head = text.slice(0, 30000)
   const nationwide = head.match(/(konkurs|nab[oó]r|program)\w*\s+(ma\s+charakter\s+)?ogólnopolsk\w*|z\s+terenu\s+całej\s+polski|na\s+terenie\s+całego\s+kraju|z\s+całej\s+polski/i)
   const ctx = /(z\s+terenu|na\s+terenie|działając\w*\s+(na\s+terenie|w)|siedzib\w*\s+(na\s+terenie|w)|dla\s+mieszkańców|mieszkańc\w+|realizowan\w*\s+(na\s+terenie|w)|w\s+województwie|z\s+województwa|obszar\w*\s+(realizacji|naboru))/i
   for (const m of head.matchAll(/(z\s+terenu|na\s+terenie|dla\s+mieszkańców|z\s+województwa|w\s+województwie|siedzib\w*\s+na\s+terenie)\s+([^.;:\n]{3,90})/gi)) {
-    const sentence = sentenceAround(head, m.index, m[0].length)
+    const sentence = sentenceStrict(head, m.index, m[0].length)
     // zdanie musi dotyczyć naboru (a nie np. historii grantodawcy: „nasza fundacja działa na terenie całego kraju”)
     if (!ctx.test(sentence) || !CALL_WORDS.test(sentence)) continue
     const tail = m[2]
@@ -195,7 +203,7 @@ export function findRegion(text) {
     const place = tail.match(/^(?:(?:gminy|miasta|powiatu|m\.\s*st\.|miasta\s+stołecznego|gminy\s+miejskiej|gminy\s+wiejskiej|dzielnicy)\s+)?((?:\p{Lu}[\p{L}-]+)(?:\s+\p{Lu}[\p{L}-]+)?)/iu)
     if (place && /\p{Lu}/u.test(place[1]) && !/^(Polski|Rzeczypospolitej|RP|Unii|UE)\b/.test(place[1])) return { region: tail.slice(0, place.index + place[0].length).trim(), evidence: sentence }
   }
-  if (nationwide && (nationwide[1] || CALL_WORDS.test(sentenceAround(head, nationwide.index, nationwide[0].length)))) return { region: 'cała Polska', evidence: sentenceAround(head, nationwide.index, nationwide[0].length) }
+  if (nationwide && (nationwide[1] || CALL_WORDS.test(sentenceStrict(head, nationwide.index, nationwide[0].length)))) return { region: 'cała Polska', evidence: sentenceStrict(head, nationwide.index, nationwide[0].length) }
   return null
 }
 

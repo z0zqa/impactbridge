@@ -92,7 +92,13 @@ function readBody(req) {
     let size = 0
     const chunks = []
     req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(Object.assign(new Error('Za duże zapytanie'), { status: 413 })); req.destroy() } else chunks.push(c) })
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')) } catch { reject(Object.assign(new Error('Nieprawidłowy JSON'), { status: 400 })) } })
+    req.on('end', () => {
+      let v
+      try { v = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { return reject(Object.assign(new Error('Nieprawidłowy JSON'), { status: 400 })) }
+      // API przyjmuje tylko obiekty JSON – null, tablica czy liczba to błąd zapytania, a nie błąd serwera
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return reject(Object.assign(new Error('Treść zapytania musi być obiektem JSON.'), { status: 400 }))
+      resolve(v)
+    })
     req.on('error', reject)
   })
 }
@@ -161,9 +167,10 @@ export function createAppServer(live = createLiveDeps()) {
   }
  })
  // wolni lub zawieszeni klienci nie trzymają połączeń w nieskończoność
- server.headersTimeout = 20_000
+ // keep-alive dłuższy niż u typowych load balancerów (60 s) – inaczej balancer trafia na zamknięte połączenie i zwraca 502
+ server.keepAliveTimeout = 65_000
+ server.headersTimeout = 66_000
  server.requestTimeout = 120_000
- server.keepAliveTimeout = 5_000
  return server
 
  async function handle(req, res) {

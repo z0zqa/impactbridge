@@ -131,8 +131,9 @@ function placeStem(word: string): string {
   for (const e of ENDINGS) if (w.endsWith(e) && w.length - e.length >= 3) { w = w.slice(0, -e.length); break }
   return w
 }
-/** Ruchome „e” (Mielec / Mielca, Lubliniec / Lublińca): „mielec” i „mielc” to ten sam rdzeń. */
-const sameStem = (a: string, b: string) => a === b || a.replace(/e(?=[^aeiouy]$)/, '') === b.replace(/e(?=[^aeiouy]$)/, '')
+/** Ruchome „e” i „ie” (Mielec / Mielca, Lubliniec / Lublińca → „lublinc”): to ten sam rdzeń. */
+const dropMobileE = (w: string) => w.replace(/i?e(?=[^aeiouy]$)/, '')
+const sameStem = (a: string, b: string) => a === b || dropMobileE(a) === dropMobileE(b)
 const placeWords = (phrase: string) => phrase.split(/[\s-]+/).map((w) => ({ raw: w, stem: placeStem(w) })).filter((w) => w.stem.length >= 3 && !PLACE_STOP.test(w.stem)).map((w) => w.stem)
 /** Frazy z nazwami miejscowości w opisie obszaru naboru (kolejne wyrazy od wielkiej litery, rozdzielone przecinkami, „i”, „oraz”). */
 function placesIn(text: string): string[][] {

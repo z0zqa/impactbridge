@@ -16,6 +16,7 @@ function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; value: stri
   )
 }
 
+/** Lista wyników. Każda zakładka ma osobny `key` – po przełączeniu nie renderujemy starych wierszy innego typu (np. ogłoszeń jako organizacji). */
 function Results<T>({ load, render, empty, deps }: { load: () => Promise<T[]>; render: (x: T, reload: () => void) => React.ReactNode; empty: string; deps: unknown[] }) {
   const [rows, setRows] = useState<T[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -44,8 +45,8 @@ export function FindPartners() {
       <Tabs tabs={ngo ? [['profile', 'Firmy'], ['ogloszenia', 'Oferty wsparcia']] : [['profile', 'Organizacje'], ['ogloszenia', 'Prośby o wsparcie']]} value={tab} onChange={(t) => setSp({ tab: t })} />
       <FilterBar value={f} onChange={setF} />
       {tab === 'profile'
-        ? <Results<OrgCard> deps={[key, tab, active.id]} load={() => net.directory(ngo ? 'business' : 'ngo', f).then((r) => r.results)} empty="Zmień filtry albo wyczyść wyszukiwanie." render={(o, reload) => <OrgCardView key={o.id} org={o} onChanged={reload} />} />
-        : <Results<Listing> deps={[key, tab, active.id]} load={() => net.listings(ngo ? 'offer' : 'request', f).then((r) => r.results)} empty="Brak aktywnych ogłoszeń dla tych filtrów." render={(l, reload) => <ListingCardView key={l.id} l={l} onChanged={reload} />} />}
+        ? <Results<OrgCard> key={`org-${active.id}`} deps={[key, tab, active.id]} load={() => net.directory(ngo ? 'business' : 'ngo', f).then((r) => r.results)} empty="Zmień filtry albo wyczyść wyszukiwanie." render={(o, reload) => <OrgCardView key={o.id} org={o} onChanged={reload} />} />
+        : <Results<Listing> key={`lst-${active.id}`} deps={[key, tab, active.id]} load={() => net.listings(ngo ? 'offer' : 'request', f).then((r) => r.results)} empty="Brak aktywnych ogłoszeń dla tych filtrów." render={(l, reload) => <ListingCardView key={l.id} l={l} onChanged={reload} />} />}
     </div>
   )
 }
@@ -64,8 +65,8 @@ export function NgoCommunity() {
       <Tabs tabs={[['profile', 'Organizacje'], ['ogloszenia', 'Ich prośby o wsparcie']]} value={tab} onChange={(t) => setSp({ tab: t })} />
       <FilterBar value={f} onChange={setF} />
       {tab === 'profile'
-        ? <Results<OrgCard> deps={[key, tab, active.id]} load={() => net.directory('ngo', f).then((r) => r.results)} empty="Zmień filtry albo wyczyść wyszukiwanie." render={(o, reload) => <OrgCardView key={o.id} org={o} onChanged={reload} />} />
-        : <Results<Listing> deps={[key, tab, active.id]} load={() => net.listings('request', f).then((r) => r.results)} empty="Brak aktywnych prośb dla tych filtrów." render={(l, reload) => <ListingCardView key={l.id} l={l} onChanged={reload} />} />}
+        ? <Results<OrgCard> key={`org-${active.id}`} deps={[key, tab, active.id]} load={() => net.directory('ngo', f).then((r) => r.results)} empty="Zmień filtry albo wyczyść wyszukiwanie." render={(o, reload) => <OrgCardView key={o.id} org={o} onChanged={reload} />} />
+        : <Results<Listing> key={`lst-${active.id}`} deps={[key, tab, active.id]} load={() => net.listings('request', f).then((r) => r.results)} empty="Brak aktywnych prośb dla tych filtrów." render={(l, reload) => <ListingCardView key={l.id} l={l} onChanged={reload} />} />}
     </div>
   )
 }

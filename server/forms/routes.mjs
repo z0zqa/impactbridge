@@ -17,7 +17,12 @@ function readJson(req, limit) {
     let size = 0
     const chunks = []
     req.on('data', (c) => { size += c.length; if (size > limit) { reject(Object.assign(new Error('Plik jest za duży (maks. 15 MB).'), { status: 413 })); req.destroy() } else chunks.push(c) })
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')) } catch { reject(Object.assign(new Error('Nieprawidłowe zapytanie.'), { status: 400 })) } })
+    req.on('end', () => {
+      let v
+      try { v = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { return reject(Object.assign(new Error('Nieprawidłowe zapytanie.'), { status: 400 })) }
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return reject(Object.assign(new Error('Nieprawidłowe zapytanie.'), { status: 400 }))
+      resolve(v)
+    })
     req.on('error', reject)
   })
 }

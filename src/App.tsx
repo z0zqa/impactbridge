@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import Welcome from '@/pages/Welcome'
 import Dashboard from '@/pages/Dashboard'
 import { NetworkProvider } from '@/store/NetworkStore'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 /**
  * Ekrany ładowane dopiero przy pierwszym wejściu (mniejszy pierwszy plik JS). Po nowym wdrożeniu stary plik ekranu
@@ -45,10 +46,11 @@ function Routed() {
   // stary adres scenariusza (Zielony Zakątek) prowadzi do obecnego demo
   if (loc.pathname === '/demo/srebrny-krok' || loc.pathname === '/demo/zielony-zakatek') return <Suspense fallback={null}><DemoLauncher /></Suspense>
   // moduł Network działa niezależnie od profilu grantowego (firmy nie potrzebują profilu NGO)
-  if (loc.pathname.startsWith('/siec')) return <AppLayout><Routes><Route path="/siec/*" element={<Suspense fallback={<PageFallback />}><NetworkRoutes /></Suspense>} /></Routes></AppLayout>
+  if (loc.pathname.startsWith('/siec')) return <AppLayout><ErrorBoundary resetKey={loc.pathname}><Routes><Route path="/siec/*" element={<Suspense fallback={<PageFallback />}><NetworkRoutes /></Suspense>} /></Routes></ErrorBoundary></AppLayout>
   if (!state.started) return <Welcome />
   return (
     <AppLayout>
+      <ErrorBoundary resetKey={loc.pathname}>
       <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<Dashboard />} />
@@ -70,6 +72,7 @@ function Routed() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
+      </ErrorBoundary>
     </AppLayout>
   )
 }
@@ -79,7 +82,9 @@ export default function App() {
     <AppStoreProvider>
       <NetworkProvider>
         <HashRouter>
-          <Routed />
+          <ErrorBoundary>
+            <Routed />
+          </ErrorBoundary>
         </HashRouter>
       </NetworkProvider>
     </AppStoreProvider>

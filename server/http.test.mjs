@@ -73,6 +73,10 @@ describe('serwer aplikacji: żadne zapytanie nie zatrzymuje procesu', () => {
     const b = `http://127.0.0.1:${app.address().port}`
     const get = (p, method = 'GET') => new Promise((resolve) => { const q = http.request(`${b}${p}`, { method }, (res) => { res.resume(); res.on('end', () => resolve(res)) }); q.path = p; q.end() })
     for (const p of ['/%E0%A4%A', '/api/%E0%A4%A', '/api/grants/%ZZ', '/api/network/organizacja/%E0']) expect([p, (await get(p)).statusCode < 500]).toEqual([p, true])
+    const post = (p, body) => new Promise((resolve) => { const q = http.request(`${b}${p}`, { method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)) }); q.end(body) })
+    for (const body of ['null', '[]', '123', '"x"', '{']) for (const p of ['/api/network/accounts', '/api/forms/parse', '/api/grants/search', '/api/registry/verify']) { const st = await post(p, body); expect([p, body, st < 500 || st === 503]).toEqual([p, body, true]) }
+    for (const body of ['null', '[]', '123']) expect(await post('/api/network/accounts', body)).toBe(400)
+    expect(await post('/api/forms/parse', 'null')).toBe(400)
     const h = await get('/api/health')
     expect(h.statusCode).toBe(200)
     expect(h.headers['x-content-type-options']).toBe('nosniff')
