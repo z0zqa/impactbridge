@@ -55,6 +55,8 @@ function adminDiagnostics(live) {
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(here, '../dist')
 const PORT = Number(process.env.PORT ?? 8787)
+/** Edycja: 'pl' (domyślna) albo 'eu' – europejska, po angielsku, tylko źródła UE i ogólnoeuropejskie. */
+export const EDITION = process.env.EDITION === 'eu' ? 'eu' : 'pl'
 const MODEL = process.env.IMPACTBRIDGE_MODEL ?? 'claude-opus-5-5'
 const HAS_KEY = !!process.env.ANTHROPIC_API_KEY
 // baseURL podany jawnie: zmienna ANTHROPIC_BASE_URL bywa ustawiona w środowiskach narzędziowych i nie może przekierować ruchu aplikacji
@@ -178,7 +180,7 @@ export function createAppServer(live = createLiveDeps()) {
  async function handle(req, res) {
   let url
   try { url = new URL(req.url, 'http://x') } catch { return send(res, 400, { error: 'Nieprawidłowy adres.' }) }
-  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY })
+  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ai: HAS_KEY, edition: EDITION })
   if (url.pathname === '/api/admin/diagnostics') {
     if (!process.env.ADMIN_TOKEN) return send(res, 403, { error: 'Panel administratora nie jest skonfigurowany (ustaw ADMIN_TOKEN na serwerze).' })
     if (!isAdmin(req)) return send(res, 401, { error: 'Brak uprawnień.' })

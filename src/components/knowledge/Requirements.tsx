@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, CheckCircle2, ClipboardList, FileQuestion, FileSearch, ListChecks, Upload, XCircle } from 'lucide-react'
@@ -30,7 +31,7 @@ function useConflicts(p: ProgrammeRecord | undefined) {
   return c
 }
 
-const money = (n: number | null, cur: 'PLN' | 'EUR') => (n == null ? null : cur === 'PLN' ? formatPLN(n) : `${n.toLocaleString('pl-PL')} EUR`)
+const money = (n: number | null, cur: 'PLN' | 'EUR') => (n == null ? null : cur === 'PLN' ? formatPLN(n) : `${n.toLocaleString(locale())} EUR`)
 const NONE = <i className="text-navy-300">brak danych w bazie wiedzy</i>
 
 /** „Wymagania naboru” – arkusz wymogów z rekordu programu (każdy fakt ze źródłem) albo z danych demonstracyjnych. */
@@ -67,7 +68,7 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
           <div><dt className="text-navy-400">Program / edycja</dt><dd>{p.programme}{p.edition ? `, ${p.edition}` : ''}{p.callId ? ` · ${p.callId}` : ''}</dd></div>
           <div><dt className="text-navy-400">Instytucja</dt><dd>{p.institution}</dd></div>
           <div><dt className="text-navy-400">Akcja / sektor</dt><dd>{[p.action, p.sector].filter(Boolean).join(' · ') || NONE}</dd></div>
-          <div><dt className="text-navy-400">Termin</dt><dd>{p.deadline ? new Date(p.deadline).toLocaleString('pl-PL', { dateStyle: 'long', timeStyle: 'short' }) : NONE}</dd></div>
+          <div><dt className="text-navy-400">Termin</dt><dd>{p.deadline ? new Date(p.deadline).toLocaleString(locale(), { dateStyle: 'long', timeStyle: 'short' }) : NONE}</dd></div>
           <div><dt className="text-navy-400">Kwota</dt><dd>{p.lumpSums ? `ryczałt do wyboru: ${p.lumpSums.map((x) => money(x, p.currency)).join(' albo ')}` : p.minGrant != null || p.maxGrant != null ? `${money(p.minGrant, p.currency) ?? '—'} – ${money(p.maxGrant, p.currency) ?? '—'}` : NONE}</dd></div>
           <div><dt className="text-navy-400">Model finansowania</dt><dd>{FUNDING_MODEL_LABELS[p.fundingModel]}</dd></div>
           <div><dt className="text-navy-400">Wkład własny / współfinansowanie</dt><dd>{p.coFinancing ?? NONE}</dd></div>

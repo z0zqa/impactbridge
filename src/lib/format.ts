@@ -1,27 +1,34 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { currency, locale } from './edition'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-const pln = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN', maximumFractionDigits: 0 })
-export const formatPLN = (n: number | null | undefined) => (n == null || isNaN(n) ? '—' : pln.format(n))
+/** Kwota w walucie edycji (PLN w edycji polskiej, EUR w europejskiej). Nazwa zachowana dla zgodności. */
+const money = new Map<string, Intl.NumberFormat>()
+export const formatPLN = (n: number | null | undefined) => {
+  if (n == null || isNaN(n)) return '—'
+  const key = `${locale()}|${currency()}`
+  if (!money.has(key)) money.set(key, new Intl.NumberFormat(locale(), { style: 'currency', currency: currency(), maximumFractionDigits: 0 }))
+  return money.get(key)!.format(n)
+}
 
 export const formatDate = (iso: string | undefined) => {
   if (!iso) return '—'
   const d = new Date(iso)
   if (isNaN(d.getTime())) return '—'
-  return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export const formatShortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })
+  new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })
 
 export const formatMonth = (ym: string) => {
   if (!ym) return '—'
   const [y, m] = ym.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' })
+  return new Date(y, m - 1, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
 }
 
 export function startOfToday() {

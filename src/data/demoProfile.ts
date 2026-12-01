@@ -2,7 +2,7 @@ import type { OrgProfile } from '@/types'
 import { monthFromToday } from '@/lib/format'
 
 export const EMPTY_PROFILE: OrgProfile = {
-  name: '', orgType: '', legalStatus: '', registrationNumber: '', city: '', voivodeship: '', website: '',
+  name: '', orgType: '', legalStatus: '', registrationNumber: '', city: '', voivodeship: '', country: '', website: '',
   address: '', nip: '', regon: '', email: '', phone: '', representatives: '', contactPerson: '', bankAccount: '',
   mission: '', areas: [], targetGroups: '', activities: '', previousProjects: '',
   members: null, volunteers: null, employees: null, annualBudget: null, equipment: '',

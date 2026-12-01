@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import type { ApplicationDraft, Opportunity, OrgType, SectionId, UploadedForm } from '@/types'
 import type { FormField, FormTemplate } from '@/forms/types'
 import type { LiveOpportunity, OfficialForm } from './types'
@@ -54,7 +55,7 @@ export function formFromUpload(draftId: string, f: UploadedForm): FormTemplate {
   const id = uploadedFormId(draftId)
   const form: FormTemplate = {
     id, name: `${f.form_title} (wgrany wzór)`, short: 'Wgrany wzór',
-    basedOn: `Wgrany plik: ${f.source_title} (odczytano ${new Date(f.read_at).toLocaleDateString('pl-PL')}${f.method === 'ai' ? ' z pomocą asystenta' : ' na podstawie układu dokumentu'}, pola zatwierdzone przez użytkownika)`,
+    basedOn: `Wgrany plik: ${f.source_title} (odczytano ${new Date(f.read_at).toLocaleDateString(locale())}${f.method === 'ai' ? ' z pomocą asystenta' : ' na podstawie układu dokumentu'}, pola zatwierdzone przez użytkownika)`,
     kind: 'online', draftSaving: true, language: f.language,
     notes: ['Struktura pochodzi z wgranego wzoru i została zatwierdzona przez Ciebie – porównaj z oryginałem przed złożeniem.', 'Pola bez odpowiednika w bazie treści wypełniasz samodzielnie albo prosisz asystenta o propozycję.'],
     rules: [],
@@ -97,10 +98,10 @@ export function formFromOfficial(o: LiveOpportunity, f: OfficialForm): FormTempl
   }))
   return {
     id, name: `${f.form_title} (oficjalny formularz naboru)`, short: 'Formularz naboru',
-    basedOn: `Oficjalny formularz: ${f.source_title} – ${f.source_url} (odczytano ${new Date(f.read_at).toLocaleDateString('pl-PL')})`,
+    basedOn: `Oficjalny formularz: ${f.source_title} – ${f.source_url} (odczytano ${new Date(f.read_at).toLocaleDateString(locale())})`,
     kind: 'online', draftSaving: true, language: f.language,
     notes: ['Struktura odczytana z oficjalnego formularza naboru – porównaj z oryginałem przed złożeniem.', 'Pola, których nie da się wypełnić z bazy treści, uzupełniasz samodzielnie.'],
-    rules: o.currency !== 'EUR' && o.grant_max ? [{ id: 'max', check: 'maxGrant', value: o.grant_max, label: `Maksymalna dotacja według źródła: ${o.grant_max.toLocaleString('pl-PL')} zł.` }] : [],
+    rules: o.currency !== 'EUR' && o.grant_max ? [{ id: 'max', check: 'maxGrant', value: o.grant_max, label: `Maksymalna dotacja według źródła: ${o.grant_max.toLocaleString(locale())} zł.` }] : [],
     sections,
   }
 }

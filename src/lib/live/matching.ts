@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import type { OrgProfile } from '@/types'
 import type { InformalMode, LiveOpportunity } from './types'
 import { PROGRAMMES, type ProgrammeRecord } from '@/knowledge/programmes'
@@ -146,8 +147,8 @@ function ownPlaceStems(city: string | undefined, projectLocation: string | undef
 const placeMatches = (call: string[][], own: string[]) => call.some((phrase) => phrase.every((w) => own.some((o) => sameStem(o, w))))
 
 const lc = (s: unknown) => (Array.isArray(s) ? s.join(' ') : String(s ?? '')).toLowerCase()
-const pln = (n: number | null) => (n == null ? '—' : `${Math.round(n).toLocaleString('pl-PL')} zł`)
-const money = (n: number | null, cur: string | null) => (n == null ? '—' : `${n.toLocaleString('pl-PL')} ${cur === 'EUR' ? 'EUR' : 'zł'}`)
+const pln = (n: number | null) => (n == null ? '—' : `${Math.round(n).toLocaleString(locale())} zł`)
+const money = (n: number | null, cur: string | null) => (n == null ? '—' : `${n.toLocaleString(locale())} ${cur === 'EUR' ? 'EUR' : 'zł'}`)
 
 export function informalPathOf(o: LiveOpportunity): InformalMode {
   const mode = o.informal_groups?.mode ?? 'unknown'

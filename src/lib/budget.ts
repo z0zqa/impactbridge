@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import type { BudgetLine, Opportunity, OrgProfile } from '@/types'
 import type { ProgrammeRecord, FundingModel } from '@/knowledge/programmes'
 import { budgetTotals, isGrant, lineTotal } from '@/forms/compose'
@@ -36,7 +37,7 @@ export function validateBudget(lines: BudgetLine[], o: Opportunity, profile: Org
   const add = (level: BudgetIssue['level'], code: string, text: string, source?: string) => issues.push({ level, code, text, source })
 
   if (model === 'lump-sum') {
-    add('uwaga', 'ryczalt', `Model ryczałtowy${p?.lumpSums ? `: do wyboru ${p.lumpSums.map((x) => `${x.toLocaleString('pl-PL')} ${p.currency}`).join(' albo ')}` : ''}. Pozycje w PLN służą tylko do oszacowania całkowitego kosztu projektu i podziału kwoty na działania – aplikacja nie przelicza walut.`, p ? p.facts.find((f) => /Ryczałt/.test(f.label))?.quote.join(': ') : undefined)
+    add('uwaga', 'ryczalt', `Model ryczałtowy${p?.lumpSums ? `: do wyboru ${p.lumpSums.map((x) => `${x.toLocaleString(locale())} ${p.currency}`).join(' albo ')}` : ''}. Pozycje w PLN służą tylko do oszacowania całkowitego kosztu projektu i podziału kwoty na działania – aplikacja nie przelicza walut.`, p ? p.facts.find((f) => /Ryczałt/.test(f.label))?.quote.join(': ') : undefined)
     if (p?.coFinancing) add('uwaga', 'ryczalt-koszt', p.coFinancing)
   }
   if (!lines.length) {

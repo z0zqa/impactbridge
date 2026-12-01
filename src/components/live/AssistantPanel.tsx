@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bot, ChevronDown, ExternalLink, Send } from 'lucide-react'
@@ -21,7 +22,7 @@ export function SourcesDisclosure({ a }: { a: AssistantAnswer }) {
         <ul className="space-y-2 border-t border-navy-100 p-3 text-xs">
           {passages.map((p) => <li key={p.id}><p className="font-medium text-navy">{p.doc}{p.page ? `, s. ${p.page}` : ''} <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-teal-700 underline">otwórz<ExternalLink className="h-3 w-3" /></a></p><blockquote className="mt-0.5 border-l-2 border-teal-200 pl-2 text-navy-600">{p.text}</blockquote></li>)}
           {kb.map((k) => <li key={k.id}><p className="font-medium text-navy">{k.doc}{k.page ? `, s. ${k.page}` : ''} <span className="font-normal text-navy-400">(baza wiedzy)</span></p><blockquote className="mt-0.5 border-l-2 border-sand-200 pl-2 text-navy-600">{k.text}</blockquote></li>)}
-          {recs.map((r) => <li key={r.id}><Link to={`/granty/${r.id}`} className="font-medium text-teal-700 underline">{r.call_name ?? r.programme_name}</Link> <span className="text-navy-400">– oficjalne źródło sprawdzone {r.last_checked_at ? new Date(r.last_checked_at).toLocaleDateString('pl-PL') : ''}</span></li>)}
+          {recs.map((r) => <li key={r.id}><Link to={`/granty/${r.id}`} className="font-medium text-teal-700 underline">{r.call_name ?? r.programme_name}</Link> <span className="text-navy-400">– oficjalne źródło sprawdzone {r.last_checked_at ? new Date(r.last_checked_at).toLocaleDateString(locale()) : ''}</span></li>)}
         </ul>
       )}
     </div>

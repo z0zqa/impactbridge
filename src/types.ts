@@ -49,6 +49,8 @@ export interface OrgProfile {
   registrationNumber: string
   city: string
   voivodeship: Voivodeship | ''
+  /** Kraj (kod ISO, np. 'PT') – używany w edycji europejskiej zamiast województwa. */
+  country?: string
   website: string
   // Dane formalne i kontaktowe – potrzebne w niemal każdym formularzu
   address: string

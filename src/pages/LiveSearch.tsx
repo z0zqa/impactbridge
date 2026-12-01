@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Columns3, History, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
@@ -229,7 +230,7 @@ export default function LiveSearch() {
       {history.length > 0 && (
         <Card className="mt-6 p-5">
           <p className="flex items-center gap-2 font-semibold text-navy"><History className="h-5 w-5 text-teal-600" /> Zapisane wyszukiwania</p>
-          <ul className="mt-2 divide-y divide-navy-100 text-sm">{history.slice(0, 6).map((h) => <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span className="min-w-0 flex-1 truncate text-navy-700">{h.search_query || '(filtry)'}</span><span className="text-xs text-navy-400">{new Date(h.search_timestamp).toLocaleString('pl-PL')} · {h.discovered_opportunity_ids.length} wyników</span><Button size="sm" variant="ghost" onClick={() => { setQuery(h.search_query); setMode('opis') }}>Użyj</Button></li>)}</ul>
+          <ul className="mt-2 divide-y divide-navy-100 text-sm">{history.slice(0, 6).map((h) => <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span className="min-w-0 flex-1 truncate text-navy-700">{h.search_query || '(filtry)'}</span><span className="text-xs text-navy-400">{new Date(h.search_timestamp).toLocaleString(locale())} · {h.discovered_opportunity_ids.length} wyników</span><Button size="sm" variant="ghost" onClick={() => { setQuery(h.search_query); setMode('opis') }}>Użyj</Button></li>)}</ul>
         </Card>
       )}
 

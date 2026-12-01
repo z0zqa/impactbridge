@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CalendarClock, ClipboardCheck, Download, FileBarChart, FileText, Scale, PencilLine, Search, Trash2 } from 'lucide-react'
@@ -44,7 +45,7 @@ export default function Applications() {
                     <p className="text-sm text-navy-500">{o.name} · {o.funder}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-navy-600">
                       <span className={cn('flex items-center gap-1.5', days >= 0 && days < 14 && 'font-medium text-amber-700', days < 0 && 'text-red-700')}><CalendarClock className="h-4 w-4" />Termin: {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span>
-                      <span>Ostatnia zmiana: {new Date(a.updatedAt).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                      <span>Ostatnia zmiana: {new Date(a.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</span>
                     </div>
                   </div>
                   <div className="w-full md:w-60">

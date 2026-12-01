@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { AlertTriangle, ClipboardCheck, Info, XCircle } from 'lucide-react'
 import type { ApplicationDraft, ReportActivityRow, ReportData, ReportResultRow } from '@/types'
 import { Badge, Card, Input, Select, Textarea } from '@/components/ui'
@@ -25,7 +26,7 @@ export function ReportEditor({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Ap
       <Card className="p-5">
         <div className="flex flex-wrap items-center gap-2"><ClipboardCheck className="h-5 w-5 text-teal-600" /><p className="font-semibold text-navy">Sprawozdanie: plan i wykonanie</p><Badge tone="neutral">Dokument po realizacji – nie wniosek</Badge></div>
         <p className="mt-1 text-sm text-navy-500">
-          {plan ? <>Plan pochodzi z kopii wniosku „{plan.sourceTitle}” zapisanej {new Date(plan.takenAt).toLocaleDateString('pl-PL')}. </> : 'Brak kopii planu – utwórz sprawozdanie z poziomu „Moje wnioski”. '}
+          {plan ? <>Plan pochodzi z kopii wniosku „{plan.sourceTitle}” zapisanej {new Date(plan.takenAt).toLocaleDateString(locale())}. </> : 'Brak kopii planu – utwórz sprawozdanie z poziomu „Moje wnioski”. '}
           Kolumny „wykonanie” wypełniasz wyłącznie Ty – asystent nie wpisuje wartości faktycznych i nie stwierdza, że działania się odbyły.
         </p>
         <label className="mt-3 block max-w-sm text-sm"><span className="text-xs text-navy-400">Okres sprawozdawczy</span><Input value={r.period} onChange={(e) => set({ period: e.target.value })} placeholder="np. 01.03.2027 – 31.10.2027" /></label>

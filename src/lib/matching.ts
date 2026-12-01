@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import type { EligibilityCheck, MatchResult, Opportunity, OrgProfile, ScoreComponent } from '@/types'
 import { AREA_LABELS, ORG_TYPE_LABELS } from './labels'
 import { addMonths, daysUntil, formatMonth, formatPLN } from './format'
@@ -106,7 +107,7 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   const range = `${formatPLN(o.minGrant)} – ${formatPLN(o.maxGrant)}`
   if (o.unknown?.includes('kwota')) {
     amountPts = 7
-    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: o.currency === 'EUR' ? `Kwoty programu są w EUR (${o.maxGrant ? `do ${o.maxGrant.toLocaleString('pl-PL')} EUR` : 'brak zakresu'}) – aplikacja nie przelicza walut; porównaj budżet samodzielnie.` : 'Dokumenty w bazie wiedzy nie podają zakresu kwot – sprawdź ogłoszenie naboru.', source: 'regulamin' })
+    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: o.currency === 'EUR' ? `Kwoty programu są w EUR (${o.maxGrant ? `do ${o.maxGrant.toLocaleString(locale())} EUR` : 'brak zakresu'}) – aplikacja nie przelicza walut; porównaj budżet samodzielnie.` : 'Dokumenty w bazie wiedzy nie podają zakresu kwot – sprawdź ogłoszenie naboru.', source: 'regulamin' })
   } else if (need == null || need <= 0) {
     amountPts = 7
     checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: `Zakres dotacji: ${range}. Nie podano potrzebnej kwoty w profilu.`, source: 'profil + regulamin' })
@@ -136,7 +137,7 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
     checks.push({ id: 'deadline', label: 'Termin naboru', status: 'niespelnione', mandatory: true, detail: 'Nabór jest zamknięty. Obserwuj kolejne edycje.', source: 'regulamin' })
   } else if (o.status === 'planowany') {
     timePts += 5
-    checks.push({ id: 'deadline', label: 'Termin naboru', status: 'do_weryfikacji', mandatory: true, detail: `Nabór jest zapowiedziany${o.opensAt ? ` (start: ${new Date(o.opensAt).toLocaleDateString('pl-PL')})` : ''}. Termin może się zmienić – sprawdź oficjalne ogłoszenie.`, source: 'regulamin' })
+    checks.push({ id: 'deadline', label: 'Termin naboru', status: 'do_weryfikacji', mandatory: true, detail: `Nabór jest zapowiedziany${o.opensAt ? ` (start: ${new Date(o.opensAt).toLocaleDateString(locale())})` : ''}. Termin może się zmienić – sprawdź oficjalne ogłoszenie.`, source: 'regulamin' })
     nextSteps.push('Zapisz nabór w ulubionych i przygotuj wniosek wcześniej – nabór jeszcze się nie rozpoczął.')
   } else {
     timePts += days >= 14 ? 6 : 3

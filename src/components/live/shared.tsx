@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
@@ -44,12 +45,12 @@ export const REC_META: Record<Recommendation, { label: string; tone: 'teal' | 'a
 }
 export const RecBadge = ({ r }: { r: Recommendation }) => <Badge tone={REC_META[r].tone}>{REC_META[r].label}</Badge>
 
-export const fmtDate = (iso: string | null | undefined, withTime = true) => (iso ? new Date(iso).toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', dateStyle: 'long', ...(withTime ? { timeStyle: 'short' } : {}) }) : 'nieznany')
+export const fmtDate = (iso: string | null | undefined, withTime = true) => (iso ? new Date(iso).toLocaleString(locale(), { timeZone: 'Europe/Warsaw', dateStyle: 'long', ...(withTime ? { timeStyle: 'short' } : {}) }) : 'nieznany')
 export const fmtAmount = (o: Pick<LiveOpportunity, 'grant_min' | 'grant_max' | 'currency'>) => {
   const c = o.currency === 'EUR' ? 'EUR' : 'zł'
   if (o.grant_min == null && o.grant_max == null) return 'kwota nieznana'
-  if (o.grant_min != null && o.grant_max != null) return `${o.grant_min.toLocaleString('pl-PL')}–${o.grant_max.toLocaleString('pl-PL')} ${c}`
-  return o.grant_max != null ? `do ${o.grant_max.toLocaleString('pl-PL')} ${c}` : `od ${o.grant_min!.toLocaleString('pl-PL')} ${c}`
+  if (o.grant_min != null && o.grant_max != null) return `${o.grant_min.toLocaleString(locale())}–${o.grant_max.toLocaleString(locale())} ${c}`
+  return o.grant_max != null ? `do ${o.grant_max.toLocaleString(locale())} ${c}` : `od ${o.grant_min!.toLocaleString(locale())} ${c}`
 }
 
 export function SourceButtons({ o, onVerified, compact }: { o: LiveOpportunity; onVerified?: (o: LiveOpportunity, info: { changed: string[]; ok: boolean; error?: string }) => void; compact?: boolean }) {

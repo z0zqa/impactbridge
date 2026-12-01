@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useState } from 'react'
 import { BadgeCheck, CircleHelp, Landmark, XCircle } from 'lucide-react'
 import type { OrgProfile, RegistryCheck } from '@/types'
@@ -7,7 +8,7 @@ import { cn } from '@/lib/format'
 
 const BASE = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')
 const LABELS: Record<string, string> = { name: 'Nazwa', nip: 'NIP', regon: 'REGON', krs: 'KRS', address: 'Adres siedziby', legalForm: 'Forma prawna', opp: 'Status OPP', vatStatus: 'Status VAT', town: 'Miejscowość', voivodeship: 'Województwo', registeredAt: 'Data wpisu do KRS' }
-const fmt = (iso: string) => new Date(iso).toLocaleString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const fmt = (iso: string) => new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 /**
  * Sprawdzenie danych w publicznych rejestrach (wykaz VAT, KRS, wykaz OPP).

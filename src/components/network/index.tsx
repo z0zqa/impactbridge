@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Briefcase, Clock, FlaskConical, HeartHandshake, MapPin, MessageSquare, Search, Send, Sparkles, UserPlus } from 'lucide-react'
@@ -18,7 +19,7 @@ export const DEMO_TEXTS = {
 export const themesOf = (kind: AccountKind, p: AnyProfile) => (kind === 'ngo' ? (p as NgoProfile).themes : (p as BusinessProfile).csrFocus) ?? []
 export const supportOf = (kind: AccountKind, p: AnyProfile) => (kind === 'ngo' ? (p as NgoProfile).supportNeeded : (p as BusinessProfile).supportTypes) ?? []
 export const place = (p: { city?: string; voivodeship?: string; reach?: string }) => [p.city, p.voivodeship].filter(Boolean).join(', ') + (p.reach ? ` · ${reachLabel[p.reach] ?? p.reach}` : '')
-export const fmtTime = (iso: string) => new Date(iso).toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+export const fmtTime = (iso: string) => new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 /** Oznaczenie treści fikcyjnej – zawsze widoczne przy danych scenariusza demonstracyjnego. */
 export function DemoBadge({ show = true }: { show?: boolean }) {

@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { LiveDashboard } from '@/components/live/LiveDashboard'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Building2, Circle, Handshake, Sparkles } from 'lucide-react'
@@ -57,7 +58,7 @@ export default function Dashboard() {
           {sample && <p className="mt-3"><span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">DEMO · przykładowy projekt – organizacja i dane są fikcyjne</span></p>}
         </div>
         <div className="flex flex-col items-start gap-4 md:items-end">
-          <p className="font-display text-sm leading-6 text-navy-500 md:text-right">{new Date().toLocaleDateString('pl-PL', { weekday: 'long' })}<br />{new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <p className="font-display text-sm leading-6 text-navy-500 md:text-right">{new Date().toLocaleDateString(locale(), { weekday: 'long' })}<br />{new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}</p>
           <ArrowButton onClick={() => nav('/finansowanie')}>Znajdź finansowanie</ArrowButton>
         </div>
       </div>

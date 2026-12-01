@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { Download, FileText, Handshake, Paperclip, Trash2, Upload } from 'lucide-react'
 import type { ApplicationDraft, AttachmentItem, AttachmentState, AttachmentStatus, Opportunity } from '@/types'
@@ -105,7 +106,7 @@ export function AttachmentsManager({ d, o, upd, partnerNeeded }: { d: Applicatio
                 <ul className="mt-2 space-y-1">
                   {fl.map((f) => (
                     <li key={f.id} className="flex items-center gap-2 text-xs text-navy-600">
-                      <span className="truncate">{f.name} · {(f.size / 1024).toFixed(0)} KB · {new Date(f.addedAt).toLocaleDateString('pl-PL')}</span>
+                      <span className="truncate">{f.name} · {(f.size / 1024).toFixed(0)} KB · {new Date(f.addedAt).toLocaleDateString(locale())}</span>
                       <Button size="sm" variant="ghost" onClick={async () => { const x = await getFile(f.id); if (x) { const u = URL.createObjectURL(x.blob); const el = document.createElement('a'); el.href = u; el.download = f.name; el.click(); URL.revokeObjectURL(u) } }} aria-label={`Pobierz ${f.name}`}><Download className="h-3.5 w-3.5" /></Button>
                       <Button size="sm" variant="ghost" onClick={async () => { await deleteFile(f.id); const ids = (d.attachmentItems?.[a.id]?.fileIds ?? []).filter((x) => x !== f.id); setItem(a.id, { fileIds: ids, status: ids.length ? st : a.mandatory ? 'wymagany' : 'opcjonalny' }, a.mandatory) }} aria-label={`Usuń ${f.name}`}><Trash2 className="h-3.5 w-3.5 text-red-600" /></Button>
                     </li>

@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Copy, Info, Receipt, Scale, ShieldCheck, Undo2, XCircle } from 'lucide-react'
 import type { ApplicationDraft, BudgetLine, InvoiceDraft, Opportunity } from '@/types'
@@ -115,7 +116,7 @@ function AwardPanel({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Application
           </div>
         )}
       </div>
-      {award.appliedAt && <p className="mt-3 flex items-center gap-2 rounded-lg bg-mint/60 p-2.5 text-sm text-teal-900"><CheckCircle2 className="h-4 w-4" /> Korektę budżetu zastosowano {new Date(award.appliedAt).toLocaleString('pl-PL')}. Budżet pierwotny jest zachowany w tym wniosku.
+      {award.appliedAt && <p className="mt-3 flex items-center gap-2 rounded-lg bg-mint/60 p-2.5 text-sm text-teal-900"><CheckCircle2 className="h-4 w-4" /> Korektę budżetu zastosowano {new Date(award.appliedAt).toLocaleString(locale())}. Budżet pierwotny jest zachowany w tym wniosku.
         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => { if (award.originalBudget) { setBudget(award.originalBudget); setAward({ appliedAt: undefined, revision: null }); notify('Przywrócono budżet pierwotny', 'info') } }}><Undo2 className="h-3.5 w-3.5" /> Przywróć pierwotny</Button></p>}
 
       {diff != null && diff !== 0 && !award.appliedAt && (

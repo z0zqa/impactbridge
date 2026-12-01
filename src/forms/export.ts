@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import type { ApplicationDraft } from '@/types'
 import type { FormTemplate } from './types'
 import { budgetTable, fieldInfo, fieldValue, FIELD_STATE_LABELS, resolveSections, type FormContext } from './compose'
@@ -63,7 +64,7 @@ export function formToHtml(form: FormTemplate, d: ApplicationDraft, ctx: FormCon
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(d.title)}</title>
 <style>body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt;color:#16243F}h1{font-size:15pt}h2{font-size:12pt;margin-top:16pt;color:#0F766E}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4pt;vertical-align:top}.note{font-size:9pt;color:#666}.demo{border:1px solid #c00;color:#c00;padding:5pt;font-weight:bold}</style></head><body>
 <h1>${esc(d.title)} – ${esc(form.name)}</h1>
-<p class="note">Struktura: ${esc(form.basedOn)}. Wersja robocza przygotowana w ImpactBridge (${new Date().toLocaleDateString('pl-PL')}). Oświadczeń nie zaznaczamy automatycznie. Dokument nie został złożony.</p>
+<p class="note">Struktura: ${esc(form.basedOn)}. Wersja robocza przygotowana w ImpactBridge (${new Date().toLocaleDateString(locale())}). Oświadczeń nie zaznaczamy automatycznie. Dokument nie został złożony.</p>
 ${ctx.opportunity.isDemo ? '<p class="demo">DANE DEMONSTRACYJNE – NIE JEST TO AKTUALNY NABÓR</p>' : ''}
 ${altNote(matchStatus) ? `<p class="demo">${esc(altNote(matchStatus))}</p>` : ''}
 ${body}${(() => { const m = missingSummary(form, d, ctx); return m.length ? `<h2>Brakujące informacje</h2><ul>${m.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '' })()}</body></html>`

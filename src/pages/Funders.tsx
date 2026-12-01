@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Radar, Search } from 'lucide-react'
@@ -12,7 +13,7 @@ import { rankFunders, themesForAreas } from '@/lib/live/personalize'
 const ORDER = ['korporacyjna', 'prywatna', 'publiczna', 'ue', 'samorzadowa', 'zagraniczna']
 const ONE = FUNDER_TYPE_ONE
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 /**
  * Katalog grantodawców: zweryfikowane źródła finansowania (fundacje korporacyjne i prywatne, instytucje publiczne,

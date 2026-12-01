@@ -1,3 +1,4 @@
+import { locale } from '@/lib/edition'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { KeyRound, RefreshCw, ShieldAlert } from 'lucide-react'
@@ -61,7 +62,7 @@ export default function AdminDiagnostics() {
                 {d.integrations.search.map((s) => <li key={s.id}>{s.label}: {ok(s.connected)} <span className="text-navy-500">{s.reason}</span></li>)}
                 <li>Oficjalne źródła (API KE, strony z rejestru): {ok(d.integrations.sources.registry)} <span className="text-navy-500">{d.integrations.sources.note}</span></li>
               </ul>
-              <p className="mt-2 text-xs text-navy-500">Ostatnie powodzenia: {Object.entries(d.lastSuccess).map(([k, v]) => `${k}: ${new Date(v).toLocaleString('pl-PL')}`).join(' · ') || 'brak'}</p>
+              <p className="mt-2 text-xs text-navy-500">Ostatnie powodzenia: {Object.entries(d.lastSuccess).map(([k, v]) => `${k}: ${new Date(v).toLocaleString(locale())}`).join(' · ') || 'brak'}</p>
             </Card>
             <Card className="p-4">
               <p className="font-semibold text-navy">Zmienne środowiskowe serwera</p>
@@ -70,16 +71,16 @@ export default function AdminDiagnostics() {
             </Card>
             <Card className="p-4">
               <p className="font-semibold text-navy">Baza danych i baza wiedzy</p>
-              {d.database.ok ? <p className="mt-1">Nabory: {d.database.opportunities?.map((o) => `${o.status}: ${o.n}`).join(', ') || '0'} · źródła: {d.database.sources} · wersje: {d.database.versions} · strony w pamięci podręcznej: {d.database.cachedPages} · ostatnia weryfikacja: {d.database.lastChecked ? new Date(d.database.lastChecked).toLocaleString('pl-PL') : '—'}</p> : <p className="mt-1 text-red-700">{d.database.error}</p>}
+              {d.database.ok ? <p className="mt-1">Nabory: {d.database.opportunities?.map((o) => `${o.status}: ${o.n}`).join(', ') || '0'} · źródła: {d.database.sources} · wersje: {d.database.versions} · strony w pamięci podręcznej: {d.database.cachedPages} · ostatnia weryfikacja: {d.database.lastChecked ? new Date(d.database.lastChecked).toLocaleString(locale()) : '—'}</p> : <p className="mt-1 text-red-700">{d.database.error}</p>}
               <p className="mt-1">Indeks bazy wiedzy ({d.knowledge.indexPath}): {ok(d.knowledge.present)}</p>
             </Card>
             <Card className="p-4">
               <p className="font-semibold text-navy">Ostatnie wyszukiwania</p>
-              <ul className="mt-2 space-y-2">{d.searches.map((s, i) => <li key={i}><b>{new Date(s.at).toLocaleString('pl-PL')}</b> – źródła: {(s.providers ?? []).join(', ') || '—'}{s.unavailable?.length ? ` · niedostępne: ${s.unavailable.map((u) => `${u.provider} (${u.reason ?? ''})`).join(', ')}` : ''}{s.errors?.length ? <ul className="ml-4 list-disc text-xs text-navy-600">{s.errors.slice(0, 8).map((e, j) => <li key={j}>{e.provider ?? e.url}: {e.error}</li>)}</ul> : null}</li>)}</ul>
+              <ul className="mt-2 space-y-2">{d.searches.map((s, i) => <li key={i}><b>{new Date(s.at).toLocaleString(locale())}</b> – źródła: {(s.providers ?? []).join(', ') || '—'}{s.unavailable?.length ? ` · niedostępne: ${s.unavailable.map((u) => `${u.provider} (${u.reason ?? ''})`).join(', ')}` : ''}{s.errors?.length ? <ul className="ml-4 list-disc text-xs text-navy-600">{s.errors.slice(0, 8).map((e, j) => <li key={j}>{e.provider ?? e.url}: {e.error}</li>)}</ul> : null}</li>)}</ul>
             </Card>
             <Card className="p-4">
               <p className="font-semibold text-navy">Dziennik błędów i ostrzeżeń ({d.events.length})</p>
-              <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto font-mono text-xs">{d.events.map((e, i) => <li key={i} className={e.level === 'error' ? 'text-red-700' : 'text-navy-600'}>{new Date(e.at).toLocaleString('pl-PL')} [{e.area}] {e.message}</li>)}</ul>
+              <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto font-mono text-xs">{d.events.map((e, i) => <li key={i} className={e.level === 'error' ? 'text-red-700' : 'text-navy-600'}>{new Date(e.at).toLocaleString(locale())} [{e.area}] {e.message}</li>)}</ul>
             </Card>
           </div>
         )}
