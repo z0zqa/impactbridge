@@ -10,6 +10,8 @@
  * - Logi zawierają tylko nazwę zadania, czas i status – bez treści wniosków i danych osobowych.
  * - Serwuje też zbudowaną aplikację z katalogu dist/ (jeden proces w produkcji).
  */
+// najpierw plik .env – zanim inne moduły odczytają zmienne środowiskowe
+import './env.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'

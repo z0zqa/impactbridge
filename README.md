@@ -289,7 +289,7 @@ Open the app, then **create your profile**, click **„Zobacz przykład”** (�
 
 ## Configuration
 
-Copy `.env.example` and set the variables on the server (they are never exposed to the frontend):
+Copy `.env.example` to `.env` in the project folder and fill in the values — the server loads `.env` automatically on start (variables already set in the system take precedence). They are never exposed to the frontend:
 
 | Variable | Required | Purpose |
 |---|---|---|
