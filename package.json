@@ -2,7 +2,7 @@
   "name": "impactbridge",
   "private": true,
   "version": "1.0.0",
-  "description": "Evidence-first platform for small Polish NGOs and informal groups: live funding search, a directory of 70 verified funders, eligibility checks, form-aware application drafting, critical review and NGO–business partnerships (ImpactBridge Network). Built at the 2nd Ideathon, 28 Nov 2026.",
+  "description": "Evidence-first platform for NGOs and informal groups in Poland and the 27 EU member states (Polish and English): live funding search, a directory of 70 verified funders, eligibility checks, form-aware application drafting, critical review and NGO–business partnerships (ImpactBridge Network). Built at the 2nd Ideathon, 28 Nov 2026.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Zespół ImpactBridge (II edycja Ideathonu, 2026)",
   "repository": {

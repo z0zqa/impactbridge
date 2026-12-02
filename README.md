@@ -6,7 +6,7 @@
 
 **Good initiatives shouldn't lose to paperwork.**
 
-An evidence-first platform for small Polish NGOs, informal groups and grassroots initiatives:<br/>
+An evidence-first platform for small NGOs, informal groups and grassroots initiatives – in Poland and, in English, in all 27 EU member states:<br/>
 find funding that actually fits, understand whether you are eligible, prepare a credible application — without invented facts —<br/>
 and connect with businesses and other organisations that can support the project.
 
@@ -36,6 +36,7 @@ and connect with businesses and other organisations that can support the project
 
 - [Why ImpactBridge](#why-impactbridge)
 - [Feature tour](#feature-tour)
+- [European edition – 27 EU countries, English](#european-edition--27-eu-countries-english)
 - [ImpactBridge Network](#impactbridge-network)
 - [Demo case study: Fundacja Srebrny Krok](#demo-case-study-fundacja-srebrny-krok)
 - [Visual design](#visual-design)
@@ -130,6 +131,30 @@ The *Asystent grantowy* knows the current project — mission, activities, targe
   &nbsp;
   <img src="docs/screenshots/10-mobile-dashboard.jpg" alt="Mobile dashboard" width="22%" />
 </p>
+
+## European edition – 27 EU countries, English
+
+ImpactBridge is no longer Polish-only. **Organisations from any of the 27 EU member states can use it in English** (or Polish), with funding sources from **their own country plus EU programmes**.
+
+**How to use it**
+
+1. On the first visit the app asks **“Where is your organisation based?”** – pick one of the 27 EU countries (searchable, with flags) and the interface language (English / Polski).
+2. The choice can be changed at any time with the **country/language switch** (`🇩🇪 DE · EN`) in the side menu, the mobile menu and the landing page.
+3. **Poland** keeps the full Polish edition (NIW-CRSO, local government, Polish foundations, KRS/NIP/REGON). **Any other EU country** gets its national sources (Erasmus+ / European Solidarity Corps national agencies, public civil-society funds, major foundations) plus EU-wide programmes from the European Commission's Funding & Tenders API.
+
+| Area | What adapts to the country |
+|---|---|
+| Funding search | Queries in English **and the country's language**, restricted to the country's official sources and `europa.eu`; results only from that country and EU-level calls |
+| Funders directory | National catalogue for 26 countries + EU-wide funders (EEA/Norway Grants and the Visegrad Fund only where they apply) |
+| Organisation profile | Country → legal form → **only the relevant identifiers** (e.g. VR number for a German e.V., RNA/SIRET for a French association, KVK/RSIN for a Dutch stichting); informal groups never asked for registration or tax numbers; host organisation (fiscal sponsor) supported |
+| Application autofill | A form asking for a Polish KRS gets a German organisation's VR number **under its own name, marked “to confirm”** – identifiers are never treated as interchangeable |
+| Money | Budget in **PLN in Poland, EUR elsewhere** (switchable); grant amounts kept in their original currency (EUR, DKK, SEK, CZK, HUF, RON, PLN) with an estimated equivalent from **European Central Bank reference rates**, dated and sourced |
+| Matching | Hard criteria first – applicant country (not the funder's country), legal-form category, informal-group route, registration, years of operation, region, deadline – then thematic fit; explanations in the interface language |
+| AI assistant | Answers in the interface language |
+
+`EDITION=eu` on the server only makes the first-visit picker appear in English; the actual choice belongs to each user and is stored in their browser.
+
+**Status.** The national catalogue and the legal-form/identifier configuration for the 26 non-Polish countries were compiled from known institutions; addresses and formats still need checking against official registers (the app shows “Check on site”). The application workspace templates, the knowledge base of Polish programme rules, the Network module and the demo case are still in Polish. Details: [`docs/EU_EDITION.md`](docs/EU_EDITION.md); country-by-country funding research (366 sources, CSV included): [`reports/`](reports/); matching audit: [`docs/audit/AUDIT_REPORT.md`](docs/audit/AUDIT_REPORT.md).
 
 ## ImpactBridge Network
 
@@ -302,6 +327,7 @@ Copy `.env.example` to `.env` in the project folder and fill in the values — t
 | `SEARCH_PROVIDER` | Optional | `auto` or `brave` |
 | `SEARCH_BUDGET_MS` | Optional | Time limit of one live search in ms (default `45000`); unfinished fetches complete in the background |
 | `LIVE_WARMUP` | Optional | `0` disables pre-loading official programme pages at server start |
+| `EDITION` | Optional | `eu` shows the first-visit country picker in English (users still choose their own country and language) |
 | `PORT` | Optional | Server port (default `8787`) |
 | `TRUST_PROXY` | Production | `1` only behind your own reverse proxy (HTTPS): client IP for rate limits, `Secure` cookie, HSTS |
 | `NODE_USE_ENV_PROXY` | Optional | Proxy support is switched on automatically when `HTTPS_PROXY`/`HTTP_PROXY` is set (the server restarts itself with `NODE_USE_ENV_PROXY=1`, honouring `NO_PROXY`). Set to `0` to opt out |
@@ -318,7 +344,8 @@ npm test
 npm run typecheck
 ```
 
-- **272 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths), the HTTP layer (malformed and path-traversal URLs, security headers, compression and caching) randomised checks of matching and the funder directory, and oracle tests: thousands of random calls, profiles and rule texts whose correct answer is known in advance (amounts, legal form with exclusions, area, applicants, region).
+- **375 automated tests** (Vitest) covering matching gates and false-positive regressions (e.g. a EUR 1.5 M cybersecurity call vs a PLN 35 000 local project), knowledge-base retrieval and citation integrity, form matching (KA210-SCH vs KA210-YOU, application vs report), field state and progress rules, consistency checks, budget and award scenarios, reports, the live pipeline against local fixture sites (deadlines in Europe/Warsaw time, expired and non-existent calls, conflicting sources, robots.txt, versioning, missing credentials, prompt-injected evidence, aggregator leads resolved to the funder and never trusted for amounts, register checks), the Network API on two simulated devices (validation, ownership, duplicate requests, messaging rules, demo isolation, both demo scenarios) and form import (real DOCX built in the test, PDF layout, AI and AI-failure paths), the HTTP layer (malformed and path-traversal URLs, security headers, compression and caching) randomised checks of matching and the funder directory, and oracle tests: thousands of random calls, profiles and rule texts whose correct answer is known in advance (amounts, legal form with exclusions, area, applicants, region).
+- **Red-team matching audit** (`src/lib/live/__tests__/redteam.test.ts`): synthetic organisations and grants from all 27 EU countries (~21,000 scenarios per seed, `REDTEAM_SEED` reproduces a run), named country-mixing tests, per-country regression tests, metamorphic tests and currency tests – see [`docs/audit/AUDIT_REPORT.md`](docs/audit/AUDIT_REPORT.md). Browser E2E of the multi-country onboarding: `node scripts/e2e-onboarding.mjs`.
 - **Audit scripts** in `src/**/__tests__/audit-*.test.ts` are opt-in (`AUDIT_DB`, `AUDIT_RAG`, `AUDIT_GEN`, `AUDIT_LIVE_DIR`, `AUDIT_POOL` for the randomised audit) and print matching, retrieval and generation reports for manual review.
 - End-to-end journeys (profile → search → call → application → refresh → review → budget → export, mobile layout) the Network journey (26 checks: both dashboards, profiles, requests, offers, discovery, invitations, messages, persistence after refresh, demo separation, two real accounts on separate devices, mobile, grant-module regression) the Srebrny Krok case study (27 checks, including a live search and protection of the user's own data) and a full functional audit of the whole app (32 checks) are run with Playwright before each release; a layout audit checks 14 screens at four widths for clipped or overflowing content.
 
@@ -380,14 +407,16 @@ Technical deployment steps are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - **Form import** handles text-based PDFs and Word/ODT files; scanned PDFs are not supported, and multi-column PDF tables may need manual correction in the preview.
 - **Single-device storage** for the grant module — no accounts or synchronisation of drafts.
 - **Network accounts without passwords** — a Network account is bound to the browser cookie; clearing cookies loses access to it. There is no e-mail verification, moderation, blocking or reporting yet, and messaging is refresh-based rather than real-time.
-- The interface is available in Polish only.
+- The interface is available in Polish and English; in the European edition the application workspace, the knowledge base, the Network module and the demo case are still in Polish.
+- **European edition data** (national funders and legal-form/identifier rules for 26 countries) is not yet verified against official registers.
 
 ## Roadmap
 
 - Accounts and secure cloud sync of profiles and drafts
 - Broader official registers (regional marshal offices, municipal BIPs, local funds) and periodic re-verification of the funder directory
 - Deadline reminders by e-mail
-- English interface
+- English interface for the remaining screens (application workspace, Network, demo)
+- Verification pass of the national funder catalogue and identifier rules for 26 EU countries
 - Network: sign-in with e-mail, moderation and reporting, notifications of new messages
 - Partner discovery for calls that require an organisational partner (linking grant calls with Network profiles)
 
@@ -406,6 +435,9 @@ Detailed technical documentation:
 | [`docs/LEGAL_CONTEXT.md`](docs/LEGAL_CONTEXT.md) | Polish legal framework (Act on Public Benefit and Volunteer Work) |
 | [`docs/FUNDERS.md`](docs/FUNDERS.md) | Funder directory: research method, verification status of every funder, rejected domains, how to add a funder |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment: Docker, systemd, reverse proxy and HTTPS, backups, monitoring |
+| [`docs/EU_EDITION.md`](docs/EU_EDITION.md) | European edition: country/language choice, national sources, country-aware organisation profiles, currencies (ECB) |
+| [`docs/audit/AUDIT_REPORT.md`](docs/audit/AUDIT_REPORT.md) | Red-team audit of grant matching across 27 countries (before/after) |
+| [`reports/`](reports/) | Research: NGO funding landscape in the 27 EU member states (report + CSV dataset) |
 | [`docs/DEMO.md`](docs/DEMO.md) | Presentation script, Srebrny Krok case study, GIF recording sequence |
 
 ## About the project and licence
