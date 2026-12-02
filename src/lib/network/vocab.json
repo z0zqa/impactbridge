@@ -1,47 +1,192 @@
 {
   "themes": [
-    { "id": "dzieci", "label": "Dzieci i młodzież" },
-    { "id": "edukacja", "label": "Edukacja" },
-    { "id": "ekologia", "label": "Ekologia i klimat" },
-    { "id": "mobilnosc", "label": "Mobilność i rowery" },
-    { "id": "lokalne", "label": "Społeczność lokalna" },
-    { "id": "pomoc", "label": "Pomoc społeczna" },
-    { "id": "zdrowie", "label": "Zdrowie" },
-    { "id": "seniorzy", "label": "Seniorzy" },
-    { "id": "niepelnosprawnosc", "label": "Osoby z niepełnosprawnościami" },
-    { "id": "kultura", "label": "Kultura" },
-    { "id": "sport", "label": "Sport i rekreacja" },
-    { "id": "cyfrowe", "label": "Kompetencje cyfrowe" }
+    {
+      "id": "dzieci",
+      "label": "Dzieci i młodzież",
+      "en": "Children and youth"
+    },
+    {
+      "id": "edukacja",
+      "label": "Edukacja",
+      "en": "Education"
+    },
+    {
+      "id": "ekologia",
+      "label": "Ekologia i klimat",
+      "en": "Ecology and climate"
+    },
+    {
+      "id": "mobilnosc",
+      "label": "Mobilność i rowery",
+      "en": "Mobility and cycling"
+    },
+    {
+      "id": "lokalne",
+      "label": "Społeczność lokalna",
+      "en": "Local community"
+    },
+    {
+      "id": "pomoc",
+      "label": "Pomoc społeczna",
+      "en": "Social assistance"
+    },
+    {
+      "id": "zdrowie",
+      "label": "Zdrowie",
+      "en": "Health"
+    },
+    {
+      "id": "seniorzy",
+      "label": "Seniorzy",
+      "en": "Older people"
+    },
+    {
+      "id": "niepelnosprawnosc",
+      "label": "Osoby z niepełnosprawnościami",
+      "en": "People with disabilities"
+    },
+    {
+      "id": "kultura",
+      "label": "Kultura",
+      "en": "Culture"
+    },
+    {
+      "id": "sport",
+      "label": "Sport i rekreacja",
+      "en": "Sport and recreation"
+    },
+    {
+      "id": "cyfrowe",
+      "label": "Kompetencje cyfrowe",
+      "en": "Digital skills"
+    }
   ],
   "support": [
-    { "id": "finansowe", "label": "Wsparcie finansowe" },
-    { "id": "sprzet", "label": "Sprzęt i materiały" },
-    { "id": "uslugi", "label": "Usługi profesjonalne" },
-    { "id": "mentoring", "label": "Wiedza ekspercka i mentoring" },
-    { "id": "wolontariat", "label": "Wolontariat pracowniczy" },
-    { "id": "rzeczowe", "label": "Darowizny rzeczowe" }
+    {
+      "id": "finansowe",
+      "label": "Wsparcie finansowe",
+      "en": "Financial support"
+    },
+    {
+      "id": "sprzet",
+      "label": "Sprzęt i materiały",
+      "en": "Equipment and materials"
+    },
+    {
+      "id": "uslugi",
+      "label": "Usługi profesjonalne",
+      "en": "Professional services"
+    },
+    {
+      "id": "mentoring",
+      "label": "Wiedza ekspercka i mentoring",
+      "en": "Expertise and mentoring"
+    },
+    {
+      "id": "wolontariat",
+      "label": "Wolontariat pracowniczy",
+      "en": "Employee volunteering"
+    },
+    {
+      "id": "rzeczowe",
+      "label": "Darowizny rzeczowe",
+      "en": "In-kind donations"
+    }
   ],
   "cooperation": [
-    { "id": "wspolny-projekt", "label": "Wspólny projekt" },
-    { "id": "partner-grantowy", "label": "Partnerstwo we wniosku grantowym" },
-    { "id": "wiedza", "label": "Wymiana wiedzy i doświadczeń" },
-    { "id": "przestrzen", "label": "Udostępnienie przestrzeni" },
-    { "id": "wolontariusze", "label": "Wymiana wolontariuszy" }
+    {
+      "id": "wspolny-projekt",
+      "label": "Wspólny projekt",
+      "en": "Joint project"
+    },
+    {
+      "id": "partner-grantowy",
+      "label": "Partnerstwo we wniosku grantowym",
+      "en": "Partnership in a grant application"
+    },
+    {
+      "id": "wiedza",
+      "label": "Wymiana wiedzy i doświadczeń",
+      "en": "Sharing knowledge and experience"
+    },
+    {
+      "id": "przestrzen",
+      "label": "Udostępnienie przestrzeni",
+      "en": "Sharing space"
+    },
+    {
+      "id": "wolontariusze",
+      "label": "Wymiana wolontariuszy",
+      "en": "Volunteer exchange"
+    }
   ],
   "reach": [
-    { "id": "lokalny", "label": "Lokalny (miasto, gmina)" },
-    { "id": "regionalny", "label": "Regionalny (województwo)" },
-    { "id": "krajowy", "label": "Ogólnopolski" }
+    {
+      "id": "lokalny",
+      "label": "Lokalny (miasto, gmina)",
+      "en": "Local (town, municipality)"
+    },
+    {
+      "id": "regionalny",
+      "label": "Regionalny (województwo)",
+      "en": "Regional"
+    },
+    {
+      "id": "krajowy",
+      "label": "Ogólnopolski",
+      "en": "National"
+    }
   ],
-  "voivodeships": ["dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie", "mazowieckie", "opolskie", "podkarpackie", "podlaskie", "pomorskie", "śląskie", "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie"],
+  "voivodeships": [
+    "dolnośląskie",
+    "kujawsko-pomorskie",
+    "lubelskie",
+    "lubuskie",
+    "łódzkie",
+    "małopolskie",
+    "mazowieckie",
+    "opolskie",
+    "podkarpackie",
+    "podlaskie",
+    "pomorskie",
+    "śląskie",
+    "świętokrzyskie",
+    "warmińsko-mazurskie",
+    "wielkopolskie",
+    "zachodniopomorskie"
+  ],
   "requestStatus": [
-    { "id": "open", "label": "Otwarta" },
-    { "id": "discussion", "label": "W trakcie rozmów" },
-    { "id": "fulfilled", "label": "Zrealizowana" }
+    {
+      "id": "open",
+      "label": "Otwarta",
+      "en": "Open"
+    },
+    {
+      "id": "discussion",
+      "label": "W trakcie rozmów",
+      "en": "In talks"
+    },
+    {
+      "id": "fulfilled",
+      "label": "Zrealizowana",
+      "en": "Fulfilled"
+    }
   ],
   "offerStatus": [
-    { "id": "available", "label": "Dostępna" },
-    { "id": "discussion", "label": "W trakcie rozmów" },
-    { "id": "closed", "label": "Zamknięta" }
+    {
+      "id": "available",
+      "label": "Dostępna",
+      "en": "Available"
+    },
+    {
+      "id": "discussion",
+      "label": "W trakcie rozmów",
+      "en": "In talks"
+    },
+    {
+      "id": "closed",
+      "label": "Zamknięta",
+      "en": "Closed"
+    }
   ]
 }
