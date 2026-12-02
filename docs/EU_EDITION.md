@@ -1,0 +1,58 @@
+# European edition (English, 27 EU countries)
+
+ImpactBridge started as a Polish-only product. The European edition lets organisations from **any of the 27 EU member states** use it in **English**, with funding sources from **their own country plus EU programmes**.
+
+## How a user chooses their region
+
+1. **First visit – “Where is your organisation based?”** A full-screen picker with the 27 EU countries (searchable, flags, names in the interface language) and an English/Polski language toggle. Nothing else is shown until a country is chosen.
+2. **Region switcher** – a small `🇩🇪 DE · EN` pill in the sidebar, the mobile menu and the landing-page header. It opens the same picker in a dialog; applying a change reloads the app.
+
+Country and language are **independent**:
+
+| Choice | Effect |
+|---|---|
+| Country = Poland | Full Polish edition: NIW-CRSO, local-government calls, Polish foundations, aggregators, voivodeships, PLN, KRS/CEIDG checks |
+| Country = any other EU state | Sources of that country + EU-wide programmes; profile asks for the country instead of the voivodeship; amounts in EUR; no Polish registers |
+| Language | `en` or `pl` UI text, dates and number formats; AI answers in the same language. Defaults to English outside Poland, but can be changed (e.g. a Polish-speaking NGO in Germany) |
+
+Existing users who already have a profile stay in the Polish edition without seeing the picker. The choice is stored in the browser (`localStorage`, key `ib_region`); the client sends it with every API call in the `X-IB-Country` and `X-IB-Lang` headers. Country codes outside the EU are ignored (treated as Poland).
+
+`EDITION=eu` on the server is now only a hint: it makes the first-visit picker appear in English.
+
+## Funding sources per country
+
+`server/live/national.mjs` — a catalogue for the 26 EU states other than Poland (Poland keeps its own, hand-verified catalogue in `funders.mjs` / `registry.mjs`). For every country:
+
+- the **Erasmus+ and European Solidarity Corps national agency (or agencies)** – the same EU programmes, but calls (KA1, KA2 small-scale partnerships, ESC solidarity projects…) are run nationally;
+- **public funds for civil society** (e.g. KÜSK in Estonia, STEA in Finland, FDVA in France, National Foundation for Civil Society Development in Croatia, MUCF and Allmänna arvsfonden in Sweden);
+- **major grant-making foundations** (e.g. King Baudouin Foundation, Aktion Mensch, Fondation de France, Fondazione CON IL SUD, Oranje Fonds, Gulbenkian, ”la Caixa”).
+
+EU-wide sources (Funding & Tenders API, Interreg, European Cultural Foundation) apply to all countries; sources limited to some countries carry a `countries` list – **EEA and Norway Grants** (15 beneficiary states) and the **International Visegrad Fund** (CZ, HU, PL, SK). `sourcesForCountry(code)` in `registry.mjs` returns exactly the sources for a given country.
+
+> **Verification status.** The national catalogue lists well-known institutions, but the build environment could not reach these domains, so every entry has `verified: null` and the UI shows “Check on site”. Before a public launch, run an address check (HTTP 200, robots.txt, domain owner) like the one done for the Polish catalogue and fill in `verified`.
+
+## Search outside Poland
+
+`POST /api/grants/search` with `X-IB-Country: XX` (≠ PL):
+
+- **EU programmes** – the official Funding & Tenders API (unchanged);
+- **national sources** – web search with queries in English *and in the country’s language* (`COUNTRY_SEARCH` in `national.mjs`, e.g. “appel à projets associations”, “Förderprogramm Vereine Ausschreibung”), restricted with `allowed_domains` to the country’s official sources and `europa.eu` when the Claude web-search provider is used;
+- **not used**: the Polish crawlers (NIW, Polish foundations), Polish aggregators and Polish queries;
+- results and `/api/grants` lists contain only records of the user’s country and EU-level calls.
+
+Project descriptions written in English are recognised (`EN_RE` in `queries.mjs`).
+
+## Matching outside Poland
+
+`src/lib/live/matching.ts`:
+
+- the project’s funding need is in **EUR**; EUR calls are compared directly (no NBP exchange rate); calls in another currency (SEK, CZK…) are marked *unconfirmed* instead of guessing a rate;
+- a national call of the user’s own country does not restrict the area; EU calls say “<country> is a member state…”;
+- cascade (third-party funding) calls are checked against the **organisation’s country**, not Poland;
+- every condition, reason and summary is available in English.
+
+## What is translated
+
+Landing page, region picker, navigation, dashboard, organisation profile, funding search, funders directory, call details, grant assistant, matching explanations, status labels, dates and money formats, server error messages and AI answers.
+
+**Not yet translated (stage 3):** the application workspace and form templates (they model Polish forms – PROO, NOWEFIO, local-government offers), the knowledge base of Polish programme rules, the quality review, the Network module pages, settings and the fictional demo case. In the European edition these screens still appear in Polish.

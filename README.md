@@ -27,7 +27,7 @@ and connect with businesses and other organisations that can support the project
 </div>
 
 > [!NOTE]
-> The user interface is in **Polish** — the product targets Polish organisations and works with Polish and EU funding rules.
+> The user interface is in **Polish**, with a **European edition in English** for organisations from all 27 EU member states: on the first visit the app asks where the organisation is based and then searches that country's funders plus EU programmes — see [`docs/EU_EDITION.md`](docs/EU_EDITION.md).
 > Code identifiers are in English; in-code documentation is mostly Polish.
 
 ---

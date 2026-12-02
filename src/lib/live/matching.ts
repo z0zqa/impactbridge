@@ -1,3 +1,4 @@
+import { bilingual, countryName, currency, currentCountry, EU_COUNTRIES, tr } from '@/lib/edition'
 import { locale } from '@/lib/edition'
 import type { OrgProfile } from '@/types'
 import type { InformalMode, LiveOpportunity } from './types'
@@ -15,7 +16,7 @@ import { PROGRAMMES, type ProgrammeRecord } from '@/knowledge/programmes'
  */
 
 export type CondResult = 'PASS' | 'FAIL' | 'UNKNOWN'
-export const COND_LABELS: Record<CondResult, string> = { PASS: 'Spełniony', FAIL: 'Niespełniony', UNKNOWN: 'Niepotwierdzony' }
+export const COND_LABELS: Record<CondResult, string> = bilingual<CondResult>({ PASS: ['Spełniony', 'Met'], FAIL: ['Niespełniony', 'Not met'], UNKNOWN: ['Niepotwierdzony', 'Unconfirmed'] })
 export interface Condition { id: string; label: string; result: CondResult; mandatory: boolean; detail: string; evidence?: string | null; dimension: 'formalny' | 'finansowy' | 'operacyjny' | 'tematyczny' }
 export interface RelevancePart { id: string; label: string; points: number; max: number; explanation: string }
 export type Recommendation = 'bardzo_dobry' | 'polecany' | 'do_sprawdzenia' | 'slabe' | 'niedostepny' | 'brak_danych'
@@ -37,30 +38,32 @@ export interface LiveMatch {
   summary: string
 }
 
-export const NO_DATA = 'Brak wystarczających danych do oceny dopasowania.'
+/** Komunikat o braku danych (getter – język interfejsu ustalany po starcie). */
+export const NO_DATA_TEXT = () => tr('Brak wystarczających danych do oceny dopasowania.', 'Not enough data to assess the match.')
+export let NO_DATA = 'Brak wystarczających danych do oceny dopasowania.'
 
 /** Pojęcia projektu: konkretne (waga 3) i ogólne (waga 1 – same nie wystarczą do dopasowania). */
 const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
-  { id: 'ochrona-dzieci', label: 'ochrona dzieci przed krzywdzeniem i przemocą', re: /krzywdzen|przemoc\p{L}* wobec dzieci|ochron\p{L}* dzieci|praw\p{L}* dziecka|child protection|child abuse|violence against children|rights of the child|child safeguarding/iu, w: 3 },
-  { id: 'dzieci', label: 'dzieci', re: /\bdzieci|dziecko|children|child\b|kids|przedszkol|uczni|pupils/i, w: 3 },
-  { id: 'mlodziez', label: 'młodzież', re: /młodzież|youth|young people|nastolat/i, w: 3 },
-  { id: 'lokalne', label: 'inicjatywy lokalne i sąsiedzkie', re: /lokaln|sąsiedz|osiedl|local communit|neighbourhood|neighborhood|grassroots|inicjatyw\p{L}* oddoln/iu, w: 3 },
-  { id: 'wolontariat', label: 'wolontariat', re: /wolontari|volunteer/i, w: 3 },
-  { id: 'retencja', label: 'retencja wody i rozwiązania oparte na przyrodzie', re: /retencj|deszczów|ogr[oó]d\p{L}* deszczow|błękitno-zielon|nature-based|rainwater|water retention|green infrastructure|zielon\p{L}* infrastruktur|adaptacj\p{L}* do zmian klimatu|climate adaptation/iu, w: 3 },
-  { id: 'bioroznorodnosc', label: 'bioróżnorodność w mieście', re: /bioróżnorod|różnorodnoś\p{L}* biologiczn|rośli\p{L}* rodzim|zapylacz|biodiversity|native plants|pollinator/iu, w: 3 },
-  { id: 'srodowisko', label: 'środowisko i klimat', re: /środowisk|ekolog|klimat|environment|climate|green transition|przyrod/i, w: 3 },
-  { id: 'obieg', label: 'naprawa i ponowne użycie', re: /napraw|repair|reuse|ponowne użyc|obieg zamknięty|circular/i, w: 3 },
-  { id: 'mobilnosc', label: 'zrównoważona mobilność', re: /rower|bicycl|cycling|bike|mobilnoś|mobility/i, w: 3 },
-  { id: 'wlaczenie', label: 'włączenie społeczne', re: /włączeni|wykluczen|inclusion|integracj|niepełnospraw/i, w: 3 },
-  { id: 'kultura', label: 'kultura', re: /kultur|culture|creative|artyst|dziedzictw/i, w: 3 },
-  { id: 'sport', label: 'sport', re: /\bsport/i, w: 3 },
-  { id: 'seniorzy', label: 'seniorzy', re: /senior|older people|os[oó]b\p{L}* starsz|starsz\p{L}* (osob|ludz|mieszka)|\b[67]0\+|65\+/iu, w: 3 },
-  { id: 'zdrowie', label: 'zdrowie i profilaktyka', re: /zdrow|profilakty|health|ochron\p{L}* zdrowia|terapi|rehabilit/iu, w: 3 },
-  { id: 'cyfrowe', label: 'kompetencje cyfrowe', re: /cyfrow|digital|komputer|internet|technologi\p{L}* informac/iu, w: 3 },
-  { id: 'obywatelskie', label: 'aktywność obywatelska', re: /obywatel|civic|civil society|partycypac|demokrac/i, w: 2 },
-  { id: 'edukacja', label: 'edukacja', re: /eduk|education|warsztat|workshop|learning|szkoleni|umiejętnoś/i, w: 1 },
-  { id: 'spolecznosc', label: 'społeczność', re: /społeczn|community/i, w: 1 },
-  { id: 'przestrzen', label: 'przestrzeń społeczna', re: /kiosk|świetlic|przestrze[ńn] (wspólna|społeczna)|community space|miejsce spotkań/i, w: 2 },
+  { id: 'ochrona-dzieci', get label() { return tr('ochrona dzieci przed krzywdzeniem i przemocą', 'child protection from abuse and violence') }, re: /krzywdzen|przemoc\p{L}* wobec dzieci|ochron\p{L}* dzieci|praw\p{L}* dziecka|child protection|child abuse|violence against children|rights of the child|child safeguarding/iu, w: 3 },
+  { id: 'dzieci', get label() { return tr('dzieci', 'children') }, re: /\bdzieci|dziecko|children|child\b|kids|przedszkol|uczni|pupils/i, w: 3 },
+  { id: 'mlodziez', get label() { return tr('młodzież', 'young people') }, re: /młodzież|youth|young people|nastolat/i, w: 3 },
+  { id: 'lokalne', get label() { return tr('inicjatywy lokalne i sąsiedzkie', 'local and neighbourhood initiatives') }, re: /lokaln|sąsiedz|osiedl|local communit|neighbourhood|neighborhood|grassroots|inicjatyw\p{L}* oddoln/iu, w: 3 },
+  { id: 'wolontariat', get label() { return tr('wolontariat', 'volunteering') }, re: /wolontari|volunteer/i, w: 3 },
+  { id: 'retencja', get label() { return tr('retencja wody i rozwiązania oparte na przyrodzie', 'water retention and nature-based solutions') }, re: /retencj|deszczów|ogr[oó]d\p{L}* deszczow|błękitno-zielon|nature-based|rainwater|water retention|green infrastructure|zielon\p{L}* infrastruktur|adaptacj\p{L}* do zmian klimatu|climate adaptation/iu, w: 3 },
+  { id: 'bioroznorodnosc', get label() { return tr('bioróżnorodność w mieście', 'urban biodiversity') }, re: /bioróżnorod|różnorodnoś\p{L}* biologiczn|rośli\p{L}* rodzim|zapylacz|biodiversity|native plants|pollinator/iu, w: 3 },
+  { id: 'srodowisko', get label() { return tr('środowisko i klimat', 'environment and climate') }, re: /środowisk|ekolog|klimat|environment|climate|green transition|przyrod/i, w: 3 },
+  { id: 'obieg', get label() { return tr('naprawa i ponowne użycie', 'repair and reuse') }, re: /napraw|repair|reuse|ponowne użyc|obieg zamknięty|circular/i, w: 3 },
+  { id: 'mobilnosc', get label() { return tr('zrównoważona mobilność', 'sustainable mobility') }, re: /rower|bicycl|cycling|bike|mobilnoś|mobility/i, w: 3 },
+  { id: 'wlaczenie', get label() { return tr('włączenie społeczne', 'social inclusion') }, re: /włączeni|wykluczen|inclusion|integracj|niepełnospraw/i, w: 3 },
+  { id: 'kultura', get label() { return tr('kultura', 'culture') }, re: /kultur|culture|creative|artyst|dziedzictw/i, w: 3 },
+  { id: 'sport', get label() { return tr('sport', 'sport') }, re: /\bsport/i, w: 3 },
+  { id: 'seniorzy', get label() { return tr('seniorzy', 'older people') }, re: /senior|older people|os[oó]b\p{L}* starsz|starsz\p{L}* (osob|ludz|mieszka)|\b[67]0\+|65\+/iu, w: 3 },
+  { id: 'zdrowie', get label() { return tr('zdrowie i profilaktyka', 'health and prevention') }, re: /zdrow|profilakty|health|ochron\p{L}* zdrowia|terapi|rehabilit/iu, w: 3 },
+  { id: 'cyfrowe', get label() { return tr('kompetencje cyfrowe', 'digital skills') }, re: /cyfrow|digital|komputer|internet|technologi\p{L}* informac/iu, w: 3 },
+  { id: 'obywatelskie', get label() { return tr('aktywność obywatelska', 'civic participation') }, re: /obywatel|civic|civil society|partycypac|demokrac/i, w: 2 },
+  { id: 'edukacja', get label() { return tr('edukacja', 'education') }, re: /eduk|education|warsztat|workshop|learning|szkoleni|umiejętnoś/i, w: 1 },
+  { id: 'spolecznosc', get label() { return tr('społeczność', 'community') }, re: /społeczn|community/i, w: 1 },
+  { id: 'przestrzen', get label() { return tr('przestrzeń społeczna', 'community space') }, re: /kiosk|świetlic|przestrze[ńn] (wspólna|społeczna)|community space|miejsce spotkań/i, w: 2 },
 ]
 /** Porównanie odporne na brak polskich znaków („zajecia dla osob starszych” = „zajęcia dla osób starszych”). */
 export const foldPl = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
@@ -75,17 +78,17 @@ const AREA_TO_CONCEPT: Record<string, string> = { edukacja: 'edukacja', srodowis
  * zbieżne słowa w opisie strony (dzieci, społeczność lokalna…) nie oznaczają dopasowania.
  */
 const PROGRAMME_FOCUS: { re: RegExp; label: string; project: RegExp }[] = [
-  { re: /harcerst/i, label: 'harcerstwo', project: /harcer|skaut/i },
-  { re: /rzemios/i, label: 'rzemiosło', project: /rzemios|rękodzie/i },
-  { re: /uniwersytet\p{L}* ludow/iu, label: 'uniwersytety ludowe', project: /uniwersytet\p{L}* ludow/iu },
-  { re: /poradnic/i, label: 'poradnictwo obywatelskie i prawne', project: /poradn|porady/i },
-  { re: /pamię|pogranicz|remembrance|rememberin|commemorat|holocaust/i, label: 'pamięć historyczna', project: /pamię|histor|upamiętn/i },
-  { re: /virtual exchange/i, label: 'wirtualne wymiany młodzieży i studentów z krajami spoza UE', project: /wymian|exchange/i },
-  { re: /poloni|rodak/i, label: 'Polonia i Polacy za granicą', project: /poloni/i },
-  { re: /kombatan|weteran/i, label: 'kombatanci i weterani', project: /kombatan|weteran/i },
-  { re: /humanitarian|humanitar/i, label: 'pomoc humanitarna', project: /humanitar/i },
-  { re: /wood|construction sector|budownict/i, label: 'budownictwo', project: /budow|drewn/i },
-  { re: /cyber/i, label: 'cyberbezpieczeństwo', project: /cyber/i },
+  { re: /harcerst/i, get label() { return tr('harcerstwo', 'scouting') }, project: /harcer|skaut/i },
+  { re: /rzemios/i, get label() { return tr('rzemiosło', 'crafts') }, project: /rzemios|rękodzie/i },
+  { re: /uniwersytet\p{L}* ludow/iu, get label() { return tr('uniwersytety ludowe', 'folk high schools') }, project: /uniwersytet\p{L}* ludow/iu },
+  { re: /poradnic/i, get label() { return tr('poradnictwo obywatelskie i prawne', 'civic and legal advice') }, project: /poradn|porady/i },
+  { re: /pamię|pogranicz|remembrance|rememberin|commemorat|holocaust/i, get label() { return tr('pamięć historyczna', 'historical remembrance') }, project: /pamię|histor|upamiętn/i },
+  { re: /virtual exchange/i, get label() { return tr('wirtualne wymiany młodzieży i studentów z krajami spoza UE', 'virtual exchanges of young people and students with non-EU countries') }, project: /wymian|exchange/i },
+  { re: /poloni|rodak/i, get label() { return tr('Polonia i Polacy za granicą', 'the Polish diaspora') }, project: /poloni/i },
+  { re: /kombatan|weteran/i, get label() { return tr('kombatanci i weterani', 'veterans') }, project: /kombatan|weteran/i },
+  { re: /humanitarian|humanitar/i, get label() { return tr('pomoc humanitarna', 'humanitarian aid') }, project: /humanitar/i },
+  { re: /wood|construction sector|budownict/i, get label() { return tr('budownictwo', 'construction') }, project: /budow|drewn/i },
+  { re: /cyber/i, get label() { return tr('cyberbezpieczeństwo', 'cybersecurity') }, project: /cyber/i },
 ]
 
 /** Nabory dotyczące współpracy z określonym regionem świata (partnerzy muszą pochodzić z tego regionu). */
@@ -94,11 +97,11 @@ const REGION_PL: Record<string, string> = { 'western balkans': 'Bałkanów Zacho
 
 /** Rodziny programów, które nie finansują lokalnych inicjatyw (badania, innowacje, wdrożenia technologiczne). */
 const RESEARCH_FAMILY = new Set(['badania_innowacje'])
-const FAMILY_LABEL: Record<string, string> = {
-  badania_innowacje: 'program badawczo-innowacyjny lub wdrożeniowy (projekty konsorcjów, zwykle wielomilionowe)',
-  edukacja_mlodziez: 'program edukacyjno-młodzieżowy UE', spoleczenstwo_obywatelskie: 'program dla społeczeństwa obywatelskiego',
-  srodowisko: 'program środowiskowy', kultura: 'program kulturalny', sport: 'program sportowy', male_granty_lokalne: 'małe granty dla inicjatyw lokalnych', inne: 'program',
-}
+const FAMILY_LABEL: Record<string, string> = bilingual({
+  badania_innowacje: ['program badawczo-innowacyjny lub wdrożeniowy (projekty konsorcjów, zwykle wielomilionowe)', 'research, innovation or deployment programme (consortium projects, usually worth millions)'],
+  edukacja_mlodziez: ['program edukacyjno-młodzieżowy UE', 'EU education and youth programme'], spoleczenstwo_obywatelskie: ['program dla społeczeństwa obywatelskiego', 'civil society programme'],
+  srodowisko: ['program środowiskowy', 'environmental programme'], kultura: ['program kulturalny', 'cultural programme'], sport: ['program sportowy', 'sport programme'], male_granty_lokalne: ['małe granty dla inicjatyw lokalnych', 'small grants for local initiatives'], inne: ['program', 'programme'],
+})
 
 /** Województwa jako całe słowa z odmianą (mazowieckie / mazowieckiego / mazowieckim); „pomorskie” ≠ „kujawsko-pomorskie”, „opolskie” ≠ „małopolskie”. */
 const VOIV_STEMS: [string, string][] = [['dolnośląskie', 'dolnośląsk'], ['kujawsko-pomorskie', 'kujawsko-pomorsk'], ['lubelskie', 'lubelsk'], ['lubuskie', 'lubusk'], ['łódzkie', 'łódzk'], ['małopolskie', 'małopolsk'], ['mazowieckie', 'mazowieck'], ['opolskie', 'opolsk'], ['podkarpackie', 'podkarpack'], ['podlaskie', 'podlask'], ['pomorskie', 'pomorsk'], ['śląskie', 'śląsk'], ['świętokrzyskie', 'świętokrzysk'], ['warmińsko-mazurskie', 'warmińsko-mazursk'], ['wielkopolskie', 'wielkopolsk'], ['zachodniopomorskie', 'zachodniopomorsk']]
@@ -147,8 +150,9 @@ function ownPlaceStems(city: string | undefined, projectLocation: string | undef
 const placeMatches = (call: string[][], own: string[]) => call.some((phrase) => phrase.every((w) => own.some((o) => sameStem(o, w))))
 
 const lc = (s: unknown) => (Array.isArray(s) ? s.join(' ') : String(s ?? '')).toLowerCase()
-const pln = (n: number | null) => (n == null ? '—' : `${Math.round(n).toLocaleString(locale())} zł`)
-const money = (n: number | null, cur: string | null) => (n == null ? '—' : `${n.toLocaleString(locale())} ${cur === 'EUR' ? 'EUR' : 'zł'}`)
+/** Kwota w walucie potrzeb projektu (PLN w Polsce, EUR w pozostałych krajach UE). */
+const pln = (n: number | null) => (n == null ? '—' : `${Math.round(n).toLocaleString(locale())} ${currency() === 'EUR' ? 'EUR' : tr('zł', 'PLN')}`)
+const money = (n: number | null, cur: string | null) => (n == null ? '—' : `${n.toLocaleString(locale())} ${cur === 'EUR' ? 'EUR' : cur && cur !== 'PLN' ? cur : tr('zł', 'PLN')}`)
 
 export function informalPathOf(o: LiveOpportunity): InformalMode {
   const mode = o.informal_groups?.mode ?? 'unknown'
@@ -187,11 +191,16 @@ export function kbProgrammeFor(o: Pick<LiveOpportunity, 'call_name' | 'programme
 }
 /** Etykieta wykluczenia z regulaminu („z wyłączeniem fundacji” → 'wyłączone: fundacje'). */
 const ORG_EXCLUDED: Record<string, string> = { fundacja: 'fundacje', stowarzyszenie: 'stowarzyszenia', stowarzyszenie_zwykle: 'stowarzyszenia zwykłe', grupa_nieformalna: 'grupy nieformalne' }
-const ORG_LABEL: Record<string, string> = { fundacja: 'Fundacja', stowarzyszenie: 'Stowarzyszenie rejestrowe', stowarzyszenie_zwykle: 'Stowarzyszenie zwykłe', grupa_nieformalna: 'Grupa nieformalna', inna: 'Wasza forma prawna' }
+const ORG_LABEL: Record<string, string> = bilingual({ fundacja: ['Fundacja', 'A foundation'], stowarzyszenie: ['Stowarzyszenie rejestrowe', 'A registered association'], stowarzyszenie_zwykle: ['Stowarzyszenie zwykłe', 'An unregistered association'], grupa_nieformalna: ['Grupa nieformalna', 'An informal group'], inna: ['Wasza forma prawna', 'Your legal form'] })
 const KB_MODE_FOR: Record<string, string[]> = { stowarzyszenie: ['stowarzyszenie'], fundacja: ['fundacja'], stowarzyszenie_zwykle: ['stowarzyszenie_zwykle'], grupa_nieformalna: ['grupa_nieformalna'] }
 
 export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | null = null): LiveMatch {
+  NO_DATA = NO_DATA_TEXT()
   const conditions: Condition[] = []
+  // kraj organizacji: Polska albo inny kraj UE (edycja europejska)
+  const home = currentCountry()
+  const homePl = countryName(home)
+  const homePlName = EU_COUNTRIES.find(([c]) => c === home)?.[2] ?? 'Polska'
   const ev = (k: string) => o.field_evidence?.[k]?.quote ?? null
   const cp = o.source_metadata?.call_profile ?? {}
   const family = cp.family ?? 'inne'
@@ -200,9 +209,9 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const add = (c: Condition) => conditions.push(c)
 
   // ---------- A. bramki formalne ----------
-  if (o.status === 'CLOSED' || o.status === 'CANCELLED') add({ id: 'termin', dimension: 'formalny', label: 'Nabór dostępny', result: 'FAIL', mandatory: true, detail: o.status_reason ?? 'Nabór zamknięty.', evidence: ev('deadline') })
-  else if (o.status === 'UNVERIFIED') add({ id: 'termin', dimension: 'formalny', label: 'Nabór dostępny', result: 'UNKNOWN', mandatory: true, detail: 'Nie udało się potwierdzić terminu w oficjalnym źródle.' })
-  else add({ id: 'termin', dimension: 'formalny', label: 'Nabór dostępny', result: 'PASS', mandatory: true, detail: o.status_reason ?? '', evidence: ev('deadline') })
+  if (o.status === 'CLOSED' || o.status === 'CANCELLED') add({ id: 'termin', dimension: 'formalny', label: tr('Nabór dostępny', 'Call available'), result: 'FAIL', mandatory: true, detail: o.status_reason ?? tr('Nabór zamknięty.', 'The call is closed.'), evidence: ev('deadline') })
+  else if (o.status === 'UNVERIFIED') add({ id: 'termin', dimension: 'formalny', label: tr('Nabór dostępny', 'Call available'), result: 'UNKNOWN', mandatory: true, detail: tr('Nie udało się potwierdzić terminu w oficjalnym źródle.', 'The deadline could not be confirmed in an official source.') })
+  else add({ id: 'termin', dimension: 'formalny', label: tr('Nabór dostępny', 'Call available'), result: 'PASS', mandatory: true, detail: o.status_reason ?? '', evidence: ev('deadline') })
 
   const ea = o.eligible_applicants ?? []
   const kb = kbProgrammeFor(o)
@@ -210,20 +219,20 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const kbApplicant = kb && p?.orgType ? kb.applicants.find((a) => (KB_MODE_FOR[p.orgType] ?? [p.orgType]).includes(a.type)) : undefined
   const kbEligibility = kb?.facts.find((f) => /uprawnien/i.test(f.label))
   const europeanNgoOnly = /submitted by european ngos|-engo\b|european ngos/i.test(`${o.call_name ?? ''} ${o.call_reference ?? ''}`)
-  if (p?.orgType && europeanNgoOnly) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'FAIL', mandatory: true, detail: 'Nabór jest przeznaczony dla europejskich organizacji pozarządowych (sieci działających w wielu krajach UE) – lokalna organizacja ani grupa nie może być wnioskodawcą.', evidence: o.call_name ?? null })
+  if (p?.orgType && europeanNgoOnly) add({ id: 'status_prawny', dimension: 'formalny', label: tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: 'FAIL', mandatory: true, detail: tr('Nabór jest przeznaczony dla europejskich organizacji pozarządowych (sieci działających w wielu krajach UE) – lokalna organizacja ani grupa nie może być wnioskodawcą.', 'The call is for European NGOs (networks active in many EU countries) – a local organisation or group cannot apply.'), evidence: o.call_name ?? null })
   else if (p?.orgType && kbApplicant && (ea.length === 0 && (o.informal_groups?.mode ?? 'unknown') === 'unknown')) {
     // warunek daty rejestracji („zarejestrowane przed …”) jest spełniony dopiero, gdy datę potwierdzi rejestr
     const needsRegDate = /zarejestrowan\p{L}* (przed|do)/iu.test(kbApplicant.note)
     const regDate = p.registry?.fields?.registeredAt?.[0]?.value
     const res: CondResult = kbApplicant.mode === 'not_eligible' ? 'FAIL' : needsRegDate && !regDate ? 'UNKNOWN' : 'PASS'
-    add({ id: 'status_prawny', dimension: 'formalny', label: informal ? 'Grupa nieformalna jako wnioskodawca' : 'Forma prawna wnioskodawcy', result: res, mandatory: true, detail: `${kbApplicant.mode === 'with_partner' ? 'Możliwe tylko z organizacją partnerską. ' : ''}${kbApplicant.note} (oficjalne dokumenty programu w bazie wiedzy).${needsRegDate && kbApplicant.mode !== 'not_eligible' ? regDate ? ` Data rejestracji według KRS: ${regDate} – porównaj z warunkiem.` : ' Data rejestracji organizacji nie została potwierdzona w KRS – sprawdź ją przed złożeniem wniosku.' : ''}`, evidence: kbEligibility ? `${kbEligibility.value} – „${kbEligibility.quote[1]}”` : kbDoc })
-  } else if (!p?.orgType) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'UNKNOWN', mandatory: true, detail: 'W profilu nie podano formy prawnej – uzupełnij ją, aby sprawdzić uprawnienia.' })
+    add({ id: 'status_prawny', dimension: 'formalny', label: informal ? tr('Grupa nieformalna jako wnioskodawca', 'Informal group as applicant') : tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: res, mandatory: true, detail: `${kbApplicant.mode === 'with_partner' ? tr('Możliwe tylko z organizacją partnerską. ', 'Only possible with a partner organisation. ') : ''}${kbApplicant.note} ${tr('(oficjalne dokumenty programu w bazie wiedzy).', '(official programme documents in the knowledge base).')}${needsRegDate && kbApplicant.mode !== 'not_eligible' ? regDate ? tr(` Data rejestracji według KRS: ${regDate} – porównaj z warunkiem.`, ` Registration date according to the register: ${regDate} – compare with the condition.`) : tr(' Data rejestracji organizacji nie została potwierdzona w KRS – sprawdź ją przed złożeniem wniosku.', ' The registration date was not confirmed in the register – check it before applying.') : ''}`, evidence: kbEligibility ? `${kbEligibility.value} – „${kbEligibility.quote[1]}”` : kbDoc })
+  } else if (!p?.orgType) add({ id: 'status_prawny', dimension: 'formalny', label: tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: 'UNKNOWN', mandatory: true, detail: tr('W profilu nie podano formy prawnej – uzupełnij ją, aby sprawdzić uprawnienia.', 'Your profile has no legal form – add it to check eligibility.') })
   else if (informal) {
-    if (path === 'direct') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'PASS', mandatory: true, detail: 'Źródło dopuszcza grupy nieformalne bezpośrednio.', evidence: o.informal_groups?.evidence ?? ev('eligible_applicants') })
-    else if (path === 'with_partner') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'PASS', mandatory: true, detail: 'Możliwe tylko przez organizację-patrona lub partnera – trzeba ją znaleźć przed złożeniem wniosku.', evidence: o.informal_groups?.evidence ?? null })
-    else if (path === 'registered_only' || path === 'other_entity') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'FAIL', mandatory: true, detail: path === 'registered_only' ? 'Wymagana zarejestrowana organizacja – grupa nieformalna nie jest równoważna stowarzyszeniu.' : 'Wnioskodawcą musi być inny rodzaj podmiotu.', evidence: o.informal_groups?.evidence ?? ev('eligible_applicants') })
-    else if (o.country === 'UE') add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'FAIL', mandatory: true, detail: 'Programy Komisji Europejskiej wymagają podmiotu prawnego zarejestrowanego w portalu (numer PIC) – grupa nieformalna nie może być wnioskodawcą.' })
-    else add({ id: 'status_prawny', dimension: 'formalny', label: 'Grupa nieformalna jako wnioskodawca', result: 'UNKNOWN', mandatory: true, detail: 'Źródło nie mówi, czy grupy nieformalne mogą aplikować – sprawdź w regulaminie sekcję o uprawnionych wnioskodawcach.' })
+    if (path === 'direct') add({ id: 'status_prawny', dimension: 'formalny', label: tr('Grupa nieformalna jako wnioskodawca', 'Informal group as applicant'), result: 'PASS', mandatory: true, detail: tr('Źródło dopuszcza grupy nieformalne bezpośrednio.', 'The source allows informal groups to apply directly.'), evidence: o.informal_groups?.evidence ?? ev('eligible_applicants') })
+    else if (path === 'with_partner') add({ id: 'status_prawny', dimension: 'formalny', label: tr('Grupa nieformalna jako wnioskodawca', 'Informal group as applicant'), result: 'PASS', mandatory: true, detail: tr('Możliwe tylko przez organizację-patrona lub partnera – trzeba ją znaleźć przed złożeniem wniosku.', 'Only possible through a host organisation or partner – you need to find one before applying.'), evidence: o.informal_groups?.evidence ?? null })
+    else if (path === 'registered_only' || path === 'other_entity') add({ id: 'status_prawny', dimension: 'formalny', label: tr('Grupa nieformalna jako wnioskodawca', 'Informal group as applicant'), result: 'FAIL', mandatory: true, detail: path === 'registered_only' ? tr('Wymagana zarejestrowana organizacja – grupa nieformalna nie jest równoważna stowarzyszeniu.', 'A registered organisation is required – an informal group is not equivalent to an association.') : tr('Wnioskodawcą musi być inny rodzaj podmiotu.', 'The applicant must be a different type of entity.'), evidence: o.informal_groups?.evidence ?? ev('eligible_applicants') })
+    else if (o.country === 'UE') add({ id: 'status_prawny', dimension: 'formalny', label: tr('Grupa nieformalna jako wnioskodawca', 'Informal group as applicant'), result: 'FAIL', mandatory: true, detail: tr('Programy Komisji Europejskiej wymagają podmiotu prawnego zarejestrowanego w portalu (numer PIC) – grupa nieformalna nie może być wnioskodawcą.', 'European Commission programmes require a legal entity registered in the portal (PIC number) – an informal group cannot be the applicant.') })
+    else add({ id: 'status_prawny', dimension: 'formalny', label: tr('Grupa nieformalna jako wnioskodawca', 'Informal group as applicant'), result: 'UNKNOWN', mandatory: true, detail: tr('Źródło nie mówi, czy grupy nieformalne mogą aplikować – sprawdź w regulaminie sekcję o uprawnionych wnioskodawcach.', 'The source does not say whether informal groups can apply – check the eligible applicants section of the rules.') })
   } else {
     // każda forma prawna ma własną listę: fundacja nie przechodzi przez nabór „tylko dla stowarzyszeń”, „inna forma” nie jest automatycznie NGO
     const has = (l: string) => ea.includes(l)
@@ -236,79 +245,83 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
       : t === 'stowarzyszenie' ? (ngoAll || has('stowarzyszenia') ? 'PASS' : 'FAIL')
       : t === 'stowarzyszenie_zwykle' ? (has('stowarzyszenia zwykłe') || has('organizacje pozarządowe') ? 'PASS' : has('stowarzyszenia') ? 'UNKNOWN' : 'FAIL')
       : 'UNKNOWN'
-    const label = ORG_LABEL[t] ?? 'Wasza forma prawna'
-    const detail = !ea.length ? 'Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.'
-      : res === 'PASS' ? `Uprawnieni: ${ea.join(', ')}.`
-      : excludedMe ? `Regulamin wyklucza tę formę prawną (${ORG_EXCLUDED[t]}) – ${label.toLowerCase()} nie może złożyć wniosku.`
-      : res === 'FAIL' ? `Uprawnieni według źródła: ${ea.join(', ')} – ${label.toLowerCase()} nie jest wśród nich.`
+    const label = ORG_LABEL[t] ?? tr('Wasza forma prawna', 'Your legal form')
+    const detail = !ea.length ? tr('Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.', 'The source does not list eligible applicants – check the rules.')
+      : res === 'PASS' ? `${tr('Uprawnieni', 'Eligible')}: ${ea.join(', ')}.`
+      : excludedMe ? tr(`Regulamin wyklucza tę formę prawną (${ORG_EXCLUDED[t]}) – ${label.toLowerCase()} nie może złożyć wniosku.`, `The rules exclude this legal form (${ORG_EXCLUDED[t]}) – ${label.toLowerCase()} cannot apply.`)
+      : res === 'FAIL' ? tr(`Uprawnieni według źródła: ${ea.join(', ')} – ${label.toLowerCase()} nie jest wśród nich.`, `Eligible according to the source: ${ea.join(', ')} – ${label.toLowerCase()} is not among them.`)
       : t === 'stowarzyszenie_zwykle' ? `Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy obejmuje to stowarzyszenia zwykłe (bez osobowości prawnej).`
-      : `Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy Wasza forma prawna jest wśród nich.`
-    if (ea.length) add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: res, mandatory: true, detail, evidence: ev('eligible_applicants') })
-    else add({ id: 'status_prawny', dimension: 'formalny', label: 'Forma prawna wnioskodawcy', result: 'UNKNOWN', mandatory: true, detail: 'Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.' })
+      : tr(`Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy Wasza forma prawna jest wśród nich.`, `Eligible: ${ea.join(', ')} – check in the rules whether your legal form is among them.`)
+    if (ea.length) add({ id: 'status_prawny', dimension: 'formalny', label: tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: res, mandatory: true, detail, evidence: ev('eligible_applicants') })
+    else add({ id: 'status_prawny', dimension: 'formalny', label: tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: 'UNKNOWN', mandatory: true, detail: tr('Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.', 'The source does not list eligible applicants – check the rules.') })
   }
 
   const cascade = cp.cascade
-  if (cascade?.countries?.length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Kraj organizacji', result: cascade.countries.includes('Polska') ? 'PASS' : 'FAIL', mandatory: true, detail: `Nabór kaskadowy projektu ${cascade.project ?? 'UE'}${cascade.organizer ? ` (organizator: ${cascade.organizer})` : ''} jest skierowany do organizacji z krajów: ${cascade.countries.join(', ')}.${cascade.countries.includes('Polska') ? '' : ' Organizacje z Polski nie są wymienione.'}`, evidence: cp.summary?.slice(0, 300) ?? null })
-  else if (o.region && NATIONWIDE.test(o.region) && !voivodeshipsIn(o.region).length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'PASS', mandatory: true, detail: `Nabór ogólnopolski (${o.region}).`, evidence: ev('region') })
+  if (cascade?.countries?.length) add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Kraj organizacji', 'Organisation’s country'), result: cascade.countries.includes(homePlName) ? 'PASS' : 'FAIL', mandatory: true, detail: tr(`Nabór kaskadowy projektu ${cascade.project ?? 'UE'}${cascade.organizer ? ` (organizator: ${cascade.organizer})` : ''} jest skierowany do organizacji z krajów: ${cascade.countries.join(', ')}.${cascade.countries.includes(homePlName) ? '' : (home === 'PL' ? ' Organizacje z Polski nie są wymienione.' : ` Organizacje z kraju ${homePl} nie są wymienione.`)}`, `The cascade call of project ${cascade.project ?? 'EU'}${cascade.organizer ? ` (organiser: ${cascade.organizer})` : ''} is open to organisations from: ${cascade.countries.map((c) => EU_COUNTRIES.find((r) => r[2] === c)?.[1] ?? c).join(', ')}.${cascade.countries.includes(homePlName) ? '' : ` Organisations from ${homePl} are not listed.`}`), evidence: cp.summary?.slice(0, 300) ?? null })
+  else if (o.region && NATIONWIDE.test(o.region) && !voivodeshipsIn(o.region).length) add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: 'PASS', mandatory: true, detail: tr(`Nabór ogólnopolski (${o.region}).`, `Nationwide call (${o.region}).`), evidence: ev('region') })
   else if (o.region) {
     const vs = voivodeshipsIn(o.region)
     const places = vs.length ? [] : placesIn(o.region)
     const own = [p?.city, p?.projectLocation].filter(Boolean).join(', ')
     const ownPlaces = ownPlaceStems(p?.city, p?.projectLocation)
-    if (vs.length && !p?.voivodeship) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Nabór dotyczy: ${o.region}. W profilu nie podano województwa – uzupełnij je, aby to sprawdzić.`, evidence: ev('region') })
-    else if (vs.length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: vs.includes(p!.voivodeship) ? 'PASS' : 'FAIL', mandatory: true, detail: vs.includes(p!.voivodeship) ? `Nabór obejmuje woj. ${p!.voivodeship}.` : `Nabór jest ograniczony do: ${vs.map((v) => `woj. ${v}`).join(', ')}; Wasza organizacja: woj. ${p!.voivodeship}.`, evidence: ev('region') ?? o.region })
-    else if (places.length && !ownPlaces.length) add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Nabór dotyczy: ${o.region}. W profilu nie podano miejscowości – sprawdź, czy działacie na tym terenie.`, evidence: ev('region') })
+    if (vs.length && !p?.voivodeship) add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: 'UNKNOWN', mandatory: true, detail: tr(`Nabór dotyczy: ${o.region}. W profilu nie podano województwa – uzupełnij je, aby to sprawdzić.`, `The call covers: ${o.region}. Your profile has no region – add it to check this.`), evidence: ev('region') })
+    else if (vs.length) add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: vs.includes(p!.voivodeship) ? 'PASS' : 'FAIL', mandatory: true, detail: vs.includes(p!.voivodeship) ? tr(`Nabór obejmuje woj. ${p!.voivodeship}.`, `The call covers the ${p!.voivodeship} region.`) : tr(`Nabór jest ograniczony do: ${vs.map((v) => `woj. ${v}`).join(', ')}; Wasza organizacja: woj. ${p!.voivodeship}.`, `The call is limited to: ${vs.join(', ')}; your organisation: ${p!.voivodeship}.`), evidence: ev('region') ?? o.region })
+    else if (places.length && !ownPlaces.length) add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: 'UNKNOWN', mandatory: true, detail: tr(`Nabór dotyczy: ${o.region}. W profilu nie podano miejscowości – sprawdź, czy działacie na tym terenie.`, `The call covers: ${o.region}. Your profile has no town – check whether you work in this area.`), evidence: ev('region') })
     else if (places.length) {
       const hit = placeMatches(places, ownPlaces)
-      add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: hit ? 'PASS' : 'FAIL', mandatory: true, detail: hit ? `Nabór dotyczy: ${o.region} – tak jak Wasz projekt.` : `Nabór jest ograniczony do: ${o.region}; Wasza organizacja i projekt: ${own}.`, evidence: ev('region') ?? o.region })
-    } else add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: `Obszar naboru: ${o.region} – sprawdź, czy obejmuje Wasz projekt.`, evidence: ev('region') })
+      add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: hit ? 'PASS' : 'FAIL', mandatory: true, detail: hit ? tr(`Nabór dotyczy: ${o.region} – tak jak Wasz projekt.`, `The call covers: ${o.region} – same as your project.`) : tr(`Nabór jest ograniczony do: ${o.region}; Wasza organizacja i projekt: ${own}.`, `The call is limited to: ${o.region}; your organisation and project: ${own}.`), evidence: ev('region') ?? o.region })
+    } else add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: 'UNKNOWN', mandatory: true, detail: tr(`Obszar naboru: ${o.region} – sprawdź, czy obejmuje Wasz projekt.`, `Call area: ${o.region} – check whether it covers your project.`), evidence: ev('region') })
   }
-  else if (o.country === 'PL') add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'PASS', mandatory: true, detail: 'Źródło nie ogranicza obszaru naboru (sprawdź w regulaminie, czy środki nie są dzielone na województwa lub gminy).' })
-  else add({ id: 'lokalizacja', dimension: 'formalny', label: 'Obszar realizacji', result: 'UNKNOWN', mandatory: true, detail: o.country === 'UE' ? 'Program UE – Polska jest uprawniona, ale warunki dotyczące krajów partnerów trzeba sprawdzić w dokumentacji.' : 'Brak informacji o obszarze.' })
+  else if ((o.country ?? 'PL') === home && o.country !== 'UE') add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: 'PASS', mandatory: true, detail: tr('Źródło nie ogranicza obszaru naboru (sprawdź w regulaminie, czy środki nie są dzielone na województwa lub gminy).', 'The source does not restrict the call area (check the rules in case funds are split by region or municipality).') })
+  else add({ id: 'lokalizacja', dimension: 'formalny', label: tr('Obszar realizacji', 'Project area'), result: 'UNKNOWN', mandatory: true, detail: o.country === 'UE' ? tr(`Program UE – ${homePl} jest państwem członkowskim, ale warunki dotyczące krajów partnerów trzeba sprawdzić w dokumentacji.`, `EU programme – ${homePl} is a member state, but conditions about partner countries must be checked in the documentation.`) : tr('Brak informacji o obszarze.', 'No information about the area.') })
 
   // ---------- typ projektu (istota programu) ----------
   const pc = projectConcepts(p)
   // projekt jest lokalny także wtedy, gdy organizacja działa w konkretnym mieście (a nie ogólnopolsko)
-  const nationalProject = /^\s*polska\b|ogólnopolsk|cały kraj|całej polsce/i.test(p?.projectLocation ?? '')
+  const nationalProject = /^\s*polska\b|ogólnopolsk|cały kraj|całej polsce|nationwide|whole country|national/i.test(p?.projectLocation ?? '')
   const localProject = pc.some((c) => ['lokalne', 'dzieci', 'przestrzen', 'wolontariat'].includes(c.id)) || (!!(p?.city || p?.projectLocation) && !nationalProject)
-  if (/large[- ]scale|european (sport )?events?\b/i.test(`${o.call_name ?? ''} ${o.programme_name ?? ''}`) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Skala projektu', result: 'FAIL', mandatory: true, detail: 'To nabór na przedsięwzięcia o skali europejskiej (wiele krajów, duże wydarzenia) – nie finansuje lokalnych projektów jednej organizacji.' })
-  if (RESEARCH_FAMILY.has(family) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Rodzaj projektu', result: 'FAIL', mandatory: true, detail: `To ${FAMILY_LABEL[family]}${cp.action_types ? ` (${cp.action_types})` : ''}. Nie finansuje lokalnych inicjatyw społecznych – wspólne ogólne słowa w opisie nie oznaczają dopasowania.` })
+  if (/large[- ]scale|european (sport )?events?\b/i.test(`${o.call_name ?? ''} ${o.programme_name ?? ''}`) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: tr('Skala projektu', 'Project scale'), result: 'FAIL', mandatory: true, detail: tr('To nabór na przedsięwzięcia o skali europejskiej (wiele krajów, duże wydarzenia) – nie finansuje lokalnych projektów jednej organizacji.', 'This call is for European-scale undertakings (many countries, large events) – it does not fund local projects of a single organisation.') })
+  if (RESEARCH_FAMILY.has(family) && localProject) add({ id: 'typ_projektu', dimension: 'tematyczny', label: tr('Rodzaj projektu', 'Project type'), result: 'FAIL', mandatory: true, detail: tr(`To ${FAMILY_LABEL[family]}${cp.action_types ? ` (${cp.action_types})` : ''}. Nie finansuje lokalnych inicjatyw społecznych – wspólne ogólne słowa w opisie nie oznaczają dopasowania.`, `This is a ${FAMILY_LABEL[family]}${cp.action_types ? ` (${cp.action_types})` : ''}. It does not fund local community initiatives – shared general words in the description do not mean a match.`) })
 
   const region = `${o.call_name ?? ''}`.match(PARTNER_REGION)?.[1]
   const projectAbroad = PARTNER_REGION.test(lc([p?.projectLocation, p?.projectActivities, p?.projectTitle]))
-  if (region && !projectAbroad) add({ id: 'typ_projektu', dimension: 'tematyczny', label: 'Zasięg geograficzny projektu', result: 'FAIL', mandatory: true, detail: `Nabór dotyczy współpracy z organizacjami z regionu ${REGION_PL[region.toLowerCase()] ?? region} – Wasz projekt jest realizowany ${p?.projectLocation ? `tu: ${p.projectLocation}` : 'w Polsce'} i nie przewiduje takich partnerów.` })
+  if (region && !projectAbroad) add({ id: 'typ_projektu', dimension: 'tematyczny', label: tr('Zasięg geograficzny projektu', 'Geographic scope of the project'), result: 'FAIL', mandatory: true, detail: tr(`Nabór dotyczy współpracy z organizacjami z regionu ${REGION_PL[region.toLowerCase()] ?? region} – Wasz projekt jest realizowany ${p?.projectLocation ? `tu: ${p.projectLocation}` : `w kraju: ${homePl}`} i nie przewiduje takich partnerów.`, `The call is about cooperation with organisations from ${region} – your project takes place ${p?.projectLocation ? `in ${p.projectLocation}` : `in ${homePl}`} and has no such partners.`) })
 
   // ---------- C. finansowy ----------
   const need = p?.fundingNeeded != null && p.fundingNeeded > 0 ? p.fundingNeeded : null // 0 zł = nie podano kwoty
-  const rate = o.currency === 'EUR' ? fx?.rate ?? null : 1
+  // potrzeba projektu jest w walucie kraju edycji (PLN / EUR); kwoty naboru porównujemy w tej walucie – EUR→PLN po kursie NBP, inne waluty bez przeliczania
+  const homeCur = currency()
+  const callCur = o.currency ?? (homeCur === 'PLN' ? 'PLN' : null)
+  const converted = callCur !== homeCur
+  const rate = callCur === homeCur ? 1 : homeCur === 'PLN' && callCur === 'EUR' ? fx?.rate ?? null : null
   const minPln = o.grant_min != null && rate ? o.grant_min * rate : null
   const maxPln = o.grant_max != null && rate ? o.grant_max * rate : null
-  const fxNote = o.currency === 'EUR' && fx?.rate ? ` Przeliczenie orientacyjne po średnim kursie NBP ${fx.rate} zł/EUR z ${fx.date} (${fx.table}); obowiązuje kwota w EUR.` : ''
+  const fxNote = converted && rate && fx?.rate ? tr(` Przeliczenie orientacyjne po średnim kursie NBP ${fx.rate} zł/EUR z ${fx.date} (${fx.table}); obowiązuje kwota w EUR.`, ` Indicative conversion at the NBP average rate of ${fx.rate} PLN/EUR of ${fx.date} (${fx.table}); the EUR amount applies.`) : ''
   let finNote = ''
-  if (need == null) { finNote = 'W profilu nie podano potrzebnej kwoty.'; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'UNKNOWN', mandatory: true, detail: finNote }) }
-  else if (o.grant_min == null && o.grant_max == null && kb && (kb.minGrant != null || kb.maxGrant != null) && kb.currency === 'PLN') {
+  if (need == null) { finNote = tr('W profilu nie podano potrzebnej kwoty.', 'Your profile has no funding amount.'); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
+  else if (o.grant_min == null && o.grant_max == null && kb && (kb.minGrant != null || kb.maxGrant != null) && kb.currency === 'PLN' && homeCur === 'PLN') {
     const kbFact = kb.facts.find((f) => /kwota/i.test(f.label))
     const ev2 = kbFact ? `${kbFact.value} – „${kbFact.quote[1]}”` : kbDoc
-    if (kb.minGrant != null && kb.minGrant > need * 1.5) { finNote = `Minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)}, a potrzebujecie ${pln(need)} – skala nie odpowiada projektowi.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Skala finansowania', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
-    else if (kb.minGrant != null && need < kb.minGrant) { finNote = `Potrzebujecie ${pln(need)}, a minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)} – trzeba rozszerzyć projekt albo wybrać inny nabór.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
-    else if (kb.maxGrant != null && need > kb.maxGrant) { finNote = `Potrzebujecie ${pln(need)}, a maksimum według dokumentów programu to ${pln(kb.maxGrant)}.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
-    else { finNote = `${pln(need)} mieści się w zakresie ${pln(kb.minGrant)} – ${pln(kb.maxGrant)} według dokumentów programu.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'PASS', mandatory: true, detail: finNote, evidence: ev2 }) }
+    if (kb.minGrant != null && kb.minGrant > need * 1.5) { finNote = tr(`Minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)}, a potrzebujecie ${pln(need)} – skala nie odpowiada projektowi.`, `The minimum grant according to the programme documents is ${pln(kb.minGrant)}, while you need ${pln(need)} – the scale does not fit the project.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Skala finansowania', 'Funding scale'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
+    else if (kb.minGrant != null && need < kb.minGrant) { finNote = tr(`Potrzebujecie ${pln(need)}, a minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)} – trzeba rozszerzyć projekt albo wybrać inny nabór.`, `You need ${pln(need)}, but the minimum grant according to the programme documents is ${pln(kb.minGrant)} – expand the project or choose another call.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
+    else if (kb.maxGrant != null && need > kb.maxGrant) { finNote = tr(`Potrzebujecie ${pln(need)}, a maksimum według dokumentów programu to ${pln(kb.maxGrant)}.`, `You need ${pln(need)}, but the maximum according to the programme documents is ${pln(kb.maxGrant)}.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
+    else { finNote = tr(`${pln(need)} mieści się w zakresie ${pln(kb.minGrant)} – ${pln(kb.maxGrant)} według dokumentów programu.`, `${pln(need)} is within the range ${pln(kb.minGrant)} – ${pln(kb.maxGrant)} according to the programme documents.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'PASS', mandatory: true, detail: finNote, evidence: ev2 }) }
   }
-  else if (o.grant_min == null && o.grant_max == null) { finNote = 'Źródło nie podaje kwot na projekt – wymaga weryfikacji w regulaminie.'; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'UNKNOWN', mandatory: true, detail: finNote }) }
-  else if (o.currency === 'EUR' && !rate) { finNote = `Kwoty w EUR (${money(o.grant_min, 'EUR')} – ${money(o.grant_max, 'EUR')}) – brak aktualnego kursu NBP do porównania.`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'UNKNOWN', mandatory: true, detail: finNote }) }
-  else if (minPln != null && minPln > need * 1.5) { finNote = `Minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(minPln)})` : ''}, a potrzebujecie ${pln(need)} – skala programu nie odpowiada projektowi.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Skala finansowania', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') ?? ev('grant_max') }) }
-  else if (minPln != null && need < minPln) { finNote = `Potrzebujecie ${pln(need)}, a minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(minPln)})` : ''} – trzeba rozszerzyć projekt albo wybrać inny nabór.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') }) }
-  else if (minPln == null && maxPln != null && need > 0 && maxPln >= need * 50) { finNote = `Maksimum na projekt to ${money(o.grant_max, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(maxPln)})` : ''} – ok. ${Math.round(maxPln / need)} razy więcej niż Wasza potrzeba (${pln(need)}), a minimalna kwota nie jest podana. Sprawdź, czy program nie finansuje głównie dużo większych projektów.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Skala finansowania', result: 'UNKNOWN', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
-  else if (maxPln != null && need > maxPln) { finNote = `Potrzebujecie ${pln(need)}, a maksimum na projekt to ${money(o.grant_max, o.currency)}${o.currency === 'EUR' ? ` (ok. ${pln(maxPln)})` : ''} – trzeba ograniczyć zakres lub połączyć źródła.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
-  else { finNote = `${pln(need)} mieści się w zakresie ${money(o.grant_min, o.currency)} – ${money(o.grant_max, o.currency)} na projekt.${fxNote}`; add({ id: 'kwota', dimension: 'finansowy', label: 'Wnioskowana kwota', result: 'PASS', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
+  else if (o.grant_min == null && o.grant_max == null) { finNote = tr('Źródło nie podaje kwot na projekt – wymaga weryfikacji w regulaminie.', 'The source gives no amounts per project – check the rules.'); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
+  else if (!rate) { finNote = callCur === 'EUR' ? tr(`Kwoty w EUR (${money(o.grant_min, 'EUR')} – ${money(o.grant_max, 'EUR')}) – brak aktualnego kursu NBP do porównania.`, `Amounts in EUR (${money(o.grant_min, 'EUR')} – ${money(o.grant_max, 'EUR')}) – no current NBP rate to compare.`) : tr(`Kwoty w innej walucie (${money(o.grant_min, callCur)} – ${money(o.grant_max, callCur)}) – porównaj z potrzebą projektu samodzielnie.`, `Amounts in another currency (${money(o.grant_min, callCur)} – ${money(o.grant_max, callCur)}) – compare with your project’s needs yourself.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
+  else if (minPln != null && minPln > need * 1.5) { finNote = tr(`Minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${converted ? ` (ok. ${pln(minPln)})` : ''}, a potrzebujecie ${pln(need)} – skala programu nie odpowiada projektowi.${fxNote}`, `The minimum grant per project is ${money(o.grant_min, o.currency)}${converted ? ` (approx. ${pln(minPln)})` : ''}, while you need ${pln(need)} – the programme’s scale does not fit the project.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Skala finansowania', 'Funding scale'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') ?? ev('grant_max') }) }
+  else if (minPln != null && need < minPln) { finNote = tr(`Potrzebujecie ${pln(need)}, a minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${converted ? ` (ok. ${pln(minPln)})` : ''} – trzeba rozszerzyć projekt albo wybrać inny nabór.${fxNote}`, `You need ${pln(need)}, but the minimum grant per project is ${money(o.grant_min, o.currency)}${converted ? ` (approx. ${pln(minPln)})` : ''} – expand the project or choose another call.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') }) }
+  else if (minPln == null && maxPln != null && need > 0 && maxPln >= need * 50) { finNote = tr(`Maksimum na projekt to ${money(o.grant_max, o.currency)}${converted ? ` (ok. ${pln(maxPln)})` : ''} – ok. ${Math.round(maxPln / need)} razy więcej niż Wasza potrzeba (${pln(need)}), a minimalna kwota nie jest podana. Sprawdź, czy program nie finansuje głównie dużo większych projektów.${fxNote}`, `The maximum per project is ${money(o.grant_max, o.currency)}${converted ? ` (approx. ${pln(maxPln)})` : ''} – about ${Math.round(maxPln / need)} times your need (${pln(need)}), and no minimum is given. Check whether the programme mainly funds much larger projects.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Skala finansowania', 'Funding scale'), result: 'UNKNOWN', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
+  else if (maxPln != null && need > maxPln) { finNote = tr(`Potrzebujecie ${pln(need)}, a maksimum na projekt to ${money(o.grant_max, o.currency)}${converted ? ` (ok. ${pln(maxPln)})` : ''} – trzeba ograniczyć zakres lub połączyć źródła.${fxNote}`, `You need ${pln(need)}, but the maximum per project is ${money(o.grant_max, o.currency)}${converted ? ` (approx. ${pln(maxPln)})` : ''} – reduce the scope or combine sources.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
+  else { finNote = tr(`${pln(need)} mieści się w zakresie ${money(o.grant_min, o.currency)} – ${money(o.grant_max, o.currency)} na projekt.${fxNote}`, `${pln(need)} is within the range ${money(o.grant_min, o.currency)} – ${money(o.grant_max, o.currency)} per project.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'PASS', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
 
   // ---------- D. operacyjny ----------
-  if (cp.requires_consortium) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Wymagane konsorcjum / partnerzy', result: informal ? 'FAIL' : 'UNKNOWN', mandatory: true, detail: informal ? 'Nabór wymaga konsorcjum organizacji – grupa nieformalna nie może go utworzyć ani w nim uczestniczyć.' : 'Nabór wymaga konsorcjum lub partnerów – potwierdź, że je macie.', evidence: cp.consortium_evidence ?? null })
-  else if (o.country === 'UE' && cp.requires_consortium !== false) add({ id: 'konsorcjum', dimension: 'operacyjny', label: 'Partnerzy z innych krajów', result: 'UNKNOWN', mandatory: true, detail: `Nabory zarządzane centralnie przez Komisję Europejską zwykle wymagają partnerstwa organizacji z kilku krajów${localProject ? ', a Wasz projekt jest lokalny' : ''}. Sprawdź w dokumentacji naboru, czy pojedyncza organizacja może złożyć wniosek, i czy macie partnerów zagranicznych.` })
-  else if (o.partnership) add({ id: 'partnerstwo', dimension: 'operacyjny', label: 'Wymogi partnerstwa', result: 'UNKNOWN', mandatory: true, detail: 'Nabór stawia wymogi partnerskie – potwierdź, że je spełniacie.', evidence: o.partnership })
+  if (cp.requires_consortium) add({ id: 'konsorcjum', dimension: 'operacyjny', label: tr('Wymagane konsorcjum / partnerzy', 'Consortium / partners required'), result: informal ? 'FAIL' : 'UNKNOWN', mandatory: true, detail: informal ? tr('Nabór wymaga konsorcjum organizacji – grupa nieformalna nie może go utworzyć ani w nim uczestniczyć.', 'The call requires a consortium of organisations – an informal group cannot form or join one.') : tr('Nabór wymaga konsorcjum lub partnerów – potwierdź, że je macie.', 'The call requires a consortium or partners – confirm that you have them.'), evidence: cp.consortium_evidence ?? null })
+  else if (o.country === 'UE' && cp.requires_consortium !== false) add({ id: 'konsorcjum', dimension: 'operacyjny', label: tr('Partnerzy z innych krajów', 'Partners from other countries'), result: 'UNKNOWN', mandatory: true, detail: tr(`Nabory zarządzane centralnie przez Komisję Europejską zwykle wymagają partnerstwa organizacji z kilku krajów${localProject ? ', a Wasz projekt jest lokalny' : ''}. Sprawdź w dokumentacji naboru, czy pojedyncza organizacja może złożyć wniosek, i czy macie partnerów zagranicznych.`, `Calls managed centrally by the European Commission usually require a partnership of organisations from several countries${localProject ? ', and your project is local' : ''}. Check in the call documents whether a single organisation can apply and whether you have partners abroad.`) })
+  else if (o.partnership) add({ id: 'partnerstwo', dimension: 'operacyjny', label: tr('Wymogi partnerstwa', 'Partnership requirements'), result: 'UNKNOWN', mandatory: true, detail: tr('Nabór stawia wymogi partnerskie – potwierdź, że je spełniacie.', 'The call has partnership requirements – confirm that you meet them.'), evidence: o.partnership })
   const months = Number(o.max_duration?.match(/(\d+)\s*(miesięcy|miesiące|months)/i)?.[1] ?? NaN)
-  if (!Number.isNaN(months) && p?.projectDurationMonths) add({ id: 'czas', dimension: 'operacyjny', label: 'Czas trwania projektu', result: p.projectDurationMonths <= months ? 'PASS' : 'FAIL', mandatory: true, detail: `Projekt: ${p.projectDurationMonths} mies.; maksimum: ${months} mies.`, evidence: o.max_duration })
-  if (o.own_contribution) add({ id: 'wklad', dimension: 'operacyjny', label: 'Wkład własny', result: /nie jest wymagany/.test(o.own_contribution) ? 'PASS' : p?.ownContribution === 'brak' ? 'FAIL' : 'UNKNOWN', mandatory: false, detail: o.own_contribution, evidence: ev('own_contribution') })
+  if (!Number.isNaN(months) && p?.projectDurationMonths) add({ id: 'czas', dimension: 'operacyjny', label: tr('Czas trwania projektu', 'Project duration'), result: p.projectDurationMonths <= months ? 'PASS' : 'FAIL', mandatory: true, detail: tr(`Projekt: ${p.projectDurationMonths} mies.; maksimum: ${months} mies.`, `Project: ${p.projectDurationMonths} months; maximum: ${months} months.`), evidence: o.max_duration })
+  if (o.own_contribution) add({ id: 'wklad', dimension: 'operacyjny', label: tr('Wkład własny', 'Co-funding'), result: /nie jest wymagany|not required/i.test(o.own_contribution) ? 'PASS' : p?.ownContribution === 'brak' ? 'FAIL' : 'UNKNOWN', mandatory: false, detail: o.own_contribution, evidence: ev('own_contribution') })
 
   const failed = conditions.filter((c) => c.mandatory && c.result === 'FAIL')
   const eligibility: CondResult = failed.length ? 'FAIL' : conditions.some((c) => c.mandatory && c.result === 'UNKNOWN') ? 'UNKNOWN' : 'PASS'
@@ -326,7 +339,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   let thematicScore: number | null = null
   let generalProgramme = false
   let thematicExpl = NO_DATA
-  if (!pc.length) thematicExpl = 'Opis projektu w profilu jest zbyt krótki, aby ocenić dopasowanie tematyczne.'
+  if (!pc.length) thematicExpl = tr('Opis projektu w profilu jest zbyt krótki, aby ocenić dopasowanie tematyczne.', 'The project description in your profile is too short to assess thematic fit.')
   else if (enough) {
     thematicScore = Math.min(100, Math.round((got / Math.max(1, Math.min(total, 9))) * 100))
     if (!specific.length) thematicScore = Math.min(thematicScore, 20)
@@ -342,7 +355,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     // bez żadnego wspólnego konkretnego tematu program ogólny jest „do sprawdzenia”: finansuje rozwój organizacji, nie ten projekt
     // temat projektu nie jest tu kryterium – oceniamy jednakowo każdą uprawnioną organizację (bez szumu z list sfer pożytku publicznego w regulaminie)
     if (generalNgo && !focus) { generalProgramme = true; thematicScore = 60 }
-    thematicExpl = generalNgo && !focus ? `${kb!.name}: program wspiera organizacje obywatelskie niezależnie od tematu ich działalności – oceniana jest jakość planu i potencjał organizacji, nie zbieżność tematyczna. Finansuje rozwój organizacji (zespół, strategia, zaplecze), a nie dowolny projekt – sprawdźcie, czy Wasze działania da się tak przedstawić.` : focus ? `Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.` : matched.length ? `Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}` : 'Cele i opis programu nie odpowiadają tematyce projektu.'
+    thematicExpl = generalNgo && !focus ? tr(`${kb!.name}: program wspiera organizacje obywatelskie niezależnie od tematu ich działalności – oceniana jest jakość planu i potencjał organizacji, nie zbieżność tematyczna. Finansuje rozwój organizacji (zespół, strategia, zaplecze), a nie dowolny projekt – sprawdźcie, czy Wasze działania da się tak przedstawić.`, `${kb!.name}: the programme supports civic organisations regardless of their theme – it assesses the quality of the plan and the organisation’s potential, not thematic fit. It funds organisational development (team, strategy, facilities), not any project – check whether your activities can be framed that way.`) : focus ? tr(`Program służy przede wszystkim celowi: ${focus.label}. Wasz projekt go nie dotyczy – wspólne słowa w opisie (np. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'ogólne pojęcia'}) nie oznaczają dopasowania.`, `The programme mainly serves: ${focus.label}. Your project is not about this – shared words in the description (e.g. ${matched.slice(0, 2).map((c) => c.label).join(', ') || 'general terms'}) do not mean a match.`) : matched.length ? tr(`Program dotyczy: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' To tylko ogólne pojęcia – nie wystarczają do dopasowania.' : ''}`, `The programme covers: ${matched.map((c) => c.label).join(', ')}.${!specific.length ? ' These are only general terms – not enough for a match.' : ''}`) : tr('Cele i opis programu nie odpowiadają tematyce projektu.', 'The programme’s goals and description do not match the project’s theme.')
   }
 
   const finScore = conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? 100 : conditions.find((c) => c.id === 'kwota')?.result === 'UNKNOWN' ? 50 : 0
@@ -352,10 +365,10 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const formalScore = eligibility === 'PASS' ? 100 : eligibility === 'UNKNOWN' ? 60 : 0
 
   const parts: RelevancePart[] = thematicScore == null ? [] : [
-    { id: 'tematyczny', label: 'Tematyka i cel programu', points: Math.round(thematicScore * 0.5), max: 50, explanation: thematicExpl },
-    { id: 'finansowy', label: 'Kwota i skala', points: Math.round(finScore * 0.25), max: 25, explanation: finNote },
-    { id: 'operacyjny', label: 'Wykonalność (partnerstwo, czas)', points: Math.round(opsScore * 0.15), max: 15, explanation: opsFail ? 'Wymogi realizacji są niespełnione.' : opsUnknown ? 'Część wymogów realizacji trzeba potwierdzić.' : 'Brak wykrytych przeszkód organizacyjnych.' },
-    { id: 'formalny', label: 'Warunki formalne', points: Math.round(formalScore * 0.1), max: 10, explanation: eligibility === 'PASS' ? 'Warunki formalne spełnione.' : 'Część warunków formalnych jest niepotwierdzona.' },
+    { id: 'tematyczny', label: tr('Tematyka i cel programu', 'Programme theme and goal'), points: Math.round(thematicScore * 0.5), max: 50, explanation: thematicExpl },
+    { id: 'finansowy', label: tr('Kwota i skala', 'Amount and scale'), points: Math.round(finScore * 0.25), max: 25, explanation: finNote },
+    { id: 'operacyjny', label: tr('Wykonalność (partnerstwo, czas)', 'Feasibility (partnership, time)'), points: Math.round(opsScore * 0.15), max: 15, explanation: opsFail ? tr('Wymogi realizacji są niespełnione.', 'Implementation requirements are not met.') : opsUnknown ? tr('Część wymogów realizacji trzeba potwierdzić.', 'Some implementation requirements need confirming.') : tr('Brak wykrytych przeszkód organizacyjnych.', 'No organisational obstacles detected.') },
+    { id: 'formalny', label: tr('Warunki formalne', 'Formal conditions'), points: Math.round(formalScore * 0.1), max: 10, explanation: eligibility === 'PASS' ? tr('Warunki formalne spełnione.', 'Formal conditions are met.') : tr('Część warunków formalnych jest niepotwierdzona.', 'Some formal conditions are unconfirmed.') },
   ]
   const relevance = failed.length || thematicScore == null || o.status === 'UNVERIFIED' ? null : parts.reduce((a, x) => a + x.points, 0)
   // nabór bez potwierdzonego terminu w oficjalnym źródle nie jest rekomendowany – nie wiemy, czy w ogóle można aplikować
@@ -363,22 +376,22 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const recommendation: Recommendation = failed.length ? 'niedostepny' : thematicScore == null || o.status === 'UNVERIFIED' ? 'brak_danych' : thematicScore < 35 ? 'slabe' : eligibility === 'UNKNOWN' ? 'do_sprawdzenia' : (relevance ?? 0) >= 80 && !generalProgramme ? 'bardzo_dobry' : 'polecany'
 
   const why = [
-    generalProgramme ? 'Program ogólny dla organizacji obywatelskich – temat działalności nie ogranicza dostępu; finansuje rozwój organizacji.' : specific.length ? `Program wspiera ${specific.map((c) => c.label).join(', ')} – tak jak Wasz projekt.` : '',
-    cp.family === 'male_granty_lokalne' ? 'To nabór małych grantów dla inicjatyw lokalnych.' : '',
-    conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? 'Potrzebna kwota mieści się w zakresie dofinansowania.' : '',
-    informal && path === 'direct' ? 'Grupy nieformalne mogą aplikować bezpośrednio.' : '',
+    generalProgramme ? tr('Program ogólny dla organizacji obywatelskich – temat działalności nie ogranicza dostępu; finansuje rozwój organizacji.', 'A general programme for civic organisations – your theme does not limit access; it funds organisational development.') : specific.length ? tr(`Program wspiera ${specific.map((c) => c.label).join(', ')} – tak jak Wasz projekt.`, `The programme supports ${specific.map((c) => c.label).join(', ')} – like your project.`) : '',
+    cp.family === 'male_granty_lokalne' ? tr('To nabór małych grantów dla inicjatyw lokalnych.', 'This is a small-grants call for local initiatives.') : '',
+    conditions.find((c) => c.id === 'kwota')?.result === 'PASS' ? tr('Potrzebna kwota mieści się w zakresie dofinansowania.', 'The amount you need is within the funding range.') : '',
+    informal && path === 'direct' ? tr('Grupy nieformalne mogą aplikować bezpośrednio.', 'Informal groups can apply directly.') : '',
   ].filter(Boolean)
   const problems = failed.map((c) => `${c.label}: ${c.detail}`)
-  if (o.conflicts?.length) problems.push('Źródła podają rozbieżne dane – sprawdź szczegóły naboru.')
-  if (o.stale) problems.push('Dane mogą być nieaktualne – zweryfikuj nabór przed użyciem.')
+  if (o.conflicts?.length) problems.push(tr('Źródła podają rozbieżne dane – sprawdź szczegóły naboru.', 'Sources give conflicting data – check the call details.'))
+  if (o.stale) problems.push(tr('Dane mogą być nieaktualne – zweryfikuj nabór przed użyciem.', 'Data may be out of date – re-check the call before using it.'))
   const missing = conditions.filter((c) => c.result === 'UNKNOWN').map((c) => `${c.label}: ${c.detail}`)
-  const howToApply = [o.submission_method ?? 'Sposób składania nie został odnaleziony – sprawdź ogłoszenie.', ...(o.documents ?? []).filter((d) => ['regulamin', 'ogloszenie', 'formularz', 'instrukcja'].includes(d.type)).slice(0, 4).map((d) => `Przeczytaj: ${d.title}`)]
+  const howToApply = [o.submission_method ?? tr('Sposób składania nie został odnaleziony – sprawdź ogłoszenie.', 'The submission method was not found – check the announcement.'), ...(o.documents ?? []).filter((d) => ['regulamin', 'ogloszenie', 'formularz', 'instrukcja'].includes(d.type)).slice(0, 4).map((d) => `${tr('Przeczytaj', 'Read')}: ${d.title}`)]
   const summary = failed.length
-    ? `Nie dla tego projektu: ${failed.map((c) => c.label.toLowerCase()).join(', ')}.`
-    : o.status === 'UNVERIFIED' ? 'Nie potwierdzono w oficjalnym źródle, że nabór jest otwarty (brak aktualnego terminu) – nie rekomendujemy go, dopóki tego nie sprawdzisz.'
+    ? `${tr('Nie dla tego projektu', 'Not for this project')}: ${failed.map((c) => c.label.toLowerCase()).join(', ')}.`
+    : o.status === 'UNVERIFIED' ? tr('Nie potwierdzono w oficjalnym źródle, że nabór jest otwarty (brak aktualnego terminu) – nie rekomendujemy go, dopóki tego nie sprawdzisz.', 'It was not confirmed in an official source that the call is open (no current deadline) – we don’t recommend it until you check.')
     : thematicScore == null ? NO_DATA
-    : recommendation === 'slabe' ? 'Słabe dopasowanie tematyczne – program ma inny cel niż Wasz projekt.'
-    : `${why[0] ?? 'Program jest zbieżny z projektem.'}${eligibility === 'UNKNOWN' ? ' Część warunków formalnych trzeba potwierdzić.' : ''}`
+    : recommendation === 'slabe' ? tr('Słabe dopasowanie tematyczne – program ma inny cel niż Wasz projekt.', 'Weak thematic fit – the programme has a different goal from your project.')
+    : `${why[0] ?? tr('Program jest zbieżny z projektem.', 'The programme fits the project.')}${eligibility === 'UNKNOWN' ? tr(' Część warunków formalnych trzeba potwierdzić.', ' Some formal conditions need confirming.') : ''}`
   return { eligibility, conditions, informalPath: informal ? path : 'nie_dotyczy', relevance, parts, recommendation, thematic: { score: thematicScore, matched: generalProgramme ? [] : matched.map((c) => c.label), missing: generalProgramme ? [] : pc.filter((c) => !matched.includes(c)).map((c) => c.label), explanation: thematicExpl }, financial: { needPln: need, minPln, maxPln, note: finNote }, why, problems, missing, howToApply, summary }
 }
 

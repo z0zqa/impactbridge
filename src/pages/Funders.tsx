@@ -55,7 +55,7 @@ export default function Funders() {
 
       <Card className="space-y-4 p-5">
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" role="radiogroup" aria-label={tr('Rodzaj grantodawcy', 'Funder type')}>
-          {[['', tr('Wszyscy', 'All')], ...ORDER.filter((t) => data?.types[t]).map((t) => [t, data!.types[t]])].map(([v, label]) => (
+          {[['', tr('Wszyscy', 'All')], ...ORDER.filter((t) => data?.types[t] && (!isEU() || data.funders.some((f) => f.type === t))).map((t) => [t, data!.types[t]])].map(([v, label]) => (
             <button key={v} role="radio" aria-checked={type === v} onClick={() => setType(v)}
               className={cn('pressable inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 font-display text-sm', type === v ? 'bg-navy text-white' : 'bg-navy-50 text-navy-600 hover:bg-navy-100/70')}>
               {label}{v && data && <span className={cn('tabular-nums', type === v ? 'text-white/60' : 'text-navy-400')}>{count(v)}</span>}

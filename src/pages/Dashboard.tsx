@@ -52,7 +52,7 @@ export default function Dashboard() {
       <div className="flex flex-col gap-5 pt-2 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <h1 className="text-[clamp(2.25rem,1.5rem+2.6vw,3.5rem)] font-normal leading-[1.05] text-navy">
-            {tr('Dzień dobry', 'Good day')}{p?.name ? ',' : '!'}
+            {tr('Dzień dobry', 'Hello')}{p?.name ? ',' : '!'}
             {p?.name && <span className="ib-sub block">{p.name}</span>}
           </h1>
           {sample && <p className="mt-3"><span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">{tr('DEMO · przykładowy projekt – organizacja i dane są fikcyjne', 'DEMO · sample project – the organisation and data are fictional')}</span></p>}
