@@ -1,0 +1,341 @@
+{
+ "seed": 20261202,
+ "orgs": 118,
+ "grants": 182,
+ "scenarios": 21476,
+ "oracleIneligible": 20929,
+ "oracleEligible": 230,
+ "critFP": 27,
+ "softFP": 7138,
+ "fn": 62,
+ "countryErr": 6757,
+ "legalFormErr": 2207,
+ "currencyErr": 0,
+ "crossBorderErr": 458,
+ "thematicFP": 0,
+ "deadlineErr": 630,
+ "ageErr": 821,
+ "informalFN": 62,
+ "falsePositiveRate": 0.13,
+ "softFalsePositiveRate": 34.11,
+ "falseNegativeRate": 11.33,
+ "perCountry": {
+  "AT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 2,
+   "countryErr": 216
+  },
+  "BE": {
+   "n": 910,
+   "critFP": 2,
+   "fn": 3,
+   "countryErr": 277
+  },
+  "BG": {
+   "n": 728,
+   "critFP": 3,
+   "fn": 3,
+   "countryErr": 215
+  },
+  "CY": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 1,
+   "countryErr": 314
+  },
+  "CZ": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 2,
+   "countryErr": 250
+  },
+  "DE": {
+   "n": 910,
+   "critFP": 2,
+   "fn": 2,
+   "countryErr": 404
+  },
+  "DK": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 1,
+   "countryErr": 193
+  },
+  "EE": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 1,
+   "countryErr": 190
+  },
+  "ES": {
+   "n": 728,
+   "critFP": 3,
+   "fn": 1,
+   "countryErr": 202
+  },
+  "FI": {
+   "n": 910,
+   "critFP": 1,
+   "fn": 6,
+   "countryErr": 268
+  },
+  "FR": {
+   "n": 910,
+   "critFP": 1,
+   "fn": 3,
+   "countryErr": 293
+  },
+  "GR": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 3,
+   "countryErr": 386
+  },
+  "HR": {
+   "n": 728,
+   "critFP": 4,
+   "fn": 2,
+   "countryErr": 193
+  },
+  "HU": {
+   "n": 910,
+   "critFP": 1,
+   "fn": 2,
+   "countryErr": 255
+  },
+  "IE": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 2,
+   "countryErr": 200
+  },
+  "IT": {
+   "n": 728,
+   "critFP": 2,
+   "fn": 3,
+   "countryErr": 234
+  },
+  "LT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 1,
+   "countryErr": 224
+  },
+  "LU": {
+   "n": 728,
+   "critFP": 1,
+   "fn": 1,
+   "countryErr": 171
+  },
+  "LV": {
+   "n": 728,
+   "critFP": 2,
+   "fn": 2,
+   "countryErr": 218
+  },
+  "MT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 2,
+   "countryErr": 211
+  },
+  "NL": {
+   "n": 728,
+   "critFP": 2,
+   "fn": 3,
+   "countryErr": 194
+  },
+  "PL": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 3,
+   "countryErr": 399
+  },
+  "PT": {
+   "n": 910,
+   "critFP": 1,
+   "fn": 3,
+   "countryErr": 332
+  },
+  "RO": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 3,
+   "countryErr": 202
+  },
+  "SE": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 2,
+   "countryErr": 312
+  },
+  "SI": {
+   "n": 728,
+   "critFP": 1,
+   "fn": 2,
+   "countryErr": 175
+  },
+  "SK": {
+   "n": 728,
+   "critFP": 1,
+   "fn": 3,
+   "countryErr": 229
+  }
+ },
+ "failuresByKind": {
+  "false_negative": 62,
+  "critical_false_positive": 27
+ },
+ "examples": {
+  "false_negative": [
+   {
+    "kind": "false_negative",
+    "org": "AT-2",
+    "grant": "opp_synth_0163",
+    "orgCountry": "AT",
+    "grantCountry": "UE",
+    "expected": "verify",
+    "got": "ineligible",
+    "reasons": [
+     "partnership"
+    ],
+    "failedConditions": [
+     "konsorcjum"
+    ]
+   },
+   {
+    "kind": "false_negative",
+    "org": "AT-2",
+    "grant": "opp_synth_0167",
+    "orgCountry": "AT",
+    "grantCountry": "UE",
+    "expected": "verify",
+    "got": "ineligible",
+    "reasons": [
+     "age_unknown",
+     "partnership"
+    ],
+    "failedConditions": [
+     "konsorcjum"
+    ]
+   },
+   {
+    "kind": "false_negative",
+    "org": "BE-2",
+    "grant": "opp_synth_0163",
+    "orgCountry": "BE",
+    "grantCountry": "UE",
+    "expected": "verify",
+    "got": "ineligible",
+    "reasons": [
+     "partnership"
+    ],
+    "failedConditions": [
+     "konsorcjum"
+    ]
+   },
+   {
+    "kind": "false_negative",
+    "org": "BE-2",
+    "grant": "opp_synth_0167",
+    "orgCountry": "BE",
+    "grantCountry": "UE",
+    "expected": "verify",
+    "got": "ineligible",
+    "reasons": [
+     "age_unknown",
+     "partnership"
+    ],
+    "failedConditions": [
+     "konsorcjum"
+    ]
+   },
+   {
+    "kind": "false_negative",
+    "org": "BE-2",
+    "grant": "opp_synth_0170",
+    "orgCountry": "BE",
+    "grantCountry": "UE",
+    "expected": "verify",
+    "got": "ineligible",
+    "reasons": [
+     "partnership"
+    ],
+    "failedConditions": [
+     "konsorcjum"
+    ]
+   }
+  ],
+  "critical_false_positive": [
+   {
+    "kind": "critical_false_positive",
+    "org": "BE-3",
+    "grant": "opp_synth_0008",
+    "orgCountry": "BE",
+    "grantCountry": "BE",
+    "expected": "ineligible",
+    "got": "eligible",
+    "reasons": [
+     "org_age"
+    ],
+    "failedConditions": []
+   },
+   {
+    "kind": "critical_false_positive",
+    "org": "BE-3",
+    "grant": "opp_synth_0009",
+    "orgCountry": "BE",
+    "grantCountry": "BE",
+    "expected": "ineligible",
+    "got": "eligible",
+    "reasons": [
+     "org_age",
+     "registration_pending"
+    ],
+    "failedConditions": []
+   },
+   {
+    "kind": "critical_false_positive",
+    "org": "BG-1",
+    "grant": "opp_synth_0013",
+    "orgCountry": "BG",
+    "grantCountry": "BG",
+    "expected": "ineligible",
+    "got": "eligible",
+    "reasons": [
+     "deadline"
+    ],
+    "failedConditions": []
+   },
+   {
+    "kind": "critical_false_positive",
+    "org": "BG-3",
+    "grant": "opp_synth_0013",
+    "orgCountry": "BG",
+    "grantCountry": "BG",
+    "expected": "ineligible",
+    "got": "eligible",
+    "reasons": [
+     "deadline",
+     "registration_pending"
+    ],
+    "failedConditions": []
+   },
+   {
+    "kind": "critical_false_positive",
+    "org": "BG-3",
+    "grant": "opp_synth_0016",
+    "orgCountry": "BG",
+    "grantCountry": "BG",
+    "expected": "ineligible",
+    "got": "eligible",
+    "reasons": [
+     "org_age",
+     "registration_pending"
+    ],
+    "failedConditions": []
+   }
+  ]
+ }
+}

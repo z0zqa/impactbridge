@@ -1,0 +1,188 @@
+{
+ "seed": 20261202,
+ "orgs": 118,
+ "grants": 182,
+ "scenarios": 21476,
+ "oracleIneligible": 20929,
+ "oracleEligible": 230,
+ "critFP": 0,
+ "softFP": 0,
+ "fn": 0,
+ "countryErr": 0,
+ "legalFormErr": 0,
+ "currencyErr": 0,
+ "crossBorderErr": 0,
+ "thematicFP": 0,
+ "deadlineErr": 0,
+ "ageErr": 0,
+ "informalFN": 0,
+ "falsePositiveRate": 0,
+ "softFalsePositiveRate": 0,
+ "falseNegativeRate": 0,
+ "perCountry": {
+  "AT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "BE": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "BG": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "CY": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "CZ": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "DE": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "DK": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "EE": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "ES": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "FI": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "FR": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "GR": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "HR": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "HU": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "IE": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "IT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "LT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "LU": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "LV": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "MT": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "NL": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "PL": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "PT": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "RO": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "SE": {
+   "n": 910,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "SI": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  },
+  "SK": {
+   "n": 728,
+   "critFP": 0,
+   "fn": 0,
+   "countryErr": 0
+  }
+ },
+ "failuresByKind": {},
+ "examples": {}
+}

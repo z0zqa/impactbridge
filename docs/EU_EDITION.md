@@ -56,3 +56,19 @@ Project descriptions written in English are recognised (`EN_RE` in `queries.mjs`
 Landing page, region picker, navigation, dashboard, organisation profile, funding search, funders directory, call details, grant assistant, matching explanations, status labels, dates and money formats, server error messages and AI answers.
 
 **Not yet translated (stage 3):** the application workspace and form templates (they model Polish forms – PROO, NOWEFIO, local-government offers), the knowledge base of Polish programme rules, the quality review, the Network module pages, settings and the fictional demo case. In the European edition these screens still appear in Polish.
+
+## Organisation profiles by country (December 2026)
+
+- Configuration, not 27 forms: `src/lib/org/config.ts` holds, per country, registration authorities, legal forms (local + English + Polish names, category, legal personality) and identifiers (kind, format, example, where to find it, requirement per legal form, check-digit algorithm where documented). `profile-fields.ts` builds the form; `autofill.ts` maps application concepts (registration / tax / statistical / VAT / charity / PIC / OID) to the organisation’s own identifiers without treating them as interchangeable; `documents.ts` stores organisation documents and suggests numbers from their text for the user to confirm.
+- Onboarding: country (flags + search) → legal form → registration status (registered / being registered / informal) → only the relevant identifiers. Informal groups see no registration or tax fields and can name a host organisation. Profiles can be saved incomplete.
+- Validation is advisory (format + documented check digits) and never claims register verification.
+- Status: the 26 non-Polish country configurations are compiled from known institutions and **await confirmation in official registers**; the UI shows this.
+
+## Currency (December 2026)
+
+- Exchange rates come from the **European Central Bank reference rates** (`server/fx/ecb.mjs`, endpoint `/api/fx?date=`), not the NBP. Weekends/holidays use the previous business day and report the actual rate date; missing rates are reported, never substituted.
+- Every grant keeps its original amount and currency; equivalents are shown with “≈”, the rate, date and source. Project budgets default to PLN in Poland and EUR elsewhere and can be switched without converting existing amounts.
+
+## Audit
+
+See `docs/audit/AUDIT_REPORT.md` (red-team matching audit with before/after metrics) and `src/lib/live/__tests__/redteam.test.ts`.

@@ -13,7 +13,7 @@
  */
 
 /** Kategoria ogólna – do porównań między krajami (NIE czyni form prawnych zamiennymi). */
-export type LegalCategory = 'association' | 'foundation' | 'nonprofit_company' | 'religious' | 'cooperative' | 'informal' | 'other'
+export type LegalCategory = 'association' | 'foundation' | 'nonprofit_company' | 'religious' | 'cooperative' | 'informal' | 'company' | 'other'
 
 /** Rodzaj identyfikatora. */
 export type IdentifierKind = 'registration' | 'tax' | 'vat' | 'statistical' | 'charity' | 'eu'

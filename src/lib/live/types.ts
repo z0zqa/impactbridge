@@ -59,8 +59,34 @@ export interface LiveOpportunity {
   sources?: LiveSource[]
   alerts?: { created_at: string; kind: string; message: string }[]
   relevance_hits?: number
+  /** Ustrukturyzowane warunki formalne naboru (gdy są znane): twarde kryteria sprawdzane PRZED oceną tematyczną. */
+  eligibility?: StructuredEligibility | null
   created_at: string
   updated_at: string
+}
+
+/** Kategorie wnioskodawców – wspólne dla wszystkich krajów (lib/org LegalCategory + podmioty spoza sektora non-profit). */
+export type ApplicantCategory = 'association' | 'foundation' | 'nonprofit_company' | 'religious' | 'cooperative' | 'informal' | 'other' | 'local_authority' | 'public_body' | 'company' | 'individual'
+
+/**
+ * Ustrukturyzowane kryteria kwalifikowalności. Pole niepodane = kryterium nieznane (nie „brak ograniczenia”).
+ * Kraj grantodawcy (`country` rekordu) NIE jest krajem uprawnionych wnioskodawców – służy do tego `applicant_countries`.
+ */
+export interface StructuredEligibility {
+  /** kody ISO krajów wnioskodawcy; 'EU27' = wszystkie państwa UE; '*' = bez ograniczeń */
+  applicant_countries?: string[] | null
+  /** uprawnione kategorie wnioskodawcy */
+  applicant_categories?: ApplicantCategory[] | null
+  /** grupy nieformalne: bezpośrednio, przez patrona (fiscal sponsor), wcale */
+  informal?: 'direct' | 'via_sponsor' | 'no' | null
+  /** minimalny okres działania organizacji w latach (od rejestracji) */
+  min_org_age_years?: number | null
+  /** wymagany wpis do rejestru (osobowość prawna) */
+  registration_required?: boolean | null
+  /** obszar realizacji / siedziby: kody NUTS lub nazwy regionów i miast */
+  regions?: string[] | null
+  /** wymagane partnerstwo */
+  partnership?: { min_partners?: number; min_countries?: number; lead_countries?: string[] | null } | null
 }
 
 export interface CallProfile {
