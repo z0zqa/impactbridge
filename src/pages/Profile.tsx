@@ -13,7 +13,7 @@ import { getIdentifier, identifierFields, identifierLabel, legalFormLabel, profi
 import { PROFILE_STEPS, isFilled, profileCompletion, stepCompletion } from '@/lib/profile'
 import { cn, formatMonth, formatPLN } from '@/lib/format'
 import { formatMoney } from '@/lib/currency/format'
-import { LAW_SHORT, sphereLabel, spheresForAreas } from '@/data/legal'
+import { lawShort, sphereLabel, spheresForAreas } from '@/data/legal'
 import { countryName, currentCountry, currentLang, isEU, locale, saveRegion, tr } from '@/lib/edition'
 import { currencySymbol, defaultBudgetCurrency, SUPPORTED_CURRENCIES, type CurrencyCode } from '@/lib/currency/currency-config'
 
@@ -285,9 +285,9 @@ function Summary({ p, completion, onEdit, onFind }: { p: OrgProfile; completion:
           <p className="font-semibold text-navy">{tr('Sfery pożytku publicznego', 'Public-benefit spheres')}</p>
           <p className="mt-0.5 text-sm text-navy-500">{tr('Wasze obszary działalności odpowiadają sferom zadań publicznych z art. 4 ust. 1 ustawy. Przyda się to przy wypełnianiu pola „Rodzaj zadania publicznego” w ofertach do samorządu.', 'Your areas of activity correspond to the public-task spheres in art. 4(1) of the Polish Act. This helps with the “Type of public task” field in offers to local government.')}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
-            {spheresForAreas(p.areas).map((s) => <li key={s}><Badge tone="sand">pkt {s} – {sphereLabel(s)}</Badge></li>)}
+            {spheresForAreas(p.areas).map((s) => <li key={s}><Badge tone="sand">{tr('pkt', 'item')} {s} – {sphereLabel(s)}</Badge></li>)}
           </ul>
-          <p className="mt-2 text-xs text-navy-400">{tr('Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło', 'Approximate mapping – check the call announcement. Source')}: {LAW_SHORT}, art. 4 ust. 1.</p>
+          <p className="mt-2 text-xs text-navy-400">{tr('Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło', 'Approximate mapping – check the call announcement. Source')}: {lawShort()}, {tr('art. 4 ust. 1', 'art. 4(1)')}.</p>
         </Card>
       )}
       {PROFILE_STEPS.map((s, i) => (

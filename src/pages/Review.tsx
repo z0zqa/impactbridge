@@ -97,7 +97,7 @@ export default function Review() {
                     <h3 className="font-semibold text-navy">{it.title}</h3>
                     <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', M.bg, M.cls)}>{M.label}</span>
                   </div>
-                  <p className="mt-1 text-sm text-navy-600"><span className="font-medium text-navy">Dlaczego: </span>{it.why}</p>
+                  <p className="mt-1 text-sm text-navy-600"><span className="font-medium text-navy">{tr('Dlaczego', 'Why')}: </span>{it.why}</p>
                   {it.fixes.length > 0 && (
                     <div className="mt-3 rounded-lg bg-canvas p-3">
                       <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-400">{tr('Proponowane poprawki', 'Suggested improvements')}</p>
@@ -107,7 +107,7 @@ export default function Review() {
                   {it.sections.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {Array.from(new Set(it.sections)).map((s) => (
-                        <Link key={s} to={`/wnioski/${d.id}`} state={{ section: s }}><Badge tone="neutral" className="hover:bg-navy-100">Sekcja: {SECTION_BY_ID[s].title}</Badge></Link>
+                        <Link key={s} to={`/wnioski/${d.id}`} state={{ section: s }}><Badge tone="neutral" className="hover:bg-navy-100">{tr('Sekcja', 'Section')}: {SECTION_BY_ID[s].title}</Badge></Link>
                       ))}
                     </div>
                   )}

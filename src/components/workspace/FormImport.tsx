@@ -16,6 +16,13 @@ const TYPES = (): [Field['type'], string][] => [
   ['budget', tr('Budżet (tabela kosztów)', 'Budget (cost table)')], ['choice', tr('Wybór Tak/Nie', 'Yes/No choice')], ['consent', tr('Oświadczenie (zaznaczasz sam)', 'Declaration (you tick it yourself)')],
 ]
 
+/** Czy pole wypełnia użytkownik sam (bez treści projektu) – decyzja na danych, nie na przetłumaczonym tekście. */
+function manualFill(f: Field) {
+  if (f.type === 'consent' || f.type === 'budget' || f.type === 'amount' || f.type === 'dates') return false
+  const b = blocksForLabel(`${f.label} ${f.instruction ?? ''}`)
+  return f.type === 'short' ? b?.[0] !== 'title' : !b
+}
+
 /** Skąd pole będzie uzupełniane – widoczne w podglądzie, zanim powstanie szablon. */
 function fillHint(f: Field) {
   if (f.type === 'consent') return tr('Zaznaczasz samodzielnie', 'You tick it yourself')
@@ -83,7 +90,7 @@ export function FormImportModal({ open, onClose, parsed, fileName, onConfirm }: 
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <Badge tone={fillHint(f).startsWith(tr('Wpiszesz', 'You type it')) ? 'amber' : 'mint'}>{fillHint(f)}</Badge>
+                        <Badge tone={manualFill(f) ? 'amber' : 'mint'}>{fillHint(f)}</Badge>
                         <button className="inline-flex items-center gap-1 text-navy-500 hover:text-navy" onClick={() => setOpenInstr(openInstr === key ? null : key)} aria-expanded={openInstr === key}>{tr('Instrukcja i cytat ', 'Instruction and quote ')}<ChevronDown className={cn('h-3.5 w-3.5 transition-transform', openInstr === key && 'rotate-180')} /></button>
                       </div>
                       {openInstr === key && (

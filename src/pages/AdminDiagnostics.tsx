@@ -66,7 +66,7 @@ export default function AdminDiagnostics() {
             </Card>
             <Card className="p-4">
               <p className="font-semibold text-navy">{tr('Zmienne środowiskowe serwera', 'Server environment variables')}</p>
-              <ul className="mt-2 grid gap-1 md:grid-cols-2">{d.env.map((e) => <li key={e.name}><code>{e.name}</code> {e.set ? <Badge tone="teal">ustawiona</Badge> : <Badge>brak</Badge>}</li>)}</ul>
+              <ul className="mt-2 grid gap-1 md:grid-cols-2">{d.env.map((e) => <li key={e.name}><code>{e.name}</code> {e.set ? <Badge tone="teal">{tr('ustawiona', 'set')}</Badge> : <Badge>{tr('brak', 'missing')}</Badge>}</li>)}</ul>
               <p className="mt-2 text-xs text-navy-500">{tr('Serwer', 'Server')}: Node {d.server.node}, port {d.server.port}, API {d.server.apiBase}, {tr('model', 'model')} {d.server.model}.</p>
             </Card>
             <Card className="p-4">

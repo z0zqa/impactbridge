@@ -76,7 +76,7 @@ export function AttachmentsManager({ d, o, upd, partnerNeeded }: { d: Applicatio
           {tr('W pliku znaleziono dane:', 'Data found in the file:')} {[offer.krs && `KRS ${offer.krs}`, offer.nip && `NIP ${offer.nip}`, offer.regon && `REGON ${offer.regon}`].filter(Boolean).join(', ')}. {tr('Przenieść do profilu?', 'Move it to the profile?')}
           <div className="mt-2 flex gap-2">
             <Button size="sm" onClick={() => { const p = state.profile!; saveProfile({ ...p, registrationNumber: offer.krs ?? p.registrationNumber, nip: offer.nip ?? p.nip, regon: offer.regon ?? p.regon }); setOffer(null); notify(tr('Zaktualizowano profil', 'Profile updated')) }}>{tr('Przenieś do profilu', 'Move to profile')}</Button>
-            <Button size="sm" variant="ghost" onClick={() => setOffer(null)}>Nie</Button>
+            <Button size="sm" variant="ghost" onClick={() => setOffer(null)}>{tr('Nie', 'No')}</Button>
           </div>
         </div>
       )}
@@ -94,8 +94,8 @@ export function AttachmentsManager({ d, o, upd, partnerNeeded }: { d: Applicatio
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-navy-200 px-2.5 py-1.5 text-xs font-medium text-navy hover:bg-navy-50">
-                    <Upload className="h-3.5 w-3.5" /> Dodaj plik
-                    <input type="file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(a.id, a.mandatory, f); e.target.value = '' }} aria-label={`Dodaj plik: ${a.name}`} />
+                    <Upload className="h-3.5 w-3.5" /> {tr('Dodaj plik', 'Add file')}
+                    <input type="file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(a.id, a.mandatory, f); e.target.value = '' }} aria-label={`${tr('Dodaj plik', 'Add file')}: ${a.name}`} />
                   </label>
                   <Select value={st} onChange={(e) => setItem(a.id, { status: e.target.value as AttachmentState }, a.mandatory)} className={cn('w-48', st === 'dodany' ? 'border-teal-300 text-teal-800' : (st === 'wymagany' || st === 'brak') && a.mandatory ? 'border-red-200 text-red-700' : st === 'wymaga_aktualizacji' ? 'border-amber-300 text-amber-800' : '')} aria-label={`Status: ${a.name}`}>
                     {(Object.keys(ATTACHMENT_LABELS) as AttachmentState[]).map((k) => <option key={k} value={k}>{ATTACHMENT_LABELS[k]}</option>)}
@@ -107,7 +107,7 @@ export function AttachmentsManager({ d, o, upd, partnerNeeded }: { d: Applicatio
                   {fl.map((f) => (
                     <li key={f.id} className="flex items-center gap-2 text-xs text-navy-600">
                       <span className="truncate">{f.name} · {(f.size / 1024).toFixed(0)} KB · {new Date(f.addedAt).toLocaleDateString(locale())}</span>
-                      <Button size="sm" variant="ghost" onClick={async () => { const x = await getFile(f.id); if (x) { const u = URL.createObjectURL(x.blob); const el = document.createElement('a'); el.href = u; el.download = f.name; el.click(); URL.revokeObjectURL(u) } }} aria-label={`Pobierz ${f.name}`}><Download className="h-3.5 w-3.5" /></Button>
+                      <Button size="sm" variant="ghost" onClick={async () => { const x = await getFile(f.id); if (x) { const u = URL.createObjectURL(x.blob); const el = document.createElement('a'); el.href = u; el.download = f.name; el.click(); URL.revokeObjectURL(u) } }} aria-label={`${tr('Pobierz', 'Download')} ${f.name}`}><Download className="h-3.5 w-3.5" /></Button>
                       <Button size="sm" variant="ghost" onClick={async () => { await deleteFile(f.id); const ids = (d.attachmentItems?.[a.id]?.fileIds ?? []).filter((x) => x !== f.id); setItem(a.id, { fileIds: ids, status: ids.length ? st : a.mandatory ? 'wymagany' : 'opcjonalny' }, a.mandatory) }} aria-label={tr(`Usuń ${f.name}`, `Remove ${f.name}`)}><Trash2 className="h-3.5 w-3.5 text-red-600" /></Button>
                     </li>
                   ))}

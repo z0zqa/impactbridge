@@ -75,7 +75,7 @@ export default function GrantAssistant() {
       <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-start">
         {/* stała wysokość dopasowana do ekranu – okno rozmowy nie rozciąga się do wysokości panelu obok */}
         <Card className="flex h-[min(78vh,760px)] min-h-[480px] flex-col overflow-hidden lg:sticky lg:top-6">
-          <div ref={list} className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5" role="log" aria-live="polite" aria-label="Rozmowa z asystentem">
+          <div ref={list} className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5" role="log" aria-live="polite" aria-label={tr('Rozmowa z asystentem', 'Conversation with the assistant')}>
             {!turns.length && (
               <div className="text-sm text-navy-500">
                 <p>{tr('Na przykład:', 'For example:')}</p>
@@ -92,13 +92,13 @@ export default function GrantAssistant() {
                 </div>
               </div>
             ))}
-            {busy && <p className="text-sm text-navy-500">Sprawdzam nabory i dokumenty…</p>}
+            {busy && <p className="text-sm text-navy-500">{tr('Sprawdzam nabory i dokumenty…', 'Checking calls and documents…')}</p>}
           </div>
           <div className="border-t border-navy-100 p-3">
             {project && (
-              <div className="-mx-3 mb-2 flex gap-1.5 overflow-x-auto px-3 pb-1 text-xs [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" aria-label={`Pytania o projekt ${project.title}`}>
+              <div className="-mx-3 mb-2 flex gap-1.5 overflow-x-auto px-3 pb-1 text-xs [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" aria-label={`${tr('Pytania o projekt', 'Questions about the project')} ${project.title}`}>
                 <button onClick={() => ask(tr(`Które nabory mogą pasować do projektu „${project.title}”?`, `Which calls could fit the project “${project.title}”?`))} disabled={busy} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">{tr('Które nabory mogą pasować?', 'Which calls could fit?')}</button>
-                <button onClick={() => localCheck('braki', 'Czego brakuje do wniosku?')} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">Czego brakuje do wniosku?</button>
+                <button onClick={() => localCheck('braki', tr('Czego brakuje do wniosku?', 'What is missing for the application?'))} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">{tr('Czego brakuje do wniosku?', 'What is missing for the application?')}</button>
                 <button onClick={() => localCheck('spojnosc', tr('Sprawdź spójność działań, rezultatów i budżetu', 'Check consistency of activities, results and budget'))} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">{tr('Sprawdź spójność działań, rezultatów i budżetu', 'Check consistency of activities, results and budget')}</button>
                 <button onClick={() => localCheck('slabe', tr('Jakie są słabe strony projektu?', 'What are the project’s weak points?'))} className="pressable inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-teal-200 bg-white/70 px-3 py-1 text-teal-700 hover:border-teal-400">{tr('Jakie są słabe strony projektu?', 'What are the project’s weak points?')}</button>
               </div>
@@ -110,12 +110,12 @@ export default function GrantAssistant() {
         <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:h-[min(78vh,760px)] lg:min-h-[480px]">
         {project && (
           <Card className="shrink-0 p-4">
-            <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-navy">Co asystent wie o projekcie</p>{project.illustrative && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>demo</Badge>}</div>
+            <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-navy">{tr('Co asystent wie o projekcie', 'What the assistant knows about the project')}</p>{project.illustrative && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>demo</Badge>}</div>
             <dl className="mt-2 space-y-1.5 text-xs">
-              <div><dt className="text-navy-400">Projekt</dt><dd className="font-medium text-navy">{project.title}</dd></div>
-              <div><dt className="text-navy-400">Misja</dt><dd className="line-clamp-2 text-navy-600">{project.mission}</dd></div>
-              <div><dt className="text-navy-400">Odbiorcy</dt><dd className="line-clamp-2 text-navy-600">{project.beneficiaries}</dd></div>
-              <div><dt className="text-navy-400">Miejsce</dt><dd className="text-navy-600">{project.location}</dd></div>
+              <div><dt className="text-navy-400">{tr('Projekt', 'Project')}</dt><dd className="font-medium text-navy">{project.title}</dd></div>
+              <div><dt className="text-navy-400">{tr('Misja', 'Mission')}</dt><dd className="line-clamp-2 text-navy-600">{project.mission}</dd></div>
+              <div><dt className="text-navy-400">{tr('Odbiorcy', 'Beneficiaries')}</dt><dd className="line-clamp-2 text-navy-600">{project.beneficiaries}</dd></div>
+              <div><dt className="text-navy-400">{tr('Miejsce', 'Location')}</dt><dd className="text-navy-600">{project.location}</dd></div>
               <div><dt className="text-navy-400">{tr('Budżet', 'Budget')}</dt><dd className="text-navy-600">{project.budgetTotal ? `${formatPLN(project.budgetTotal)} · ${project.budget.length} ${tr('pozycji', 'items')}` : project.fundingNeeded ? formatPLN(project.fundingNeeded) : '—'}</dd></div>
               <div><dt className="text-navy-400">{tr('Działania i rezultaty', 'Activities and results')}</dt><dd className="line-clamp-3 text-navy-600">{project.activities}</dd></div>
             </dl>

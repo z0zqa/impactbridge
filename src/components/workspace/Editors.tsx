@@ -97,7 +97,7 @@ export function SectionEditor(props: {
             {props.criteria.length > 0 && (
               <div className="mt-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-navy-400">{tr('Kryteria oceny związane z tą sekcją', 'Assessment criteria related to this section')}</p>
-                <ul className="mt-1 space-y-0.5 text-navy-600">{props.criteria.map((c) => <li key={c.id}>• {c.name} <span className="text-navy-400">({c.maxPoints} pkt)</span></li>)}</ul>
+                <ul className="mt-1 space-y-0.5 text-navy-600">{props.criteria.map((c) => <li key={c.id}>• {c.name} <span className="text-navy-400">({c.maxPoints} {tr('pkt', 'pts')})</span></li>)}</ul>
               </div>
             )}
           </div>
@@ -210,7 +210,7 @@ export function FeedbackPanel({ kind, items }: { kind: 'wymagania' | 'braki'; it
               <div className="text-sm">
                 <p className="font-medium text-navy">{it.label} <span className={cn('ml-1 text-xs font-semibold', M.cls)}>{M.label}</span></p>
                 <p className="text-navy-600">{it.explanation}</p>
-                {it.suggestion && <p className="mt-0.5 text-navy-500"><span className="font-medium text-teal-700">Sugestia: </span>{it.suggestion}</p>}
+                {it.suggestion && <p className="mt-0.5 text-navy-500"><span className="font-medium text-teal-700">{tr('Sugestia', 'Suggestion')}: </span>{it.suggestion}</p>}
                 {it.source && <p className="mt-1 text-xs uppercase tracking-wide text-navy-300">{tr('Źródło', 'Source')}: {it.source}</p>}
               </div>
             </li>

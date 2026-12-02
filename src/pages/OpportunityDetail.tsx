@@ -187,7 +187,7 @@ export default function OpportunityDetail() {
               {o.evaluationCriteria.map((c) => (
                 <li key={c.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                   <div><p className="font-medium text-navy">{c.name}</p>{c.description && <p className="text-navy-500">{c.description}</p>}</div>
-                  <span className="shrink-0 font-semibold text-navy">{c.maxPoints} pkt</span>
+                  <span className="shrink-0 font-semibold text-navy">{c.maxPoints} {tr('pkt', 'pts')}</span>
                 </li>
               ))}
             </ul>

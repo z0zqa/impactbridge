@@ -55,7 +55,7 @@ export function ReviewerPanel({ findings, programme }: { findings: Finding[]; pr
         <Card className="p-5">
           <p className="flex items-center gap-2 font-semibold text-navy"><Gauge className="h-5 w-5 text-teal-600" />{tr(' Orientacyjna samoocena według kryteriów programu', ' Indicative self-assessment against the programme criteria')}</p>
           <table className="mt-3 w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">{tr('Kryterium', 'Criterion')}</th><th>{tr('Orientacyjnie', 'Indicative')}</th><th>Maks.</th><th>{tr('Próg', 'Threshold')}</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">{tr('Kryterium', 'Criterion')}</th><th>{tr('Orientacyjnie', 'Indicative')}</th><th>{tr('Maks.', 'Max.')}</th><th>{tr('Próg', 'Threshold')}</th></tr></thead>
             <tbody className="divide-y divide-navy-50">
               {rubric.rows.map((r) => <tr key={r.name} className={cn(r.belowThreshold && 'text-red-700')}><td className="py-1.5 pr-2">{r.name}</td><td>{r.indicative ?? '—'}</td><td>{r.maxPoints ?? 'brak wagi'}</td><td>{r.minPoints ?? '—'}{r.belowThreshold ? ' ⚠' : ''}</td></tr>)}
             </tbody>
@@ -80,7 +80,7 @@ export function ReviewerPanel({ findings, programme }: { findings: Finding[]; pr
                     <p className="mt-1 text-navy-700"><b>Problem:</b> {f.problem}</p>
                     {f.why && <p className="text-navy-600"><b>{tr('Dlaczego to ważne:', 'Why it matters:')}</b> {f.why}</p>}
                     <p className="text-navy-600"><b>{tr('Wymóg', 'Requirement')}:</b> {f.requirement}</p>
-                    {f.status !== 'spelniono' && <p className="text-navy-600"><b>Rekomendacja:</b> {f.recommendation}</p>}
+                    {f.status !== 'spelniono' && <p className="text-navy-600"><b>{tr('Rekomendacja', 'Recommendation')}:</b> {f.recommendation}</p>}
                     {f.source && <p className="mt-1 text-xs text-navy-400">{tr('Źródło', 'Source')}: {src ? `${src.title}${src.ref ? `, ${src.ref.page != null ? `${tr('str.', 'p.')} ${src.ref.page}` : tr('bez numeracji stron', 'no page numbers')} – „${f.source[1]}”` : tr(' – nie odnaleziono cytatu w indeksie', ' – quote not found in the index')}` : tr('wyszukiwanie…', 'searching…')}</p>}
                   </li>
                 )

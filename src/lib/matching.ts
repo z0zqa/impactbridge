@@ -49,7 +49,7 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   })
   if (overlap.length) reasons.push(tr(`Program wspiera obszary, w których działacie: ${overlap.map((a) => AREA_LABELS[a].toLowerCase()).join(', ')}.`, `The programme supports areas you work in: ${overlap.map((a) => AREA_LABELS[a].toLowerCase()).join(', ')}.`))
   const matchedPriorities = o.priorities.filter((pr) => priorityHits(pr, text) >= 2)
-  if (matchedPriorities.length) reasons.push(`Opis Waszego projektu odpowiada priorytetom: „${matchedPriorities.slice(0, 2).join('”, „')}”.`)
+  if (matchedPriorities.length) reasons.push(tr(`Opis Waszego projektu odpowiada priorytetom: „${matchedPriorities.slice(0, 2).join('”, „')}”.`, `Your project description matches the priorities: “${matchedPriorities.slice(0, 2).join('”, “')}”.`))
 
   // ---------- 2. Status prawny (20) ----------
   const entry = p.orgType ? o.eligibleApplicants.find((e) => e.type === p.orgType) : undefined
@@ -116,7 +116,7 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
     checks.push({ id: 'amount', label: tr('Wnioskowana kwota', 'Requested amount'), status: 'do_weryfikacji', mandatory: true, detail: tr(`Zakres dotacji: ${range}; Wasza potrzeba: ${formatPLN(need)}. Kwoty są w różnych walutach – porównaj je po aktualnym kursie.`, `Grant range: ${range}; your need: ${formatPLN(need)}. The amounts are in different currencies – compare them at the current rate.`), source: 'profil + regulamin' })
   } else if (need == null || need <= 0) {
     amountPts = 7
-    checks.push({ id: 'amount', label: tr('Wnioskowana kwota', 'Requested amount'), status: 'do_weryfikacji', mandatory: true, detail: `Zakres dotacji: ${range}. Nie podano potrzebnej kwoty w profilu.`, source: 'profil + regulamin' })
+    checks.push({ id: 'amount', label: tr('Wnioskowana kwota', 'Requested amount'), status: 'do_weryfikacji', mandatory: true, detail: tr(`Zakres dotacji: ${range}. Nie podano potrzebnej kwoty w profilu.`, `Grant range: ${range}. No funding need given in the profile.`), source: 'profil + regulamin' })
     nextSteps.push(tr('Określ w profilu, jakiej kwoty dofinansowania potrzebujecie.', 'State in the profile how much funding you need.'))
   } else if (need >= o.minGrant && need <= o.maxGrant) {
     amountPts = 15

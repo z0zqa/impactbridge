@@ -28,7 +28,7 @@ export function ConnectionRow({ c, onChanged }: { c: Connection; onChanged: () =
         <Badge tone={tone}>{connectionLabel[c.status]}</Badge>
         <span className="ml-auto text-xs text-navy-400">{fmtTime(c.createdAt)}</span>
       </div>
-      {c.listing && <p className="mt-0.5 text-xs text-navy-500">Dotyczy: {c.listing.title}</p>}
+      {c.listing && <p className="mt-0.5 text-xs text-navy-500">{tr('Dotyczy', 'Regarding')}: {c.listing.title}</p>}
       <p className="mt-1 text-sm text-navy-600">„{c.message}”</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {c.direction === 'in' && c.status === 'pending' && <>
@@ -77,7 +77,7 @@ function ScenarioGuide({ role, demoCase }: { role: 'ngo' | 'business'; demoCase:
         {steps.map(([t, who, to], i) => (
           <li key={i} className="flex items-start gap-2">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-xs font-semibold text-navy">{i + 1}</span>
-            <span className="text-navy-600">{t} {who === role ? <button className="font-medium text-teal-700 underline-offset-2 hover:underline" onClick={() => nav(to)}>{tr('Przejdź', 'Go')}</button> : <span className="text-xs text-navy-400">(rola: {who === 'ngo' ? 'organizacja' : 'firma'})</span>}</span>
+            <span className="text-navy-600">{t} {who === role ? <button className="font-medium text-teal-700 underline-offset-2 hover:underline" onClick={() => nav(to)}>{tr('Przejdź', 'Go')}</button> : <span className="text-xs text-navy-400">({tr('rola', 'role')}: {who === 'ngo' ? tr('organizacja', 'organisation') : tr('firma', 'company')})</span>}</span>
           </li>
         ))}
       </ol>
@@ -150,7 +150,7 @@ export default function NetworkDashboard() {
             <ul className="divide-y divide-navy-100">{d.partners.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-2 py-2.5">
                 <Link to={`/siec/organizacja/${c.other.id}`} className="font-medium text-navy hover:text-teal-700">{c.other.name}</Link>
-                <span className="text-xs text-navy-400">od {fmtTime(c.respondedAt ?? c.createdAt)}</span>
+                <span className="text-xs text-navy-400">{tr('od', 'since')} {fmtTime(c.respondedAt ?? c.createdAt)}</span>
                 <Button size="sm" variant="soft" className="ml-auto" onClick={() => nav(`/siec/wiadomosci/${c.other.id}`)}><MessageSquare className="h-4 w-4" />{tr(' Wiadomości', ' Messages')}</Button>
               </li>
             ))}</ul>

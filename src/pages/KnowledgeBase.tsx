@@ -5,7 +5,7 @@ import { AlertTriangle, BookOpen, Copy as CopyIcon, Files, Library, Pencil, Rota
 import { Badge, Button, Card, Field, Input, Modal, PageHeader, Select, Textarea } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
 import { isExampleDoc, loadManifest, locate, search, type SearchResult } from '@/knowledge/search'
-import { CATEGORY_LABELS, LEVEL_LABELS, NO_SOURCE_MESSAGE, VALIDITY_LABELS, type DocCategory, type KbDocument, type KbManifest, type SourceRef } from '@/knowledge/types'
+import { CATEGORY_LABELS, LEVEL_LABELS, noSourceMessage, VALIDITY_LABELS, type DocCategory, type KbDocument, type KbManifest, type SourceRef } from '@/knowledge/types'
 import { PROGRAMMES, getProgramme } from '@/knowledge/programmes'
 import { SourceItem, type ResolvedSource } from '@/components/knowledge/SourcesPanel'
 import { useAiStatus } from '@/components/knowledge/AiModeBadge'
@@ -102,7 +102,7 @@ export default function KnowledgeBase() {
         {qa && (
           <div className="mt-4 space-y-3">
             {res && !res.sufficient || (qa.mode === 'ai' && !qa.text && !qa.citations.length) ? (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{NO_SOURCE_MESSAGE}</p>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{noSourceMessage()}</p>
             ) : (
               <>
                 {qa.text ? <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950"><Badge tone="violet" icon={<Sparkles className="h-3 w-3" />}>{tr('Odpowiedź modelu AI na podstawie cytowanych fragmentów', 'AI answer based on the quoted excerpts')}</Badge><p className="mt-2 whitespace-pre-line">{qa.text}</p></div>

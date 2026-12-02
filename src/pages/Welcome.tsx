@@ -202,7 +202,7 @@ export default function Welcome() {
               {eu ? <p className="mt-5 px-1 font-display text-sm text-white/70">{tr('Kraj', 'Country')}: <span className="text-white">{countryName(currentCountry())}</span> <RegionSwitcher className="ml-2 align-middle" /></p> : <>
               <label className="mt-5 block px-1 font-display text-sm text-white/70" htmlFor="w-region">{tr('Województwo', 'Region')}</label>
               <select id="w-region" value={region} onChange={(e) => setRegion(e.target.value)} disabled={role === 'firma'} className="mt-2 h-12 w-full appearance-none rounded-full bg-white/90 px-5 text-[0.9375rem] text-[#0A1F44] disabled:opacity-60">
-                <option value="">— wybierz —</option>
+                <option value="">{tr('— wybierz —', '— choose —')}</option>
                 {VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}
               </select></>}
               <button type="submit" className="pressable mt-6 inline-flex h-12 w-full items-center justify-center rounded-full bg-white font-display text-[0.9375rem] font-medium text-[#0A1F44]">{role === 'firma' ? tr('Przejdź do Network', 'Go to Network') : tr('Rozpocznij', 'Start')}</button>

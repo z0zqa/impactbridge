@@ -87,7 +87,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
           <WandSparkles className="h-5 w-5 shrink-0 text-teal-600" />
           <div className="flex-1 text-sm">
             <p className="font-medium text-navy">{tr('Wypełnij szablon z wgranego wzoru', 'Fill in the template from the uploaded form')}</p>
-            <p className="text-navy-500">{freeFields.length ? tr(`${fieldsAll.length - freeFields.length} pól uzupełni się z treści projektu, ${freeFields.length} wymaga osobnej odpowiedzi${ai.mode === 'ai' ? ' – przygotujemy propozycje' : ' – wpiszesz je sam'}.`, `${fieldsAll.length - freeFields.length} fields will be filled from the project content, ${freeFields.length} need a separate answer${ai.mode === 'ai' ? ' – we will prepare suggestions' : ' – you will type them yourself'}.`) : tr('Wszystkie pola uzupełnią się z treści projektu i profilu.', 'All fields will be filled from the project content and profile.')} Brakujące fakty zbierzemy jako pytania – nic nie zostanie zmyślone.</p>
+            <p className="text-navy-500">{freeFields.length ? tr(`${fieldsAll.length - freeFields.length} pól uzupełni się z treści projektu, ${freeFields.length} wymaga osobnej odpowiedzi${ai.mode === 'ai' ? ' – przygotujemy propozycje' : ' – wpiszesz je sam'}.`, `${fieldsAll.length - freeFields.length} fields will be filled from the project content, ${freeFields.length} need a separate answer${ai.mode === 'ai' ? ' – we will prepare suggestions' : ' – you will type them yourself'}.`) : tr('Wszystkie pola uzupełnią się z treści projektu i profilu.', 'All fields will be filled from the project content and profile.')} {tr('Brakujące fakty zbierzemy jako pytania – nic nie zostanie zmyślone.', 'Missing facts will be collected as questions – nothing will be made up.')}</p>
           </div>
           <Button onClick={fillTemplate} loading={!!filling} disabled={!!filling}>{filling ?? tr('Wypełnij szablon', 'Fill in the template')}</Button>
         </Card>
@@ -124,7 +124,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
             </ul>
           )}
           {profileGaps.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">Profil:</span>{profileGaps.map((k) => <Link key={k} to="/profil"><Badge tone="red" className="hover:opacity-80">{profileLabel(k)}</Badge></Link>)}</div>
+            <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">{tr('Profil', 'Profile')}:</span>{profileGaps.map((k) => <Link key={k} to="/profil"><Badge tone="red" className="hover:opacity-80">{profileLabel(k)}</Badge></Link>)}</div>
           )}
           {need.emptyBlocks.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">{tr('Puste bloki treści:', 'Empty content blocks:')}</span>{need.emptyBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="red" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
@@ -269,7 +269,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-navy-400">
         {v.edited ? <Badge tone="sand">{tr('Edytowane ręcznie w tym wniosku', 'Edited manually in this application')}</Badge> : <span>{tr('Składane automatycznie z:', 'Built automatically from:')}</span>}
         {!v.edited && v.sourceBlocks.map((b: SectionId) => <button key={b} onClick={() => onGoToBlock(b === 'budget' && f.type === 'budget' ? 'budget-lines' : b)}><Badge tone="mint" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}
-        {!v.edited && f.profile?.length ? <Link to="/profil"><Badge tone="blue" icon={<UserRound className="h-3 w-3" />}>profil</Badge></Link> : null}
+        {!v.edited && f.profile?.length ? <Link to="/profil"><Badge tone="blue" icon={<UserRound className="h-3 w-3" />}>{tr('profil', 'profile')}</Badge></Link> : null}
         {v.missingProfile.length > 0 && <span className="text-red-700">{tr('brak w profilu: ', 'missing in profile: ')}{v.missingProfile.map(profileLabel).join(', ')}</span>}
       </div>
       {f.reference?.length ? (
@@ -341,7 +341,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
       </div>
       {approveBlocked && <p className="text-xs text-amber-700">{tr('Pole można zatwierdzić dopiero po uzupełnieniu brakujących informacji – nie liczymy go do postępu.', 'The field can be approved only after the missing information is added – it does not count towards progress.')}</p>}
       {askOpen && (
-        <AssistantPanel title={`Asystent – ${f.label}`}
+        <AssistantPanel title={`${tr('Asystent', 'Assistant')} – ${f.label}`}
           context={{ page: 'wniosek', opportunityId: ctx.opportunity.liveId, field: { label: f.label, text: v.text, limit: f.charLimit } }}
           presets={[tr('Popraw tę odpowiedź', 'Improve this answer'), tr('Wyjaśnij, czego brakuje', 'Explain what is missing'), tr('Sprawdź zgodność z kryteriami', 'Check against the criteria'), ...(f.charLimit && v.text.length > f.charLimit ? [tr(`Skróć do ${f.charLimit} znaków`, `Shorten to ${f.charLimit} characters`)] : [])]}
           onApplyText={(t) => { onUpdate({ mode: 'edited', content: t }); notify(tr('Wstawiono poprawioną wersję – przeczytaj ją i zatwierdź pole.', 'Improved version inserted – read it and approve the field.'), 'info') }} />

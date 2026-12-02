@@ -24,9 +24,9 @@ export function resolveSections(form: FormTemplate, o: Opportunity): FormSection
   return [
     ...form.sections,
     {
-      id: 'kryteria', title: 'Uzasadnienie spełnienia kryteriów naboru',
+      id: 'kryteria', title: tr('Uzasadnienie spełnienia kryteriów naboru', 'How the project meets the call criteria'),
       fields: o.evaluationCriteria.map((c) => ({
-        id: `kryt-${c.id}`, label: `Kryterium: ${c.name} (${c.maxPoints} pkt)`, instruction: c.description || undefined,
+        id: `kryt-${c.id}`, label: tr(`Kryterium: ${c.name} (${c.maxPoints} pkt)`, `Criterion: ${c.name} (${c.maxPoints} pts)`), instruction: c.description || undefined,
         type: 'long' as const, required: true, blocks: c.sections,
       })),
     },
@@ -354,66 +354,66 @@ export function evaluateRules(form: FormTemplate, ctx: FormContext, d?: Applicat
     switch (r.check) {
       case 'maxDurationDays': {
         const m = p.projectDurationMonths
-        if (!m) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Brak czasu trwania w profilu.' }
-        if (m > 3) return { id: r.id, label: r.label, status: 'blad', detail: `Projekt trwa ${m} mies. – w tym trybie zmieść się w 90 dniach albo wydziel część projektu (np. jedno wydarzenie).` }
-        return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Sprawdź daty dzienne – 3 miesiące to nie zawsze 90 dni.' }
+        if (!m) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Brak czasu trwania w profilu.', 'No project duration in the profile.') }
+        if (m > 3) return { id: r.id, label: r.label, status: 'blad', detail: tr(`Projekt trwa ${m} mies. – w tym trybie zmieść się w 90 dniach albo wydziel część projektu (np. jedno wydarzenie).`, `The project lasts ${m} months – this route requires 90 days at most, or carve out part of the project (e.g. one event).`) }
+        return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Sprawdź daty dzienne – 3 miesiące to nie zawsze 90 dni.', 'Check the exact dates – 3 months is not always 90 days.') }
       }
       case 'maxGrant': {
         const need = t.grant || p.fundingNeeded || 0
-        if (!need) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Brak wnioskowanej kwoty.' }
+        if (!need) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Brak wnioskowanej kwoty.', 'No requested amount.') }
         return need > Number(r.value)
-          ? { id: r.id, label: r.label, status: 'blad', detail: `Wnioskowana kwota ${formatPLN(need)} przekracza ${formatPLN(Number(r.value))}.` }
-          : { id: r.id, label: r.label, status: 'ok', detail: `${formatPLN(need)} mieści się w limicie.` }
+          ? { id: r.id, label: r.label, status: 'blad', detail: tr(`Wnioskowana kwota ${formatPLN(need)} przekracza ${formatPLN(Number(r.value))}.`, `The requested amount ${formatPLN(need)} exceeds ${formatPLN(Number(r.value))}.`) }
+          : { id: r.id, label: r.label, status: 'ok', detail: tr(`${formatPLN(need)} mieści się w limicie.`, `${formatPLN(need)} is within the limit.`) }
       }
       case 'grantRange': {
         const [min, max] = String(r.value).split('-').map(Number)
         const need = t.grant || p.fundingNeeded || 0
-        if (!need) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Brak wnioskowanej kwoty.' }
+        if (!need) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Brak wnioskowanej kwoty.', 'No requested amount.') }
         return need < min || need > max
-          ? { id: r.id, label: r.label, status: 'blad', detail: `Wnioskowana kwota ${formatPLN(need)} jest poza zakresem ${formatPLN(min)}–${formatPLN(max)} – ogranicz projekt do części, która się mieści, albo wybierz inny nabór.` }
-          : { id: r.id, label: r.label, status: 'ok', detail: `${formatPLN(need)} mieści się w zakresie.` }
+          ? { id: r.id, label: r.label, status: 'blad', detail: tr(`Wnioskowana kwota ${formatPLN(need)} jest poza zakresem ${formatPLN(min)}–${formatPLN(max)} – ogranicz projekt do części, która się mieści, albo wybierz inny nabór.`, `The requested amount ${formatPLN(need)} is outside the range ${formatPLN(min)}–${formatPLN(max)} – limit the project to a part that fits or choose another call.`) }
+          : { id: r.id, label: r.label, status: 'ok', detail: tr(`${formatPLN(need)} mieści się w zakresie.`, `${formatPLN(need)} is within the range.`) }
       }
       case 'maxEquipmentShare': {
-        if (!ctx.content.budget.length) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Budżet nie ma jeszcze pozycji.' }
+        if (!ctx.content.budget.length) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Budżet nie ma jeszcze pozycji.', 'The budget has no lines yet.') }
         const eq = ctx.content.budget.filter((l) => l.isEquipment && isGrant(l)).reduce((a, l) => a + lineTotal(l), 0)
         const share = t.grant ? (eq / t.grant) * 100 : 0
         return share > Number(r.value)
-          ? { id: r.id, label: r.label, status: 'blad', detail: `Sprzęt i wyposażenie to ${share.toFixed(0)}% kwoty z grantu (limit ${r.value}%).` }
-          : { id: r.id, label: r.label, status: 'ok', detail: `Sprzęt i wyposażenie: ${share.toFixed(0)}% kwoty z grantu. Oznacz takie pozycje w budżecie flagą „sprzęt”.` }
+          ? { id: r.id, label: r.label, status: 'blad', detail: tr(`Sprzęt i wyposażenie to ${share.toFixed(0)}% kwoty z grantu (limit ${r.value}%).`, `Equipment is ${share.toFixed(0)}% of the grant amount (limit ${r.value}%).`) }
+          : { id: r.id, label: r.label, status: 'ok', detail: tr(`Sprzęt i wyposażenie: ${share.toFixed(0)}% kwoty z grantu. Oznacz takie pozycje w budżecie flagą „sprzęt”.`, `Equipment: ${share.toFixed(0)}% of the grant amount. Mark such lines in the budget with the “equipment” flag.`) }
       }
       case 'maxGoals': {
         const n = (ctx.content.blocks.objectives.content.match(/^\s*\d+[.)]\s+/gm) ?? []).length
-        if (!n) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Blok „Cele projektu” nie zawiera jeszcze ponumerowanych celów.' }
-        return n > Number(r.value) ? { id: r.id, label: r.label, status: 'blad', detail: `W bloku celów jest ${n} ponumerowanych celów – wybierz najważniejsze.` } : { id: r.id, label: r.label, status: 'ok', detail: `Liczba celów: ${n}.` }
+        if (!n) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Blok „Cele projektu” nie zawiera jeszcze ponumerowanych celów.', 'The “Project objectives” block has no numbered objectives yet.') }
+        return n > Number(r.value) ? { id: r.id, label: r.label, status: 'blad', detail: tr(`W bloku celów jest ${n} ponumerowanych celów – wybierz najważniejsze.`, `The objectives block has ${n} numbered objectives – choose the most important.`) } : { id: r.id, label: r.label, status: 'ok', detail: tr(`Liczba celów: ${n}.`, `Number of objectives: ${n}.`) }
       }
       case 'minActivities': {
         const n = (ctx.content.blocks.activities.content.match(/^\s*\d+[.)]\s+/gm) ?? []).length || (ctx.profile.projectActivities.split(/;|\n/).filter((x) => x.trim()).length)
-        return n < Number(r.value) ? { id: r.id, label: r.label, status: 'blad', detail: `Zaplanowano ${n} działań.` } : { id: r.id, label: r.label, status: 'ok', detail: `Zaplanowano ${n} działań – rekrutacja, promocja i zarządzanie się nie liczą.` }
+        return n < Number(r.value) ? { id: r.id, label: r.label, status: 'blad', detail: tr(`Zaplanowano ${n} działań.`, `${n} activities planned.`) } : { id: r.id, label: r.label, status: 'ok', detail: tr(`Zaplanowano ${n} działań – rekrutacja, promocja i zarządzanie się nie liczą.`, `${n} activities planned – recruitment, promotion and management do not count.`) }
       }
       case 'grantMatchesAward': {
         const awarded = Number((d?.fields?.['kwota-przyznana']?.content ?? '').replace(/[^\d,.]/g, '').replace(',', '.'))
-        if (!awarded) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Wpisz kwotę przyznanej dotacji w polu „Kwota przyznanej dotacji”.' }
+        if (!awarded) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Wpisz kwotę przyznanej dotacji w polu „Kwota przyznanej dotacji”.', 'Enter the awarded amount in the “Kwota przyznanej dotacji” (awarded amount) field.') }
         return t.grant === awarded
-          ? { id: r.id, label: r.label, status: 'ok', detail: `Suma z dotacji (${formatPLN(t.grant)}) równa się przyznanej kwocie.` }
-          : { id: r.id, label: r.label, status: 'blad', detail: `Suma z dotacji w budżecie: ${formatPLN(t.grant)}, przyznano: ${formatPLN(awarded)}. Zmniejsz pozycje lub ogranicz działania i opisz zmiany w skorygowanym harmonogramie.` }
+          ? { id: r.id, label: r.label, status: 'ok', detail: tr(`Suma z dotacji (${formatPLN(t.grant)}) równa się przyznanej kwocie.`, `The grant total (${formatPLN(t.grant)}) equals the awarded amount.`) }
+          : { id: r.id, label: r.label, status: 'blad', detail: tr(`Suma z dotacji w budżecie: ${formatPLN(t.grant)}, przyznano: ${formatPLN(awarded)}. Zmniejsz pozycje lub ogranicz działania i opisz zmiany w skorygowanym harmonogramie.`, `Grant total in the budget: ${formatPLN(t.grant)}, awarded: ${formatPLN(awarded)}. Reduce lines or activities and describe the changes in the revised timeline.`) }
       }
       case 'internationalPartner': {
         const partners = ctx.content.blocks.partners.content
-        return { id: r.id, label: r.label, status: /\[UZUPEŁNIJ|nie dotyczy/i.test(partners) || !partners.trim() ? 'blad' : 'weryfikacja', detail: !partners.trim() || /nie dotyczy/i.test(partners) ? 'Blok „Partnerstwo” nie wskazuje partnera z innego kraju – bez niego wniosek jest niekwalifikowalny.' : 'Potwierdź, że partner pochodzi z innego kraju programu i ma numer OID.' }
+        return { id: r.id, label: r.label, status: /\[UZUPEŁNIJ|nie dotyczy/i.test(partners) || !partners.trim() ? 'blad' : 'weryfikacja', detail: !partners.trim() || /nie dotyczy/i.test(partners) ? tr('Blok „Partnerstwo” nie wskazuje partnera z innego kraju – bez niego wniosek jest niekwalifikowalny.', 'The “Partnership” block names no partner from another country – without one the application is ineligible.') : tr('Potwierdź, że partner pochodzi z innego kraju programu i ma numer OID.', 'Confirm that the partner is from another programme country and has an OID.') }
       }
       case 'authorship':
-        return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Treść musi być Waszego autorstwa – propozycje asystenta traktuj jako szkic, który sami przeredagujecie i potwierdzicie.' }
+        return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Treść musi być Waszego autorstwa – propozycje asystenta traktuj jako szkic, który sami przeredagujecie i potwierdzicie.', 'The content must be your own – treat the assistant’s suggestions as a draft you rewrite and confirm.') }
       case 'inKindNotFromGrant':
-        return { id: r.id, label: r.label, status: 'ok', detail: 'Zapewnione przez strukturę budżetu – pozycje wkładu osobowego i rzeczowego trafiają do kolumny „z innych źródeł”.' }
+        return { id: r.id, label: r.label, status: 'ok', detail: tr('Zapewnione przez strukturę budżetu – pozycje wkładu osobowego i rzeczowego trafiają do kolumny „z innych źródeł”.', 'Ensured by the budget structure – volunteer and in-kind lines go into the “other sources” column.') }
       case 'grantMatchesRequest': {
-        if (!ctx.content.budget.length) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Budżet nie ma jeszcze pozycji – dodaj je w bazie treści.' }
-        if (p.fundingNeeded == null) return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Brak wnioskowanej kwoty w profilu.' }
+        if (!ctx.content.budget.length) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Budżet nie ma jeszcze pozycji – dodaj je w bazie treści.', 'The budget has no lines yet – add them in the content base.') }
+        if (p.fundingNeeded == null) return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Brak wnioskowanej kwoty w profilu.', 'No requested amount in the profile.') }
         return t.grant === p.fundingNeeded
-          ? { id: r.id, label: r.label, status: 'ok', detail: `Suma z dotacji: ${formatPLN(t.grant)}.` }
-          : { id: r.id, label: r.label, status: 'blad', detail: `Suma z dotacji w budżecie: ${formatPLN(t.grant)}, w profilu: ${formatPLN(p.fundingNeeded)}.` }
+          ? { id: r.id, label: r.label, status: 'ok', detail: tr(`Suma z dotacji: ${formatPLN(t.grant)}.`, `Grant total: ${formatPLN(t.grant)}.`) }
+          : { id: r.id, label: r.label, status: 'blad', detail: tr(`Suma z dotacji w budżecie: ${formatPLN(t.grant)}, w profilu: ${formatPLN(p.fundingNeeded)}.`, `Grant total in the budget: ${formatPLN(t.grant)}, in the profile: ${formatPLN(p.fundingNeeded)}.`) }
       }
       case 'language':
-        return { id: r.id, label: r.label, status: 'weryfikacja', detail: 'Przygotuj tłumaczenie na język angielski przed złożeniem.' }
+        return { id: r.id, label: r.label, status: 'weryfikacja', detail: tr('Przygotuj tłumaczenie na język angielski przed złożeniem.', 'Prepare an English translation before submitting.') }
     }
   })
 }

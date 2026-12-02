@@ -1,5 +1,5 @@
 import { fetchRates } from '@/lib/currency/fx-provider'
-import { bilingual, currentCountry, isEU, locale, tr } from '@/lib/edition'
+import { bilingual, currency, currentCountry, isEU, locale, tr } from '@/lib/edition'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Columns3, History, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
@@ -45,7 +45,7 @@ export default function LiveSearch() {
   const [fx, setFx] = useState<Fx | null>(null)
   const [showWeak, setShowWeak] = useState(false)
   const [mode, setMode] = useState<Mode>('opis')
-  const [query, setQuery] = useState(() => (profile ? [profile.projectProblem, profile.projectActivities, profile.fundingNeeded ? tr(`Potrzebujemy ok. ${profile.fundingNeeded} zł.`, `We need about ${isEU() ? '€' : 'PLN '}${profile.fundingNeeded}.`) : '', profile.orgType === 'grupa_nieformalna' ? tr('Jesteśmy grupą nieformalną.', 'We are an informal group.') : ''].filter(Boolean).join(' ') : ''))
+  const [query, setQuery] = useState(() => (profile ? [profile.projectProblem, profile.projectActivities, profile.fundingNeeded ? tr(`Potrzebujemy ok. ${profile.fundingNeeded} ${currency()}.`, `We need about ${profile.fundingNeeded} ${currency()}.`) : '', profile.orgType === 'grupa_nieformalna' ? tr('Jesteśmy grupą nieformalną.', 'We are an informal group.') : ''].filter(Boolean).join(' ') : ''))
   const [f, setF] = useState({ ...DEFAULT_FILTERS, voivodeship: profile?.voivodeship ?? '', applicant: profile?.orgType ?? '' })
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<SearchResponse | null>(null)
@@ -217,7 +217,7 @@ export default function LiveSearch() {
       {res && <SimilarFunders concepts={res.interpretation.concepts.map((c) => c.id)} region={profile?.voivodeship || null} />}
 
       {!eu && <Card className="mt-6 p-5">
-        <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Programy opisane w bazie wiedzy</p>
+        <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> {tr('Programy opisane w bazie wiedzy', 'Programmes described in the knowledge base')}</p>
         <p className="mt-1 text-sm text-navy-500">{tr('Zasady programów (np. PROO, NOWEFIO, Erasmus+, mały grant z art. 19a) na podstawie oficjalnych dokumentów. To opis programów, nie aktualne ogłoszenia – terminy sprawdzaj w wynikach wyszukiwania.', 'Programme rules (e.g. PROO, NOWEFIO, Erasmus+, the art. 19a small grant) based on official documents. These describe programmes, not current calls – check deadlines in the search results.')}</p>
         {/* kolejność i ocena według profilu organizacji: najpierw programy, do których możecie aplikować i które pasują tematycznie */}
         <ul className="mt-3 grid gap-2 md:grid-cols-2">{KB_OPPORTUNITIES.filter((o) => o.status !== 'zamkniety').map((o) => ({ o, m: matches[o.id] })).sort((a, b) => (a.m ? (a.m.eligibility === 'niespelnione' ? 1 : 0) : 0) - (b.m ? (b.m.eligibility === 'niespelnione' ? 1 : 0) : 0) || (b.m?.score ?? 0) - (a.m?.score ?? 0)).map(({ o, m }) => <li key={o.id} className="flex flex-wrap items-center gap-2"><Link to={`/finansowanie/${o.id}`} className="text-sm font-medium text-teal-800 hover:underline">{o.name}</Link>{m && <EligibilityBadge value={m.eligibility} />}</li>)}</ul>

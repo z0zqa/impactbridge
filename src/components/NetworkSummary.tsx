@@ -31,7 +31,7 @@ export function NetworkSummary() {
           {biz.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
               <Link to={`/siec/organizacja/${b.id}`} className="font-medium text-navy hover:text-teal-700">{b.profile.name}</Link>
-              <span className="text-navy-500">oferuje: {(b.fit?.support ?? []).map((x) => supportLabel[x].toLowerCase()).join(', ') || '—'}</span>
+              <span className="text-navy-500">{tr('oferuje', 'offers')}: {(b.fit?.support ?? []).map((x) => supportLabel[x].toLowerCase()).join(', ') || '—'}</span>
             </li>
           ))}
         </ul>

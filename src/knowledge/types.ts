@@ -1,4 +1,4 @@
-import { bilingual } from '@/lib/edition'
+import { bilingual, tr } from '@/lib/edition'
 /** Kategorie dokumentów bazy wiedzy (14). */
 export type DocCategory =
   | 'regulamin'              // regulamin naboru / zasady konkursu
@@ -138,3 +138,5 @@ export const VALIDITY_LABELS: Record<Validity, string> = bilingual<Validity>({
 })
 
 export const NO_SOURCE_MESSAGE = 'Nie znaleziono wystarczającego potwierdzenia w bazie wiedzy.'
+/** Komunikat w języku interfejsu. */
+export const noSourceMessage = () => tr(NO_SOURCE_MESSAGE, 'Not enough confirmation was found in the knowledge base.')

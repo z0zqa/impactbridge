@@ -1,3 +1,4 @@
+import { bilingual, tr } from '@/lib/edition'
 import type { ApplicationDraft, Opportunity } from '@/types'
 import { FORM_TEMPLATES } from '@/forms/templates'
 import type { FormTemplate } from '@/forms/types'
@@ -20,7 +21,8 @@ export type FormMatchStatus =
   | 'niezgodny'     // wybrany formularz nie pasuje do naboru lub rodzaju dokumentu
   | 'brak'          // nie znaleziono potwierdzonego formularza
 
-export const NO_FORM_MESSAGE = 'Nie znaleziono potwierdzonego formularza właściwego dla tego naboru.'
+/** Komunikat w języku interfejsu (funkcja – język ustalany po starcie aplikacji). */
+export const noFormMessage = () => tr('Nie znaleziono potwierdzonego formularza właściwego dla tego naboru.', 'No confirmed form for this call was found.')
 
 export interface FormMatch {
   status: FormMatchStatus
@@ -55,9 +57,9 @@ export function matchForm(o: Opportunity, d: Pick<ApplicationDraft, 'formId' | '
   // wzór wgrany przez użytkownika – ma pierwszeństwo, bo to użytkownik wskazał formularz grantodawcy
   if (d.id && d.uploadedForm && d.formId === uploadedFormId(d.id)) {
     const form = ensureUploadedForm({ id: d.id, uploadedForm: d.uploadedForm })!
-    const warnings = ['Porównaj odczytane pola z oryginałem – odczyt automatyczny może pominąć elementy graficzne, tabele i pola wyboru.']
-    if (expected && expected !== form.id) warnings.push(`Dla tego naboru w bazie wiedzy jest szablon „${formById(expected)?.name ?? expected}”. Upewnij się, że wgrany wzór jest aktualną wersją formularza grantodawcy.`)
-    return { status: 'wgrany', expectedFormId: expected, formId: form.id, reasons: [`Struktura odczytana z wgranego pliku „${d.uploadedForm.source_title}” i zatwierdzona przez Ciebie.`], warnings, sourceDocId: programme?.formDocId ?? null }
+    const warnings = [tr('Porównaj odczytane pola z oryginałem – odczyt automatyczny może pominąć elementy graficzne, tabele i pola wyboru.', 'Compare the extracted fields with the original – automatic reading may miss graphics, tables and checkboxes.')]
+    if (expected && expected !== form.id) warnings.push(tr(`Dla tego naboru w bazie wiedzy jest szablon „${formById(expected)?.name ?? expected}”. Upewnij się, że wgrany wzór jest aktualną wersją formularza grantodawcy.`, `The knowledge base has the template “${formById(expected)?.name ?? expected}” for this call. Make sure the uploaded form is the funder’s current version.`))
+    return { status: 'wgrany', expectedFormId: expected, formId: form.id, reasons: [tr(`Struktura odczytana z wgranego pliku „${d.uploadedForm.source_title}” i zatwierdzona przez Ciebie.`, `Structure read from the uploaded file “${d.uploadedForm.source_title}” and approved by you.`)], warnings, sourceDocId: programme?.formDocId ?? null }
   }
   const selected = d.formId ?? expected
   const docKind: DocKind = d.docKind ?? 'wniosek'
@@ -65,61 +67,61 @@ export function matchForm(o: Opportunity, d: Pick<ApplicationDraft, 'formId' | '
   const warnings: string[] = []
   const sourceDocId = programme?.formDocId ?? null
   const form = formById(selected)
-  if (!form) return { status: 'brak', expectedFormId: expected, formId: null, reasons: [NO_FORM_MESSAGE, ...(programme?.notes ?? [])], warnings, sourceDocId }
+  if (!form) return { status: 'brak', expectedFormId: expected, formId: null, reasons: [noFormMessage(), ...(programme?.notes ?? [])], warnings, sourceDocId }
 
   // 1. rodzaj dokumentu
   const kind = docKindOfForm(form)
   if (docKind === 'wniosek' && kind !== 'wniosek') {
-    return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [`„${form.name}” to wzór dokumentu „${kind === 'korekta' ? 'korekta' : 'sprawozdanie'}”, a przygotowujesz wniosek.`], warnings, sourceDocId }
+    return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [tr(`„${form.name}” to wzór dokumentu „${kind === 'korekta' ? 'korekta' : 'sprawozdanie'}”, a przygotowujesz wniosek.`, `“${form.name}” is a ${kind === 'korekta' ? 'correction' : 'report'} template, but you are preparing an application.`)], warnings, sourceDocId }
   }
   if (isReportKind(docKind) && kind !== 'sprawozdanie_koncowe') {
-    return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [`„${form.name}” nie jest wzorem sprawozdania.`], warnings, sourceDocId }
+    return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [tr(`„${form.name}” nie jest wzorem sprawozdania.`, `“${form.name}” is not a report template.`)], warnings, sourceDocId }
   }
   if (docKind === 'korekta' && kind !== 'korekta') {
-    return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [`„${form.name}” nie jest wzorem korekty.`], warnings, sourceDocId }
+    return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [tr(`„${form.name}” nie jest wzorem korekty.`, `“${form.name}” is not a correction template.`)], warnings, sourceDocId }
   }
 
   // 2. sektor (np. Erasmus+ KA210: YOU ≠ SCH)
   if (programme?.sector && form.id === 'erasmus-ka210') {
     const want = SECTOR_CHOICE[programme.sector]
     const got = d.fields?.sektor?.choice
-    if (want && got && got !== want) return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [`W formularzu wybrano sektor „${got}”, a nabór dotyczy sektora „${want}” (${programme.name}). Formularze KA210-SCH i KA210-YOU mają ten sam układ, ale są składane w różnych sektorach.`], warnings, sourceDocId }
-    if (want && !got) warnings.push(`Zaznacz sektor „${want}” w polu „Sektor”.`)
+    if (want && got && got !== want) return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [tr(`W formularzu wybrano sektor „${got}”, a nabór dotyczy sektora „${want}” (${programme.name}). Formularze KA210-SCH i KA210-YOU mają ten sam układ, ale są składane w różnych sektorach.`, `The form has the sector “${got}” selected, but the call is for the sector “${want}” (${programme.name}). KA210-SCH and KA210-YOU forms share a layout but are submitted in different sectors.`)], warnings, sourceDocId }
+    if (want && !got) warnings.push(tr(`Zaznacz sektor „${want}” w polu „Sektor”.`, `Select the sector “${want}” in the “Sektor” (sector) field.`))
   }
 
   // 3. zgodność z naborem
   const acked = d.altFormAck?.formId === form.id
   if (expected && form.id !== expected) {
     const exp = formById(expected)
-    const msg = `Nabór przewiduje formularz „${exp?.name ?? expected}”, a wybrano „${form.name}”.`
-    if (!acked) return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [msg, 'Pola, limity znaków i reguły innego formularza nie odpowiadają wymaganiom tego naboru.'], warnings, sourceDocId }
-    return { status: 'alternatywny', expectedFormId: expected, formId: form.id, reasons: [msg, 'Szablon alternatywny wybrany świadomie przez użytkownika – nie odpowiada oficjalnemu formularzowi.'], warnings, sourceDocId }
+    const msg = tr(`Nabór przewiduje formularz „${exp?.name ?? expected}”, a wybrano „${form.name}”.`, `The call uses the form “${exp?.name ?? expected}”, but “${form.name}” is selected.`)
+    if (!acked) return { status: 'niezgodny', expectedFormId: expected, formId: form.id, reasons: [msg, tr('Pola, limity znaków i reguły innego formularza nie odpowiadają wymaganiom tego naboru.', 'Another form’s fields, character limits and rules do not match this call’s requirements.')], warnings, sourceDocId }
+    return { status: 'alternatywny', expectedFormId: expected, formId: form.id, reasons: [msg, tr('Szablon alternatywny wybrany świadomie przez użytkownika – nie odpowiada oficjalnemu formularzowi.', 'Alternative template deliberately chosen by the user – it does not match the official form.')], warnings, sourceDocId }
   }
   if (!expected) {
-    if (!acked) return { status: 'brak', expectedFormId: null, formId: null, reasons: [NO_FORM_MESSAGE, ...(programme?.notes ?? [])], warnings, sourceDocId }
-    return { status: 'alternatywny', expectedFormId: null, formId: form.id, reasons: [NO_FORM_MESSAGE, `Wybrano „${form.name}” jako szablon alternatywny – układ pól, limity i oświadczenia mogą różnić się od formularza grantodawcy.`], warnings, sourceDocId }
+    if (!acked) return { status: 'brak', expectedFormId: null, formId: null, reasons: [noFormMessage(), ...(programme?.notes ?? [])], warnings, sourceDocId }
+    return { status: 'alternatywny', expectedFormId: null, formId: form.id, reasons: [noFormMessage(), tr(`Wybrano „${form.name}” jako szablon alternatywny – układ pól, limity i oświadczenia mogą różnić się od formularza grantodawcy.`, `“${form.name}” was chosen as an alternative template – the fields, limits and declarations may differ from the funder’s form.`)], warnings, sourceDocId }
   }
 
   if (programme) {
-    if (programme.formBasis === 'wzor') reasons.push(`Szablon odpowiada oficjalnemu wzorowi formularza z bazy wiedzy${programme.formDocId ? '' : ''}.`)
-    else reasons.push('Szablon odtworzono z opisu rubryk w oficjalnym podręczniku – w bazie wiedzy nie ma wzoru formularza. Porównaj z formularzem w systemie naboru.')
-    if (programme.validity === 'historyczny') warnings.push('Nabór historyczny – formularz mógł się zmienić w kolejnej edycji.')
+    if (programme.formBasis === 'wzor') reasons.push(tr('Szablon odpowiada oficjalnemu wzorowi formularza z bazy wiedzy.', 'The template matches the official form template in the knowledge base.'))
+    else reasons.push(tr('Szablon odtworzono z opisu rubryk w oficjalnym podręczniku – w bazie wiedzy nie ma wzoru formularza. Porównaj z formularzem w systemie naboru.', 'The template was reconstructed from the field descriptions in the official handbook – there is no form template in the knowledge base. Compare it with the form in the call system.'))
+    if (programme.validity === 'historyczny') warnings.push(tr('Nabór historyczny – formularz mógł się zmienić w kolejnej edycji.', 'Historical call – the form may have changed in the next edition.'))
     return { status: programme.formBasis === 'wzor' ? 'potwierdzony' : 'odtworzony', expectedFormId: expected, formId: form.id, reasons, warnings, sourceDocId }
   }
-  if (o.liveId && form.id.startsWith('live-form:')) return { status: 'potwierdzony', expectedFormId: expected, formId: form.id, reasons: [`Struktura odczytana z oficjalnego formularza naboru (${form.basedOn}).`], warnings: ['Porównaj pola z oryginałem przed złożeniem – odczyt automatyczny może pominąć elementy graficzne i tabele.'], sourceDocId }
-  if (o.isDemo) return { status: 'demo', expectedFormId: expected, formId: form.id, reasons: ['Formularz przypisany do fikcyjnego naboru demonstracyjnego.'], warnings, sourceDocId }
+  if (o.liveId && form.id.startsWith('live-form:')) return { status: 'potwierdzony', expectedFormId: expected, formId: form.id, reasons: [tr(`Struktura odczytana z oficjalnego formularza naboru (${form.basedOn}).`, `Structure read from the call’s official form (${form.basedOn}).`)], warnings: [tr('Porównaj pola z oryginałem przed złożeniem – odczyt automatyczny może pominąć elementy graficzne i tabele.', 'Compare the fields with the original before submitting – automatic reading may miss graphics and tables.')], sourceDocId }
+  if (o.isDemo) return { status: 'demo', expectedFormId: expected, formId: form.id, reasons: [tr('Formularz przypisany do fikcyjnego naboru demonstracyjnego.', 'Form assigned to the fictional demo call.')], warnings, sourceDocId }
   return { status: 'potwierdzony', expectedFormId: expected, formId: form.id, reasons, warnings, sourceDocId }
 }
 
-export const FORM_MATCH_LABELS: Record<FormMatchStatus, string> = {
-  potwierdzony: 'Formularz potwierdzony w bazie wiedzy',
-  odtworzony: 'Formularz odtworzony z oficjalnego podręcznika',
-  wgrany: 'Wzór formularza wgrany przez Ciebie',
-  demo: 'Formularz naboru demonstracyjnego',
-  alternatywny: 'Szablon alternatywny (wybrany ręcznie)',
-  niezgodny: 'Formularz niezgodny z naborem',
-  brak: 'Brak potwierdzonego formularza',
-}
+export const FORM_MATCH_LABELS: Record<FormMatchStatus, string> = bilingual<FormMatchStatus>({
+  potwierdzony: ['Formularz potwierdzony w bazie wiedzy', 'Form confirmed in the knowledge base'],
+  odtworzony: ['Formularz odtworzony z oficjalnego podręcznika', 'Form reconstructed from the official handbook'],
+  wgrany: ['Wzór formularza wgrany przez Ciebie', 'Form template uploaded by you'],
+  demo: ['Formularz naboru demonstracyjnego', 'Demo call form'],
+  alternatywny: ['Szablon alternatywny (wybrany ręcznie)', 'Alternative template (chosen manually)'],
+  niezgodny: ['Formularz niezgodny z naborem', 'Form does not match the call'],
+  brak: ['Brak potwierdzonego formularza', 'No confirmed form'],
+})
 
 /** Formularz sprawozdania / korekty właściwy dla formularza wniosku (null = brak potwierdzonego wzoru). */
 export function followUpForm(applicationFormId: string, kind: 'sprawozdanie' | 'korekta'): string | null {

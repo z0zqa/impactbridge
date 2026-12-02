@@ -22,7 +22,7 @@ export function SourcesDisclosure({ a }: { a: AssistantAnswer }) {
       {open && (
         <ul className="space-y-2 border-t border-navy-100 p-3 text-xs">
           {passages.map((p) => <li key={p.id}><p className="font-medium text-navy">{p.doc}{p.page ? `, ${tr('s.', 'p.')} ${p.page}` : ''} <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-teal-700 underline">{tr('otwórz', 'open')}<ExternalLink className="h-3 w-3" /></a></p><blockquote className="mt-0.5 border-l-2 border-teal-200 pl-2 text-navy-600">{p.text}</blockquote></li>)}
-          {kb.map((k) => <li key={k.id}><p className="font-medium text-navy">{k.doc}{k.page ? `, s. ${k.page}` : ''} <span className="font-normal text-navy-400">(baza wiedzy)</span></p><blockquote className="mt-0.5 border-l-2 border-sand-200 pl-2 text-navy-600">{k.text}</blockquote></li>)}
+          {kb.map((k) => <li key={k.id}><p className="font-medium text-navy">{k.doc}{k.page ? `, ${tr('s.', 'p.')} ${k.page}` : ''} <span className="font-normal text-navy-400">({tr('baza wiedzy', 'knowledge base')})</span></p><blockquote className="mt-0.5 border-l-2 border-sand-200 pl-2 text-navy-600">{k.text}</blockquote></li>)}
           {recs.map((r) => <li key={r.id}><Link to={`/granty/${r.id}`} className="font-medium text-teal-700 underline">{r.call_name ?? r.programme_name}</Link> <span className="text-navy-400">– {tr('oficjalne źródło sprawdzone', 'official source checked')} {r.last_checked_at ? new Date(r.last_checked_at).toLocaleDateString(locale()) : ''}</span></li>)}
         </ul>
       )}
@@ -32,7 +32,7 @@ export function SourcesDisclosure({ a }: { a: AssistantAnswer }) {
 
 /** `rules` – ocena warunków naboru wyliczona regułami (bez modelu AI), pokazywana, gdy asystent nie może sformułować odpowiedzi. */
 export function AnswerView({ a, onApplyText, rules }: { a: AssistantAnswer; onApplyText?: (t: string) => void; rules?: { label: string; result: string; detail: string }[] }) {
-  const ids = new Map([...(a.records ?? []).map((r) => [r.id, r.call_name ?? r.programme_name] as const), ...(a.passages ?? []).map((p) => [p.id, `${p.doc}${p.page ? `, s. ${p.page}` : ''}`] as const), ...(a.kb ?? []).map((k) => [k.id, `${k.doc}${k.page ? `, s. ${k.page}` : ''}`] as const)])
+  const ids = new Map([...(a.records ?? []).map((r) => [r.id, r.call_name ?? r.programme_name] as const), ...(a.passages ?? []).map((p) => [p.id, `${p.doc}${p.page ? `, s. ${p.page}` : ''}`] as const), ...(a.kb ?? []).map((k) => [k.id, `${k.doc}${k.page ? `, ${tr('s.', 'p.')} ${k.page}` : ''}`] as const)])
   if (a.mode === 'niedostepny') return <p className="text-sm text-navy-700">{a.message}</p>
   if (a.mode === 'popraw') return (
     <div className="space-y-2 text-sm">
@@ -55,7 +55,7 @@ export function AnswerView({ a, onApplyText, rules }: { a: AssistantAnswer; onAp
       {!(a.passages ?? []).length && (a.kb ?? []).length > 0 && (
         <div className="mt-2">
           <p className="text-xs font-medium text-navy-500">{a.kbWeak ? tr('Fragmenty bazy wiedzy, które mogą dotyczyć pytania – nie potwierdzają odpowiedzi; sprawdź, czy odnoszą się do Waszego naboru:', 'Knowledge-base excerpts that may relate to the question – they do not confirm the answer; check whether they apply to your call:') : tr('Fragmenty bazy wiedzy:', 'Knowledge-base excerpts:')}</p>
-          <ul className="mt-1 space-y-2">{a.kb!.map((k) => <li key={k.id} className="rounded-lg bg-surface p-2.5"><p className="text-xs font-medium text-navy">{k.doc}{k.page ? `, s. ${k.page}` : ''}</p><p className="mt-0.5 text-navy-700">{k.text}</p></li>)}</ul>
+          <ul className="mt-1 space-y-2">{a.kb!.map((k) => <li key={k.id} className="rounded-lg bg-surface p-2.5"><p className="text-xs font-medium text-navy">{k.doc}{k.page ? `, ${tr('s.', 'p.')} ${k.page}` : ''}</p><p className="mt-0.5 text-navy-700">{k.text}</p></li>)}</ul>
         </div>
       )}
       {(a.passages ?? []).length > 0 ? <ul className="mt-2 space-y-2">{a.passages!.slice(0, 3).map((p) => <li key={p.id} className="rounded-lg bg-surface p-2.5"><p className="text-xs font-medium text-navy">{p.doc}{p.page ? `, ${tr('s.', 'p.')} ${p.page}` : ''}</p><p className="mt-0.5 text-navy-700">{p.text.slice(0, 500)}{p.text.length > 500 ? '…' : ''}</p></li>)}</ul>
@@ -77,7 +77,7 @@ export function AnswerView({ a, onApplyText, rules }: { a: AssistantAnswer; onAp
 
 /** Panel asystenta w kontekście (nabór, pole wniosku). Pytania-podpowiedzi zamiast pustego czatu. */
 /** `request` – pytanie zadane z zewnątrz (np. przyciskiem akcji nad panelem); zmiana `n` wysyła je ponownie. */
-export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj asystenta', className, request, rules }: { context: AssistantContextPayload; presets: string[]; onApplyText?: (t: string) => void; title?: string; className?: string; request?: { q: string; n: number }; rules?: { label: string; result: string; detail: string }[] }) {
+export function AssistantPanel({ context, presets, onApplyText, title, className, request, rules }: { context: AssistantContextPayload; presets: string[]; onApplyText?: (t: string) => void; title?: string; className?: string; request?: { q: string; n: number }; rules?: { label: string; result: string; detail: string }[] }) {
   const { state } = useStore()
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
@@ -101,10 +101,10 @@ export function AssistantPanel({ context, presets, onApplyText, title = 'Zapytaj
   useEffect(() => { if (request?.q) ask(request.q) }, [request?.n])
   return (
     <Card className={cn('p-4', className)}>
-      <p className="flex items-center gap-2 text-sm font-semibold text-navy"><Bot className="h-4 w-4 text-teal-600" /> {title}</p>
+      <p className="flex items-center gap-2 text-sm font-semibold text-navy"><Bot className="h-4 w-4 text-teal-600" /> {title ?? tr('Zapytaj asystenta', 'Ask the assistant')}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">{presets.map((p) => <button key={p} onClick={() => ask(p)} disabled={busy} className="rounded-full border border-navy-100 px-2.5 py-1 text-xs text-navy-700 hover:border-teal-300 disabled:opacity-50">{p}</button>)}</div>
-      <div className="mt-2 flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[44px] text-sm" placeholder={tr('Zadaj własne pytanie…', 'Ask your own question…')} aria-label="Pytanie do asystenta" /><Button size="sm" onClick={() => ask(q)} loading={busy} aria-label="Zapytaj asystenta"><Send className="h-4 w-4" /></Button></div>
-      {busy && <p className="mt-2 text-xs text-navy-500">Sprawdzam dokumenty…</p>}
+      <div className="mt-2 flex gap-2"><Textarea value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(q) } }} className="min-h-[44px] text-sm" placeholder={tr('Zadaj własne pytanie…', 'Ask your own question…')} aria-label={tr('Pytanie do asystenta', 'Question for the assistant')} /><Button size="sm" onClick={() => ask(q)} loading={busy} aria-label={tr('Zapytaj asystenta', 'Ask the assistant')}><Send className="h-4 w-4" /></Button></div>
+      {busy && <p className="mt-2 text-xs text-navy-500">{tr('Sprawdzam dokumenty…', 'Checking documents…')}</p>}
       {answer && <div className="mt-3 rounded-lg bg-canvas p-3"><p className="mb-1.5 text-xs font-medium text-navy-500">{asked}</p><AnswerView a={answer} onApplyText={onApplyText} rules={rules} /></div>}
     </Card>
   )

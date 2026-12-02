@@ -71,7 +71,7 @@ export function RegistryCheckPanel({ p, onApply }: { p: OrgProfile; onApply: (pa
             </dl>
           )}
           {r.conflicts.length > 0 && <p className="text-amber-800">{tr('⚠ Rejestry podają różne dane: ', '⚠ Registers give different data: ')}{r.conflicts.map((c) => LABELS[c] ?? c).join(', ')}. {tr('Sprawdź je przed złożeniem wniosku.', 'Check them before applying.')}</p>}
-          {!r.fields.legalForm && <p className="text-xs text-navy-500">{tr('Forma prawna nie została potwierdzona w KRS', 'The legal form was not confirmed in the KRS')}{r.sources.some((s) => s.source.startsWith('Krajowy') && s.status === 'unavailable') ? tr(' (rejestr był niedostępny)', ' (register was unavailable)') : ''} – przed złożeniem wniosku sprawdź aktualny odpis z KRS.</p>}
+          {!r.fields.legalForm && <p className="text-xs text-navy-500">{tr('Forma prawna nie została potwierdzona w KRS', 'The legal form was not confirmed in the KRS')}{r.sources.some((s) => s.source.startsWith('Krajowy') && s.status === 'unavailable') ? tr(' (rejestr był niedostępny)', ' (register was unavailable)') : ''}{tr(' – przed złożeniem wniosku sprawdź aktualny odpis z KRS.', ' – check a current KRS extract before applying.')}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {Object.keys(r.fields).length > 0 && <Button size="sm" variant="soft" onClick={applyVerified}>{tr('Uzupełnij puste pola z rejestrów', 'Fill empty fields from registers')}</Button>}
             <Badge tone="neutral">{tr('Sprawdzono ', 'Checked ')}{fmt(r.checkedAt)}</Badge>

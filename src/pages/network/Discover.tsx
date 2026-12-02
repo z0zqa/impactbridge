@@ -28,7 +28,7 @@ function Results<T>({ load, render, empty, deps }: { load: () => Promise<T[]>; r
   if (err) return <ErrorNote text={err} retry={run} />
   if (!rows) return <Loading />
   if (!rows.length) return <EmptyState icon={<Search className="h-5 w-5" />} title={tr('Brak wyników', 'No results')} text={empty} />
-  return <><p className="mb-3 text-sm text-navy-500">Wyniki: {rows.length}</p><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{rows.map((x) => render(x, run))}</div></>
+  return <><p className="mb-3 text-sm text-navy-500">{tr('Wyniki', 'Results')}: {rows.length}</p><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{rows.map((x) => render(x, run))}</div></>
 }
 
 /** Organizacje i firmy: NGO → firmy i ich oferty; firma → organizacje i ich prośby. */

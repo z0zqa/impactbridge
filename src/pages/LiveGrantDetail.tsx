@@ -68,7 +68,7 @@ export default function LiveGrantDetail() {
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <div className="py-16 text-center text-navy-500">{error} <Link to="/granty" className="text-teal-700 underline">{tr('Wróć do wyszukiwania', 'Back to search')}</Link></div>
-  if (!o) return <div className="flex items-center justify-center gap-2 py-16 text-navy-500"><Loader2 className="h-5 w-5 animate-spin" /> Wczytywanie naboru…</div>
+  if (!o) return <div className="flex items-center justify-center gap-2 py-16 text-navy-500"><Loader2 className="h-5 w-5 animate-spin" /> {tr('Wczytywanie naboru…', 'Loading call…')}</div>
   const m = matchLive(o, state.profile, fx)
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   const askAssistant = (q: string) => { setAskReq((r) => ({ q, n: r.n + 1 })); scrollTo('asystent') }
@@ -110,7 +110,7 @@ export default function LiveGrantDetail() {
         <Button variant="outline" onClick={() => setDocsOpen(true)}><ClipboardList className="h-4 w-4" />{tr(' Przygotuj listę dokumentów', ' Prepare a document checklist')}</Button>
         <Button onClick={start} loading={starting} disabled={!state.profile || o.status === 'CLOSED' || o.status === 'CANCELLED' || m.recommendation === 'niedostepny'}><PlayCircle className="h-4 w-4" /> {existing ? tr('Kontynuuj wniosek', 'Continue application') : tr('Rozpocznij wniosek', 'Start application')}</Button>
       </div>
-      <Modal open={docsOpen} onClose={() => setDocsOpen(false)} title="Dokumenty do przygotowania" wide>
+      <Modal open={docsOpen} onClose={() => setDocsOpen(false)} title={tr('Dokumenty do przygotowania', 'Documents to prepare')} wide>
         <p className="text-sm text-navy-600">{tr('Lista z oficjalnych źródeł naboru. Przeczytaj regulamin – może wymagać dodatkowych załączników, których nie udało się automatycznie odczytać.', 'List from the call’s official sources. Read the rules – they may require additional attachments we could not read automatically.')}</p>
         <ul className="mt-3 space-y-1.5 text-sm">
           {(o.required_documents ?? []).map((d) => <li key={d}>☐ {d}</li>)}
@@ -139,14 +139,14 @@ export default function LiveGrantDetail() {
             <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm md:grid-cols-2">
               <div><dt className="text-navy-400">{tr('Termin składania', 'Submission deadline')}</dt><dd>{fmtDate(o.deadline)}</dd></div>
               <div><dt className="text-navy-400">{tr('Otwarcie naboru', 'Call opens')}</dt><dd>{fmtDate(o.opening_date)}</dd></div>
-              <div><dt className="text-navy-400">Kwota</dt><dd><GrantAmount o={o} target={m.financial.needCurrency} /></dd></div>
+              <div><dt className="text-navy-400">{tr('Kwota', 'Amount')}</dt><dd><GrantAmount o={o} target={m.financial.needCurrency} /></dd></div>
               <div><dt className="text-navy-400">{tr('Wkład własny', 'Co-funding')}</dt><dd>{o.own_contribution ?? <i className="text-navy-300">{tr('nieznany', 'unknown')}</i>}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Uprawnieni wnioskodawcy', 'Eligible applicants')}</dt><dd>{(o.eligible_applicants ?? []).join(', ') || <i className="text-navy-300">{tr('nie znaleziono w źródle – sprawdź regulamin', 'not found in the source – check the rules')}</i>}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Grupy nieformalne', 'Informal groups')}</dt><dd>{INFORMAL_LABELS[o.informal_groups?.mode ?? 'unknown']}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Sposób składania', 'Submission method')}</dt><dd>{o.submission_method ?? <i className="text-navy-300">{tr('nieznany', 'unknown')}</i>}</dd></div>
               {o.partnership && <div className="md:col-span-2"><dt className="text-navy-400">Partnerstwo</dt><dd>{o.partnership}</dd></div>}
               {o.max_duration && <div className="md:col-span-2"><dt className="text-navy-400">{tr('Czas realizacji', 'Project duration')}</dt><dd>{o.max_duration}</dd></div>}
-              {o.themes?.length ? <div className="md:col-span-2"><dt className="text-navy-400">Tematy</dt><dd className="flex flex-wrap gap-1">{o.themes.map((t) => <Badge key={t}>{t}</Badge>)}</dd></div> : null}
+              {o.themes?.length ? <div className="md:col-span-2"><dt className="text-navy-400">{tr('Tematy', 'Themes')}</dt><dd className="flex flex-wrap gap-1">{o.themes.map((t) => <Badge key={t}>{t}</Badge>)}</dd></div> : null}
             </dl>
             {(o.eligibility_rules ?? []).length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-teal-800">{tr('Warunki z oficjalnej dokumentacji', 'Conditions from the official documentation')}</summary><p className="mt-1 whitespace-pre-line text-navy-600">{o.eligibility_rules!.join('\n')}</p></details>}
           </Card>
@@ -186,7 +186,7 @@ export default function LiveGrantDetail() {
           </Card>
 
           <Card className="p-5">
-            <p className="flex items-center gap-2 font-semibold text-navy"><History className="h-5 w-5 text-teal-600" /> Historia wersji i alerty</p>
+            <p className="flex items-center gap-2 font-semibold text-navy"><History className="h-5 w-5 text-teal-600" /> {tr('Historia wersji i alerty', 'Version history and alerts')}</p>
             {(o.alerts ?? []).length > 0 && <ul className="mt-2 space-y-1 text-sm">{o.alerts!.map((a, i) => <li key={i} className="flex gap-1.5 text-amber-900"><BellRing className="mt-0.5 h-4 w-4 shrink-0" />{fmtDate(a.created_at)}: {a.message}</li>)}</ul>}
             <table className="mt-3 w-full text-sm"><thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">{tr('Wersja', 'Version')}</th><th>{tr('Data', 'Date')}</th><th>{tr('Termin', 'Deadline')}</th><th>Status</th><th>{tr('Zmienione pola', 'Changed fields')}</th></tr></thead>
               <tbody className="divide-y divide-navy-50">{versions.map((v) => <tr key={v.version}><td className="py-1.5">{v.version}</td><td>{fmtDate(v.created_at)}</td><td>{fmtDate(v.deadline, false)}</td><td>{STATUS_LABELS[v.status as keyof typeof STATUS_LABELS] ?? v.status}</td><td>{v.changed_fields.map((c) => FIELD_PL[c] ?? 'inne informacje').filter((x, i, a) => a.indexOf(x) === i).join(', ') || '—'}</td></tr>)}</tbody></table>

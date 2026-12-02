@@ -57,7 +57,7 @@ export function BudgetEditor({ lines, onChange, profile, title = '', funder, onI
               <div className="flex flex-col justify-end md:col-span-2"><span className="text-xs text-navy-400">{tr('Wartość', 'Value')}</span><span className="h-10 py-2 text-sm font-semibold text-navy">{lineTotal(l) ? formatPLN(lineTotal(l)) : '—'}</span></div>
               <label className="md:col-span-3"><span className="text-xs text-navy-400">{tr('Kategoria', 'Category')}</span>
                 <Select value={l.category ?? 'programowe'} onChange={(e) => set(l.id, { category: e.target.value as BudgetLine['category'] })}>
-                  <option value="programowe">programowe</option><option value="administracyjne">administracyjne</option><option value="pozostale">{tr('pozostałe', 'other')}</option>
+                  <option value="programowe">{tr('programowe', 'programme')}</option><option value="administracyjne">{tr('administracyjne', 'administrative')}</option><option value="pozostale">{tr('pozostałe', 'other')}</option>
                 </Select>
               </label>
               <label className="flex items-end gap-2 pb-2 text-sm text-navy-600 md:col-span-2"><input type="checkbox" className="h-4 w-4 accent-teal-600" checked={!!l.isEquipment} onChange={(e) => set(l.id, { isEquipment: e.target.checked })} />{tr(' sprzęt / wyposażenie', ' equipment')}</label>

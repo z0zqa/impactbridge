@@ -9,7 +9,7 @@ import { DemoBanner } from '@/components/domain'
 import { getProgramme, FUNDING_MODEL_LABELS, type ProgrammeRecord } from '@/knowledge/programmes'
 import { loadManifest, locate } from '@/knowledge/search'
 import type { KbConflict, SourceRef } from '@/knowledge/types'
-import { FORM_MATCH_LABELS, NO_FORM_MESSAGE, type FormMatch } from '@/knowledge/formMatch'
+import { FORM_MATCH_LABELS, noFormMessage, type FormMatch } from '@/knowledge/formMatch'
 import { APPLICATION_FORMS, FOLLOW_UP_FORMS, getForm } from '@/forms/templates'
 import { SourcesPanel } from './SourcesPanel'
 import { ORG_TYPE_LABELS } from '@/lib/labels'
@@ -53,7 +53,7 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
           <div className="md:col-span-2"><dt className="text-navy-400">{tr('Kryteria oceny', 'Assessment criteria')}</dt><dd>{o.evaluationCriteria.map((c) => `${c.name} (${c.maxPoints} pkt)`).join(' · ')}</dd></div>
           <div className="md:col-span-2"><dt className="text-navy-400">{tr('Załączniki', 'Attachments')}</dt><dd>{o.requiredDocuments.map((d) => `${d.name}${d.mandatory ? tr(' (obowiązkowy)', ' (mandatory)') : ''}`).join(' · ') || '—'}</dd></div>
         </dl>
-        {match && <p className="mt-3 text-xs text-navy-500">Formularz: {FORM_MATCH_LABELS[match.status]}.</p>}
+        {match && <p className="mt-3 text-xs text-navy-500">{tr('Formularz', 'Form')}: {FORM_MATCH_LABELS[match.status]}.</p>}
       </Card>
     )
   }
@@ -88,7 +88,7 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
         <p className="flex items-center gap-2 font-semibold text-navy"><ListChecks className="h-5 w-5 text-teal-600" />{tr(' Kryteria oceny', ' Assessment criteria')}</p>
         {p.criteria.length ? (
           <table className="mt-3 w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">{tr('Kryterium', 'Criterion')}</th><th>Maks.</th><th>{tr('Próg', 'Threshold')}</th></tr></thead>
+            <thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">{tr('Kryterium', 'Criterion')}</th><th>{tr('Maks.', 'Max.')}</th><th>{tr('Próg', 'Threshold')}</th></tr></thead>
             <tbody className="divide-y divide-navy-50">{p.criteria.map((c) => <tr key={c.name}><td className="py-1.5 pr-2">{c.name}</td><td>{c.maxPoints ?? <span className="text-navy-300">{tr('brak wagi', 'no weight')}</span>}</td><td>{c.minPoints ?? '—'}</td></tr>)}</tbody>
           </table>
         ) : <p className="mt-2 text-sm text-navy-500">{tr('Brak kryteriów oceny w dokumentach bazy wiedzy.', 'No assessment criteria in the knowledge-base documents.')}</p>}
@@ -201,7 +201,7 @@ export function FormMatchPanel({ o, d, match, onChoose, onUploadOfficial, onReve
           <div className="mt-2 max-w-md">{manual}</div>
         </details>
       )}
-      {blocking && <p className="mt-3 text-xs text-navy-400">{match.status === 'brak' ? NO_FORM_MESSAGE : tr('Formularz niezgodny z naborem nie jest używany po cichu – wybierz jedną z opcji.', 'A form that does not match the call is never used silently – choose one of the options.')}</p>}
+      {blocking && <p className="mt-3 text-xs text-navy-400">{match.status === 'brak' ? noFormMessage() : tr('Formularz niezgodny z naborem nie jest używany po cichu – wybierz jedną z opcji.', 'A form that does not match the call is never used silently – choose one of the options.')}</p>}
     </Card>
   )
 }

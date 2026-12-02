@@ -4,7 +4,7 @@ import { matchLive, rankMatches, NO_DATA } from '@/lib/live/matching'
 import { liveToOpportunity } from '@/lib/live/adapter'
 import { DEMO_PROFILE } from '@/data/demoProfile'
 import { createDraft } from '@/lib/application'
-import { matchForm, NO_FORM_MESSAGE } from '@/knowledge/formMatch'
+import { matchForm, noFormMessage } from '@/knowledge/formMatch'
 import { getForm, allFields } from '@/forms'
 
 const base = (p: Partial<LiveOpportunity>): LiveOpportunity => ({
@@ -92,7 +92,7 @@ describe('TEST 8 – wniosek z prawdziwego naboru', () => {
     expect(d.formId).toBeUndefined()
     const m = matchForm(o, d)
     expect(m.status).toBe('brak')
-    expect(m.reasons[0]).toBe(NO_FORM_MESSAGE)
+    expect(m.reasons[0]).toBe(noFormMessage())
     expect(matchForm(o, { ...d, formId: 'ib-ogolny' }).status).toBe('brak')
   })
 })

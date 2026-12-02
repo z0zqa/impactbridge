@@ -64,7 +64,7 @@ export function FilterBar({ value, onChange, supportLabelText = tr('Rodzaj wspar
     <div className="mb-5 grid gap-2 rounded-2xl border border-navy-100 bg-surface p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <label className="relative block"><span className="sr-only">{tr('Szukaj', 'Search')}</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-400" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Szukaj po nazwie lub opisie', 'Search by name or description')} className="pl-9" /></label>
       <Select aria-label={tr('Obszar tematyczny', 'Thematic area')} value={value.theme ?? ''} onChange={(e) => onChange({ ...value, theme: e.target.value })}><option value="">{tr('Wszystkie obszary', 'All areas')}</option>{THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select>
-      <Select aria-label={supportLabelText} value={value.support ?? ''} onChange={(e) => onChange({ ...value, support: e.target.value })}><option value="">{supportLabelText}: wszystkie</option>{SUPPORT.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select>
+      <Select aria-label={supportLabelText} value={value.support ?? ''} onChange={(e) => onChange({ ...value, support: e.target.value })}><option value="">{supportLabelText}: {tr('wszystkie', 'all')}</option>{SUPPORT.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</Select>
       <Input aria-label={tr('Miejscowość lub województwo', 'Town or region')} value={placeTxt} onChange={(e) => setPlace(e.target.value)} placeholder={tr('Miejscowość / województwo', 'Town / region')} />
     </div>
   )
@@ -156,12 +156,12 @@ export function ListingCardView({ l, onChanged, mine, onEdit }: { l: Listing; on
       </div>
       <h3 className="mt-2 text-base font-semibold text-navy">{l.title}</h3>
       {l.owner && <p className="text-sm text-navy-500"><Link to={`/siec/organizacja/${l.owner.id}`} className="font-medium text-teal-700 hover:underline">{l.owner.profile.name}</Link></p>}
-      {l.project && <p className="mt-1 text-xs text-navy-500">Projekt: {l.project}</p>}
+      {l.project && <p className="mt-1 text-xs text-navy-500">{tr('Projekt', 'Project')}: {l.project}</p>}
       <p className="mt-2 text-sm text-navy-600">{l.description}</p>
       <div className="mt-3"><Tags ids={l.supportTypes} labels={supportLabel} tone="mint" /></div>
       <dl className="mt-3 space-y-1 text-xs text-navy-500">
         {l.estimate && <div><dt className="inline font-medium text-navy-600">{tr('Szacunkowa wartość / ilość: ', 'Estimated value / quantity: ')}</dt><dd className="inline">{l.estimate}</dd></div>}
-        {l.conditions && <div><dt className="inline font-medium text-navy-600">Warunki: </dt><dd className="inline">{l.conditions}</dd></div>}
+        {l.conditions && <div><dt className="inline font-medium text-navy-600">{tr('Warunki', 'Conditions')}: </dt><dd className="inline">{l.conditions}</dd></div>}
         <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{[l.location, reachLabel[l.reach]].filter(Boolean).join(' · ')}</div>
       </dl>
       <div className="mt-auto flex flex-wrap gap-2 pt-4">

@@ -44,14 +44,14 @@ export default function Applications() {
                     <Link to={`/wnioski/${a.id}`} className="mt-2 block text-lg font-semibold text-navy hover:text-teal-700">{a.title}</Link>
                     <p className="text-sm text-navy-500">{o.name} · {o.funder}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-navy-600">
-                      <span className={cn('flex items-center gap-1.5', days >= 0 && days < 14 && 'font-medium text-amber-700', days < 0 && 'text-red-700')}><CalendarClock className="h-4 w-4" />Termin: {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span>
+                      <span className={cn('flex items-center gap-1.5', days >= 0 && days < 14 && 'font-medium text-amber-700', days < 0 && 'text-red-700')}><CalendarClock className="h-4 w-4" />{tr('Termin', 'Deadline')}: {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span>
                       <span>{tr('Ostatnia zmiana: ', 'Last change: ')}{new Date(a.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</span>
                     </div>
                   </div>
                   <div className="w-full md:w-60">
                     <div className="mb-1 flex justify-between text-sm"><span className="text-navy-500">{tr('Zatwierdzone pola', 'Approved fields')}</span><b className="text-navy">{usable ? `${pr.pct}%` : '—'}</b></div>
                     <Progress value={usable ? pr.pct : 0} />
-                    <p className="mt-1.5 text-xs text-navy-500">{usable ? <>{tr('Zatwierdzone ', 'Approved ')}{pr.approved}/{pr.total} · z profilu {pr.fromProfile} · propozycje AI {pr.aiDrafts} · do weryfikacji {pr.awaitingVerification} · czeka na dane {pr.awaitingInput}</> : tr('Wybierz formularz, aby liczyć postęp.', 'Choose a form to track progress.')}</p>
+                    <p className="mt-1.5 text-xs text-navy-500">{usable ? <>{tr('Zatwierdzone ', 'Approved ')}{pr.approved}/{pr.total} · {tr('z profilu', 'from profile')} {pr.fromProfile} · {tr('propozycje AI', 'AI suggestions')} {pr.aiDrafts} · {tr('do weryfikacji', 'to verify')} {pr.awaitingVerification} · {tr('czeka na dane', 'awaiting input')} {pr.awaitingInput}</> : tr('Wybierz formularz, aby liczyć postęp.', 'Choose a form to track progress.')}</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-navy-100 pt-4">

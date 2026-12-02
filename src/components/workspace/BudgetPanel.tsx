@@ -110,8 +110,8 @@ function AwardPanel({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Application
         <label className="text-sm"><span className="text-xs text-navy-400">{tr('Przyznana kwota', 'Awarded amount')} ({currency()})</span><Input type="number" min={0} className="w-48" value={award.awarded ?? ''} onChange={(e) => setAward({ awarded: num(e.target.value) })} aria-label={tr('Przyznana kwota', 'Awarded amount')} /></label>
         {diff != null && (
           <div className="flex flex-wrap gap-2 text-sm">
-            <Badge tone="neutral">Wnioskowano: {formatPLN(requested)}</Badge>
-            <Badge tone="neutral">Przyznano: {formatPLN(award.awarded!)}</Badge>
+            <Badge tone="neutral">{tr('Wnioskowano', 'Requested')}: {formatPLN(requested)}</Badge>
+            <Badge tone="neutral">{tr('Przyznano', 'Awarded')}: {formatPLN(award.awarded!)}</Badge>
             <Badge tone={diff > 0 ? 'red' : diff < 0 ? 'amber' : 'teal'}>{diff > 0 ? tr(`Brakuje: ${formatPLN(diff)}`, `Short by: ${formatPLN(diff)}`) : diff < 0 ? tr(`Nadwyżka: ${formatPLN(-diff)}`, `Surplus: ${formatPLN(-diff)}`) : tr('Kwoty równe', 'Amounts equal')}</Badge>
           </div>
         )}

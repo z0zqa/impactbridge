@@ -4,7 +4,7 @@ import { loadManifest, locate, search } from '@/knowledge/search'
 import { NO_SOURCE_MESSAGE, CATEGORY_LABELS } from '@/knowledge/types'
 import { PROGRAMMES, getProgramme } from '@/knowledge/programmes'
 import { KB_OPPORTUNITIES } from '@/knowledge/adapter'
-import { matchForm, NO_FORM_MESSAGE } from '@/knowledge/formMatch'
+import { matchForm, noFormMessage } from '@/knowledge/formMatch'
 import { getOpportunity } from '@/data/opportunities'
 import { DEMO_PROFILE } from '@/data/demoProfile'
 import { matchOpportunity } from '@/lib/matching'
@@ -105,7 +105,7 @@ describe('Test 2 – wykrywanie niewłaściwego formularza', () => {
     expect(nd.formId).toBeUndefined()
     const r = matchForm(n, nd)
     expect(r.status).toBe('brak')
-    expect(r.reasons[0]).toBe(NO_FORM_MESSAGE)
+    expect(r.reasons[0]).toBe(noFormMessage())
   })
   it('art. 19a → uproszczona oferta (nie ogólny mały grant); PROO → szablon odtworzony z podręcznika', () => {
     expect(matchForm(kb('maly-grant-19a'), createDraft(kb('maly-grant-19a'), DEMO_PROFILE)).formId).toBe('oferta-19a')

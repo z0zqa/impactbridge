@@ -57,7 +57,7 @@ export function ReportEditor({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Ap
               <div className="md:col-span-2"><p className="text-xs text-navy-400">{tr('Działanie (z planu)', 'Activity (from the plan)')}</p><p className="text-sm font-medium text-navy">{a.name}</p></div>
               <label className="text-sm"><span className="text-xs text-navy-400">Status</span>
                 <Select value={a.status} onChange={(e) => setAct(a.id, { status: e.target.value as ReportActivityRow['status'] })} aria-label={`Status: ${a.name}`}>
-                  <option value="">{tr('— do potwierdzenia —', '— to confirm —')}</option><option value="zrealizowane">zrealizowane</option><option value="czesciowo">{tr('zrealizowane częściowo', 'partly delivered')}</option><option value="niezrealizowane">niezrealizowane</option>
+                  <option value="">{tr('— do potwierdzenia —', '— to confirm —')}</option><option value="zrealizowane">{tr('zrealizowane', 'delivered')}</option><option value="czesciowo">{tr('zrealizowane częściowo', 'partly delivered')}</option><option value="niezrealizowane">{tr('niezrealizowane', 'not delivered')}</option>
                 </Select>
               </label>
               <label className="text-sm md:col-span-2"><span className="text-xs text-navy-400">{tr('Jak zrealizowano (skala, terminy, uczestnicy)', 'How it was delivered (scale, dates, participants)')}</span><Textarea className="min-h-[60px]" value={a.description} onChange={(e) => setAct(a.id, { description: e.target.value })} /></label>
@@ -80,7 +80,7 @@ export function ReportEditor({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Ap
                     <td className="py-1.5 pr-2">{l.name}</td>
                     <td>{planned != null ? formatPLN(planned) : <span className="text-navy-300">{tr('poza planem', 'outside the plan')}</span>}</td>
                     <td>{formatPLN(lineTotal(l))}</td>
-                    <td><Input type="number" min={0} className="h-8 w-32" value={l.actual ?? ''} onChange={(e) => setBudget(state.content.budget.map((x) => (x.id === l.id ? { ...x, actual: e.target.value === '' ? null : Number(e.target.value) } : x)))} aria-label={`Faktycznie: ${l.name}`} /></td>
+                    <td><Input type="number" min={0} className="h-8 w-32" value={l.actual ?? ''} onChange={(e) => setBudget(state.content.budget.map((x) => (x.id === l.id ? { ...x, actual: e.target.value === '' ? null : Number(e.target.value) } : x)))} aria-label={`${tr('Faktycznie', 'Actual')}: ${l.name}`} /></td>
                     <td>{l.actual != null ? formatPLN(l.actual - lineTotal(l)) : '—'}</td>
                   </tr>
                 )

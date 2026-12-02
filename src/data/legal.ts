@@ -14,6 +14,8 @@ export const LEGAL_DISCLAIMER = () => tr(
   'General information, not legal advice. Based on the consolidated text of the Polish Act on Public Benefit Activity and Volunteering (Dz.U. 2019 item 688) – the law may have changed. Check the current text of the Act and your municipality’s resolutions.')
 
 export const LAW_SHORT = 'Ustawa o pożytku publicznym (Dz.U. 2019 poz. 688)'
+/** Nazwa ustawy w języku interfejsu (oryginalny tytuł w nawiasie). */
+export const lawShort = () => tr(LAW_SHORT, 'Polish Public Benefit and Volunteer Work Act (Dz.U. 2019 item 688)')
 export const REG_SHORT = 'Rozporządzenie ws. wzorów ofert (Dz.U. 2018 poz. 2057)'
 
 /** Sfery zadań publicznych – art. 4 ust. 1 ustawy (wybór najczęstszych dla małych inicjatyw + pełna numeracja). */

@@ -4,7 +4,7 @@ import { BookMarked, ChevronDown, ExternalLink, FileSearch, Loader2 } from 'luci
 import { Badge } from '@/components/ui'
 import { cn } from '@/lib/format'
 import { getDocument, search } from '@/knowledge/search'
-import { CATEGORY_LABELS, NO_SOURCE_MESSAGE, type KbDocument, type RetrievalContext, type RetrievalFilters, type SourceRef } from '@/knowledge/types'
+import { CATEGORY_LABELS, noSourceMessage, type KbDocument, type RetrievalContext, type RetrievalFilters, type SourceRef } from '@/knowledge/types'
 
 export interface ResolvedSource extends SourceRef { doc: KbDocument | null }
 
@@ -19,7 +19,7 @@ export function SourceItem({ s }: { s: ResolvedSource }) {
       <div className="flex flex-wrap items-center gap-1.5">
         <p className="font-medium text-navy">{d?.title ?? s.docId}</p>
         {d && <Badge tone={d.level <= 2 ? 'teal' : d.level === 3 ? 'amber' : 'neutral'}>{d.level === 3 ? tr('przykład – nie reguła', 'example – not a rule') : `poziom ${d.level}`}</Badge>}
-        {d?.validity === 'historyczny' && <Badge tone="red">historyczny</Badge>}
+        {d?.validity === 'historyczny' && <Badge tone="red">{tr('historyczny', 'historical')}</Badge>}
         {d?.validity === 'do_sprawdzenia' && <Badge tone="neutral">{tr('aktualność do sprawdzenia', 'validity to check')}</Badge>}
       </div>
       <p className="mt-0.5 text-xs text-navy-500">
@@ -82,7 +82,7 @@ export function SourcesPanel({ refs, query, context, filters, title = tr('Źród
         <div className="border-t border-navy-100 p-3">
           {items == null ? <p className="flex items-center gap-2 text-sm text-navy-500"><Loader2 className="h-4 w-4 animate-spin" />{tr(' Przeszukiwanie bazy wiedzy…', ' Searching the knowledge base…')}</p>
             : error ? <p className="text-sm text-red-700">{error}</p>
-            : !items.length || !sufficient ? <p className="flex items-center gap-2 text-sm text-navy-600"><FileSearch className="h-4 w-4 text-navy-400" /> {NO_SOURCE_MESSAGE}</p>
+            : !items.length || !sufficient ? <p className="flex items-center gap-2 text-sm text-navy-600"><FileSearch className="h-4 w-4 text-navy-400" /> {noSourceMessage()}</p>
             : <ul className="space-y-2">{items.map((s) => <SourceItem key={s.chunkId} s={s} />)}</ul>}
           <p className="mt-2 text-xs text-navy-400">{tr('Wyszukiwanie pełnotekstowe z filtrami metadanych i priorytetem dokumentów właściwego programu. Przykłady dofinansowanych wniosków są ilustracją, nie regułą.', 'Full-text search with metadata filters, prioritising documents of the relevant programme. Funded application examples are illustrations, not rules.')}</p>
         </div>
