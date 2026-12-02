@@ -16,7 +16,7 @@ const VOIV: [Voivodeship, string, string][] = [['dolnośląskie', 'dolnośląski
 const CITIES: [string, string[]][] = [['Warszawa', ['Warszawy', 'Warszawie']], ['Kraków', ['Krakowa', 'Krakowie']], ['Łódź', ['Łodzi']], ['Wrocław', ['Wrocławia', 'Wrocławiu']], ['Poznań', ['Poznania', 'Poznaniu']], ['Gdańsk', ['Gdańska', 'Gdańsku']], ['Gdynia', ['Gdyni']], ['Lublin', ['Lublina', 'Lublinie']], ['Lubliniec', ['Lublińca', 'Lublińcu']], ['Białystok', ['Białegostoku']], ['Biała Podlaska', ['Białej Podlaskiej']], ['Katowice', ['Katowic', 'Katowicach']], ['Radom', ['Radomia']], ['Radomsko', ['Radomska']], ['Toruń', ['Torunia', 'Toruniu']], ['Kielce', ['Kielc', 'Kielcach']], ['Rzeszów', ['Rzeszowa', 'Rzeszowie']], ['Opole', ['Opola', 'Opolu']], ['Zielona Góra', ['Zielonej Góry', 'Zielonej Górze']], ['Jelenia Góra', ['Jeleniej Góry', 'Jeleniej Górze']], ['Nowy Sącz', ['Nowego Sącza', 'Nowym Sączu']], ['Nowy Targ', ['Nowego Targu', 'Nowym Targu']], ['Sopot', ['Sopotu', 'Sopocie']], ['Mielec', ['Mielca', 'Mielcu']]]
 const LABELS = ['organizacje pozarządowe', 'fundacje', 'stowarzyszenia', 'stowarzyszenia zwykłe', 'grupy nieformalne', 'jednostki samorządu terytorialnego', 'podmioty z art. 3 ust. 3', 'spółdzielnie socjalne']
 const EXCLUDABLE: Record<string, string> = { fundacja: 'fundacje', stowarzyszenie: 'stowarzyszenia', stowarzyszenie_zwykle: 'stowarzyszenia zwykłe' }
-const FX = { rate: 4.25, date: '', table: '', source: '' }
+const FX = { base: 'EUR' as const, rates: { PLN: 4.25 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' }
 
 type Region = { text: string | null; kind: 'none' | 'nation' | 'voiv' | 'city'; voiv?: Voivodeship; city?: string }
 function randomRegion(): Region {

@@ -5,7 +5,7 @@ import { Badge, Button, Card, ScoreRing } from '@/components/ui'
 import type { LiveOpportunity } from '@/lib/live/types'
 import { INFORMAL_LABELS } from '@/lib/live/types'
 import { NO_DATA, type LiveMatch } from '@/lib/live/matching'
-import { EligBadge, LiveStatusBadge, RecBadge, SourceButtons, StaleWarning, fmtAmount, fmtDate } from './shared'
+import { EligBadge, LiveStatusBadge, RecBadge, SourceButtons, StaleWarning, GrantAmount, fmtDate } from './shared'
 import { cn } from '@/lib/format'
 
 export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified }: {
@@ -28,7 +28,7 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
           <p className="text-sm text-navy-500">{[o.programme_name !== o.call_name ? o.programme_name : null, o.call_reference].filter(Boolean).join(' · ')}</p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-navy-600">
             <span className="flex items-center gap-1.5"><Landmark className="h-4 w-4 text-navy-400" />{o.institution ?? 'instytucja nieznana'}</span>
-            <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" />{fmtAmount(o)}{o.grant_min != null || o.grant_max != null ? tr(' na projekt', ' per project') : ''}</span>
+            <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" /><GrantAmount o={o} target={m.financial.needCurrency} />{o.grant_min != null || o.grant_max != null ? tr(' na projekt', ' per project') : ''}</span>
             <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 text-navy-400" />{tr('termin: ', 'deadline: ')}{o.deadline ? fmtDate(o.deadline) : 'niepotwierdzony'}</span>
             <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-navy-400" />{(o.eligible_applicants ?? []).length ? o.eligible_applicants!.join(', ') : 'wnioskodawcy: do sprawdzenia w regulaminie'}</span>
           </div>

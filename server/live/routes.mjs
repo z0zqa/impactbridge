@@ -43,23 +43,6 @@ export function cleanProject(x) {
 
 export const cleanProfile = (p) => Object.fromEntries(PROFILE_KEYS.filter((k) => p && p[k] != null && p[k] !== '').map((k) => [k, typeof p[k] === 'string' ? p[k].slice(0, 2000) : p[k]]))
 
-let fxCache = null
-async function eurRate() {
-  if (fxCache && Date.now() - fxCache.at < 6 * 3600e3) return fxCache.value
-  const r = await fetch('https://api.nbp.pl/api/exchangerates/rates/a/eur/?format=json', { headers: { Accept: 'application/json' } })
-  if (!r.ok) throw new Error('nbp')
-  const j = await r.json()
-  const value = { rate: j.rates[0].mid, date: j.rates[0].effectiveDate, table: j.rates[0].no, source: 'Narodowy Bank Polski – średni kurs EUR (tabela A)', url: 'https://api.nbp.pl/api/exchangerates/rates/a/eur/' }
-  fxCache = { at: Date.now(), value }
-  return value
-}
-
-/** Kraj organizacji (kod ISO państwa UE) i język interfejsu – z nagłówków klienta; domyślnie Polska i polski. */
-export function regionOf(req) {
-  const c = String(req.headers['x-ib-country'] ?? '').toUpperCase()
-  return { country: EU_CODES.has(c) ? c : 'PL', lang: String(req.headers['x-ib-lang'] ?? '').toLowerCase() === 'en' ? 'en' : 'pl' }
-}
-
 export function userIdFrom(req, res) {
   const m = (req.headers.cookie ?? '').match(/(?:^|;\s*)ib_uid=([a-f0-9-]{36})/)
   if (m) return m[1]
@@ -77,17 +60,24 @@ export function integrationsStatus({ hasAi, model, web, ec, directEnabled }) {
   }
 }
 
-export async function handleLive(req, res, url, { db, service, ai, send, readBody, status }) {
+export async function handleLive(req, res, url, { db, service, ai, send, readBody, status, fx = null }) {
   const ip = clientIp(req)
   const p = url.pathname
-  if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/funders' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
+  if (!p.startsWith('/api/grants') && p !== '/api/fx' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/funders' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
   const userId = userIdFrom(req, res)
   const { country, lang } = regionOf(req)
   const t = (pl, en) => (lang === 'en' ? en : pl)
 
-  if (p === '/api/fx/eur') {
-    // oficjalny średni kurs NBP (tabela A) – ze źródłem i datą; bez kursu nie przeliczamy
-    try { send(res, 200, await eurRate()) } catch { send(res, 200, { rate: null }) }
+  if (p === '/api/fx') {
+    // kursy referencyjne EBC (jednostki waluty za 1 EUR) z datą i źródłem; ?date=YYYY-MM-DD → kurs historyczny.
+    // Brak kursu lub awaria źródła → { rates: null } i powód – klient pokazuje ostrzeżenie zamiast zgadywać kurs.
+    const date = url.searchParams.get('date')
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { send(res, 400, { error: t('Nieprawidłowa data.', 'Invalid date.') }); return true }
+    if (!fx) { send(res, 200, { rates: null, reason: 'not_configured' }); return true }
+    try {
+      const table = await fx.rates(date)
+      send(res, 200, table ? table : { rates: null, reason: 'missing', requestedDate: date })
+    } catch (e) { logEvent('kursy', 'warn', `EBC: ${e.message}`); send(res, 200, { rates: null, reason: 'unavailable', requestedDate: date }) }
     return true
   }
   if (p === '/api/registry/verify' && req.method === 'POST') {

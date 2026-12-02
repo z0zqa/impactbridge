@@ -12,7 +12,7 @@ import { EMPTY_PROFILE } from '@/data/demoProfile'
 const POOL = process.env.AUDIT_POOL
 const SEED = Number(process.env.AUDIT_SEED ?? Date.now() % 1e9)
 const N = Number(process.env.AUDIT_N ?? 400)
-const FX = { rate: 4.25, date: '', table: '', source: '' }
+const FX = { base: 'EUR' as const, rates: { PLN: 4.25 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' }
 
 function rng(seed: number) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 } }
 

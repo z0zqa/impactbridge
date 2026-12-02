@@ -1,3 +1,4 @@
+import { fetchRates } from '@/lib/currency/fx-provider'
 import { bilingual, tr } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -8,7 +9,7 @@ import { liveApi } from '@/lib/live/api'
 import type { LiveOpportunity } from '@/lib/live/types'
 import { INFORMAL_LABELS, STATUS_LABELS } from '@/lib/live/types'
 import { matchLive } from '@/lib/live/matching'
-import { COND_META, EligBadge, LiveStatusBadge, RecBadge, SourceButtons, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
+import { COND_META, EligBadge, LiveStatusBadge, RecBadge, SourceButtons, GrantAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { AssistantPanel } from '@/components/live/AssistantPanel'
 import { prefersReducedMotion } from '@/lib/spring'
 import { Modal } from '@/components/ui'
@@ -58,7 +59,7 @@ export default function LiveGrantDetail() {
     } catch (e) { setRefreshNote(`${FAIL_PREFIX()}: ${(e as Error).message}`); return null } finally { setChecking(false) }
   }
 
-  useEffect(() => { fetch(`${((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')}/fx/eur`).then((r) => r.json()).then((j) => j.rate && setFx(j)).catch(() => {}) }, [])
+  useEffect(() => { fetchRates().then((t) => t && setFx(t)) }, [])
   useEffect(() => {
     let alive = true
     load().then(() => { if (alive) void verify() }).catch((e) => alive && setError((e as Error).message)) // weryfikacja przy każdym otwarciu
@@ -138,7 +139,7 @@ export default function LiveGrantDetail() {
             <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm md:grid-cols-2">
               <div><dt className="text-navy-400">{tr('Termin składania', 'Submission deadline')}</dt><dd>{fmtDate(o.deadline)}</dd></div>
               <div><dt className="text-navy-400">{tr('Otwarcie naboru', 'Call opens')}</dt><dd>{fmtDate(o.opening_date)}</dd></div>
-              <div><dt className="text-navy-400">Kwota</dt><dd>{fmtAmount(o)}</dd></div>
+              <div><dt className="text-navy-400">Kwota</dt><dd><GrantAmount o={o} target={m.financial.needCurrency} /></dd></div>
               <div><dt className="text-navy-400">{tr('Wkład własny', 'Co-funding')}</dt><dd>{o.own_contribution ?? <i className="text-navy-300">{tr('nieznany', 'unknown')}</i>}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Uprawnieni wnioskodawcy', 'Eligible applicants')}</dt><dd>{(o.eligible_applicants ?? []).join(', ') || <i className="text-navy-300">{tr('nie znaleziono w źródle – sprawdź regulamin', 'not found in the source – check the rules')}</i>}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Grupy nieformalne', 'Informal groups')}</dt><dd>{INFORMAL_LABELS[o.informal_groups?.mode ?? 'unknown']}</dd></div>

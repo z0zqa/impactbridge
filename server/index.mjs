@@ -11,6 +11,7 @@
  * - Serwuje też zbudowaną aplikację z katalogu dist/ (jeden proces w produkcji).
  */
 // najpierw plik .env – zanim inne moduły odczytają zmienne środowiskowe
+import { createEcbProvider } from './fx/ecb.mjs'
 import './env.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
@@ -81,7 +82,9 @@ export function createLiveDeps(over = {}) {
     setInterval(() => { service.warmup().catch(() => {}) }, 6 * 3600e3 - 5 * 60e3).unref()
   }
   const status = () => integrationsStatus({ hasAi: !!ai, model: MODEL, web, ec, directEnabled })
-  return { db, fetcher, service, ai, status }
+  // kursy walut: EBC (domyślnie); w testach podmieniane
+  const fx = over.fx !== undefined ? over.fx : createEcbProvider()
+  return { db, fetcher, service, ai, status, fx }
 }
 
 const log = (o) => console.log(JSON.stringify({ t: new Date().toISOString(), ...o }))

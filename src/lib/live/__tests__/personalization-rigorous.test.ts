@@ -17,7 +17,7 @@ const base = (p: Partial<LiveOpportunity> = {}): LiveOpportunity => ({
 })
 const P = (x: Partial<OrgProfile>): OrgProfile => ({ ...EMPTY_PROFILE, name: 'Org', orgType: 'fundacja', areas: ['seniorzy'], fundingNeeded: 20000, projectTitle: 'Klub seniora', projectActivities: 'Zajęcia dla seniorów.', ...x })
 const loc = (o: LiveOpportunity, p: OrgProfile) => matchLive(o, p, null).conditions.find((c) => c.id === 'lokalizacja')!
-const FX = { rate: 4.25, date: '2026-11-27', table: 'x', source: 'NBP' }
+const FX = { base: 'EUR' as const, rates: { PLN: 4.25 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' }
 
 // ---------- 1. Województwa: 16 × 16 × formy zapisu ----------
 const V: [Voivodeship, string, string][] = [

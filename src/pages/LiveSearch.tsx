@@ -1,3 +1,4 @@
+import { fetchRates } from '@/lib/currency/fx-provider'
 import { bilingual, currentCountry, isEU, locale, tr } from '@/lib/edition'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -14,7 +15,7 @@ import { GrantCard } from '@/components/live/GrantCard'
 import { EligibilityBadge } from '@/components/domain'
 import { SimilarFunders } from '@/components/live/SimilarFunders'
 import { effectiveProfile } from '@/lib/live/personalize'
-import { CoverageNote, EligBadge, LiveStatusBadge, RecBadge, fmtAmount, fmtDate, useCapabilities } from '@/components/live/shared'
+import { CoverageNote, EligBadge, LiveStatusBadge, RecBadge, GrantAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { VOIVODESHIPS, ORG_TYPE_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/format'
 
@@ -61,7 +62,7 @@ export default function LiveSearch() {
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
 
   useEffect(() => {
-    fetch(`${((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')}/fx/eur`).then((r) => r.json()).then((j) => j.rate && setFx(j)).catch(() => {})
+    fetchRates().then((t) => t && setFx(t))
     liveApi.list().then((r) => setStored(r.results)).catch(() => {})
     liveApi.saved().then((r) => setSaved(new Set(r.saved.map((s) => s.funding_opportunity_id)))).catch(() => {})
     liveApi.searches().then((r) => setHistory(r.searches)).catch(() => {})
@@ -253,7 +254,7 @@ function CompareButton({ items }: { items: { o: LiveOpportunity; m: ReturnType<t
   const [open, setOpen] = useState(false)
   const rows: [string, (x: (typeof items)[number]) => React.ReactNode][] = [
     [tr('Ocena', 'Rating'), ({ m }) => <RecBadge r={m.recommendation} />],
-    ['Status', ({ o }) => <LiveStatusBadge s={o.status} />], [tr('Instytucja', 'Institution'), ({ o }) => o.institution ?? '—'], [tr('Kwota', 'Amount'), ({ o }) => fmtAmount(o)], [tr('Termin', 'Deadline'), ({ o }) => fmtDate(o.deadline)],
+    ['Status', ({ o }) => <LiveStatusBadge s={o.status} />], [tr('Instytucja', 'Institution'), ({ o }) => o.institution ?? '—'], [tr('Kwota', 'Amount'), ({ o, m }) => <GrantAmount o={o} target={m.financial.needCurrency} />], [tr('Termin', 'Deadline'), ({ o }) => fmtDate(o.deadline)],
     [tr('Wnioskodawcy', 'Applicants'), ({ o }) => (o.eligible_applicants ?? []).join(', ') || tr('brak danych', 'no data')], [tr('Grupy nieformalne', 'Informal groups'), ({ o, m }) => INFORMAL_LABELS[m.informalPath === 'nie_dotyczy' ? (o.informal_groups?.mode ?? 'unknown') : m.informalPath]],
     [tr('Kwalifikowalność', 'Eligibility'), ({ m }) => <EligBadge r={m.eligibility} prefix={tr('Wynik', 'Result')} />], [tr('Dopasowanie do projektu', 'Project fit'), ({ m }) => (m.relevance != null ? `${m.relevance}/100` : '—')], [tr('Wkład własny', 'Co-funding'), ({ o }) => o.own_contribution ?? tr('brak danych', 'no data')], [tr('Sposób składania', 'Submission method'), ({ o }) => o.submission_method ?? tr('brak danych', 'no data')],
   ]

@@ -49,7 +49,7 @@ const CASES: Case[] = [
 
 describe('personalizacja dopasowania do profilu organizacji', () => {
   it.each(CASES.map((c) => [c.name, c] as const))('%s', (_name, c) => {
-    const m = matchLive({ ...c.o, id: `opp_${c.name.length}` }, c.p, { rate: 4.25, date: '2026-11-27', table: 'x', source: 'NBP' })
+    const m = matchLive({ ...c.o, id: `opp_${c.name.length}` }, c.p, { base: 'EUR' as const, rates: { PLN: 4.25 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' })
     expect(c.expect(m)).toBeNull()
   })
 })

@@ -16,7 +16,7 @@ const base = (p: Partial<LiveOpportunity>): LiveOpportunity => ({
   created_at: '2026-11-27T12:00:00Z', updated_at: '2026-11-27T12:00:00Z', ...p,
 })
 
-const FX = { rate: 4.4673, date: '2026-11-27', table: '231/A/NBP/2026', source: 'NBP' }
+const FX = { base: 'EUR' as const, rates: { PLN: 4.4673 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' }
 const BIKE = { ...DEMO_PROFILE, fundingNeeded: 35000 }
 
 describe('4.0 TEST 1 – fałszywe dopasowanie (Cyfrowa Europa, cyberbezpieczeństwo)', () => {
@@ -29,7 +29,7 @@ describe('4.0 TEST 1 – fałszywe dopasowanie (Cyfrowa Europa, cyberbezpieczeń
     expect(m.relevance).toBeNull()
     const failed = m.conditions.filter((c) => c.result === 'FAIL').map((c) => c.id)
     expect(failed).toEqual(expect.arrayContaining(['typ_projektu', 'kwota', 'status_prawny', 'konsorcjum']))
-    expect(m.conditions.find((c) => c.id === 'kwota')!.detail).toMatch(/1\s?500\s?000 EUR \(ok\. 6\s?700\s?950 zł\).*kursie NBP 4\.4673/)
+    expect(m.conditions.find((c) => c.id === 'kwota')!.detail).toMatch(/1\s?500\s?000\s?€ \(ok\. 6\s?700\s?950\s?zł\).*kursie referencyjnym EBC z 2026-11-27 \(1 EUR = 4\.4673 PLN\)/)
     expect(m.summary).toMatch(/^Nie dla tego projektu/)
   })
   it('w rankingu ląduje za małym grantem lokalnym', () => {

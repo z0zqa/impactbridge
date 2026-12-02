@@ -1,3 +1,4 @@
+import { fetchRates } from '@/lib/currency/fx-provider'
 import { tr } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -28,7 +29,7 @@ export function LiveDashboard({ own = [] }: { own?: Opportunity[] }) {
   const [fx, setFx] = useState<Fx | null>(null)
   const prefs = { ...DEFAULT_PREFS, ...state.prefs }
   useEffect(() => {
-    fetch(`${((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')}/fx/eur`).then((r) => r.json()).then((j) => j.rate && setFx(j)).catch(() => {})
+    fetchRates().then((t) => t && setFx(t))
     liveApi.list().then((r) => setAll(uniqueCalls(r.results))).catch(() => setError(true))
     liveApi.saved().then((r) => { setSaved(r.saved.map((s) => s.opportunity)); setAlerts(r.alerts) }).catch(() => {})
   }, [])

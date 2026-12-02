@@ -85,6 +85,8 @@ export interface OrgProfile {
   projectImpact: string
   projectBudget: number | null
   fundingNeeded: number | null
+  /** Waluta budżetu projektu (ISO 4217). Domyślnie PLN w Polsce, EUR w pozostałych krajach UE; zmiana nie przelicza kwot. */
+  budgetCurrency?: import('@/lib/currency/currency-config').CurrencyCode
   projectLocation: string
   projectDurationMonths: number | null
   /** Planowana liczba uczestników / odbiorców. */

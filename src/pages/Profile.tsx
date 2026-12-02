@@ -9,8 +9,10 @@ import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS, VOIVODESHIPS } f
 import { RegistryCheckPanel } from '@/components/RegistryCheckPanel'
 import { PROFILE_STEPS, isFilled, profileCompletion, stepCompletion } from '@/lib/profile'
 import { cn, formatMonth, formatPLN } from '@/lib/format'
+import { formatMoney } from '@/lib/currency/format'
 import { LAW_SHORT, sphereLabel, spheresForAreas } from '@/data/legal'
-import { countryName, currency, currentCountry, EU_COUNTRIES, isEU, tr } from '@/lib/edition'
+import { countryName, currentCountry, EU_COUNTRIES, isEU, locale, tr } from '@/lib/edition'
+import { currencySymbol, defaultBudgetCurrency, SUPPORTED_CURRENCIES, type CurrencyCode } from '@/lib/currency/currency-config'
 
 const STEP_COUNT = PROFILE_STEPS.length // + podsumowanie
 
@@ -20,7 +22,9 @@ export default function Profile() {
   // edycja europejska: kraj organizacji domyślnie z wyboru regionu
   const [p, setP] = useState<OrgProfile>(() => ({ ...EMPTY_PROFILE, ...(state.profile ?? {}), ...(isEU() && !state.profile?.country ? { country: currentCountry() } : {}) }))
   const eu = isEU()
-  const cur = currency() === 'EUR' ? 'EUR' : 'zł'
+  // waluta budżetu: wybór w profilu albo domyślna dla kraju (zmiana nie przelicza wpisanych kwot)
+  const budgetCur = p.budgetCurrency ?? defaultBudgetCurrency(eu ? (p.country ?? currentCountry()) : 'PL')
+  const cur = budgetCur
   // podsumowanie tylko dla profilu z nazwą; świeży profil (np. z formularza na stronie powitalnej) zaczyna od kroku 1
   const [step, setStep] = useState(() => (state.profile?.name?.trim() ? STEP_COUNT : 0))
   const [dirty, setDirty] = useState(false)
@@ -235,6 +239,11 @@ export default function Profile() {
                     </Field>
                     <Field label={tr('Miejsce realizacji', 'Project location')} required className="md:col-span-2"><Input value={p.projectLocation} onChange={(e) => set('projectLocation', e.target.value)} /></Field>
                     <Field label={tr('Czas trwania (miesiące)', 'Duration (months)')} required><Input type="number" min={1} max={36} value={numVal(p.projectDurationMonths)} onChange={(e) => set('projectDurationMonths', toNum(e.target.value))} /></Field>
+                    <Field label={tr('Waluta budżetu', 'Budget currency')} hint={tr('Domyślnie PLN w Polsce i EUR w pozostałych krajach UE. Zmień, jeśli program wymaga innej waluty – wpisane kwoty nie są przeliczane.', 'Default: PLN in Poland, EUR in other EU countries. Change it if the programme requires another currency – amounts already entered are not converted.')}>
+                      <Select value={budgetCur} onChange={(e) => set('budgetCurrency', e.target.value as CurrencyCode)}>
+                        {SUPPORTED_CURRENCIES.filter((c) => c !== 'BGN').map((c) => <option key={c} value={c}>{c} ({currencySymbol(c, locale())})</option>)}
+                      </Select>
+                    </Field>
                     <Field label={tr('Planowany start', 'Planned start')}><Input type="month" value={p.projectStart} onChange={(e) => set('projectStart', e.target.value)} /></Field>
                     <Field label={tr('Planowana liczba uczestników', 'Planned number of participants')} hint={tr('Realna liczba – wiele formularzy pyta o nią w osobnym polu.', 'A realistic number – many forms ask for it in a separate field.')}><Input type="number" min={0} value={numVal(p.projectParticipants)} onChange={(e) => set('projectParticipants', toNum(e.target.value))} /></Field>
                   </>
@@ -261,7 +270,7 @@ function Summary({ p, completion, onEdit, onFind }: { p: OrgProfile; completion:
     if (k === 'orgType') return ORG_TYPE_LABELS[v as OrgType]
     if (k === 'areas') return (v as Area[]).map((a) => AREA_LABELS[a]).join(', ')
     if (k === 'ownContribution') return OWN_CONTRIBUTION_LABELS[v as Exclude<OwnContribution, ''>]
-    if (k === 'projectBudget' || k === 'fundingNeeded' || k === 'annualBudget') return formatPLN(v as number)
+    if (k === 'projectBudget' || k === 'fundingNeeded' || k === 'annualBudget') return formatMoney(v as number, p.budgetCurrency ?? defaultBudgetCurrency(p.country ?? (isEU() ? currentCountry() : 'PL')))
     if (k === 'projectStart') return formatMonth(v as string)
     if (k === 'country') return countryName(v as string)
     return String(v)

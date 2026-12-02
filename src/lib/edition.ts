@@ -80,8 +80,11 @@ export const tr = (pl: string, en: string) => (lang === 'en' ? en : pl)
 
 /** Locale do dat i liczb. */
 export const locale = (): string => (lang === 'en' ? 'en-GB' : 'pl-PL')
-/** Waluta potrzeb projektu: PLN w Polsce, EUR w pozostałych krajach (również tam, gdzie waluta krajowa jest inna – programy UE liczą w euro). */
-export const currency = () => (country === 'PL' ? 'PLN' : 'EUR')
+/** Waluta budżetu wybrana w profilu (np. DKK, gdy wymaga jej program); null = domyślna dla kraju. */
+let budgetCurrency: string | null = null
+export const setBudgetCurrency = (c: string | null | undefined) => { budgetCurrency = c || null }
+/** Waluta budżetu projektu: wybrana w profilu, a domyślnie PLN w Polsce i EUR w pozostałych krajach UE. */
+export const currency = () => budgetCurrency ?? (country === 'PL' ? 'PLN' : 'EUR')
 
 export const countryName = (code: string | undefined | null) => {
   const row = EU_COUNTRIES.find(([c]) => c === code)

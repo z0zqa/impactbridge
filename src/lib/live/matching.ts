@@ -1,5 +1,7 @@
-import { bilingual, countryName, currency, currentCountry, EU_COUNTRIES, tr } from '@/lib/edition'
-import { locale } from '@/lib/edition'
+import { convertRange, type RateTable } from '@/lib/currency/conversion'
+import { defaultBudgetCurrency, isCurrency, type CurrencyCode } from '@/lib/currency/currency-config'
+import { formatMoney } from '@/lib/currency/format'
+import { bilingual, countryName, currentCountry, EU_COUNTRIES, tr } from '@/lib/edition'
 import type { OrgProfile } from '@/types'
 import type { InformalMode, LiveOpportunity } from './types'
 import { PROGRAMMES, type ProgrammeRecord } from '@/knowledge/programmes'
@@ -20,7 +22,8 @@ export const COND_LABELS: Record<CondResult, string> = bilingual<CondResult>({ P
 export interface Condition { id: string; label: string; result: CondResult; mandatory: boolean; detail: string; evidence?: string | null; dimension: 'formalny' | 'finansowy' | 'operacyjny' | 'tematyczny' }
 export interface RelevancePart { id: string; label: string; points: number; max: number; explanation: string }
 export type Recommendation = 'bardzo_dobry' | 'polecany' | 'do_sprawdzenia' | 'slabe' | 'niedostepny' | 'brak_danych'
-export interface Fx { rate: number | null; date?: string; source?: string; table?: string }
+/** Tabela kursów referencyjnych EBC (jednostki waluty za 1 EUR) – patrz lib/currency. */
+export type Fx = RateTable
 export interface LiveMatch {
   eligibility: CondResult
   conditions: Condition[]
@@ -30,7 +33,8 @@ export interface LiveMatch {
   parts: RelevancePart[]
   recommendation: Recommendation
   thematic: { score: number | null; matched: string[]; missing: string[]; explanation: string }
-  financial: { needPln: number | null; minPln: number | null; maxPln: number | null; note: string }
+  /** kwoty w walucie budżetu organizacji (`needCurrency`); oryginał naboru zostaje w rekordzie */
+  financial: { needPln: number | null; minPln: number | null; maxPln: number | null; note: string; needCurrency?: CurrencyCode; callCurrency?: string | null; rate?: number | null; rateDate?: string | null; rateSource?: string | null }
   why: string[]
   problems: string[]
   missing: string[]
@@ -150,9 +154,6 @@ function ownPlaceStems(city: string | undefined, projectLocation: string | undef
 const placeMatches = (call: string[][], own: string[]) => call.some((phrase) => phrase.every((w) => own.some((o) => sameStem(o, w))))
 
 const lc = (s: unknown) => (Array.isArray(s) ? s.join(' ') : String(s ?? '')).toLowerCase()
-/** Kwota w walucie potrzeb projektu (PLN w Polsce, EUR w pozostałych krajach UE). */
-const pln = (n: number | null) => (n == null ? '—' : `${Math.round(n).toLocaleString(locale())} ${currency() === 'EUR' ? 'EUR' : tr('zł', 'PLN')}`)
-const money = (n: number | null, cur: string | null) => (n == null ? '—' : `${n.toLocaleString(locale())} ${cur === 'EUR' ? 'EUR' : cur && cur !== 'PLN' ? cur : tr('zł', 'PLN')}`)
 
 export function informalPathOf(o: LiveOpportunity): InformalMode {
   const mode = o.informal_groups?.mode ?? 'unknown'
@@ -289,17 +290,22 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
 
   // ---------- C. finansowy ----------
   const need = p?.fundingNeeded != null && p.fundingNeeded > 0 ? p.fundingNeeded : null // 0 zł = nie podano kwoty
-  // potrzeba projektu jest w walucie kraju edycji (PLN / EUR); kwoty naboru porównujemy w tej walucie – EUR→PLN po kursie NBP, inne waluty bez przeliczania
-  const homeCur = currency()
-  const callCur = o.currency ?? (homeCur === 'PLN' ? 'PLN' : null)
-  const converted = callCur !== homeCur
-  const rate = callCur === homeCur ? 1 : homeCur === 'PLN' && callCur === 'EUR' ? fx?.rate ?? null : null
-  const minPln = o.grant_min != null && rate ? o.grant_min * rate : null
-  const maxPln = o.grant_max != null && rate ? o.grant_max * rate : null
-  const fxNote = converted && rate && fx?.rate ? tr(` Przeliczenie orientacyjne po średnim kursie NBP ${fx.rate} zł/EUR z ${fx.date} (${fx.table}); obowiązuje kwota w EUR.`, ` Indicative conversion at the NBP average rate of ${fx.rate} PLN/EUR of ${fx.date} (${fx.table}); the EUR amount applies.`) : ''
+  // potrzeba projektu jest w walucie budżetu organizacji (PLN w Polsce, EUR w pozostałych krajach – albo wybranej w profilu);
+  // kwoty naboru zostają w oryginalnej walucie i są przeliczane wyłącznie do porównania – po kursach referencyjnych EBC z datą
+  const needCur: CurrencyCode = isCurrency(p?.budgetCurrency) ? p!.budgetCurrency! : defaultBudgetCurrency(p?.country || home)
+  // waluta naboru: z rekordu; rekordy bez waluty – tylko polskie strony (PLN, dane sprzed zapisu waluty) i portal KE (EUR)
+  const callCur: string | null = o.currency ?? (o.country === 'PL' || (!o.country && home === 'PL') ? 'PLN' : o.country === 'UE' ? 'EUR' : null)
+  const conv = callCur ? convertRange(o.grant_min, o.grant_max, callCur, needCur, fx) : { ok: false as const, reason: 'invalid_currency' as const }
+  const converted = !!callCur && callCur !== needCur
+  const rate = conv.ok ? conv.rate : null
+  const minPln = conv.ok ? conv.min : null
+  const maxPln = conv.ok ? conv.max : null
+  const fxNote = converted && conv.ok ? tr(` Przeliczenie orientacyjne po kursie referencyjnym EBC z ${conv.rateDate ?? '—'} (1 ${callCur} = ${conv.rate.toFixed(4)} ${needCur}); obowiązuje kwota w ${callCur}.`, ` Indicative conversion at the ECB reference rate of ${conv.rateDate ?? '—'} (1 ${callCur} = ${conv.rate.toFixed(4)} ${needCur}); the ${callCur} amount applies.`) : ''
+  const pln = (n: number | null) => formatMoney(n == null ? null : Math.round(n), needCur)
+  const money = (n: number | null, cur: string | null) => formatMoney(n, cur)
   let finNote = ''
   if (need == null) { finNote = tr('W profilu nie podano potrzebnej kwoty.', 'Your profile has no funding amount.'); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
-  else if (o.grant_min == null && o.grant_max == null && kb && (kb.minGrant != null || kb.maxGrant != null) && kb.currency === 'PLN' && homeCur === 'PLN') {
+  else if (o.grant_min == null && o.grant_max == null && kb && (kb.minGrant != null || kb.maxGrant != null) && kb.currency === 'PLN' && needCur === 'PLN') {
     const kbFact = kb.facts.find((f) => /kwota/i.test(f.label))
     const ev2 = kbFact ? `${kbFact.value} – „${kbFact.quote[1]}”` : kbDoc
     if (kb.minGrant != null && kb.minGrant > need * 1.5) { finNote = tr(`Minimalna dotacja według dokumentów programu to ${pln(kb.minGrant)}, a potrzebujecie ${pln(need)} – skala nie odpowiada projektowi.`, `The minimum grant according to the programme documents is ${pln(kb.minGrant)}, while you need ${pln(need)} – the scale does not fit the project.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Skala finansowania', 'Funding scale'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev2 }) }
@@ -308,7 +314,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     else { finNote = tr(`${pln(need)} mieści się w zakresie ${pln(kb.minGrant)} – ${pln(kb.maxGrant)} według dokumentów programu.`, `${pln(need)} is within the range ${pln(kb.minGrant)} – ${pln(kb.maxGrant)} according to the programme documents.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'PASS', mandatory: true, detail: finNote, evidence: ev2 }) }
   }
   else if (o.grant_min == null && o.grant_max == null) { finNote = tr('Źródło nie podaje kwot na projekt – wymaga weryfikacji w regulaminie.', 'The source gives no amounts per project – check the rules.'); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
-  else if (!rate) { finNote = callCur === 'EUR' ? tr(`Kwoty w EUR (${money(o.grant_min, 'EUR')} – ${money(o.grant_max, 'EUR')}) – brak aktualnego kursu NBP do porównania.`, `Amounts in EUR (${money(o.grant_min, 'EUR')} – ${money(o.grant_max, 'EUR')}) – no current NBP rate to compare.`) : tr(`Kwoty w innej walucie (${money(o.grant_min, callCur)} – ${money(o.grant_max, callCur)}) – porównaj z potrzebą projektu samodzielnie.`, `Amounts in another currency (${money(o.grant_min, callCur)} – ${money(o.grant_max, callCur)}) – compare with your project’s needs yourself.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
+  else if (!rate) { finNote = !callCur || (!conv.ok && conv.reason === 'invalid_currency') ? tr(`Waluta kwot naboru jest nieznana lub nieobsługiwana (${money(o.grant_min, o.currency)} – ${money(o.grant_max, o.currency)}) – nie porównujemy jej z potrzebą projektu.`, `The currency of the call’s amounts is unknown or unsupported (${money(o.grant_min, o.currency)} – ${money(o.grant_max, o.currency)}) – we don’t compare it with your project’s need.`) : tr(`Kwoty w ${callCur} (${money(o.grant_min, callCur)} – ${money(o.grant_max, callCur)}) – brak kursu referencyjnego EBC do porównania z budżetem w ${needCur}.`, `Amounts in ${callCur} (${money(o.grant_min, callCur)} – ${money(o.grant_max, callCur)}) – no ECB reference rate available to compare with your ${needCur} budget.`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'UNKNOWN', mandatory: true, detail: finNote }) }
   else if (minPln != null && minPln > need * 1.5) { finNote = tr(`Minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${converted ? ` (ok. ${pln(minPln)})` : ''}, a potrzebujecie ${pln(need)} – skala programu nie odpowiada projektowi.${fxNote}`, `The minimum grant per project is ${money(o.grant_min, o.currency)}${converted ? ` (approx. ${pln(minPln)})` : ''}, while you need ${pln(need)} – the programme’s scale does not fit the project.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Skala finansowania', 'Funding scale'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') ?? ev('grant_max') }) }
   else if (minPln != null && need < minPln) { finNote = tr(`Potrzebujecie ${pln(need)}, a minimalne dofinansowanie na projekt to ${money(o.grant_min, o.currency)}${converted ? ` (ok. ${pln(minPln)})` : ''} – trzeba rozszerzyć projekt albo wybrać inny nabór.${fxNote}`, `You need ${pln(need)}, but the minimum grant per project is ${money(o.grant_min, o.currency)}${converted ? ` (approx. ${pln(minPln)})` : ''} – expand the project or choose another call.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Wnioskowana kwota', 'Requested amount'), result: 'FAIL', mandatory: true, detail: finNote, evidence: ev('grant_min') }) }
   else if (minPln == null && maxPln != null && need > 0 && maxPln >= need * 50) { finNote = tr(`Maksimum na projekt to ${money(o.grant_max, o.currency)}${converted ? ` (ok. ${pln(maxPln)})` : ''} – ok. ${Math.round(maxPln / need)} razy więcej niż Wasza potrzeba (${pln(need)}), a minimalna kwota nie jest podana. Sprawdź, czy program nie finansuje głównie dużo większych projektów.${fxNote}`, `The maximum per project is ${money(o.grant_max, o.currency)}${converted ? ` (approx. ${pln(maxPln)})` : ''} – about ${Math.round(maxPln / need)} times your need (${pln(need)}), and no minimum is given. Check whether the programme mainly funds much larger projects.${fxNote}`); add({ id: 'kwota', dimension: 'finansowy', label: tr('Skala finansowania', 'Funding scale'), result: 'UNKNOWN', mandatory: true, detail: finNote, evidence: ev('grant_max') }) }
@@ -392,7 +398,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     : thematicScore == null ? NO_DATA
     : recommendation === 'slabe' ? tr('Słabe dopasowanie tematyczne – program ma inny cel niż Wasz projekt.', 'Weak thematic fit – the programme has a different goal from your project.')
     : `${why[0] ?? tr('Program jest zbieżny z projektem.', 'The programme fits the project.')}${eligibility === 'UNKNOWN' ? tr(' Część warunków formalnych trzeba potwierdzić.', ' Some formal conditions need confirming.') : ''}`
-  return { eligibility, conditions, informalPath: informal ? path : 'nie_dotyczy', relevance, parts, recommendation, thematic: { score: thematicScore, matched: generalProgramme ? [] : matched.map((c) => c.label), missing: generalProgramme ? [] : pc.filter((c) => !matched.includes(c)).map((c) => c.label), explanation: thematicExpl }, financial: { needPln: need, minPln, maxPln, note: finNote }, why, problems, missing, howToApply, summary }
+  return { eligibility, conditions, informalPath: informal ? path : 'nie_dotyczy', relevance, parts, recommendation, thematic: { score: thematicScore, matched: generalProgramme ? [] : matched.map((c) => c.label), missing: generalProgramme ? [] : pc.filter((c) => !matched.includes(c)).map((c) => c.label), explanation: thematicExpl }, financial: { needPln: need, minPln, maxPln, note: finNote, needCurrency: needCur, callCurrency: callCur, rate, rateDate: conv.ok ? conv.rateDate : null, rateSource: conv.ok ? conv.source : null }, why, problems, missing, howToApply, summary }
 }
 
 const ORDER: Record<Recommendation, number> = { bardzo_dobry: 0, polecany: 1, do_sprawdzenia: 2, brak_danych: 3, slabe: 4, niedostepny: 5 }

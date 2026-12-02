@@ -7,7 +7,7 @@ it('AUDYT: dopasowanie rekordów z bazy', () => {
   const p = process.env.AUDIT_DB
   if (!p) return
   const rows = JSON.parse(fs.readFileSync(p, 'utf8')).results
-  const fx = { rate: 4.4673, date: '2026-11-27', table: '231/A/NBP/2026', source: 'NBP' }
+  const fx = { base: 'EUR' as const, rates: { PLN: 4.4673 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' }
   const extra = process.env.AUDIT_PROFILE ? [['profil z pliku', JSON.parse(fs.readFileSync(process.env.AUDIT_PROFILE, 'utf8'))]] : []
   for (const [name, prof] of process.env.AUDIT_PROFILE ? extra : [['grupa nieformalna, rowery, 35 000 zł', DEMO_PROFILE], ['stowarzyszenie, ogród, 20 000 zł', { ...DEMO_PROFILE, orgType: 'stowarzyszenie', name: 'Stow.', fundingNeeded: 20000, projectTitle: 'Ogród sąsiedzki', projectProblem: 'Brak zieleni', projectActivities: 'warsztaty ogrodnicze', areas: ['srodowisko', 'edukacja'] }]] as [string, unknown][]) {
     console.log(`\n### PROFIL: ${name}`)

@@ -47,10 +47,17 @@ describe('edycja europejska – dopasowanie', () => {
     expect(fr.result).toBe('FAIL')
     expect(fr.detail).toMatch(/open to organisations from: Italy, Greece\. Organisations from France are not listed/)
   })
-  it('inna waluta krajowa (np. SEK) – bez zgadywania kursu', () => {
+  it('inna waluta krajowa (SEK): bez kursu EBC – wynik nieznany; z kursem – porównanie w EUR, oryginał zachowany', () => {
     setRegion({ country: 'SE', lang: 'en' })
-    const k = cond(base({ currency: 'SEK', grant_min: 50000, grant_max: 300000, country: 'SE' }), P({ country: 'SE' }), 'kwota')
+    const o = base({ currency: 'SEK', grant_min: 50000, grant_max: 300000, country: 'SE' })
+    const k = cond(o, P({ country: 'SE' }), 'kwota')
     expect(k.result).toBe('UNKNOWN')
-    expect(k.detail).toMatch(/another currency/)
+    expect(k.detail).toMatch(/no ECB reference rate/)
+    const fx = { base: 'EUR' as const, rates: { SEK: 11.5 }, date: '2026-12-01', source: 'kurs testowy (fikcyjny)' }
+    const m = matchLive(o, P({ country: 'SE', fundingNeeded: 20000 }), fx)
+    expect(m.conditions.find((c) => c.id === 'kwota')!.result).toBe('PASS')
+    expect(m.financial).toMatchObject({ needCurrency: 'EUR', callCurrency: 'SEK', rateDate: '2026-12-01' })
+    expect(o.grant_min).toBe(50000)
+    expect(m.conditions.find((c) => c.id === 'kwota')!.detail).toMatch(/SEK.*the SEK amount applies/)
   })
 })

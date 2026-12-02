@@ -1,3 +1,4 @@
+import { setBudgetCurrency } from '@/lib/edition'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { AnswerEntry, ApplicationDraft, BudgetLine, MatchResult, OrgProfile, SectionId, SectionState } from '@/types'
 import type { KbDocument } from '@/knowledge/types'
@@ -101,6 +102,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   }, [dismissToast])
 
   const profile = state.profile
+  // waluta budżetu z profilu obowiązuje we wszystkich kwotach projektu (formatPLN i budżet)
+  setBudgetCurrency(profile?.budgetCurrency ?? null)
   // fikcyjne nabory tylko w przykładowym projekcie
   const matches = useMemo(() => (profile ? matchAll(profile, workspace === 'sample' ? [...demoOpportunities(state.demoCase), ...KB_OPPORTUNITIES] : KB_OPPORTUNITIES) : {}), [profile, workspace, state.demoCase])
 

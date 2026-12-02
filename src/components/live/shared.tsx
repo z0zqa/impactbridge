@@ -1,5 +1,9 @@
 import { isEU, locale, tr } from '@/lib/edition'
 import { useEffect, useState } from 'react'
+import { convertRange, roundMoney, type RateTable } from '@/lib/currency/conversion'
+import type { CurrencyCode } from '@/lib/currency/currency-config'
+import { formatEstimate, formatMoney } from '@/lib/currency/format'
+import { fetchRates } from '@/lib/currency/fx-provider'
 import { AlertTriangle, CheckCircle2, CircleHelp, ExternalLink, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
 import { liveApi } from '@/lib/live/api'
@@ -46,11 +50,37 @@ export const REC_META: Record<Recommendation, { label: string; tone: 'teal' | 'a
 export const RecBadge = ({ r }: { r: Recommendation }) => <Badge tone={REC_META[r].tone}>{REC_META[r].label}</Badge>
 
 export const fmtDate = (iso: string | null | undefined, withTime = true) => (iso ? new Date(iso).toLocaleString(locale(), { timeZone: 'Europe/Warsaw', dateStyle: 'long', ...(withTime ? { timeStyle: 'short' } : {}) }) : tr('nieznany', 'unknown'))
+/** Oficjalna kwota naboru w oryginalnej walucie (nigdy nie nadpisywana przeliczeniem). */
 export const fmtAmount = (o: Pick<LiveOpportunity, 'grant_min' | 'grant_max' | 'currency'>) => {
-  const c = o.currency === 'EUR' ? 'EUR' : o.currency && o.currency !== 'PLN' ? o.currency : tr('zł', 'PLN')
+  const cur = o.currency ?? null
+  const f = (n: number) => (cur ? formatMoney(n, cur) : `${n.toLocaleString(locale())} ${tr('(waluta nieznana)', '(currency unknown)')}`)
   if (o.grant_min == null && o.grant_max == null) return tr('kwota nieznana', 'amount unknown')
-  if (o.grant_min != null && o.grant_max != null) return `${o.grant_min.toLocaleString(locale())}–${o.grant_max.toLocaleString(locale())} ${c}`
-  return o.grant_max != null ? `${tr('do', 'up to')} ${o.grant_max.toLocaleString(locale())} ${c}` : `${tr('od', 'from')} ${o.grant_min!.toLocaleString(locale())} ${c}`
+  if (o.grant_min != null && o.grant_max != null) return `${f(o.grant_min)} – ${f(o.grant_max)}`
+  return o.grant_max != null ? `${tr('do', 'up to')} ${f(o.grant_max)}` : `${tr('od', 'from')} ${f(o.grant_min!)}`
+}
+
+/** Kursy EBC dla komponentów (jedno pobranie na sesję, wspólna pamięć podręczna). */
+export function useRates() {
+  const [t, setT] = useState<RateTable | null | undefined>(undefined)
+  useEffect(() => { let alive = true; fetchRates().then((x) => alive && setT(x)); return () => { alive = false } }, [])
+  return t
+}
+
+/**
+ * Kwota naboru: oficjalna (oryginalna waluta) + szacunkowy równoważnik w walucie budżetu organizacji (albo w EUR).
+ * Równoważnik zawsze z „≈”, datą i źródłem kursu w podpowiedzi; brak kursu → jawna informacja zamiast przeliczenia.
+ */
+export function GrantAmount({ o, target }: { o: Pick<LiveOpportunity, 'grant_min' | 'grant_max' | 'currency'>; target?: CurrencyCode }) {
+  const rates = useRates()
+  const to: CurrencyCode = target ?? 'EUR'
+  const official = fmtAmount(o)
+  if (o.currency == null || o.currency === to || (o.grant_min == null && o.grant_max == null)) return <>{official}</>
+  const conv = convertRange(o.grant_min, o.grant_max, o.currency, to, rates ?? null)
+  if (rates === undefined) return <>{official}</>
+  if (!conv.ok) return <>{official} <span className="text-xs text-amber-700" title={tr('Brak kursu referencyjnego EBC – nie przeliczamy kwoty.', 'No ECB reference rate available – the amount is not converted.')}>({tr('brak kursu do przeliczenia', 'no rate to convert')})</span></>
+  const est = conv.min != null && conv.max != null ? `${formatEstimate(roundMoney(conv.min), to)} – ${formatMoney(roundMoney(conv.max), to)}` : formatEstimate(roundMoney((conv.max ?? conv.min)!), to)
+  const tip = tr(`Szacunek, nie kwota naboru. Kurs referencyjny EBC z ${conv.rateDate}: 1 ${o.currency} = ${conv.rate.toFixed(4)} ${to}. Źródło: ${conv.source}.`, `Estimate, not the official amount. ECB reference rate of ${conv.rateDate}: 1 ${o.currency} = ${conv.rate.toFixed(4)} ${to}. Source: ${conv.source}.`)
+  return <>{official} <span className="text-xs text-navy-500" title={tip} aria-label={`${est}. ${tip}`}>({est})</span></>
 }
 
 export function SourceButtons({ o, onVerified, compact }: { o: LiveOpportunity; onVerified?: (o: LiveOpportunity, info: { changed: string[]; ok: boolean; error?: string }) => void; compact?: boolean }) {

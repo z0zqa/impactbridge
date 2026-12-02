@@ -15,7 +15,7 @@ describe.skipIf(!DIR)('audyt prawdziwych wyników', () => {
       const res = JSON.parse(fs.readFileSync(path.join(DIR!, f), 'utf8'))
       const req = JSON.parse(fs.readFileSync(path.join(DIR!, `req-${f}`), 'utf8'))
       const p = { ...EMPTY_PROFILE, ...req.profile } as OrgProfile
-      const ranked = rankMatches((res.results as LiveOpportunity[]).map((o) => ({ o, m: matchLive(o, p, { rate: 4.25, date: '', table: '', source: '' }) })))
+      const ranked = rankMatches((res.results as LiveOpportunity[]).map((o) => ({ o, m: matchLive(o, p, { base: 'EUR' as const, rates: { PLN: 4.25 }, date: '2026-11-27', source: 'kurs testowy (fikcyjny)' }) })))
       console.log(`\n=== ${f}: ${p.name} (${p.orgType}, ${p.city}, woj. ${p.voivodeship}, ${p.fundingNeeded} zł) – ${ranked.length} wyników; pojęcia: ${res.interpretation.concepts.map((c: { id: string }) => c.id).join(', ')}`)
       for (const { o, m } of ranked) {
         const fails = m.conditions.filter((c) => c.result === 'FAIL').map((c) => `${c.id}: ${c.detail.slice(0, 90)}`)
