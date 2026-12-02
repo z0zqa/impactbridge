@@ -33,6 +33,21 @@ export function titleName(title) {
   return named.find((x) => !GENERIC_CALL.test(x)) ?? null
 }
 
+/** Domeny krajowe państw UE → kod kraju (strona naboru spoza katalogu). */
+const CC_TLD = { at: 'AT', be: 'BE', bg: 'BG', hr: 'HR', cy: 'CY', cz: 'CZ', dk: 'DK', ee: 'EE', fi: 'FI', fr: 'FR', de: 'DE', gr: 'GR', hu: 'HU', ie: 'IE', it: 'IT', lv: 'LV', lt: 'LT', lu: 'LU', mt: 'MT', nl: 'NL', pl: 'PL', pt: 'PT', ro: 'RO', sk: 'SK', si: 'SI', es: 'ES', se: 'SE' }
+/**
+ * Kraj strony naboru: z katalogu źródeł, z domeny krajowej (.it, .es, .gouv.fr…), a dla domen ogólnych (.org, .com, .eu)
+ * – kraj wyszukiwania, w którym ją znaleziono. Wcześniej strony zagraniczne dostawały „PL” albo nic i znikały z wyników.
+ */
+export function countryOfUrl(url, sources, fallback = null) {
+  const reg = sourceForUrl(url, sources)?.country
+  if (reg) return reg
+  let host = ''
+  try { host = new URL(url).hostname.toLowerCase() } catch { return fallback }
+  if (/(^|\.)europa\.eu$/.test(host)) return 'UE'
+  return CC_TLD[host.split('.').pop()] ?? fallback
+}
+
 /** Strona wygląda na stronę naboru (nie ogólny opis programu). */
 const GENERIC_PAGE = /^(dokumenty|konsultacje|kontakt|komitet|aktualności|archiwum|edycje archiwalne|operatorzy)/i
 const looksLikeCall = (doc, x) => {
@@ -163,7 +178,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     return out
   }
 
-  async function recordsFromPage(doc, { fresh = false, official } = {}) {
+  async function recordsFromPage(doc, { fresh = false, official, country = null } = {}) {
     let x = extractFromDocument(doc)
     // model AI (płatny) tylko dla stron, które w ogóle mówią o naborze – przy wielu śledzonych grantodawcach to istotny koszt
     if (ai?.extract && /nab[oó]r|konkurs|termin|wnios|grant|dotacj/i.test(doc.text ?? '')) x = await ai.extract(doc, x).catch(() => x)
@@ -178,7 +193,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     const pick = (f) => (present(x[f]) ? x[f] : null) ?? docsObs.map((o) => o.data[f]).find(present) ?? null
     return {
       programme_name: programme, institution: sourceForUrl(doc.url, sources)?.name?.split(' (')[0] ?? new URL(doc.url).host,
-      country: sourceForUrl(doc.url, sources)?.country ?? (/\.pl$/i.test(new URL(doc.url).hostname) ? 'PL' : null), region: pick('region'), themes: [...new Set([...x.themes, ...docsObs.flatMap((o) => o.data.themes)])].slice(0, 10),
+      country: countryOfUrl(doc.url, sources, country), region: pick('region'), themes: [...new Set([...x.themes, ...docsObs.flatMap((o) => o.data.themes)])].slice(0, 10),
       eligible_applicants: pick('eligible_applicants') ?? [], informal_groups: [x.informal_groups, ...docsObs.map((o) => o.data.informal_groups)].find((i) => i && i.mode !== 'unknown') ?? { mode: 'unknown', evidence: null },
       own_contribution: pick('own_contribution'), submission_method: pick('submission_method'), partnership: pick('partnership'), max_duration: pick('max_duration'),
       currency: pick('currency'), grant_min: pick('grant_min'), grant_max: pick('grant_max'),
@@ -258,8 +273,8 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
   }
 
   /** Rekord tylko z agregatora (status UNVERIFIED – nie potwierdzamy naboru, pokazujemy go jako trop do sprawdzenia). */
-  function persistAggregatorOnly(doc, aggData, lead) {
-    return persist({ programme_name: cleanAggTitle(lead?.title ?? doc.title?.split(/\s[-|–]\s/)[0]) || null, call_name: cleanAggTitle(lead?.title ?? doc.title) || null, institution: lead?.institution ?? null, country: 'PL', themes: aggData.themes, eligible_applicants: aggData.eligible_applicants, informal_groups: aggData.informal_groups, official_source_url: doc.url, documents: aggData.documents, currency: aggData.currency, grant_min: null, grant_max: null, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: [] }, [obsFromDoc(doc, { ...aggData, grant_min: null, grant_max: null }, { type: 'agregator', official: false })], { recipe: { kind: 'page', url: doc.url }, provider: lead?.source ?? 'wyszukiwarka', note: 'tylko źródło pośrednie' })
+  function persistAggregatorOnly(doc, aggData, lead, country = 'PL') {
+    return persist({ programme_name: cleanAggTitle(lead?.title ?? doc.title?.split(/\s[-|–]\s/)[0]) || null, call_name: cleanAggTitle(lead?.title ?? doc.title) || null, institution: lead?.institution ?? null, country: countryOfUrl(doc.url, sources, country), themes: aggData.themes, eligible_applicants: aggData.eligible_applicants, informal_groups: aggData.informal_groups, official_source_url: doc.url, documents: aggData.documents, currency: aggData.currency, grant_min: null, grant_max: null, eligibility_rules: [], eligible_costs: [], ineligible_costs: [], required_documents: [] }, [obsFromDoc(doc, { ...aggData, grant_min: null, grant_max: null }, { type: 'agregator', official: false })], { recipe: { kind: 'page', url: doc.url }, provider: lead?.source ?? 'wyszukiwarka', note: 'tylko źródło pośrednie' })
   }
 
   async function fromWebResult(item, diag, budget = { left: 0 }) {
@@ -272,9 +287,10 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       }
       diag.errors.push({ url: item.url, error: doc.error ?? `http_${doc.status}` }); diag.rejected?.push({ url: item.url, reason: doc.error === 'robots' ? 'serwis nie pozwala na automatyczne pobieranie (robots.txt)' : 'nie udało się pobrać strony' }); return []
     }
-    if (looksOfficial(doc.url)) return recordsFromPage(doc, { official: true })
+    const sc = item.searchCountry ?? null
+    if (looksOfficial(doc.url)) return recordsFromPage(doc, { official: true, country: sc })
     const aggData = extractFromDocument(doc)
-    if (organizerPage(doc, aggData)) return recordsFromPage(doc, { official: true })
+    if (organizerPage(doc, aggData)) return recordsFromPage(doc, { official: true, country: sc })
     // agregator / nieznana domena: szukamy linku do źródła grantodawcy (jeden krok) i weryfikujemy tam
     const host = new URL(doc.url).host
     const officialLinks = doc.links.filter((l) => { try { const h = new URL(l.href).host; return h !== host && !isAggregator(l.href) && (looksOfficial(l.href) || /(nabor|konkurs|regulamin|grant|dotacj|program)/i.test(l.href + ' ' + l.text)) } catch { return false } }).slice(0, 3)
@@ -282,7 +298,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       const od = await fetcher.get(l.href)
       if (!od.text) continue
       if (!(looksOfficial(od.url) || organizerPage(od, extractFromDocument(od)))) continue
-      const ids = await recordsFromPage(od, { official: true })
+      const ids = await recordsFromPage(od, { official: true, country: sc })
       if (ids.length) { attachAggregator(ids, doc, aggData); return ids }
     }
     // brak linku do źródła (np. dotacje-info) – szukamy strony grantodawcy po nazwie naboru
@@ -291,7 +307,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       if (ids.length) { attachAggregator(ids, doc, aggData); return ids }
     }
     if (!looksLikeCall(doc, aggData)) { diag.rejected?.push({ url: item.url, reason: 'strona nie wygląda na ogłoszenie naboru (brak terminu, regulaminu lub formularza)' }); return [] }
-    return [persistAggregatorOnly(doc, aggData, item.source ? item : null)]
+    return [persistAggregatorOnly(doc, aggData, item.source ? item : null, sc ?? 'PL')]
   }
 
   /** Tropy z serwisów dla NGO: API granty.pl / grantowo.pl, indeks dotacje-info.pl, zapytania site: (fundusze.ngo.pl, witkac.pl). */
@@ -383,7 +399,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
         for (let i = 0; i < 10; i++) for (const list of perQuery) if (list[i]) interleaved.push(list[i])
         const uniq = [...new Map(interleaved.map((r) => [r.url, r])).values()].sort((a, b) => (isAgg(a) ? 1 : 0) - (isAgg(b) ? 1 : 0)).slice(0, 16)
         for (const r of uniq) seen.add(r.url)
-        await pool(uniq, 4, Math.min(deadline, t0 + (deadline - t0) * 0.65), async (r) => { for (const id of await fromWebResult(r, diag, budget)) ids.add(id) }, diag)
+        await pool(uniq, 4, Math.min(deadline, t0 + (deadline - t0) * 0.65), async (r) => { for (const id of await fromWebResult({ ...r, searchCountry: country }, diag, budget)) ids.add(id) }, diag)
         diag.providers.push(w.label)
       } catch (e) { diag.errors.push({ provider: w.label, error: e.message }) }
     }

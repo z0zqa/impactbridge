@@ -21,3 +21,18 @@ describe('Brave – kraj', () => {
     expect(f.calls.map((u) => new URL(u).searchParams.get('country'))).toEqual(['fr', 'all'])
   })
 })
+
+import { countryOfUrl } from './service.mjs'
+import { SOURCES } from './registry.mjs'
+describe('kraj strony naboru spoza katalogu', () => {
+  it.each([
+    ['https://giovanisi.it/bando/x', 'DE', 'IT'],
+    ['https://fundacion-biodiversidad.es/convocatoria', 'FR', 'ES'],
+    ['https://fse.gouv.fr/les-appels-a-projets/x', null, 'FR'],
+    ['https://www.lmr-nrw.de/aktuell/detail/x', 'PL', 'DE'],
+    ['https://ec.europa.eu/info/funding-tenders/x', 'IT', 'EU'],
+    ['https://youthworkshub.org/30959', 'CZ', 'CZ'],
+    ['https://example.com/call', null, null],
+    ['https://niw.gov.pl/nasze-programy/proo', 'DE', 'PL'],
+  ])('%s (wyszukiwanie: %s) → %s', (url, fb, want) => expect(countryOfUrl(url, SOURCES, fb)).toBe(want))
+})
