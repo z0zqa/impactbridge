@@ -1,3 +1,5 @@
+import { missingMandatoryIdentifiers, profileCountry } from '@/lib/org/profile-fields'
+import { tr } from '@/lib/edition'
 import type { BudgetLine, OrgProfile, ProjectContent } from '@/types'
 import { formatPLN } from './format'
 
@@ -54,7 +56,9 @@ export function missingInfo(p: OrgProfile): CheckItem[] {
   const out: CheckItem[] = []
   const ask = (cond: boolean, text: string) => { if (cond) out.push({ status: 'missing', text }) }
   ask(!p.projectDurationMonths || !p.projectStart, 'Kiedy projekt się zacznie i ile potrwa? (harmonogram jest wymagany w większości formularzy)')
-  ask(!p.registrationNumber && p.orgType !== 'grupa_nieformalna', 'Numer KRS fundacji – potrzebny do wniosku i weryfikacji uprawnień (w demo celowo pusty).')
+  // numery wymagane dla formy prawnej w KRAJU organizacji (KRS w Polsce, VR w Niemczech, RNA we Francji…); grupy nieformalne – żadnych
+  const missingIds = missingMandatoryIdentifiers(p)
+  ask(missingIds.length > 0, missingIds.some((d) => d.id === 'pl_krs') && missingIds.length <= 3 && profileCountry(p) === 'PL' ? 'Numer KRS fundacji – potrzebny do wniosku i weryfikacji uprawnień (w demo celowo pusty).' : tr(`Brakuje numerów organizacji: ${missingIds.map((d) => d.pl).join(', ')}.`, `Organisation numbers missing: ${missingIds.map((d) => d.en).join(', ')}.`))
   ask(!p.address || !p.email, 'Adres siedziby i e-mail kontaktowy organizacji.')
   ask(!p.previousProjects, 'Doświadczenie organizacji – czy realizowaliście podobne projekty? Część naborów to punktuje.')
   ask(!p.ownContribution, 'Czy możecie wnieść wkład własny (finansowy albo pracę wolontariuszy)?')

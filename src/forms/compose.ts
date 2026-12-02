@@ -1,3 +1,4 @@
+import { LEGACY_FIELD_CONCEPT, resolveConcept } from '@/lib/org/autofill'
 import type { ApplicationDraft, BudgetLine, MissingItem, Opportunity, OrgProfile, ProjectContent, SectionId } from '@/types'
 import type { FormField, FormSection, FormTemplate } from './types'
 import { FORM_TEMPLATES } from './templates'
@@ -44,8 +45,15 @@ const PROFILE_LABELS: Partial<Record<keyof OrgProfile, string>> = {
 export const profileLabel = (k: keyof OrgProfile) => PROFILE_LABELS[k] ?? String(k)
 
 function profileValue(p: OrgProfile, k: keyof OrgProfile): string | null {
-  const informal = p.orgType === 'grupa_nieformalna'
-  if ((k === 'registrationNumber' || k === 'nip' || k === 'regon') && informal) return `${profileLabel(k)}: nie dotyczy (grupa nieformalna)`
+  // identyfikatory: formularz (szablony polskie) pyta o pojęcie – wartość zależy od kraju i formy prawnej organizacji (lib/org/autofill)
+  if (k === 'registrationNumber' || k === 'nip' || k === 'regon') {
+    const informal = p.orgType === 'grupa_nieformalna'
+    if (informal && !p.fiscalSponsor?.name) return `${profileLabel(k)}: nie dotyczy (grupa nieformalna)`
+    const r = resolveConcept(p, LEGACY_FIELD_CONCEPT[k], 'PL')
+    if (r.status === 'not_applicable') return `${profileLabel(k)}: nie dotyczy${r.note ? ` (${r.note})` : ''}`
+    if (r.status === 'missing' || !r.value) return null
+    return r.needsConfirmation ? `${r.value} [DO POTWIERDZENIA: ${r.note}]` : r.value
+  }
   const v = p[k]
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null
   if (k === 'orgType') return ORG_TYPE_LABELS[v as keyof typeof ORG_TYPE_LABELS]

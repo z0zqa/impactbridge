@@ -28,6 +28,7 @@ function readJson(req, limit) {
 }
 
 export async function handleForms(req, res, url, { ai, send }) {
+  if (url.pathname === '/api/documents/text') return documentText(req, res, send)
   if (url.pathname !== '/api/forms/parse') return false
   if (req.method !== 'POST') { send(res, 405, { error: 'Użyj metody POST.' }); return true }
   // odczyt pliku (i ewentualnie model AI) jest kosztowny – limit na adres
@@ -58,5 +59,22 @@ export async function handleForms(req, res, url, { ai, send }) {
     method, warnings: method === 'ai' ? warnings.filter((w) => !rules.warnings.includes(w)) : warnings,
     stats: { kind: ex.kind, chars: ex.text.length, fields: form.sections.reduce((a, s) => a + s.fields.length, 0) },
   })
+  return true
+}
+
+/**
+ * POST /api/documents/text – tekst dokumentu organizacji (PDF z warstwą tekstową, DOCX, ODT) do podpowiedzi numerów w profilu.
+ * Plik nie jest zapisywany; rozpoznanie numerów odbywa się w przeglądarce, a użytkownik zatwierdza każdą propozycję.
+ */
+async function documentText(req, res, send) {
+  if (req.method !== 'POST') { send(res, 405, { error: 'Użyj metody POST.' }); return true }
+  if (!rateLimit(`dt:${clientIp(req)}`, 20, 10 * 60_000)) { send(res, 429, { error: 'Zbyt wiele plików – spróbuj za kilka minut.' }); return true }
+  const body = await readJson(req, Math.ceil(MAX_FILE * 1.4))
+  if (typeof body.data !== 'string' || !body.data) { send(res, 400, { error: 'Brak pliku.' }); return true }
+  const buf = Buffer.from(body.data, 'base64')
+  if (buf.length > MAX_FILE) { send(res, 413, { error: 'Plik jest za duży (maks. 15 MB).' }); return true }
+  const ex = await extractText(buf, String(body.name ?? 'dokument').slice(0, 200))
+  if (ex.error) { send(res, 422, { error: ex.error }); return true }
+  send(res, 200, { text: ex.text.slice(0, 200_000), kind: ex.kind })
   return true
 }

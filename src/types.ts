@@ -51,6 +51,18 @@ export interface OrgProfile {
   voivodeship: Voivodeship | ''
   /** Kraj (kod ISO, np. 'PT') – używany w edycji europejskiej zamiast województwa. */
   country?: string
+  /** Forma prawna z konfiguracji kraju (lib/org/config.ts), np. 'de_ev', 'fr_asso'. Dawne pole orgType pozostaje kategorią ogólną. */
+  legalForm?: string
+  /** Identyfikatory zależne od kraju (klucz = id z konfiguracji, np. 'de_vr', 'fr_rna'). Polskie KRS/NIP/REGON zapisywane też w dawnych polach. */
+  identifiers?: Record<string, string>
+  /** Stan rejestracji: zarejestrowana, w trakcie rejestracji, grupa nieformalna. */
+  registrationStatus?: 'registered' | 'in_registration' | 'informal'
+  /** Data założenia / rejestracji (YYYY-MM-DD) – niektóre nabory wymagają minimalnego okresu działania. */
+  foundedOn?: string
+  /** Organizacja-patron (fiscal sponsor), przez którą aplikuje grupa nieformalna lub nowa organizacja. */
+  fiscalSponsor?: { name: string; country: string; legalForm?: string; registrationId?: string }
+  /** Dokumenty organizacji (metadane; pliki w lokalnym magazynie przeglądarki). */
+  documents?: import('@/lib/org/documents').OrgDocument[]
   website: string
   // Dane formalne i kontaktowe – potrzebne w niemal każdym formularzu
   address: string

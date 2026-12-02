@@ -7,11 +7,14 @@ import { useStore } from '@/store/AppStore'
 import { EMPTY_PROFILE, DEMO_PROFILE } from '@/data/demoProfile'
 import { AREA_LABELS, ORG_TYPE_LABELS, OWN_CONTRIBUTION_LABELS, VOIVODESHIPS } from '@/lib/labels'
 import { RegistryCheckPanel } from '@/components/RegistryCheckPanel'
+import { OrgIdentityFields } from '@/components/OrgIdentityFields'
+import { OrgDocuments } from '@/components/OrgDocuments'
+import { getIdentifier, identifierFields, identifierLabel, legalFormLabel, profileLegalForm } from '@/lib/org/profile-fields'
 import { PROFILE_STEPS, isFilled, profileCompletion, stepCompletion } from '@/lib/profile'
 import { cn, formatMonth, formatPLN } from '@/lib/format'
 import { formatMoney } from '@/lib/currency/format'
 import { LAW_SHORT, sphereLabel, spheresForAreas } from '@/data/legal'
-import { countryName, currentCountry, EU_COUNTRIES, isEU, locale, tr } from '@/lib/edition'
+import { countryName, currentCountry, currentLang, isEU, locale, saveRegion, tr } from '@/lib/edition'
 import { currencySymbol, defaultBudgetCurrency, SUPPORTED_CURRENCIES, type CurrencyCode } from '@/lib/currency/currency-config'
 
 const STEP_COUNT = PROFILE_STEPS.length // + podsumowanie
@@ -41,6 +44,8 @@ export default function Profile() {
     saveProfile(p)
     setDirty(false)
     notify(msg)
+    // kraj organizacji inny niż wybrany region → przełączamy region (źródła finansowania, waluta, formularze) i przeładowujemy
+    if (p.country && p.country.toUpperCase() !== currentCountry()) { saveRegion({ country: p.country.toUpperCase(), lang: currentLang() }); setTimeout(() => location.reload(), 400) }
   }
   const goTo = (n: number) => {
     if (dirty) save(tr('Zapisano zmiany w profilu', 'Profile changes saved'))
@@ -118,31 +123,14 @@ export default function Profile() {
                     <Field label={tr('Nazwa organizacji lub inicjatywy', 'Organisation or initiative name')} required className="md:col-span-2">
                       <Input value={p.name} onChange={(e) => set('name', e.target.value)} placeholder={tr('np. Sąsiedzka Pracownia Rowerowa', 'e.g. Neighbourhood Bike Workshop')} />
                     </Field>
-                    <Field label={tr('Forma organizacji', 'Organisation type')} required hint={tr('Od formy zależy, do których naborów możesz aplikować samodzielnie.', 'The type determines which calls you can apply to on your own.')}>
-                      <Select value={p.orgType} onChange={(e) => set('orgType', e.target.value as OrgType)}>
-                        <option value="">{tr('Wybierz…', 'Choose…')}</option>
-                        {Object.entries(ORG_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                      </Select>
-                    </Field>
-                    <Field label={tr('Status prawny', 'Legal status')} hint={tr('Np. wpis do KRS, ewidencja starosty, grupa bez osobowości prawnej.', 'E.g. entry in the national register of associations/foundations, or a group without legal personality.')}>
-                      <Input value={p.legalStatus} onChange={(e) => set('legalStatus', e.target.value)} />
-                    </Field>
-                    <Field label={tr('Numer KRS / ewidencji', 'Registration number')} hint={p.orgType === 'grupa_nieformalna' ? tr('Grupy nieformalne nie mają numeru rejestrowego – zostaw puste.', 'Informal groups have no registration number – leave empty.') : tr('Jeśli dotyczy.', 'If applicable.')}>
-                      <Input value={p.registrationNumber} onChange={(e) => set('registrationNumber', e.target.value)} disabled={p.orgType === 'grupa_nieformalna'} />
-                    </Field>
+                    <OrgIdentityFields p={p} onChange={(n) => { setP(n); setDirty(true) }} />
                     <Field label={tr('Strona www / media społecznościowe', 'Website / social media')}>
                       <Input value={p.website} onChange={(e) => set('website', e.target.value)} placeholder={tr('np. facebook.com/…', 'e.g. facebook.com/…')} />
                     </Field>
                     <Field label={tr('Miejscowość', 'Town / city')} required>
                       <Input value={p.city} onChange={(e) => set('city', e.target.value)} />
                     </Field>
-                    {eu ? (
-                      <Field label={tr('Kraj', 'Country')} required hint={tr('Od kraju zależy, które krajowe źródła finansowania przeszukujemy (obok programów UE).', 'The country determines which national funding sources we search (alongside EU programmes).')}>
-                        <Select value={p.country ?? ''} onChange={(e) => set('country', e.target.value)}>
-                          {EU_COUNTRIES.filter(([c]) => c !== 'PL').map(([c]) => <option key={c} value={c}>{countryName(c)}</option>)}
-                        </Select>
-                      </Field>
-                    ) : (
+                    {!eu && (
                     <Field label="Województwo" required>
                       <Select value={p.voivodeship} onChange={(e) => set('voivodeship', e.target.value as Voivodeship)}>
                         <option value="">{tr('Wybierz…', 'Choose…')}</option>
@@ -159,14 +147,13 @@ export default function Profile() {
                     <Field label={tr('Telefon', 'Phone')}><Input value={p.phone} onChange={(e) => set('phone', e.target.value)} /></Field>
                     {p.orgType !== 'grupa_nieformalna' && (
                       <>
-                        <Field label={tr('NIP', 'Tax ID (VAT)')}><Input value={p.nip} onChange={(e) => set('nip', e.target.value)} /></Field>
-                        {!eu && <Field label="REGON"><Input value={p.regon} onChange={(e) => set('regon', e.target.value)} /></Field>}
                         {!eu && <RegistryCheckPanel p={p} onApply={(patch) => { setP((x) => ({ ...x, ...patch })); setDirty(true) }} />}
                       </>
                     )}
                     <Field label={tr('Osoby upoważnione do reprezentacji', 'People authorised to represent the organisation')} hint={tr('Imiona, nazwiska i funkcje zgodnie z rejestrem – dla grupy nieformalnej: osoby podpisujące wniosek.', 'Names and roles as in the register – for an informal group: the people signing the application.')}><Input value={p.representatives} onChange={(e) => set('representatives', e.target.value)} /></Field>
                     <Field label={tr('Osoba do kontaktu w sprawie wniosku', 'Contact person for the application')} hint={tr('Imię i nazwisko, telefon, e-mail.', 'Name, phone, e-mail.')}><Input value={p.contactPerson} onChange={(e) => set('contactPerson', e.target.value)} /></Field>
                     <Field label={tr('Numer rachunku bankowego', 'Bank account number')} className="md:col-span-2" hint={tr('Wymagany m.in. w ofertach do samorządu.', 'Required e.g. in applications to local government.')}><Input value={p.bankAccount} onChange={(e) => set('bankAccount', e.target.value)} /></Field>
+                    <OrgDocuments p={p} onChange={(n) => { setP(n); setDirty(true) }} />
                     {p.orgType === 'grupa_nieformalna' && (
                       <div className="flex gap-2 rounded-xl bg-mint p-3 text-sm text-teal-900 md:col-span-2">
                         <Info className="mt-0.5 h-4 w-4 shrink-0" />
@@ -273,6 +260,8 @@ function Summary({ p, completion, onEdit, onFind }: { p: OrgProfile; completion:
     if (k === 'projectBudget' || k === 'fundingNeeded' || k === 'annualBudget') return formatMoney(v as number, p.budgetCurrency ?? defaultBudgetCurrency(p.country ?? (isEU() ? currentCountry() : 'PL')))
     if (k === 'projectStart') return formatMonth(v as string)
     if (k === 'country') return countryName(v as string)
+    if (k === 'legalForm') { const f = profileLegalForm(p); return f ? legalFormLabel(f) : '' }
+    if (k === 'identifiers') return identifierFields(profileLegalForm(p)).map((f) => [identifierLabel(f.def), getIdentifier(p, f.def)]).filter(([, x]) => x).map(([l, x]) => `${l}: ${x}`).join(' · ')
     return String(v)
   }
   return (
