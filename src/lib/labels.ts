@@ -1,12 +1,5 @@
 import type { Area, OrgType, OwnContribution, Voivodeship, OpportunityStatus, ApplicantMode } from '@/types'
-import { isEU, tr } from '@/lib/edition'
-
-// Etykiety jako gettery – zwracają tekst w języku bieżącej edycji, a użycie (LABELS[klucz], Object.entries) się nie zmienia.
-function labels<K extends string>(pairs: Record<K, [string, string]>): Record<K, string> {
-  const out = {} as Record<K, string>
-  for (const k of Object.keys(pairs) as K[]) Object.defineProperty(out, k, { get: () => tr(pairs[k][0], pairs[k][1]), enumerable: true })
-  return out
-}
+import { bilingual as labels, isEU, tr } from '@/lib/edition'
 
 export const ORG_TYPE_LABELS: Record<OrgType, string> = labels<OrgType>({
   fundacja: ['Fundacja', 'Foundation'],

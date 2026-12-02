@@ -6,6 +6,8 @@ import Welcome from '@/pages/Welcome'
 import Dashboard from '@/pages/Dashboard'
 import { NetworkProvider } from '@/store/NetworkStore'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { RegionGate } from '@/components/RegionPicker'
+import { regionChosen, tr } from '@/lib/edition'
 
 /**
  * Ekrany ładowane dopiero przy pierwszym wejściu (mniejszy pierwszy plik JS). Po nowym wdrożeniu stary plik ekranu
@@ -36,7 +38,7 @@ const AdminDiagnostics = lazyPage(() => import('@/pages/AdminDiagnostics'))
 const NetworkRoutes = lazyPage(() => import('@/pages/network/NetworkRoutes'))
 const DemoLauncher = lazyPage(() => import('@/pages/DemoLauncher'))
 
-const PageFallback = () => <div className="space-y-4 pt-2" aria-busy="true" aria-label="Wczytywanie"><div className="skeleton h-12 w-2/3 rounded-2xl" /><div className="skeleton h-64 rounded-[1.75rem]" /></div>
+const PageFallback = () => <div className="space-y-4 pt-2" aria-busy="true" aria-label={tr('Wczytywanie', 'Loading')}><div className="skeleton h-12 w-2/3 rounded-2xl" /><div className="skeleton h-64 rounded-[1.75rem]" /></div>
 
 function Routed() {
   const { state, workspace } = useStore()
@@ -47,6 +49,8 @@ function Routed() {
   if (loc.pathname === '/demo/srebrny-krok' || loc.pathname === '/demo/zielony-zakatek') return <Suspense fallback={null}><DemoLauncher /></Suspense>
   // moduł Network działa niezależnie od profilu grantowego (firmy nie potrzebują profilu NGO)
   if (loc.pathname.startsWith('/siec')) return <AppLayout><ErrorBoundary resetKey={loc.pathname}><Routes><Route path="/siec/*" element={<Suspense fallback={<PageFallback />}><NetworkRoutes /></Suspense>} /></Routes></ErrorBoundary></AppLayout>
+  // pierwsza wizyta: pytamy, skąd jest organizacja (kraj UE → źródła finansowania i język); dotychczasowi użytkownicy zostają w edycji polskiej
+  if (!state.started && !regionChosen()) return <RegionGate />
   if (!state.started) return <Welcome />
   return (
     <AppLayout>

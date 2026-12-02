@@ -5,7 +5,7 @@
  * Agregator może pomóc odkryć nabór, ale bez źródła oficjalnego rekord ma status UNVERIFIED.
  */
 import crypto from 'node:crypto'
-import { SOURCES, sourceForUrl } from './registry.mjs'
+import { SOURCES, sourceForUrl, sourcesForCountry } from './registry.mjs'
 import { extractFromDocument, findThemes, verifyEvidence } from './extract.mjs'
 import { determineStatus, mergeObservations, dedupeKey, isStale } from './status.mjs'
 import { crawlSource } from './providers/crawl.mjs'
@@ -107,7 +107,8 @@ async function pool(items, size, deadline, fn, diag) {
 export function createLiveService({ db, fetcher, ec, web = [], ai = null, sources = SOURCES, now = () => new Date(), aggregators = false }) {
   const crawlSources = sources.filter((s) => s.kind === 'crawl')
   const isAggregator = (url) => { const s = sourceForUrl(url, sources); return s?.category === 'aggregator' || s?.official === false }
-  const looksOfficial = (url) => !isAggregator(url) && (sourceForUrl(url, sources)?.official || /\.gov\.pl|europa\.eu|bip\./.test(url))
+  // domeny administracji publicznej w państwach UE (np. .gov.pl, .gouv.fr, .gob.es, .gv.at, .bund.de, .gov.ie)
+  const looksOfficial = (url) => !isAggregator(url) && (sourceForUrl(url, sources)?.official || /\.gov\.[a-z]{2}\b|\.gouv\.fr|\.gob\.es|\.gv\.at|\.bund\.de|\.govt?\.(ie|mt|lv|lt|si|hr)|europa\.eu|bip\./.test(url))
 
   function persist(rec, observations, meta) {
     const { merged, conflicts } = mergeObservations(observations)
@@ -320,6 +321,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     const interp = interpret({ text: query, profile, filters })
     if (filters.queries?.pl?.length) interp.queries.pl = filters.queries.pl.slice(0, 8)
     if (filters.queries?.en?.length) interp.queries.en = filters.queries.en.slice(0, 4)
+    if (filters.queries?.national?.length) interp.queries.national = filters.queries.national.slice(0, 8)
     const diag = { providers: [], unavailable: [], errors: [], queries: [], rejected: [], aggregators: [] }
     const t0 = Date.now(); diag.timings = {}
     // limit czasu: po jego upływie nie pobieramy kolejnych stron – zwracamy to, co już zweryfikowano
@@ -329,6 +331,10 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     const seen = new Set()
     const ids = new Set()
     const scope = filters.scope ?? 'wszystkie'
+    // kraj organizacji: Polska = pełna edycja polska; inny kraj UE = jego źródła krajowe + programy UE (bez polskich źródeł i agregatorów)
+    const country = String(filters.country ?? 'PL').toUpperCase()
+    const foreign = country !== 'PL'
+    const inScope = new Set(sourcesForCountry(country, sources).map((s) => s.id))
     // 1. UE – oficjalne API
     if (scope !== 'krajowy' && ec) {
       try {
@@ -342,7 +348,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
       // najpierw główne źródła, potem grantodawcy pasujący tematycznie do projektu (limit czasu nie starcza na wszystkich przy zimnej pamięci)
       const want = new Set((interp.concepts ?? []).map((c) => c.id))
       const rel = (s) => (s.core ? 100 : (s.themes ?? []).filter((t) => want.has(t)).length)
-      for (const s of [...crawlSources].sort((a, b) => rel(b) - rel(a))) {
+      for (const s of crawlSources.filter((x) => inScope.has(x.id)).sort((a, b) => rel(b) - rel(a))) {
         const name = s.name.split(' (')[0]
         try {
           let failed = 0
@@ -362,7 +368,10 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     for (const w of connected) {
       try {
         const perQuery = []
-        for (const q of interp.queries.pl.slice(0, 8)) { const r = await w.search(q); perQuery.push(r); diag.queries.push({ provider: w.label, query: q, results: r.length }) }
+        const qs = foreign ? (interp.queries.national ?? []) : interp.queries.pl
+        // w edycji europejskiej wyszukiwarka może zawęzić wyniki do oficjalnych domen kraju i UE (Claude web search)
+        const allowedDomains = foreign ? [...new Set([...sources.filter((x) => inScope.has(x.id)).flatMap((x) => x.domains.filter((d) => /\./.test(d) && !d.startsWith('.'))), 'europa.eu'])] : undefined
+        for (const q of qs.slice(0, 8)) { const r = await w.search(q, { lang: foreign ? 'en' : 'pl', allowedDomains, country }); perQuery.push(r); diag.queries.push({ provider: w.label, query: q, results: r.length }) }
         mark('zapytania')
         // na zmianę z każdego zapytania (żeby lokalne zapytania nie zostały wyparte przez ogólne), bez agregatorów na początku
         const isAgg = (r) => sourceForUrl(r.url, sources)?.category === 'aggregator'
@@ -376,7 +385,7 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     }
     mark('wyszukiwarka')
     // 4. Serwisy dla NGO (agregatory): tylko odkrywanie – każdy trop weryfikujemy u grantodawcy
-    if (aggregators && scope !== 'miedzynarodowy' && deadline - Date.now() > 8000) {
+    if (aggregators && !foreign && scope !== 'miedzynarodowy' && deadline - Date.now() > 8000) {
       const errBefore = diag.errors.length
       // pobranie list tropów też mieści się w limicie (zostawiamy ~3 s na weryfikację i odpowiedź)
       let leadTimer
@@ -391,7 +400,10 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
     mark('agregatory')
     const records = [...ids].map((id) => db.getOpportunity(id)).filter(Boolean)
       .map((r) => ({ ...r, relevance_hits: relevance(r, interp) }))
-      .filter((r) => r.relevance_hits > 0 || !interp.concepts.length)
+      // strony krajowe w języku kraju (np. niemieckim) nie zawierają polskich ani angielskich słów kluczowych – oficjalne źródła kraju zostają
+      .filter((r) => r.relevance_hits > 0 || !interp.concepts.length || (foreign && r.country === country))
+      // rekordy z innych krajów (z wcześniejszych wyszukiwań w bazie) nie trafiają do wyników tego kraju
+      .filter((r) => !r.country || r.country === 'UE' || r.country === 'EU' || r.country === country)
     const searchId = userId ? db.addSearch(userId, query, filters, records.map((r) => r.id), diag) : null
     return { searchId, interpretation: interp, results: records.map((r) => withMeta(r)), diagnostics: diag }
   }

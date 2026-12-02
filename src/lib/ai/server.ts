@@ -3,6 +3,8 @@
  * i dane potrzebne do jego wykonania. Bez serwera (np. statyczny build) aplikacja działa w jawnym
  * trybie demonstracyjnym, a walidacja reguł działa lokalnie.
  */
+import { currentCountry, currentLang } from '@/lib/edition'
+
 const BASE = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')
 
 export type AiMode = 'ai' | 'demo' | 'checking'
@@ -33,7 +35,7 @@ export class AiError extends Error {
 export async function callAi<T>(task: AiTask, payload: unknown): Promise<T> {
   let r: Response
   try {
-    r = await fetch(`${BASE}/ai/${task}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    r = await fetch(`${BASE}/ai/${task}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-IB-Lang': currentLang(), 'X-IB-Country': currentCountry() }, body: JSON.stringify(payload) })
   } catch {
     throw new AiError('Brak połączenia z serwerem AI.')
   }

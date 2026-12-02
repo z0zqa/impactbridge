@@ -4,9 +4,10 @@ import { clientIp, isHttps } from '../http.mjs'
  * z ciasteczka httpOnly (anonimowy użytkownik – bez zbędnych danych osobowych).
  */
 import crypto from 'node:crypto'
-import { SOURCES, CATEGORY_LABELS } from './registry.mjs'
-import { FUNDER_TYPES } from './funders.mjs'
-import { CONCEPT_LABELS } from './queries.mjs'
+import { SOURCES, CATEGORY_LABELS, sourcesForCountry, localized } from './registry.mjs'
+import { FUNDER_TYPES, FUNDER_TYPES_EN } from './funders.mjs'
+import { CONCEPT_LABELS, CONCEPT_LABELS_EN } from './queries.mjs'
+import { EU_CODES } from './eu.mjs'
 import { isStale } from './status.mjs'
 import { passagesForOpportunity } from './passages.mjs'
 import { logEvent, markSuccess } from './diagnostics.mjs'
@@ -24,7 +25,7 @@ export function rateLimit(key, max, windowMs) {
 setInterval(() => { const t = Date.now(); for (const [k, arr] of hits) if (!arr.length || t - arr[arr.length - 1] > 3600e3) hits.delete(k) }, 10 * 60_000).unref()
 
 const str = (v, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '')
-const PROFILE_KEYS = ['name', 'orgType', 'city', 'voivodeship', 'mission', 'areas', 'targetGroups', 'activities', 'previousProjects', 'members', 'volunteers', 'ownContribution', 'projectTitle', 'projectProblem', 'projectActivities', 'projectBeneficiaries', 'projectImpact', 'projectBudget', 'fundingNeeded', 'projectLocation', 'projectDurationMonths', 'projectParticipants', 'projectStart', 'registrationNumber']
+const PROFILE_KEYS = ['name', 'orgType', 'city', 'voivodeship', 'country', 'mission', 'areas', 'targetGroups', 'activities', 'previousProjects', 'members', 'volunteers', 'ownContribution', 'projectTitle', 'projectProblem', 'projectActivities', 'projectBeneficiaries', 'projectImpact', 'projectBudget', 'fundingNeeded', 'projectLocation', 'projectDurationMonths', 'projectParticipants', 'projectStart', 'registrationNumber']
 /** Do serwera trafiają tylko pola profilu potrzebne do dopasowania (bez danych kontaktowych, NIP, rachunku). */
 /** Kontekst projektu z bazy treści (tytuł, działania, rezultaty, budżet); `illustrative` = dane scenariusza demonstracyjnego. */
 export function cleanProject(x) {
@@ -53,6 +54,12 @@ async function eurRate() {
   return value
 }
 
+/** Kraj organizacji (kod ISO państwa UE) i język interfejsu – z nagłówków klienta; domyślnie Polska i polski. */
+export function regionOf(req) {
+  const c = String(req.headers['x-ib-country'] ?? '').toUpperCase()
+  return { country: EU_CODES.has(c) ? c : 'PL', lang: String(req.headers['x-ib-lang'] ?? '').toLowerCase() === 'en' ? 'en' : 'pl' }
+}
+
 export function userIdFrom(req, res) {
   const m = (req.headers.cookie ?? '').match(/(?:^|;\s*)ib_uid=([a-f0-9-]{36})/)
   if (m) return m[1]
@@ -75,6 +82,8 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
   const p = url.pathname
   if (!p.startsWith('/api/grants') && p !== '/api/fx/eur' && !p.startsWith('/api/saved') && !p.startsWith('/api/searches') && !p.startsWith('/api/copilot') && p !== '/api/assistant' && p !== '/api/sources' && p !== '/api/funders' && p !== '/api/integrations' && p !== '/api/registry/verify') return false
   const userId = userIdFrom(req, res)
+  const { country, lang } = regionOf(req)
+  const t = (pl, en) => (lang === 'en' ? en : pl)
 
   if (p === '/api/fx/eur') {
     // oficjalny średni kurs NBP (tabela A) – ze źródłem i datą; bez kursu nie przeliczamy
@@ -98,16 +107,17 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
   }
   if (p === '/api/funders') {
     // katalog grantodawców dla użytkownika: tylko źródła z adresem strony (bez agregatorów i szczegółów technicznych)
-    const funders = SOURCES.filter((s) => s.url && s.type).map((s) => ({ id: s.id, name: s.name, type: s.type, url: s.url, region: s.region ?? null, themes: s.themes ?? [], tags: s.tags ?? [], applicants: s.applicants ?? null, note: s.note ?? null, tracked: s.kind === 'crawl' || s.kind === 'ec_api', verified: s.verified ?? null }))
-    send(res, 200, { funders, types: FUNDER_TYPES, themes: CONCEPT_LABELS }); return true
+    // tylko źródła właściwe dla kraju organizacji (Polska: katalog polski + UE; inny kraj: źródła krajowe + UE)
+    const funders = sourcesForCountry(country).filter((s) => s.url && s.type).map((x) => localized(x, lang)).map((s) => ({ id: s.id, name: s.name, type: s.type, url: s.url, region: s.region ?? null, country: s.country, themes: s.themes ?? [], tags: s.tags ?? [], applicants: s.applicants ?? null, note: s.note ?? null, tracked: s.kind === 'crawl' || s.kind === 'ec_api', verified: s.verified ?? null }))
+    send(res, 200, { country, funders, types: lang === 'en' ? FUNDER_TYPES_EN : FUNDER_TYPES, themes: lang === 'en' ? CONCEPT_LABELS_EN : CONCEPT_LABELS }); return true
   }
   if (p === '/api/sources') { send(res, 200, { categories: CATEGORY_LABELS, sources: SOURCES.map(({ follow, ...s }) => ({ ...s, follow: follow ? String(follow) : null })) }); return true }
 
   if (p === '/api/grants/search' && req.method === 'POST') {
-    if (!status().live) { send(res, 503, { code: 'search_unavailable', error: 'Wyszukiwanie naborów jest teraz niedostępne. Spróbuj ponownie później.' }); return true }
-    if (!rateLimit(`s:${ip}`, 6, 60000)) { send(res, 429, { error: 'Zbyt wiele wyszukiwań – spróbuj za minutę.' }); return true }
+    if (!status().live) { send(res, 503, { code: 'search_unavailable', error: t('Wyszukiwanie naborów jest teraz niedostępne. Spróbuj ponownie później.', 'Grant search is unavailable right now. Please try again later.') }); return true }
+    if (!rateLimit(`s:${ip}`, 6, 60000)) { send(res, 429, { error: t('Zbyt wiele wyszukiwań – spróbuj za minutę.', 'Too many searches – try again in a minute.') }); return true }
     const body = await readBody(req)
-    const filters = typeof body.filters === 'object' && body.filters ? body.filters : {}
+    const filters = { ...(typeof body.filters === 'object' && body.filters ? body.filters : {}), country }
     const out = await service.search({ query: str(body.query, 1500), filters, profile: cleanProfile(body.profile), userId })
     logEvent('wyszukiwanie', 'info', `Czas etapów (ms): ${JSON.stringify(out.diagnostics.timings ?? {})}`)
     for (const e of out.diagnostics.errors) logEvent('wyszukiwanie', 'warn', `${e.provider ?? e.url}: ${e.error}`)
@@ -117,14 +127,16 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     send(res, 200, out); return true
   }
   if (p === '/api/grants' && req.method === 'GET') {
-    const rows = db.listOpportunities({ status: url.searchParams.get('status') ?? undefined, q: url.searchParams.get('q') ?? undefined, limit: 200 })
+    // nabory właściwe dla kraju organizacji: krajowe (ten kraj) i programy UE; rekordy bez kraju traktujemy jak polskie (dane sprzed edycji europejskiej)
+    const inCountry = (r) => r.country === 'UE' || r.country === 'EU' || (r.country ?? 'PL') === country
+    const rows = db.listOpportunities({ status: url.searchParams.get('status') ?? undefined, q: url.searchParams.get('q') ?? undefined, limit: 400 }).filter(inCountry).slice(0, 200)
     send(res, 200, { results: rows.map((r) => ({ ...r, stale: isStale(r), sources: db.sources(r.id) })) }); return true
   }
   const m = p.match(/^\/api\/grants\/(opp_[a-f0-9-]{36})(\/[a-z-]+)?$/)
   if (m) {
     const id = m[1], action = m[2] ?? ''
     const opp = db.getOpportunity(id)
-    if (!opp) { send(res, 404, { error: 'Nie znaleziono naboru.' }); return true }
+    if (!opp) { send(res, 404, { error: t('Nie znaleziono naboru.', 'Call not found.') }); return true }
     if (!action && req.method === 'GET') {
       send(res, 200, { opportunity: service.withMeta(opp), versions: db.versions(id).map(({ snapshot, ...v }) => ({ ...v, deadline: snapshot.deadline, status: snapshot.status, grant_max: snapshot.grant_max })), log: db.verificationLog(id) }); return true
     }
@@ -136,7 +148,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     if (action === '/eligibility' && req.method === 'POST') {
       if (!ai) { send(res, 503, { code: 'ai_unavailable', error: 'Szczegółowa analiza jest teraz niedostępna. Ocena warunków na stronie naboru nadal działa.' }); return true }
       const body = await readBody(req)
-      send(res, 200, await ai.eligibility(service.withMeta(opp), cleanProfile(body.profile))); return true
+      send(res, 200, await ai.eligibility(service.withMeta(opp), cleanProfile(body.profile), lang)); return true
     }
     if (action === '/form' && req.method === 'POST') {
       if (opp.form_structure) { send(res, 200, { form: opp.form_structure, cached: true }); return true }
@@ -161,7 +173,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
   if (p === '/api/searches' && req.method === 'GET') { send(res, 200, { searches: db.searches(userId) }); return true }
 
   if ((p === '/api/assistant' || p === '/api/copilot') && req.method === 'POST') {
-    if (!rateLimit(`c:${ip}`, 20, 60000)) { send(res, 429, { error: 'Zbyt wiele pytań – spróbuj za minutę.' }); return true }
+    if (!rateLimit(`c:${ip}`, 20, 60000)) { send(res, 429, { error: t('Zbyt wiele pytań – spróbuj za minutę.', 'Too many questions – try again in a minute.') }); return true }
     const body = await readBody(req)
     const question = str(body.question, 1500)
     if (!question.trim()) { send(res, 400, { error: 'Pusty komunikat.' }); return true }
@@ -169,9 +181,9 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     const profile = cleanProfile(body.profile)
     const field = ctx.field && typeof ctx.field === 'object' ? { label: str(ctx.field.label, 300), text: str(ctx.field.text, 6000), limit: Number(ctx.field.limit) || null } : null
     // poprawa konkretnego fragmentu wniosku
-    if (field?.text && /(popraw|przeredaguj|skróć|ulepsz|zredaguj|uprość)/i.test(question)) {
+    if (field?.text && /(popraw|przeredaguj|skróć|ulepsz|zredaguj|uprość|improve|rewrite|shorten|edit|simplify|polish)/i.test(question)) {
       if (!ai) { send(res, 200, { mode: 'niedostepny', message: 'Poprawianie tekstu przez asystenta jest teraz niedostępne. Możesz edytować odpowiedź ręcznie – kontrola jakości wskaże ogólniki i przekroczony limit.' }); return true }
-      try { const out = await ai.improveText(field.text, question, { profile, limit: field.limit }); markSuccess('ai'); send(res, 200, { mode: 'popraw', field: field.label, ...out }) } catch (e) { logEvent('ai', 'error', e.message, { route: p }); send(res, 200, { mode: 'niedostepny', message: 'Asystent jest chwilowo niedostępny. Spróbuj ponownie za chwilę.' }) }
+      try { const out = await ai.improveText(field.text, question, { profile, limit: field.limit, lang }); markSuccess('ai'); send(res, 200, { mode: 'popraw', field: field.label, ...out }) } catch (e) { logEvent('ai', 'error', e.message, { route: p }); send(res, 200, { mode: 'niedostepny', message: 'Asystent jest chwilowo niedostępny. Spróbuj ponownie za chwilę.' }) }
       return true
     }
     const ids = [...new Set([...(Array.isArray(body.opportunityIds) ? body.opportunityIds : []), ...(typeof ctx.opportunityId === 'string' ? [ctx.opportunityId] : [])])].filter((x) => typeof x === 'string').slice(0, 8)
@@ -187,7 +199,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     const kb = Array.isArray(body.kb) ? body.kb.slice(0, 6).map((k) => ({ id: str(k.id, 120), doc: str(k.doc, 200), page: k.page ?? null, text: str(k.text, 1200) })) : []
     if (!ai) { send(res, 200, { mode: 'zrodla', message: focus ? 'Asystent nie może teraz sformułować odpowiedzi. Poniżej fragmenty oficjalnych dokumentów tego naboru, które dotyczą pytania.' : 'Asystent nie może teraz sformułować odpowiedzi. Poniżej nabory i fragmenty dokumentów, które dotyczą pytania.', records: slim, passages, kb, focusId: focus?.id ?? null }); return true }
     try {
-      const ans = await ai.copilot(question, { profile, records: slim, kb, passages, context: { page: str(ctx.page, 60), field: field?.label ?? null, focus: focus?.call_name ?? null, project: cleanProject(ctx.project) } })
+      const ans = await ai.copilot(question, { profile, records: slim, kb, passages, context: { page: str(ctx.page, 60), field: field?.label ?? null, focus: focus?.call_name ?? null, project: cleanProject(ctx.project) }, lang })
       markSuccess('ai')
       send(res, 200, { mode: 'ai', ...ans, records: slim, kb, passages, focusId: focus?.id ?? null })
     } catch (e) {

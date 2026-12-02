@@ -1,3 +1,4 @@
+import { bilingual } from '@/lib/edition'
 /** Typy naborów na żywo (z serwera) – zgodne z tabelą funding_opportunities. */
 export type LiveStatus = 'OPEN' | 'UPCOMING' | 'CLOSED' | 'UNVERIFIED' | 'CANCELLED'
 export type InformalMode = 'direct' | 'with_partner' | 'registered_only' | 'other_entity' | 'unknown'
@@ -102,7 +103,7 @@ export interface Interpretation {
   region: string | null
   amount: string | null
   scope: string
-  queries: { pl: string[]; en: string[] }
+  queries: { pl: string[]; en: string[]; national?: string[] }
 }
 
 export interface SearchResponse {
@@ -112,16 +113,16 @@ export interface SearchResponse {
   diagnostics: { providers: string[]; unavailable: { provider: string; reason?: string; connection?: boolean }[]; errors: { url?: string; provider?: string; error: string }[]; aggregators?: { source: string; found: number }[] }
 }
 
-export const STATUS_LABELS: Record<LiveStatus, string> = {
-  OPEN: 'Otwarty', UPCOMING: 'Zapowiedziany', CLOSED: 'Zamknięty', UNVERIFIED: 'Niezweryfikowany', CANCELLED: 'Unieważniony',
-}
-export const INFORMAL_LABELS: Record<InformalMode, string> = {
-  direct: 'Grupy nieformalne mogą aplikować bezpośrednio',
-  with_partner: 'Grupy nieformalne – przez organizację-patrona lub partnera',
-  registered_only: 'Wymagana zarejestrowana organizacja',
-  other_entity: 'Wymagany inny rodzaj podmiotu',
-  unknown: 'Brak informacji o grupach nieformalnych',
-}
+export const STATUS_LABELS: Record<LiveStatus, string> = bilingual<LiveStatus>({
+  OPEN: ['Otwarty', 'Open'], UPCOMING: ['Zapowiedziany', 'Upcoming'], CLOSED: ['Zamknięty', 'Closed'], UNVERIFIED: ['Niezweryfikowany', 'Unverified'], CANCELLED: ['Unieważniony', 'Cancelled'],
+})
+export const INFORMAL_LABELS: Record<InformalMode, string> = bilingual<InformalMode>({
+  direct: ['Grupy nieformalne mogą aplikować bezpośrednio', 'Informal groups can apply directly'],
+  with_partner: ['Grupy nieformalne – przez organizację-patrona lub partnera', 'Informal groups – through a host organisation or partner'],
+  registered_only: ['Wymagana zarejestrowana organizacja', 'A registered organisation is required'],
+  other_entity: ['Wymagany inny rodzaj podmiotu', 'A different type of applicant is required'],
+  unknown: ['Brak informacji o grupach nieformalnych', 'No information about informal groups'],
+})
 
 /** Grantodawca z katalogu (zweryfikowane źródło finansowania). */
 export interface Funder {
@@ -130,8 +131,10 @@ export interface Funder {
   /** strona programów śledzona automatycznie przez serwer */
   tracked: boolean
   verified: { at: string; how: 'strona' | 'indeks' } | null
+  /** kraj źródła (kod ISO albo 'EU') */
+  country?: string
 }
 export interface FundersResponse { funders: Funder[]; types: Record<string, string>; themes: Record<string, string> }
 
 /** Rodzaj grantodawcy w liczbie pojedynczej (etykieta karty). */
-export const FUNDER_TYPE_ONE: Record<string, string> = { korporacyjna: 'Fundacja korporacyjna', prywatna: 'Fundacja prywatna / operator programu', publiczna: 'Instytucja publiczna', ue: 'Unia Europejska', samorzadowa: 'Samorządy', zagraniczna: 'Współpraca międzynarodowa' }
+export const FUNDER_TYPE_ONE: Record<string, string> = bilingual({ korporacyjna: ['Fundacja korporacyjna', 'Corporate foundation'], prywatna: ['Fundacja prywatna / operator programu', 'Private foundation / programme operator'], publiczna: ['Instytucja publiczna', 'Public institution'], ue: ['Unia Europejska', 'EU programme'], samorzadowa: ['Samorządy', 'Local government'], zagraniczna: ['Współpraca międzynarodowa', 'International cooperation'] })

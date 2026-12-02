@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { Link } from 'react-router-dom'
 import { CalendarClock, Coins, Landmark, Star, Users } from 'lucide-react'
 import { Badge, Button, Card, ScoreRing } from '@/components/ui'
@@ -20,25 +21,25 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
             <RecBadge r={m.recommendation} />
             <LiveStatusBadge s={o.status} />
             {!unavailable && <EligBadge r={m.eligibility} />}
-            {o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">Rozbieżne źródła</Badge>}
-            {!(o.sources ?? []).some((s) => s.official) && (o.sources ?? []).length > 0 && <Badge tone="amber">Niepotwierdzone u grantodawcy</Badge>}
+            {o.verification_status === 'konflikt_zrodel' && <Badge tone="amber">{tr('Rozbieżne źródła', 'Conflicting sources')}</Badge>}
+            {!(o.sources ?? []).some((s) => s.official) && (o.sources ?? []).length > 0 && <Badge tone="amber">{tr('Niepotwierdzone u grantodawcy', 'Not confirmed with the funder')}</Badge>}
           </div>
           <Link to={`/granty/${o.id}`} className="mt-2 block text-lg font-semibold text-navy hover:text-teal-700">{o.call_name ?? o.programme_name}</Link>
           <p className="text-sm text-navy-500">{[o.programme_name !== o.call_name ? o.programme_name : null, o.call_reference].filter(Boolean).join(' · ')}</p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-navy-600">
             <span className="flex items-center gap-1.5"><Landmark className="h-4 w-4 text-navy-400" />{o.institution ?? 'instytucja nieznana'}</span>
-            <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" />{fmtAmount(o)}{o.grant_min != null || o.grant_max != null ? ' na projekt' : ''}</span>
-            <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 text-navy-400" />termin: {o.deadline ? fmtDate(o.deadline) : 'niepotwierdzony'}</span>
+            <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" />{fmtAmount(o)}{o.grant_min != null || o.grant_max != null ? tr(' na projekt', ' per project') : ''}</span>
+            <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 text-navy-400" />{tr('termin: ', 'deadline: ')}{o.deadline ? fmtDate(o.deadline) : 'niepotwierdzony'}</span>
             <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-navy-400" />{(o.eligible_applicants ?? []).length ? o.eligible_applicants!.join(', ') : 'wnioskodawcy: do sprawdzenia w regulaminie'}</span>
           </div>
           {m.informalPath !== 'nie_dotyczy' && <p className="mt-1.5 text-xs font-medium text-violet-800">{INFORMAL_LABELS[m.informalPath]}</p>}
           <p className={cn('mt-3 text-sm', unavailable ? 'text-red-800' : 'text-navy-700')}>{m.summary}</p>
           {!unavailable && (
             <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
-              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">Dlaczego pasuje?</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.why.length ? m.why.map((x) => <li key={x}>• {x}</li>) : <li>Brak wyraźnych podobieństw w dostępnych danych.</li>}</ul></details>
-              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">Co może być problemem?</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.problems.length ? m.problems.map((x) => <li key={x}>• {x}</li>) : <li>Nie wykryto potwierdzonych przeszkód.</li>}</ul></details>
-              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">Co trzeba sprawdzić?</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.missing.length ? m.missing.map((x) => <li key={x}>• {x}</li>) : <li>Nic – wszystkie warunki są potwierdzone.</li>}</ul></details>
-              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">Jak aplikować?</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.howToApply.map((x) => <li key={x}>• {x}</li>)}</ul></details>
+              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">Dlaczego pasuje?</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.why.length ? m.why.map((x) => <li key={x}>• {x}</li>) : <li>{tr('Brak wyraźnych podobieństw w dostępnych danych.', 'No clear similarities in the available data.')}</li>}</ul></details>
+              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">{tr('Co może być problemem?', 'What could be a problem?')}</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.problems.length ? m.problems.map((x) => <li key={x}>• {x}</li>) : <li>{tr('Nie wykryto potwierdzonych przeszkód.', 'No confirmed obstacles found.')}</li>}</ul></details>
+              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">{tr('Co trzeba sprawdzić?', 'What needs checking?')}</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.missing.length ? m.missing.map((x) => <li key={x}>• {x}</li>) : <li>{tr('Nic – wszystkie warunki są potwierdzone.', 'Nothing – all conditions are confirmed.')}</li>}</ul></details>
+              <details className="rounded-lg bg-canvas p-2.5"><summary className="cursor-pointer font-medium text-navy">{tr('Jak aplikować?', 'How to apply?')}</summary><ul className="mt-1 space-y-0.5 text-navy-600">{m.howToApply.map((x) => <li key={x}>• {x}</li>)}</ul></details>
             </div>
           )}
           <div className="mt-3"><StaleWarning o={o} /></div>
@@ -46,14 +47,14 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
         <div className="flex shrink-0 flex-row items-center gap-3 md:w-40 md:flex-col md:items-stretch">
           {m.relevance != null
             ? <div className="flex flex-col items-center"><ScoreRing value={m.relevance} /><span className="mt-1 text-center text-xs text-navy-500">dopasowanie do projektu</span></div>
-            : <p className="text-center text-xs text-navy-500">{unavailable ? 'Bez oceny dopasowania – warunek obowiązkowy niespełniony.' : NO_DATA}</p>}
-          <Button size="sm" variant={saved ? 'soft' : 'outline'} onClick={onSave} aria-pressed={saved}><Star className={cn('h-3.5 w-3.5', saved && 'fill-amber-400 text-amber-500')} /> {saved ? 'Zapisany' : 'Zapisz'}</Button>
-          <label className="flex items-center gap-1.5 text-xs text-navy-600"><input type="checkbox" checked={compare} onChange={onCompare} className="h-4 w-4 accent-teal-600" /> Porównaj</label>
+            : <p className="text-center text-xs text-navy-500">{unavailable ? tr('Bez oceny dopasowania – warunek obowiązkowy niespełniony.', 'No match score – a mandatory condition is not met.') : NO_DATA}</p>}
+          <Button size="sm" variant={saved ? 'soft' : 'outline'} onClick={onSave} aria-pressed={saved}><Star className={cn('h-3.5 w-3.5', saved && 'fill-amber-400 text-amber-500')} /> {saved ? 'Zapisany' : tr('Zapisz', 'Save')}</Button>
+          <label className="flex items-center gap-1.5 text-xs text-navy-600"><input type="checkbox" checked={compare} onChange={onCompare} className="h-4 w-4 accent-teal-600" />{tr(' Porównaj', ' Compare')}</label>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-navy-100 pt-3">
         <SourceButtons o={o} onVerified={onVerified} />
-        <Link to={`/granty/${o.id}`} className="ml-auto"><Button size="sm">{unavailable ? 'Szczegóły' : 'Szczegóły i wniosek'}</Button></Link>
+        <Link to={`/granty/${o.id}`} className="ml-auto"><Button size="sm">{unavailable ? tr('Szczegóły', 'Details') : tr('Szczegóły i wniosek', 'Details and application')}</Button></Link>
       </div>
       <p className="mt-2 text-xs text-navy-400">Sprawdzono: {fmtDate(o.last_checked_at)} · {o.status_reason}</p>
     </Card>

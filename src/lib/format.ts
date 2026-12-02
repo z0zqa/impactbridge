@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { currency, locale } from './edition'
+import { currency, locale, tr } from './edition'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -68,10 +68,10 @@ export function addMonths(ym: string, months: number) {
 
 export function deadlineLabel(iso: string) {
   const n = daysUntil(iso)
-  if (n < 0) return 'termin minął'
-  if (n === 0) return 'dziś'
-  if (n === 1) return 'jutro'
-  return `za ${n} dni`
+  if (n < 0) return tr('termin minął', 'deadline passed')
+  if (n === 0) return tr('dziś', 'today')
+  if (n === 1) return tr('jutro', 'tomorrow')
+  return tr(`za ${n} dni`, `in ${n} days`)
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)

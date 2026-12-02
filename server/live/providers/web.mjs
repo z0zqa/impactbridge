@@ -8,9 +8,9 @@ export function createBraveProvider({ apiKey = process.env.BRAVE_SEARCH_API_KEY,
   return {
     id: 'brave', label: 'Brave Search API', connected: !!apiKey,
     reason: apiKey ? null : 'Brak zmiennej BRAVE_SEARCH_API_KEY na serwerze.',
-    async search(q, { count = 10, lang = 'pl' } = {}) {
+    async search(q, { count = 10, lang = 'pl', country = null } = {}) {
       if (!apiKey) throw Object.assign(new Error('Wyszukiwarka Brave nie jest skonfigurowana.'), { code: 'search_unavailable' })
-      const u = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}&search_lang=${lang}&country=${lang === 'pl' ? 'pl' : 'all'}&freshness=py`
+      const u = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}&search_lang=${lang}&country=${country && country !== 'PL' ? country.toLowerCase() : lang === 'pl' ? 'pl' : 'all'}&freshness=py`
       const res = await fetchImpl(u, { headers: { 'X-Subscription-Token': apiKey, Accept: 'application/json' } })
       if (res.status === 429) throw Object.assign(new Error('Przekroczono limit zapytań wyszukiwarki.'), { code: 'rate_limited' })
       if (!res.ok) throw new Error(`Brave Search: HTTP ${res.status}`)
@@ -24,16 +24,16 @@ export function createClaudeSearchProvider({ client, model = process.env.IMPACTB
   return {
     id: 'claude-web-search', label: 'Wyszukiwanie w sieci przez Claude API', connected: !!client,
     reason: client ? null : 'Brak zmiennej ANTHROPIC_API_KEY na serwerze.',
-    async search(q, { allowedDomains } = {}) {
+    async search(q, { allowedDomains, country = 'PL' } = {}) {
       if (!client) throw Object.assign(new Error('Wyszukiwanie przez Claude API nie jest skonfigurowane.'), { code: 'search_unavailable' })
       const tool = { type: 'web_search_20260209', name: 'web_search', max_uses: 4 }
       if (allowedDomains?.length) tool.allowed_domains = allowedDomains.slice(0, 60)
       const res = await client.messages.create({
         model, max_tokens: 4000,
         output_config: { effort: 'low' },
-        system: 'You search the web for official pages of grant calls for Polish NGOs. Run searches; the application reads only the search results, so you may answer briefly.',
+        system: `You search the web for official pages of grant calls for NGOs and community groups based in ${country === 'PL' ? 'Poland' : `the EU country with ISO code ${country}`}. Run searches; the application reads only the search results, so you may answer briefly.`,
         tools: [tool],
-        messages: [{ role: 'user', content: `Szukaj oficjalnych stron naborów/konkursów: ${q}` }],
+        messages: [{ role: 'user', content: country === 'PL' ? `Szukaj oficjalnych stron naborów/konkursów: ${q}` : `Find official pages of open grant calls: ${q}` }],
       })
       const out = []
       for (const b of res.content) {

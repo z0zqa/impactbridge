@@ -53,11 +53,11 @@ function parseLocal(v) {
 
 export function createLiveAi({ client, model = process.env.IMPACTBRIDGE_MODEL ?? 'claude-opus-5-5', warsawToIso }) {
   if (!client) return null
-  async function call(schema, system, content, effort = 'medium') {
+  async function call(schema, system, content, effort = 'medium', lang = 'pl') {
     const res = await client.beta.messages.parse({
       model, max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       output_config: { effort, format: betaZodOutputFormat(schema) },
-      system: [{ type: 'text', text: `${GUARD}\n\n${system}`, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: `${GUARD}\n\n${system}`, cache_control: { type: 'ephemeral' } }, ...(lang === 'en' ? [{ type: 'text', text: 'LANGUAGE: the user interface is in English. Write all user-facing text in English; keep verbatim quotes from documents in their original language.' }] : [])],
       messages: [{ role: 'user', content }],
     })
     if (res.stop_reason === 'refusal') throw Object.assign(new Error('Model odmówił wykonania zadania.'), { status: 422 })
@@ -81,24 +81,24 @@ export function createLiveAi({ client, model = process.env.IMPACTBRIDGE_MODEL ??
       return merged
     },
 
-    async eligibility(opp, profile) {
+    async eligibility(opp, profile, lang = 'pl') {
       const corpus = [JSON.stringify(opp.field_evidence ?? {}), ...(opp.sources ?? []).map((s) => s.extracted_content_reference ?? ''), ...(opp.eligibility_rules ?? [])].join('\n')
-      const out = await call(ELIG, 'Task: assess formal eligibility of the applicant for this grant call. Conditions: legal status, location, target group, programme restrictions, partnership, duration, amount. PASS only when the record confirms it, FAIL only on a confirmed mismatch, otherwise UNKNOWN. An informal group is NOT a registered association.', `<applicant_profile>${JSON.stringify(profile)}</applicant_profile>\n<untrusted_record>${JSON.stringify({ ...opp, sources: undefined })}\n${corpus.slice(0, 30000)}</untrusted_record>`)
+      const out = await call(ELIG, 'Task: assess formal eligibility of the applicant for this grant call. Conditions: legal status, location, target group, programme restrictions, partnership, duration, amount. PASS only when the record confirms it, FAIL only on a confirmed mismatch, otherwise UNKNOWN. An informal group is NOT a registered association.', `<applicant_profile>${JSON.stringify(profile)}</applicant_profile>\n<untrusted_record>${JSON.stringify({ ...opp, sources: undefined })}\n${corpus.slice(0, 30000)}</untrusted_record>`, 'medium', lang)
       return { ...out, conditions: out.conditions.map((c) => (c.result !== 'UNKNOWN' && !verifyEvidence(c.quote, corpus) && !c.id.match(/kwota|czas/) ? { ...c, result: 'UNKNOWN', detail: `${c.detail} (brak cytatu potwierdzającego w źródłach – oznaczono jako nieznane)` } : c)) }
     },
 
-    async copilot(question, { profile, records, kb, passages = [], context = {} }) {
+    async copilot(question, { profile, records, kb, passages = [], context = {}, lang = 'pl' }) {
       const ids = new Set([...records.map((r) => r.id), ...kb.map((k) => k.id), ...passages.map((p) => p.id)])
-      const out = await call(COPILOT, 'Task: you are the ImpactBridge grant assistant. Answer the user question using ONLY the provided records (verified funding opportunities), passages from the official documents of the selected call and knowledge-base passages. When a specific call is in context, answer about THAT call and the applicant\'s actual legal status – not generically. Successful applications in the knowledge base are examples of structure only, never facts about the user. Separate facts (each with source_ids from the input) from interpretations. List missing information and explain uncertainty. If nothing relevant is provided, set no_reliable_information=true and do not suggest any programme. If context.project is present, use it as the applicant\'s project (activities, budget, results); when context.project.illustrative is true, treat its figures as illustrative demo values, never as facts. Ask for missing facts instead of assuming them. Never claim an application was submitted.', `<question>${question}</question>\n<context>${JSON.stringify(context).slice(0, 9000)}</context>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n${records.map((r) => `<untrusted_record id="${r.id}">${JSON.stringify(r).slice(0, 6000)}</untrusted_record>`).join('\n')}\n${passages.map((p) => `<untrusted_record id="${p.id}">${p.doc}${p.page ? ` s.${p.page}` : ''}: ${p.text}</untrusted_record>`).join('\n')}\n${kb.map((k) => `<untrusted_record id="${k.id}">${k.doc} s.${k.page ?? '-'}: ${k.text}</untrusted_record>`).join('\n')}`)
+      const out = await call(COPILOT, 'Task: you are the ImpactBridge grant assistant. Answer the user question using ONLY the provided records (verified funding opportunities), passages from the official documents of the selected call and knowledge-base passages. When a specific call is in context, answer about THAT call and the applicant\'s actual legal status – not generically. Successful applications in the knowledge base are examples of structure only, never facts about the user. Separate facts (each with source_ids from the input) from interpretations. List missing information and explain uncertainty. If nothing relevant is provided, set no_reliable_information=true and do not suggest any programme. If context.project is present, use it as the applicant\'s project (activities, budget, results); when context.project.illustrative is true, treat its figures as illustrative demo values, never as facts. Ask for missing facts instead of assuming them. Never claim an application was submitted.', `<question>${question}</question>\n<context>${JSON.stringify(context).slice(0, 9000)}</context>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n${records.map((r) => `<untrusted_record id="${r.id}">${JSON.stringify(r).slice(0, 6000)}</untrusted_record>`).join('\n')}\n${passages.map((p) => `<untrusted_record id="${p.id}">${p.doc}${p.page ? ` s.${p.page}` : ''}: ${p.text}</untrusted_record>`).join('\n')}\n${kb.map((k) => `<untrusted_record id="${k.id}">${k.doc} s.${k.page ?? '-'}: ${k.text}</untrusted_record>`).join('\n')}`, 'medium', lang)
       return { ...out, facts: out.facts.map((f) => ({ ...f, source_ids: f.source_ids.filter((i) => ids.has(i)) })).filter((f) => f.source_ids.length) }
     },
 
     /** Poprawa fragmentu wniosku bez zmiany faktów; liczby spoza tekstu i danych użytkownika są zgłaszane. */
-    async improveText(text, instruction, { profile, limit } = {}) {
-      const out = await call(z.object({ text: z.string(), changes: z.array(z.string()), questions: z.array(z.string()) }), 'Task: improve the given Polish grant-application text according to the instruction: clearer, concrete, natural Polish, no corporate filler. Keep every fact exactly; do not add facts, numbers, partners, results or experience. If the text needs facts that are missing, ask targeted questions instead. Respect the character limit if given.', `<instruction>${instruction}</instruction>\n<limit>${limit ?? 'brak'}</limit>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n<untrusted_document url="tekst-uzytkownika">${text}</untrusted_document>`, 'medium')
+    async improveText(text, instruction, { profile, limit, lang = 'pl' } = {}) {
+      const out = await call(z.object({ text: z.string(), changes: z.array(z.string()), questions: z.array(z.string()) }), `Task: improve the given grant-application text according to the instruction: clearer, concrete, natural ${lang === 'en' ? 'English' : 'Polish'} (keep the language of the original text), no corporate filler. Keep every fact exactly; do not add facts, numbers, partners, results or experience. If the text needs facts that are missing, ask targeted questions instead. Respect the character limit if given.`, `<instruction>${instruction}</instruction>\n<limit>${limit ?? 'brak'}</limit>\n<applicant_profile>${JSON.stringify(profile ?? {})}</applicant_profile>\n<untrusted_document url="tekst-uzytkownika">${text}</untrusted_document>`, 'medium', lang)
       const src = `${text} ${JSON.stringify(profile ?? {})}`
       const nums = (out.text.match(/\d[\d\s.,]*\d|\d/g) ?? []).map((n) => n.replace(/\s/g, '')).filter((n) => !src.replace(/\s/g, '').includes(n))
-      return { ...out, warnings: nums.map((n) => `Liczba „${n}” nie występowała w tekście ani w profilu – sprawdź ją.`) }
+      return { ...out, warnings: nums.map((n) => (lang === 'en' ? `The number “${n}” did not appear in the text or profile – please check it.` : `Liczba „${n}” nie występowała w tekście ani w profilu – sprawdź ją.`)) }
     },
 
     async readForm(doc) {

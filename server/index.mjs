@@ -133,7 +133,11 @@ function postValidate(task, out, input) {
   return out
 }
 
-async function runTask(task, input) {
+/** Język odpowiedzi modelu z nagłówka klienta (interfejs angielski → odpowiedzi po angielsku). */
+export const langOf = (req) => (String(req.headers['x-ib-lang'] ?? '').toLowerCase() === 'en' ? 'en' : 'pl')
+const LANG_NOTE = { en: 'LANGUAGE: the user interface is in English. Write every user-facing string (content, explanations, questions, warnings) in English, regardless of the language of these instructions. Keep verbatim quotes from source documents in their original language.', pl: '' }
+
+async function runTask(task, input, lang = 'pl') {
   const def = TASKS[task]
   const response = await client.beta.messages.parse({
     model: MODEL,
@@ -141,7 +145,7 @@ async function runTask(task, input) {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     output_config: { effort: def.effort, format: betaZodOutputFormat(def.schema) },
-    system: [{ type: 'text', text: `${SYSTEM_BASE}\n\n${def.instructions}`, cache_control: { type: 'ephemeral' } }],
+    system: [{ type: 'text', text: `${SYSTEM_BASE}\n\n${def.instructions}`, cache_control: { type: 'ephemeral' } }, ...(LANG_NOTE[lang] ? [{ type: 'text', text: LANG_NOTE[lang] }] : [])],
     messages: [{ role: 'user', content: `Input (JSON):\n${JSON.stringify(input)}` }],
   })
   if (response.stop_reason === 'refusal') throw Object.assign(new Error('Model odmówił wykonania zadania. Spróbuj przeformułować treść lub skorzystaj z trybu demonstracyjnego.'), { status: 422 })
@@ -207,7 +211,7 @@ export function createAppServer(live = createLiveDeps()) {
     if (!HAS_KEY) return send(res, 503, { code: 'ai_unavailable', error: 'Ta funkcja asystenta jest teraz niedostępna. Spróbuj ponownie później.' })
     try {
       const input = await readBody(req)
-      const out = await runTask(task, input)
+      const out = await runTask(task, input, langOf(req))
       log({ task, ms: Date.now() - started, status: 200 })
       return send(res, 200, out)
     } catch (e) {

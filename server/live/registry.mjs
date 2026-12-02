@@ -11,6 +11,7 @@
  * Domeny oficjalne służą do rozpoznania, czy znaleziony adres jest źródłem grantodawcy.
  */
 import { ALL_FUNDERS } from './funders.mjs'
+import { NATIONAL_FUNDERS } from './national.mjs'
 
 export const SOURCES = [
   // --- Polska: instytucje publiczne ---
@@ -29,13 +30,17 @@ export const SOURCES = [
     domains: ['.gov.pl', 'bip.', 'um.', 'mazovia.pl', 'umwd.', 'malopolska.pl', 'slaskie.pl', 'lodzkie.pl', 'pomorskie.eu', 'wielkopolskie.pl'], kind: 'search', note: 'Ogłoszenia samorządów są rozproszone – wyszukiwanie z nazwą województwa / gminy.' },
   // --- UE ---
   { id: 'ec-ft', name: 'Komisja Europejska – Funding & Tenders Portal (Erasmus+, EKS, CERV, LIFE, Kreatywna Europa, Interreg…)', category: 'eu', official: true, reliability: 1, country: 'EU',
-    domains: ['ec.europa.eu', 'europa.eu'], kind: 'ec_api', type: 'ue', url: 'https://ec.europa.eu/info/funding-tenders/opportunities/portal/', themes: ['obywatelskie', 'kultura', 'edukacja', 'mlodziez', 'srodowisko'], applicants: 'organizacje z UE, często w partnerstwach międzynarodowych', note: 'Konkursy programów UE zarządzanych centralnie (CERV, Kreatywna Europa, LIFE, Erasmus+ – część akcji). Przeszukiwane przez oficjalne API.', verified: { at: '2026-11-29', how: 'strona' } },
+    domains: ['ec.europa.eu', 'europa.eu'], kind: 'ec_api', type: 'ue', url: 'https://ec.europa.eu/info/funding-tenders/opportunities/portal/', themes: ['obywatelskie', 'kultura', 'edukacja', 'mlodziez', 'srodowisko'], applicants: 'organizacje z UE, często w partnerstwach międzynarodowych', note: 'Konkursy programów UE zarządzanych centralnie (CERV, Kreatywna Europa, LIFE, Erasmus+ – część akcji). Przeszukiwane przez oficjalne API.', verified: { at: '2026-11-29', how: 'strona' },
+    en: { name: 'European Commission – Funding & Tenders Portal (Erasmus+, ESC, CERV, LIFE, Creative Europe…)', applicants: 'organisations from EU countries, often in international partnerships', note: 'Calls of centrally managed EU programmes (CERV, Creative Europe, LIFE, parts of Erasmus+). Searched through the official API.' } },
   { id: 'erasmus-pl', name: 'Erasmus+ i Europejski Korpus Solidarności – Narodowa Agencja (FRSE)', category: 'eu', official: true, reliability: 1, country: 'PL',
     domains: ['erasmusplus.org.pl', 'frse.org.pl', 'eks.org.pl'], kind: 'search', type: 'ue', url: 'https://erasmusplus.org.pl/', themes: ['mlodziez', 'edukacja', 'wolontariat'], applicants: 'szkoły, organizacje, grupy młodzieży (EKS: projekty solidarnościowe)', note: 'Erasmus+ i Europejski Korpus Solidarności w Polsce – nabory prowadzi FRSE.', verified: { at: '2026-11-29', how: 'strona' } },
   { id: 'interreg', name: 'Programy Interreg z udziałem Polski', category: 'eu', official: true, reliability: 1, country: 'EU',
-    domains: ['interreg-central.eu', 'interreg-baltic.eu', 'southbaltic.eu', 'interreg.eu', 'plsk.eu', 'pl-cz.eu', 'interreg-npl.eu'], kind: 'search', type: 'ue', url: 'https://interreg.eu/', themes: ['srodowisko', 'kultura', 'lokalne'], applicants: 'partnerstwa z regionów przygranicznych i transnarodowe', note: 'Programy współpracy transgranicznej (np. Polska–Czechy, Polska–Słowacja, Południowy Bałtyk).', verified: { at: '2026-11-29', how: 'strona' } },
+    domains: ['interreg-central.eu', 'interreg-baltic.eu', 'southbaltic.eu', 'interreg.eu', 'plsk.eu', 'pl-cz.eu', 'interreg-npl.eu'], kind: 'search', type: 'ue', url: 'https://interreg.eu/', themes: ['srodowisko', 'kultura', 'lokalne'], applicants: 'partnerstwa z regionów przygranicznych i transnarodowe', note: 'Programy współpracy transgranicznej (np. Polska–Czechy, Polska–Słowacja, Południowy Bałtyk).', verified: { at: '2026-11-29', how: 'strona' },
+    en: { name: 'Interreg – European Territorial Cooperation programmes', applicants: 'cross-border and transnational partnerships of public bodies and NGOs', note: 'Cross-border, transnational and interregional cooperation programmes – check the programmes covering your region.' } },
   // --- grantodawcy: fundacje korporacyjne i prywatne, instytucje publiczne, źródła zagraniczne (zweryfikowany katalog) ---
   ...ALL_FUNDERS,
+  // --- edycja europejska: krajowe agencje Erasmus+/EKS, fundusze publiczne i fundacje w 26 pozostałych państwach UE ---
+  ...NATIONAL_FUNDERS,
   // --- system organizatorów konkursów (strony publikuje sam urząd / grantodawca) ---
   { id: 'witkac', name: 'Witkac.pl – generator wniosków samorządów i instytucji (ogłoszenia konkursów publikuje organizator)', category: 'pl_public', official: true, reliability: 2, country: 'PL',
     domains: ['witkac.pl'], kind: 'search', siteQuery: true, type: 'samorzadowa', url: 'https://witkac.pl/', themes: ['lokalne', 'kultura', 'sport', 'wlaczenie', 'edukacja'], applicants: 'organizacje pozarządowe (konkursy samorządów)', verified: { at: '2026-11-29', how: 'strona' },
@@ -71,4 +76,16 @@ export function sourceForUrl(url, sources = SOURCES) {
 
 export const isOfficialUrl = (url, sources = SOURCES) => sourceForUrl(url, sources)?.official === true
 
-export const CATEGORY_LABELS = { pl_public: 'Polskie finansowanie publiczne', eu: 'Unia Europejska', private: 'Fundacje prywatne i korporacyjne', foreign: 'Współpraca międzynarodowa', aggregator: 'Agregatory (tylko odkrywanie)' }
+/**
+ * Źródła właściwe dla kraju organizacji: Polska → katalog polski (+ UE), inny kraj UE → jego źródła krajowe
+ * i źródła ogólnoeuropejskie (z pominięciem tych, które obejmują tylko część krajów, np. Fundusze EOG).
+ */
+export function sourcesForCountry(country = 'PL', sources = SOURCES) {
+  const c = String(country || 'PL').toUpperCase()
+  return sources.filter((s) => (s.country === 'EU' ? !s.countries || s.countries.includes(c) : s.country === c))
+}
+
+/** Wersja wpisu w języku interfejsu (pola `en` dla edycji europejskiej). */
+export const localized = (s, lang = 'pl') => (lang === 'en' && s.en ? { ...s, ...s.en } : s)
+
+export const CATEGORY_LABELS = { national_public: 'Krajowe finansowanie publiczne', pl_public: 'Polskie finansowanie publiczne', eu: 'Unia Europejska', private: 'Fundacje prywatne i korporacyjne', foreign: 'Współpraca międzynarodowa', aggregator: 'Agregatory (tylko odkrywanie)' }

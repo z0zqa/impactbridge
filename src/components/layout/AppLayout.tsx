@@ -5,16 +5,19 @@ import { cn } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 import { useNetwork } from '@/store/NetworkStore'
 import { useDialogFocus, useDragToDismiss, useSpringPresence } from '@/components/ui'
+import { RegionSwitcher } from '@/components/RegionPicker'
+import { tr } from '@/lib/edition'
 
-const NAV = [
+// etykiety liczone przy renderze (język wybierany po starcie aplikacji)
+const NAV = () => [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/profil', label: 'Profil organizacji', icon: Building2 },
-  { to: '/finansowanie', label: 'Znajdź finansowanie', icon: Search },
-  { to: '/grantodawcy', label: 'Grantodawcy', icon: Landmark },
-  { to: '/asystent', label: 'Asystent grantowy', icon: Sparkles },
-  { to: '/wnioski', label: 'Moje wnioski', icon: FileText },
-  { to: '/wiedza', label: 'Baza wiedzy', icon: Library },
-  { to: '/ustawienia', label: 'Ustawienia', icon: Settings },
+  { to: '/profil', label: tr('Profil organizacji', 'Organisation profile'), icon: Building2 },
+  { to: '/finansowanie', label: tr('Znajdź finansowanie', 'Find funding'), icon: Search },
+  { to: '/grantodawcy', label: tr('Grantodawcy', 'Funders'), icon: Landmark },
+  { to: '/asystent', label: tr('Asystent grantowy', 'Grant assistant'), icon: Sparkles },
+  { to: '/wnioski', label: tr('Moje wnioski', 'My applications'), icon: FileText },
+  { to: '/wiedza', label: tr('Baza wiedzy', 'Knowledge base'), icon: Library },
+  { to: '/ustawienia', label: tr('Ustawienia', 'Settings'), icon: Settings },
 ]
 
 const BRAND = `${import.meta.env.BASE_URL}brand/`
@@ -31,23 +34,23 @@ export function Logo({ light, className }: { light?: boolean; className?: string
 }
 
 type NavEntry = { to: string; label: string; icon: typeof Search; end?: boolean; badge?: number }
-const NGO_NAV: NavEntry[] = [
-  { to: '/siec', label: 'Pulpit', icon: LayoutDashboard, end: true },
-  { to: '/siec/partnerzy', label: 'Znajdź partnerów', icon: Search },
-  { to: '/siec/spolecznosc', label: 'Społeczność NGO', icon: Users },
-  { to: '/siec/ogloszenia', label: 'Moje prośby', icon: Megaphone },
-  { to: '/siec/zaproszenia', label: 'Zaproszenia', icon: Inbox },
-  { to: '/siec/wiadomosci', label: 'Wiadomości', icon: MessageSquare },
-  { to: '/siec/profil', label: 'Profil', icon: Building2 },
-  { to: '/', label: 'Finansowanie grantowe', icon: Landmark, end: true },
+const NGO_NAV = (): NavEntry[] => [
+  { to: '/siec', label: tr('Pulpit', 'Dashboard'), icon: LayoutDashboard, end: true },
+  { to: '/siec/partnerzy', label: tr('Znajdź partnerów', 'Find partners'), icon: Search },
+  { to: '/siec/spolecznosc', label: tr('Społeczność NGO', 'NGO community'), icon: Users },
+  { to: '/siec/ogloszenia', label: tr('Moje prośby', 'My requests'), icon: Megaphone },
+  { to: '/siec/zaproszenia', label: tr('Zaproszenia', 'Invitations'), icon: Inbox },
+  { to: '/siec/wiadomosci', label: tr('Wiadomości', 'Messages'), icon: MessageSquare },
+  { to: '/siec/profil', label: tr('Profil', 'Profile'), icon: Building2 },
+  { to: '/', label: tr('Finansowanie grantowe', 'Grant funding'), icon: Landmark, end: true },
 ]
-const BUSINESS_NAV: NavEntry[] = [
-  { to: '/siec', label: 'Pulpit', icon: LayoutDashboard, end: true },
-  { to: '/siec/partnerzy', label: 'Odkrywaj NGO', icon: Search },
-  { to: '/siec/mozliwosci', label: 'Możliwości wsparcia', icon: Handshake },
-  { to: '/siec/zaproszenia', label: 'Prośby o partnerstwo', icon: Inbox },
-  { to: '/siec/wiadomosci', label: 'Wiadomości', icon: MessageSquare },
-  { to: '/siec/profil', label: 'Profil firmy', icon: Briefcase },
+const BUSINESS_NAV = (): NavEntry[] => [
+  { to: '/siec', label: tr('Pulpit', 'Dashboard'), icon: LayoutDashboard, end: true },
+  { to: '/siec/partnerzy', label: tr('Odkrywaj NGO', 'Discover NGOs'), icon: Search },
+  { to: '/siec/mozliwosci', label: tr('Możliwości wsparcia', 'Support offers'), icon: Handshake },
+  { to: '/siec/zaproszenia', label: tr('Prośby o partnerstwo', 'Partnership requests'), icon: Inbox },
+  { to: '/siec/wiadomosci', label: tr('Wiadomości', 'Messages'), icon: MessageSquare },
+  { to: '/siec/profil', label: tr('Profil firmy', 'Company profile'), icon: Briefcase },
 ]
 
 /** Przełącznik modułów: finansowanie grantowe (NGO) i sieć współpracy NGO–firmy. */
@@ -56,8 +59,8 @@ function ModuleSwitch({ onNavigate }: { onNavigate?: () => void }) {
   const inNet = loc.pathname.startsWith('/siec')
   const item = (on: boolean) => cn('pressable flex-1 rounded-full px-2 py-2 text-center font-display text-[0.8125rem] font-medium', on ? 'bg-surface text-navy' : 'text-white/70 hover:text-white')
   return (
-    <div className="flex rounded-full bg-surface/10 p-1" role="navigation" aria-label="Moduł">
-      <NavLink to="/" onClick={onNavigate} className={item(!inNet)}>Granty</NavLink>
+    <div className="flex rounded-full bg-surface/10 p-1" role="navigation" aria-label={tr('Moduł', 'Module')}>
+      <NavLink to="/" onClick={onNavigate} className={item(!inNet)}>{tr('Granty', 'Grants')}</NavLink>
       <NavLink to="/siec" onClick={onNavigate} className={item(inNet)}>Network</NavLink>
     </div>
   )
@@ -65,9 +68,9 @@ function ModuleSwitch({ onNavigate }: { onNavigate?: () => void }) {
 
 function NetworkNav({ onNavigate }: { onNavigate?: () => void }) {
   const { active, unread } = useNetwork()
-  if (!active) return <p className="px-3 text-sm text-navy-200">Wybierz albo załóż konto, aby korzystać z sieci współpracy.</p>
-  const items = (active.kind === 'ngo' ? NGO_NAV : BUSINESS_NAV).map((x) => (x.to === '/siec/wiadomosci' ? { ...x, badge: unread } : x))
-  return <LinkList items={items} onNavigate={onNavigate} label="Nawigacja modułu Network" />
+  if (!active) return <p className="px-3 text-sm text-navy-200">{tr('Wybierz albo załóż konto, aby korzystać z sieci współpracy.', 'Choose or create an account to use the partnership network.')}</p>
+  const items = (active.kind === 'ngo' ? NGO_NAV() : BUSINESS_NAV()).map((x) => (x.to === '/siec/wiadomosci' ? { ...x, badge: unread } : x))
+  return <LinkList items={items} onNavigate={onNavigate} label={tr('Nawigacja modułu Network', 'Network navigation')} />
 }
 
 function LinkList({ items, onNavigate, label }: { items: NavEntry[]; onNavigate?: () => void; label: string }) {
@@ -97,15 +100,15 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const go = (to: string) => { onNavigate?.(); nav(to) }
   return (
     <div className="mt-auto space-y-2 rounded-[1.25rem] bg-surface/[0.07] p-4 text-xs text-navy-200">
-      {active.isDemo && <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Scenariusz demo – dane fikcyjne</p>}
+      {active.isDemo && <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> {tr('Scenariusz demo – dane fikcyjne', 'Demo scenario – fictional data')}</p>}
       <p className="flex items-center gap-1.5 text-sm font-medium text-white">{active.kind === 'ngo' ? <HeartHandshake className="h-4 w-4 text-teal-300" /> : <Briefcase className="h-4 w-4 text-teal-300" />}<span className="truncate">{active.profile.name}</span></p>
-      <p>{active.kind === 'ngo' ? 'Konto organizacji' : 'Konto firmy'}</p>
-      {others.map((a) => <button key={a.id} onClick={() => { switchTo(a.id); go('/siec') }} className="block text-left font-medium text-white underline-offset-2 hover:underline">Przełącz na: {a.profile.name}</button>)}
+      <p>{active.kind === 'ngo' ? tr('Konto organizacji', 'Organisation account') : tr('Konto firmy', 'Company account')}</p>
+      {others.map((a) => <button key={a.id} onClick={() => { switchTo(a.id); go('/siec') }} className="block text-left font-medium text-white underline-offset-2 hover:underline">{tr('Przełącz na', 'Switch to')}: {a.profile.name}</button>)}
       {active.isDemo ? <>
-        <button onClick={async () => { try { await startDemo(active.kind, true, caseOf(active)); notify('Scenariusz demo przywrócony do stanu początkowego.'); go('/siec') } catch (e) { notify((e as Error).message, 'warn') } }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><RotateCcw className="h-3.5 w-3.5" /> Zresetuj scenariusz</button>
-        <button onClick={() => { switchTo(accounts[0]?.id ?? null); go('/siec') }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><LogOut className="h-3.5 w-3.5" /> Wyjdź ze scenariusza</button>
+        <button onClick={async () => { try { await startDemo(active.kind, true, caseOf(active)); notify(tr('Scenariusz demo przywrócony do stanu początkowego.', 'Demo scenario reset to its initial state.')); go('/siec') } catch (e) { notify((e as Error).message, 'warn') } }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><RotateCcw className="h-3.5 w-3.5" /> {tr('Zresetuj scenariusz', 'Reset scenario')}</button>
+        <button onClick={() => { switchTo(accounts[0]?.id ?? null); go('/siec') }} className="flex items-center gap-1.5 font-medium text-white hover:underline"><LogOut className="h-3.5 w-3.5" /> {tr('Wyjdź ze scenariusza', 'Leave scenario')}</button>
       </> : <>
-        <button onClick={() => go('/siec/start')} className="flex items-center gap-1.5 font-medium text-white hover:underline"><Plus className="h-3.5 w-3.5" /> Dodaj konto lub otwórz demo</button>
+        <button onClick={() => go('/siec/start')} className="flex items-center gap-1.5 font-medium text-white hover:underline"><Plus className="h-3.5 w-3.5" /> {tr('Dodaj konto lub otwórz demo', 'Add an account or open the demo')}</button>
       </>}
     </div>
   )
@@ -118,8 +121,8 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
     <ModuleSwitch onNavigate={onNavigate} />
-    <nav className="flex flex-col gap-1" aria-label="Nawigacja główna">
-      {NAV.map(({ to, label, icon: Icon, end }) => (
+    <nav className="flex flex-col gap-1" aria-label={tr('Nawigacja główna', 'Main navigation')}>
+      {NAV().map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
           to={to}
@@ -152,20 +155,20 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   if (workspace !== 'sample') return null
   return (
     <div className="mt-auto rounded-[1.25rem] bg-surface/[0.07] p-4 text-xs text-navy-200">
-      <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> Przykładowy projekt</p>
-      <p className="mt-1 leading-relaxed text-white/85">Oglądasz przykładowe dane. Twoje konto pozostaje bez zmian.</p>
-      <button onClick={exitSample} className="mt-2 font-medium text-white underline">Wróć do swojego konta</button>
+      <p className="flex items-center gap-1.5 font-semibold text-amber-200"><FlaskConical className="h-3.5 w-3.5" /> {tr('Przykładowy projekt', 'Sample project')}</p>
+      <p className="mt-1 leading-relaxed text-white/85">{tr('Oglądasz przykładowe dane. Twoje konto pozostaje bez zmian.', 'You are viewing sample data. Your own account stays unchanged.')}</p>
+      <button onClick={exitSample} className="mt-2 font-medium text-white underline">{tr('Wróć do swojego konta', 'Back to your account')}</button>
     </div>
   )
 }
 
 /** Tytuł bieżącej sekcji – w nagłówku na telefonie odpowiada na pytanie „gdzie jestem?”. */
 function sectionTitle(path: string) {
-  if (path.startsWith('/admin')) return 'Diagnostyka'
-  if (path.startsWith('/granty')) return 'Znajdź finansowanie'
-  if (path.startsWith('/przyklady')) return 'Przykładowe nabory'
-  if (path.startsWith('/siec')) return [...NGO_NAV, ...BUSINESS_NAV].reverse().find((n) => (n.end ? path === n.to : path.startsWith(n.to)))?.label ?? 'Network'
-  const hit = [...NAV].reverse().find((n) => (n.end ? path === n.to : path === n.to || path.startsWith(`${n.to}/`)))
+  if (path.startsWith('/admin')) return tr('Diagnostyka', 'Diagnostics')
+  if (path.startsWith('/granty')) return tr('Znajdź finansowanie', 'Find funding')
+  if (path.startsWith('/przyklady')) return tr('Przykładowe nabory', 'Sample calls')
+  if (path.startsWith('/siec')) return [...NGO_NAV(), ...BUSINESS_NAV()].reverse().find((n) => (n.end ? path === n.to : path.startsWith(n.to)))?.label ?? 'Network'
+  const hit = [...NAV()].reverse().find((n) => (n.end ? path === n.to : path === n.to || path.startsWith(`${n.to}/`)))
   return hit?.label ?? 'ImpactBridge'
 }
 
@@ -189,9 +192,10 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         className="theme-light-scope ib-grad-dark absolute inset-y-0 left-0 flex w-72 rounded-r-[2rem] touch-pan-y flex-col gap-8 px-4 py-5 outline-none will-change-transform" style={{ transform: 'translateX(-100%)' }}>
         <div className="flex items-center justify-between px-2">
           <Logo light />
-          <button onClick={onClose} className="pressable rounded-lg p-1.5 text-navy-200 hover:bg-surface/10" aria-label="Zamknij menu"><X className="h-5 w-5" /></button>
+          <button onClick={onClose} className="pressable rounded-lg p-1.5 text-navy-200 hover:bg-surface/10" aria-label={tr('Zamknij menu', 'Close menu')}><X className="h-5 w-5" /></button>
         </div>
         <NavItems onNavigate={onClose} />
+        <div className="px-1"><RegionSwitcher /></div>
         <SidebarFooter onNavigate={onClose} />
       </aside>
     </div>
@@ -203,7 +207,7 @@ function NetworkDemoBanner() {
   const loc = useLocation()
   const { active } = useNetwork()
   if (!loc.pathname.startsWith('/siec') || !active?.isDemo) return null
-  return <div className="mb-5 flex items-start gap-2 rounded-[1.25rem] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0" /><span><b>Scenariusz demonstracyjny.</b> Wszystkie organizacje, firmy, oferty i wiadomości w tym widoku są fikcyjne i widoczne tylko w Twojej przeglądarce – to nie są prawdziwe organizacje ani partnerstwa.</span></div>
+  return <div className="mb-5 flex items-start gap-2 rounded-[1.25rem] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" role="note"><FlaskConical className="mt-0.5 h-4 w-4 shrink-0" /><span><b>{tr('Scenariusz demonstracyjny.', 'Demo scenario.')}</b> {tr('Wszystkie organizacje, firmy, oferty i wiadomości w tym widoku są fikcyjne i widoczne tylko w Twojej przeglądarce – to nie są prawdziwe organizacje ani partnerstwa.', 'All organisations, companies, offers and messages in this view are fictional and visible only in your browser – they are not real organisations or partnerships.')}</span></div>
 }
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -228,6 +232,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <aside className="theme-light-scope ib-grad-dark fixed inset-y-3 left-3 z-30 hidden w-[15.25rem] flex-col gap-7 overflow-y-auto rounded-[2rem] px-4 py-6 lg:flex">
         <div className="relative px-3"><Logo light className="h-12" /></div>
         <NavItems />
+        <div className="px-1"><RegionSwitcher /></div>
         <SidebarFooter />
       </aside>
 
@@ -235,7 +240,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <header className={cn('glass-canvas sticky top-0 z-30 flex h-14 items-center gap-3 px-4 transition-shadow duration-200 lg:hidden', scrolled ? 'shadow-[0_1px_0_rgb(var(--navy-100)),0_4px_12px_rgb(10_18_34/0.06)]' : 'shadow-none')}>
         <Logo className="h-9" />
         <span className="min-w-0 flex-1 truncate text-right text-sm font-medium text-navy-500" aria-live="polite">{sectionTitle(loc.pathname)}</span>
-        <button onClick={() => setOpen(true)} className="pressable -mr-2 rounded-lg p-2 text-navy hover:bg-navy-50" aria-label="Otwórz menu" aria-expanded={open}><Menu className="h-5 w-5" /></button>
+        <button onClick={() => setOpen(true)} className="pressable -mr-2 rounded-lg p-2 text-navy hover:bg-navy-50" aria-label={tr('Otwórz menu', 'Open menu')} aria-expanded={open}><Menu className="h-5 w-5" /></button>
       </header>
       <MobileDrawer open={open} onClose={() => setOpen(false)} />
 
@@ -249,7 +254,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <div key={t.id} role="status" className={cn('pointer-events-auto flex w-full max-w-sm items-start gap-2 rounded-[1.25rem] border border-navy-100 bg-surface px-4 py-3 text-sm text-navy shadow-pop', t.leaving ? 'toast-out' : 'toast-in')}>
             {t.tone === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /> : t.tone === 'warn' ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /> : <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />}
             <span className="flex-1">{t.text}</span>
-            <button onClick={() => dismissToast(t.id)} className="pressable -mr-1 rounded p-0.5 text-navy-400 hover:text-navy" aria-label="Zamknij powiadomienie"><X className="h-4 w-4" /></button>
+            <button onClick={() => dismissToast(t.id)} className="pressable -mr-1 rounded p-0.5 text-navy-400 hover:text-navy" aria-label={tr('Zamknij powiadomienie', 'Close notification')}><X className="h-4 w-4" /></button>
           </div>
         ))}
       </div>

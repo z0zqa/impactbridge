@@ -142,11 +142,14 @@ export const FUNDERS = [
   { id: 'z-pnwm', name: 'Polsko-Niemiecka Współpraca Młodzieży', type: 'zagraniczna', category: 'foreign', country: 'PL', domains: ['pnwm.org'],
     url: 'https://pnwm.org/', kind: 'search', themes: ['mlodziez', 'edukacja'], tags: ['wymiana młodzieży'], applicants: 'szkoły, organizacje, instytucje (wymiany młodzieży)', note: 'Dofinansowanie polsko-niemieckich (i trójstronnych) wymian młodzieży.', verified: V('strona') },
   { id: 'z-ivf', name: 'Międzynarodowy Fundusz Wyszehradzki', type: 'zagraniczna', category: 'foreign', country: 'EU', domains: ['visegradfund.org'],
-    url: 'https://www.visegradfund.org/', kind: 'search', themes: ['kultura', 'edukacja', 'obywatelskie', 'mlodziez'], tags: ['V4'], applicants: 'organizacje z partnerami z krajów V4', note: 'Granty na projekty z partnerami z Czech, Słowacji i Węgier.', verified: V('strona') },
+    url: 'https://www.visegradfund.org/', kind: 'search', themes: ['kultura', 'edukacja', 'obywatelskie', 'mlodziez'], tags: ['V4'], applicants: 'organizacje z partnerami z krajów V4', note: 'Granty na projekty z partnerami z Czech, Słowacji i Węgier.', verified: V('strona'),
+    countries: ['CZ', 'HU', 'PL', 'SK'], en: { name: 'International Visegrad Fund', applicants: 'organisations with partners from the V4 countries (and often Western Balkans / Eastern Partnership)', note: 'Grants for projects with partners from Czechia, Hungary, Poland and Slovakia.' } },
   { id: 'z-eea', name: 'Fundusze EOG i norweskie', type: 'zagraniczna', category: 'foreign', country: 'EU', domains: ['eeagrants.org'],
-    url: 'https://eeagrants.org/', kind: 'search', themes: ['obywatelskie', 'srodowisko', 'wlaczenie'], applicants: 'przez programy krajowe (np. Aktywni Obywatele)', note: 'Mechanizm finansowy Islandii, Liechtensteinu i Norwegii – w Polsce przez programy operatorów.', verified: V('strona') },
+    url: 'https://eeagrants.org/', kind: 'search', themes: ['obywatelskie', 'srodowisko', 'wlaczenie'], applicants: 'przez programy krajowe (np. Aktywni Obywatele)', note: 'Mechanizm finansowy Islandii, Liechtensteinu i Norwegii – w Polsce przez programy operatorów.', verified: V('strona'),
+    countries: ['BG', 'HR', 'CY', 'CZ', 'EE', 'GR', 'HU', 'LV', 'LT', 'MT', 'PL', 'PT', 'RO', 'SK', 'SI'], en: { name: 'EEA and Norway Grants', applicants: 'through national programmes (e.g. Active Citizens Fund) in beneficiary countries', note: 'Funding from Iceland, Liechtenstein and Norway for 15 EU countries – civil society, environment, inclusion.' } },
   { id: 'z-ecf', name: 'European Cultural Foundation', type: 'zagraniczna', category: 'foreign', country: 'EU', domains: ['culturalfoundation.eu'],
-    url: 'https://culturalfoundation.eu/', kind: 'search', themes: ['kultura', 'obywatelskie'], applicants: 'organizacje kulturalne i obywatelskie w Europie', note: 'Granty na współpracę kulturalną w Europie.', verified: V('strona') },
+    url: 'https://culturalfoundation.eu/', kind: 'search', themes: ['kultura', 'obywatelskie'], applicants: 'organizacje kulturalne i obywatelskie w Europie', note: 'Granty na współpracę kulturalną w Europie.', verified: V('strona'),
+    en: { name: 'European Cultural Foundation', applicants: 'cultural and civic organisations in Europe', note: 'Grants for cultural cooperation and civic imagination across Europe.' } },
   { id: 'z-usemb', name: 'Ambasada USA w Polsce – program grantowy', type: 'zagraniczna', category: 'foreign', country: 'PL', domains: ['pl.usembassy.gov'],
     url: 'https://pl.usembassy.gov/education-culture/aps/', kind: 'search', themes: ['edukacja', 'mlodziez', 'obywatelskie'], applicants: 'organizacje non-profit, instytucje edukacyjne publiczne, absolwenci programów wymiany', note: 'Granty dyplomacji publicznej; projekt musi mieć związek ze Stanami Zjednoczonymi.', verified: V('indeks') },
 ]
@@ -179,3 +182,4 @@ const WFOS = [
 export const ALL_FUNDERS = [...FUNDERS, ...WFOS].map((f) => ({ official: true, reliability: 1, ...f }))
 
 export const FUNDER_TYPES = { korporacyjna: 'Fundacje korporacyjne', prywatna: 'Fundacje prywatne i operatorzy', publiczna: 'Instytucje publiczne', ue: 'Unia Europejska', samorzadowa: 'Samorządy', zagraniczna: 'Współpraca międzynarodowa' }
+export const FUNDER_TYPES_EN = { korporacyjna: 'Corporate foundations', prywatna: 'Private foundations and operators', publiczna: 'Public institutions', ue: 'EU programmes', samorzadowa: 'Local government', zagraniczna: 'International cooperation' }

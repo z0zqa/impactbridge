@@ -1,5 +1,6 @@
 import type { Integrations, LiveOpportunity, SearchResponse } from './types'
 import type { OrgProfile } from '@/types'
+import { currentCountry, currentLang, tr } from '@/lib/edition'
 
 /** Klient API naborów na żywo. Bez serwera zwraca jawny błąd – nigdy nie podstawia danych demonstracyjnych. */
 const BASE = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '/api').replace(/\/$/, '')
@@ -10,9 +11,9 @@ export class LiveError extends Error {
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response
-  try { r = await fetch(`${BASE}${path}`, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(init?.headers ?? {}) } }) } catch { throw new LiveError('Brak połączenia z serwerem ImpactBridge. Sprawdź połączenie z internetem i spróbuj ponownie.', 0, 'offline') }
+  try { r = await fetch(`${BASE}${path}`, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-IB-Country': currentCountry(), 'X-IB-Lang': currentLang(), ...(init?.headers ?? {}) } }) } catch { throw new LiveError(tr('Brak połączenia z serwerem ImpactBridge. Sprawdź połączenie z internetem i spróbuj ponownie.', 'No connection to the ImpactBridge server. Check your internet connection and try again.'), 0, 'offline') }
   const j = (await r.json().catch(() => ({}))) as { error?: string; code?: string } & T
-  if (!r.ok) throw new LiveError(j.error ?? `Błąd serwera (${r.status}).`, r.status, j.code)
+  if (!r.ok) throw new LiveError(j.error ?? tr(`Błąd serwera (${r.status}).`, `Server error (${r.status}).`), r.status, j.code)
   return j
 }
 

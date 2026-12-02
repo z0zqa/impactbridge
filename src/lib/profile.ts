@@ -1,4 +1,5 @@
 import type { OrgProfile } from '@/types'
+import { edition, tr } from '@/lib/edition'
 
 export interface ProfileStep {
   id: 'basic' | 'mission' | 'resources' | 'project'
@@ -7,64 +8,61 @@ export interface ProfileStep {
   fields: { key: keyof OrgProfile; label: string; required: boolean }[]
 }
 
+type Field = ProfileStep['fields'][number]
+/** Pole z etykietą w języku interfejsu; `only` = pole tylko w edycji polskiej ('pl') albo europejskiej ('eu'). */
+const F = (key: keyof OrgProfile, pl: string, en: string, required: boolean, only?: 'pl' | 'eu'): Field & { only?: 'pl' | 'eu' } => ({ key, required, only, get label() { return tr(pl, en) } })
+/** Krok profilu: tytuły w języku interfejsu, pola właściwe dla edycji (np. kraj zamiast województwa poza Polską). */
+function step(id: ProfileStep['id'], pl: string, en: string, shortPl: string, shortEn: string, all: (Field & { only?: 'pl' | 'eu' })[]): ProfileStep {
+  return { id, get title() { return tr(pl, en) }, get short() { return tr(shortPl, shortEn) }, get fields() { return all.filter((f) => !f.only || f.only === edition()) } }
+}
+
 export const PROFILE_STEPS: ProfileStep[] = [
-  {
-    id: 'basic', title: 'Podstawowe informacje', short: 'Podstawy',
-    fields: [
-      { key: 'name', label: 'Nazwa organizacji lub inicjatywy', required: true },
-      { key: 'orgType', label: 'Forma organizacji', required: true },
-      { key: 'legalStatus', label: 'Status prawny', required: false },
-      { key: 'registrationNumber', label: 'Numer KRS / ewidencji', required: false },
-      { key: 'city', label: 'Miejscowość', required: true },
-      { key: 'voivodeship', label: 'Województwo', required: true },
-      { key: 'website', label: 'Strona www / media społecznościowe', required: false },
-      { key: 'address', label: 'Adres siedziby / do korespondencji', required: false },
-      { key: 'email', label: 'E-mail', required: false },
-      { key: 'phone', label: 'Telefon', required: false },
-      { key: 'nip', label: 'NIP', required: false },
-      { key: 'regon', label: 'REGON', required: false },
-      { key: 'representatives', label: 'Osoby upoważnione do reprezentacji', required: false },
-      { key: 'contactPerson', label: 'Osoba do kontaktu w sprawie wniosku', required: false },
-      { key: 'bankAccount', label: 'Numer rachunku bankowego', required: false },
-    ],
-  },
-  {
-    id: 'mission', title: 'Misja i działalność', short: 'Misja',
-    fields: [
-      { key: 'mission', label: 'Misja i główne cele', required: true },
-      { key: 'areas', label: 'Obszary działalności', required: true },
-      { key: 'targetGroups', label: 'Grupy docelowe', required: true },
-      { key: 'activities', label: 'Bieżące działania', required: false },
-      { key: 'previousProjects', label: 'Dotychczasowe projekty i doświadczenie', required: false },
-    ],
-  },
-  {
-    id: 'resources', title: 'Zasoby', short: 'Zasoby',
-    fields: [
-      { key: 'members', label: 'Liczba członków', required: true },
-      { key: 'volunteers', label: 'Liczba wolontariuszy', required: false },
-      { key: 'employees', label: 'Liczba pracowników', required: false },
-      { key: 'annualBudget', label: 'Przybliżony roczny budżet', required: false },
-      { key: 'equipment', label: 'Sprzęt i infrastruktura', required: false },
-      { key: 'ownContribution', label: 'Możliwość wniesienia wkładu własnego', required: true },
-    ],
-  },
-  {
-    id: 'project', title: 'Pomysł na projekt', short: 'Projekt',
-    fields: [
-      { key: 'projectTitle', label: 'Tytuł projektu', required: true },
-      { key: 'projectProblem', label: 'Problem, który rozwiązuje projekt', required: true },
-      { key: 'projectActivities', label: 'Planowane działania', required: true },
-      { key: 'projectBeneficiaries', label: 'Odbiorcy projektu', required: true },
-      { key: 'projectImpact', label: 'Oczekiwany wpływ społeczny', required: true },
-      { key: 'projectBudget', label: 'Szacowany budżet projektu', required: true },
-      { key: 'fundingNeeded', label: 'Potrzebne dofinansowanie', required: true },
-      { key: 'projectLocation', label: 'Miejsce realizacji', required: true },
-      { key: 'projectDurationMonths', label: 'Czas trwania (mies.)', required: true },
-      { key: 'projectParticipants', label: 'Planowana liczba uczestników', required: false },
-      { key: 'projectStart', label: 'Planowany start', required: false },
-    ],
-  },
+  step('basic', 'Podstawowe informacje', 'Basic information', 'Podstawy', 'Basics', [
+      F('name', 'Nazwa organizacji lub inicjatywy', 'Organisation or initiative name', true),
+      F('orgType', 'Forma organizacji', 'Organisation type', true),
+      F('legalStatus', 'Status prawny', 'Legal status', false),
+      F('registrationNumber', 'Numer KRS / ewidencji', 'Registration number (national register)', false),
+      F('city', 'Miejscowość', 'Town / city', true),
+      F('country', 'Kraj', 'Country', true, 'eu'),
+      F('voivodeship', 'Województwo', 'Region (voivodeship)', true, 'pl'),
+      F('website', 'Strona www / media społecznościowe', 'Website / social media', false),
+      F('address', 'Adres siedziby / do korespondencji', 'Registered / postal address', false),
+      F('email', 'E-mail', 'E-mail', false),
+      F('phone', 'Telefon', 'Phone', false),
+      F('nip', 'NIP', 'Tax ID (VAT)', false),
+      F('regon', 'REGON', 'REGON', false, 'pl'),
+      F('representatives', 'Osoby upoważnione do reprezentacji', 'People authorised to represent the organisation', false),
+      F('contactPerson', 'Osoba do kontaktu w sprawie wniosku', 'Contact person for the application', false),
+      F('bankAccount', 'Numer rachunku bankowego', 'Bank account number', false),
+    ]),
+  step('mission', 'Misja i działalność', 'Mission and activities', 'Misja', 'Mission', [
+      F('mission', 'Misja i główne cele', 'Mission and main goals', true),
+      F('areas', 'Obszary działalności', 'Areas of activity', true),
+      F('targetGroups', 'Grupy docelowe', 'Target groups', true),
+      F('activities', 'Bieżące działania', 'Current activities', false),
+      F('previousProjects', 'Dotychczasowe projekty i doświadczenie', 'Previous projects and experience', false),
+    ]),
+  step('resources', 'Zasoby', 'Resources', 'Zasoby', 'Resources', [
+      F('members', 'Liczba członków', 'Number of members', true),
+      F('volunteers', 'Liczba wolontariuszy', 'Number of volunteers', false),
+      F('employees', 'Liczba pracowników', 'Number of staff', false),
+      F('annualBudget', 'Przybliżony roczny budżet', 'Approximate annual budget', false),
+      F('equipment', 'Sprzęt i infrastruktura', 'Equipment and premises', false),
+      F('ownContribution', 'Możliwość wniesienia wkładu własnego', 'Ability to provide co-funding', true),
+    ]),
+  step('project', 'Pomysł na projekt', 'Project idea', 'Projekt', 'Project', [
+      F('projectTitle', 'Tytuł projektu', 'Project title', true),
+      F('projectProblem', 'Problem, który rozwiązuje projekt', 'Problem the project solves', true),
+      F('projectActivities', 'Planowane działania', 'Planned activities', true),
+      F('projectBeneficiaries', 'Odbiorcy projektu', 'Project beneficiaries', true),
+      F('projectImpact', 'Oczekiwany wpływ społeczny', 'Expected social impact', true),
+      F('projectBudget', 'Szacowany budżet projektu', 'Estimated project budget', true),
+      F('fundingNeeded', 'Potrzebne dofinansowanie', 'Funding needed', true),
+      F('projectLocation', 'Miejsce realizacji', 'Project location', true),
+      F('projectDurationMonths', 'Czas trwania (mies.)', 'Duration (months)', true),
+      F('projectParticipants', 'Planowana liczba uczestników', 'Planned number of participants', false),
+      F('projectStart', 'Planowany start', 'Planned start', false),
+    ]),
 ]
 
 export function isFilled(v: unknown) {
