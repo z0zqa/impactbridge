@@ -43,6 +43,12 @@ export function cleanProject(x) {
 
 export const cleanProfile = (p) => Object.fromEntries(PROFILE_KEYS.filter((k) => p && p[k] != null && p[k] !== '').map((k) => [k, typeof p[k] === 'string' ? p[k].slice(0, 2000) : p[k]]))
 
+/** Kraj organizacji (kod ISO państwa UE) i język interfejsu – z nagłówków klienta; domyślnie Polska i polski. */
+export function regionOf(req) {
+  const c = String(req.headers['x-ib-country'] ?? '').toUpperCase()
+  return { country: EU_CODES.has(c) ? c : 'PL', lang: String(req.headers['x-ib-lang'] ?? '').toLowerCase() === 'en' ? 'en' : 'pl' }
+}
+
 export function userIdFrom(req, res) {
   const m = (req.headers.cookie ?? '').match(/(?:^|;\s*)ib_uid=([a-f0-9-]{36})/)
   if (m) return m[1]
