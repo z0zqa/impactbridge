@@ -1,3 +1,5 @@
+import { currency, tr } from '@/lib/edition'
+import { formatMoney } from '@/lib/currency/format'
 import { locale } from '@/lib/edition'
 import type { EligibilityCheck, MatchResult, Opportunity, OrgProfile, ScoreComponent } from '@/types'
 import { AREA_LABELS, ORG_TYPE_LABELS } from './labels'
@@ -104,10 +106,14 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
   // ---------- 4. Kwota (15) ----------
   let amountPts = 0
   const need = p.fundingNeeded
-  const range = `${formatPLN(o.minGrant)} – ${formatPLN(o.maxGrant)}`
+  const range = `${formatMoney(o.minGrant, o.currency ?? 'PLN')} – ${formatMoney(o.maxGrant, o.currency ?? 'PLN')}`
   if (o.unknown?.includes('kwota')) {
     amountPts = 7
     checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: o.currency === 'EUR' ? `Kwoty programu są w EUR (${o.maxGrant ? `do ${o.maxGrant.toLocaleString(locale())} EUR` : 'brak zakresu'}) – aplikacja nie przelicza walut; porównaj budżet samodzielnie.` : 'Dokumenty w bazie wiedzy nie podają zakresu kwot – sprawdź ogłoszenie naboru.', source: 'regulamin' })
+  } else if ((o.currency ?? 'PLN') !== currency() && need != null && need > 0) {
+    // potrzeba w walucie budżetu organizacji (np. EUR), program w innej walucie (np. PLN) – bez porównywania kwot w różnych walutach
+    amountPts = 7
+    checks.push({ id: 'amount', label: tr('Wnioskowana kwota', 'Requested amount'), status: 'do_weryfikacji', mandatory: true, detail: tr(`Zakres dotacji: ${range}; Wasza potrzeba: ${formatPLN(need)}. Kwoty są w różnych walutach – porównaj je po aktualnym kursie.`, `Grant range: ${range}; your need: ${formatPLN(need)}. The amounts are in different currencies – compare them at the current rate.`), source: 'profil + regulamin' })
   } else if (need == null || need <= 0) {
     amountPts = 7
     checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'do_weryfikacji', mandatory: true, detail: `Zakres dotacji: ${range}. Nie podano potrzebnej kwoty w profilu.`, source: 'profil + regulamin' })
@@ -118,12 +124,12 @@ export function matchOpportunity(p: OrgProfile, o: Opportunity): MatchResult {
     reasons.push(`Potrzebna kwota (${formatPLN(need)}) mieści się w zakresie dotacji.`)
   } else if (need > o.maxGrant) {
     amountPts = Math.round(15 * (o.maxGrant / need) * 0.6)
-    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'niespelnione', mandatory: true, detail: `${formatPLN(need)} przekracza maksymalną dotację (${formatPLN(o.maxGrant)}).`, source: 'profil + regulamin' })
-    nextSteps.push(`Ogranicz zakres projektu do maks. ${formatPLN(o.maxGrant)} albo potraktuj ten nabór jako uzupełniające źródło finansowania części działań.`)
+    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'niespelnione', mandatory: true, detail: `${formatPLN(need)} przekracza maksymalną dotację (${formatMoney(o.maxGrant, o.currency ?? 'PLN')}).`, source: 'profil + regulamin' })
+    nextSteps.push(`Ogranicz zakres projektu do maks. ${formatMoney(o.maxGrant, o.currency ?? 'PLN')} albo potraktuj ten nabór jako uzupełniające źródło finansowania części działań.`)
   } else {
     amountPts = 8
-    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'niespelnione', mandatory: true, detail: `${formatPLN(need)} jest poniżej minimalnej dotacji (${formatPLN(o.minGrant)}).`, source: 'profil + regulamin' })
-    nextSteps.push(`Minimalna dotacja to ${formatPLN(o.minGrant)} – rozważ rozszerzenie projektu.`)
+    checks.push({ id: 'amount', label: 'Wnioskowana kwota', status: 'niespelnione', mandatory: true, detail: `${formatPLN(need)} jest poniżej minimalnej dotacji (${formatMoney(o.minGrant, o.currency ?? 'PLN')}).`, source: 'profil + regulamin' })
+    nextSteps.push(`Minimalna dotacja to ${formatMoney(o.minGrant, o.currency ?? 'PLN')} – rozważ rozszerzenie projektu.`)
   }
   components.push({ id: 'kwota', label: 'Kwota', points: amountPts, max: 15, explanation: checks[checks.length - 1].detail })
 

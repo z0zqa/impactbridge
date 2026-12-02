@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { BookMarked, ChevronDown, ExternalLink, FileSearch, Loader2 } from 'lucide-react'
 import { Badge } from '@/components/ui'
@@ -17,19 +18,19 @@ export function SourceItem({ s }: { s: ResolvedSource }) {
     <li className="rounded-lg border border-navy-100 bg-surface p-3 text-sm">
       <div className="flex flex-wrap items-center gap-1.5">
         <p className="font-medium text-navy">{d?.title ?? s.docId}</p>
-        {d && <Badge tone={d.level <= 2 ? 'teal' : d.level === 3 ? 'amber' : 'neutral'}>{d.level === 3 ? 'przykład – nie reguła' : `poziom ${d.level}`}</Badge>}
+        {d && <Badge tone={d.level <= 2 ? 'teal' : d.level === 3 ? 'amber' : 'neutral'}>{d.level === 3 ? tr('przykład – nie reguła', 'example – not a rule') : `poziom ${d.level}`}</Badge>}
         {d?.validity === 'historyczny' && <Badge tone="red">historyczny</Badge>}
-        {d?.validity === 'do_sprawdzenia' && <Badge tone="neutral">aktualność do sprawdzenia</Badge>}
+        {d?.validity === 'do_sprawdzenia' && <Badge tone="neutral">{tr('aktualność do sprawdzenia', 'validity to check')}</Badge>}
       </div>
       <p className="mt-0.5 text-xs text-navy-500">
-        {s.page != null ? `str. ${s.page}` : 'dokument bez numeracji stron'}{s.section ? ` · ${s.section}` : ''}
+        {s.page != null ? `str. ${s.page}` : tr('dokument bez numeracji stron', 'document without page numbers')}{s.section ? ` · ${s.section}` : ''}
         {d ? ` · ${CATEGORY_LABELS[d.category]}` : ''}{d?.publicationDate ? ` · ${d.publicationDate}` : ''}{d?.version ? ` · ${d.version}` : ''}
       </p>
       <blockquote className="mt-1.5 border-l-2 border-teal-200 pl-2 text-navy-700">{s.excerpt}</blockquote>
       <p className="mt-1 text-xs">
         {d?.sourceUrl
-          ? <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-700 underline">Źródło <ExternalLink className="h-3 w-3" /></a>
-          : <span className="text-navy-400">Brak adresu źródła w metadanych (plik: {d?.originalFile ?? '—'})</span>}
+          ? <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-700 underline">{tr('Źródło ', 'Source ')}<ExternalLink className="h-3 w-3" /></a>
+          : <span className="text-navy-400">{tr('Brak adresu źródła w metadanych (plik: ', 'No source URL in the metadata (file: ')}{d?.originalFile ?? '—'})</span>}
       </p>
     </li>
   )
@@ -40,7 +41,7 @@ export function SourceItem({ s }: { s: ResolvedSource }) {
  * Podaj `refs` (znane odwołania) albo `query` (wyszukanie po rozwinięciu). Bez potwierdzenia pokazujemy
  * komunikat o braku źródeł – nigdy nie generujemy cytatów.
  */
-export function SourcesPanel({ refs, query, context, filters, title = 'Źródła wykorzystane przez ImpactBridge', defaultOpen = false, className }: {
+export function SourcesPanel({ refs, query, context, filters, title = tr('Źródła wykorzystane przez ImpactBridge', 'Sources used by ImpactBridge'), defaultOpen = false, className }: {
   refs?: SourceRef[]
   query?: string
   context?: RetrievalContext
@@ -79,11 +80,11 @@ export function SourcesPanel({ refs, query, context, filters, title = 'Źródła
       </button>
       {open && (
         <div className="border-t border-navy-100 p-3">
-          {items == null ? <p className="flex items-center gap-2 text-sm text-navy-500"><Loader2 className="h-4 w-4 animate-spin" /> Przeszukiwanie bazy wiedzy…</p>
+          {items == null ? <p className="flex items-center gap-2 text-sm text-navy-500"><Loader2 className="h-4 w-4 animate-spin" />{tr(' Przeszukiwanie bazy wiedzy…', ' Searching the knowledge base…')}</p>
             : error ? <p className="text-sm text-red-700">{error}</p>
             : !items.length || !sufficient ? <p className="flex items-center gap-2 text-sm text-navy-600"><FileSearch className="h-4 w-4 text-navy-400" /> {NO_SOURCE_MESSAGE}</p>
             : <ul className="space-y-2">{items.map((s) => <SourceItem key={s.chunkId} s={s} />)}</ul>}
-          <p className="mt-2 text-xs text-navy-400">Wyszukiwanie pełnotekstowe z filtrami metadanych i priorytetem dokumentów właściwego programu. Przykłady dofinansowanych wniosków są ilustracją, nie regułą.</p>
+          <p className="mt-2 text-xs text-navy-400">{tr('Wyszukiwanie pełnotekstowe z filtrami metadanych i priorytetem dokumentów właściwego programu. Przykłady dofinansowanych wniosków są ilustracją, nie regułą.', 'Full-text search with metadata filters, prioritising documents of the relevant programme. Funded application examples are illustrations, not rules.')}</p>
         </div>
       )}
     </div>

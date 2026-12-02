@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/currency/format'
 import { locale } from '@/lib/edition'
 import type { BudgetLine, Opportunity, OrgProfile } from '@/types'
 import type { ProgrammeRecord, FundingModel } from '@/knowledge/programmes'
@@ -66,8 +67,8 @@ export function validateBudget(lines: BudgetLine[], o: Opportunity, profile: Org
   if (model !== 'lump-sum') {
     if (profile?.fundingNeeded != null && round2(t.grant) !== round2(profile.fundingNeeded)) add('blad', 'wnioskowana', `Suma „z dotacji” (${formatPLN(t.grant)}) różni się od wnioskowanej kwoty w profilu (${formatPLN(profile.fundingNeeded)}).`)
     const unknownAmount = o.unknown?.includes('kwota')
-    if (!unknownAmount && o.maxGrant && t.grant > o.maxGrant) add('blad', 'max', `Suma „z dotacji” (${formatPLN(t.grant)}) przekracza maksymalną dotację (${formatPLN(o.maxGrant)}).`, p?.facts.find((f) => /Kwota/.test(f.label))?.quote.join(': '))
-    if (!unknownAmount && o.minGrant && t.grant && t.grant < o.minGrant) add('blad', 'min', `Suma „z dotacji” (${formatPLN(t.grant)}) jest niższa niż minimalna dotacja (${formatPLN(o.minGrant)}).`)
+    if (!unknownAmount && o.maxGrant && t.grant > o.maxGrant) add('blad', 'max', `Suma „z dotacji” (${formatPLN(t.grant)}) przekracza maksymalną dotację (${formatMoney(o.maxGrant, o.currency ?? 'PLN')}).`, p?.facts.find((f) => /Kwota/.test(f.label))?.quote.join(': '))
+    if (!unknownAmount && o.minGrant && t.grant && t.grant < o.minGrant) add('blad', 'min', `Suma „z dotacji” (${formatPLN(t.grant)}) jest niższa niż minimalna dotacja (${formatMoney(o.minGrant, o.currency ?? 'PLN')}).`)
   }
 
   // wkład własny

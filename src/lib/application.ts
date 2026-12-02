@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/currency/format'
 import type { ApplicationDraft, MissingItem, Opportunity, OrgProfile, ProjectContent, SectionId, SectionState, SectionStatus } from '@/types'
 import { processDraft } from './ai/markers'
 import { expectedForm } from '@/knowledge/formMatch'
@@ -164,7 +165,7 @@ export function runQualityCheck(d: ApplicationDraft, o: Opportunity, p: OrgProfi
     if (!filled('budget')) { status = 'brak_informacji'; fixes.push('Uzasadnij koszty i powiąż je z działaniami.') }
     else {
       if (p.fundingNeeded != null && !t.includes(String(p.fundingNeeded))) fixes.push(`Kwota wnioskowana z profilu (${formatPLN(p.fundingNeeded)}) nie pojawia się w uzasadnieniu budżetu – sprawdź spójność.`)
-      if (p.fundingNeeded != null && (p.fundingNeeded > o.maxGrant || p.fundingNeeded < o.minGrant)) fixes.push(`Wnioskowana kwota jest poza zakresem programu (${formatPLN(o.minGrant)}–${formatPLN(o.maxGrant)}).`)
+      if (p.fundingNeeded != null && (p.fundingNeeded > o.maxGrant || p.fundingNeeded < o.minGrant)) fixes.push(`Wnioskowana kwota jest poza zakresem programu (${formatMoney(o.minGrant, o.currency ?? 'PLN')}–${formatMoney(o.maxGrant, o.currency ?? 'PLN')}).`)
       if (overlap(S('budget'), S('activities')) < 2) fixes.push('Nazwij pozycje budżetu tak samo jak działania, których dotyczą.')
       if (/remont|adaptac/i.test(S('budget') + S('activities')) && o.ineligibleCosts.some((c) => /remont/i.test(c))) fixes.push('Regulamin wyklucza prace remontowe – usuń je z budżetu lub sfinansuj z innego źródła.')
       if (o.ownContribution.required && !/wkład/i.test(t)) fixes.push(`Program wymaga wkładu własnego (min. ${o.ownContribution.minPercent}%) – opisz go w budżecie.`)

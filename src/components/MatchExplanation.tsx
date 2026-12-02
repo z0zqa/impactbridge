@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { AlertOctagon, ArrowRight, CircleHelp, Lightbulb, ListChecks, CheckCircle2 } from 'lucide-react'
 import type { MatchResult } from '@/types'
 import { Progress } from './ui'
@@ -11,7 +12,7 @@ export function MatchExplanation({ m, compact }: { m: MatchResult; compact?: boo
   return (
     <div className={cn('grid gap-5', compact ? 'md:grid-cols-2' : 'lg:grid-cols-2')}>
       <div>
-        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-navy"><ListChecks className="h-4 w-4 text-teal-600" /> 1. Dopasowanie do projektu: {m.score}/100</p>
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-navy"><ListChecks className="h-4 w-4 text-teal-600" />{tr(' 1. Dopasowanie do projektu: ', ' 1. Project fit: ')}{m.score}/100</p>
         <div className="space-y-2.5">
           {m.components.map((c) => (
             <div key={c.id}>
@@ -21,14 +22,14 @@ export function MatchExplanation({ m, compact }: { m: MatchResult; compact?: boo
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-navy-400">Dopasowanie do projektu pokazuje, na ile nabór odpowiada Waszemu profilowi. Nie jest oceną kwalifikowalności ani prognozą decyzji grantodawcy.</p>
+        <p className="mt-3 text-xs leading-relaxed text-navy-400">{tr('Dopasowanie do projektu pokazuje, na ile nabór odpowiada Waszemu profilowi. Nie jest oceną kwalifikowalności ani prognozą decyzji grantodawcy.', 'Project fit shows how well the call matches your profile. It is not an eligibility assessment or a prediction of the funder’s decision.')}</p>
       </div>
       <div className="space-y-4 text-sm">
-        <Block icon={<Lightbulb className="h-4 w-4 text-teal-600" />} title="2. Dlaczego ten nabór jest istotny" items={m.relevanceReasons.length ? m.relevanceReasons : ['Niewielka zbieżność z profilem.']} />
-        <Block icon={<CheckCircle2 className="h-4 w-4 text-teal-600" />} title={`3. Wymogi, które już spełniacie (${ok.length})`} items={ok.map((c) => c.label)} empty="Brak potwierdzonych wymogów." />
-        <Block icon={<CircleHelp className="h-4 w-4 text-amber-600" />} title={`4. Do weryfikacji (${verify.length})`} items={verify.map((c) => c.label)} empty="Brak." />
-        <Block icon={<AlertOctagon className="h-4 w-4 text-red-600" />} title={`5. Niespełnione wymogi (${fail.length})`} items={fail.map((c) => `${c.label}: ${c.detail}`)} empty="Brak niespełnionych wymogów obowiązkowych." danger={fail.length > 0} />
-        <Block icon={<ArrowRight className="h-4 w-4 text-navy" />} title="6. Co zrobić dalej" items={m.nextSteps} ordered />
+        <Block icon={<Lightbulb className="h-4 w-4 text-teal-600" />} title={tr('2. Dlaczego ten nabór jest istotny', '2. Why this call is relevant')} items={m.relevanceReasons.length ? m.relevanceReasons : [tr('Niewielka zbieżność z profilem.', 'Little overlap with the profile.')]} />
+        <Block icon={<CheckCircle2 className="h-4 w-4 text-teal-600" />} title={tr(`3. Wymogi, które już spełniacie (${ok.length})`, `3. Requirements you already meet (${ok.length})`)} items={ok.map((c) => c.label)} empty="Brak potwierdzonych wymogów." />
+        <Block icon={<CircleHelp className="h-4 w-4 text-amber-600" />} title={tr(`4. Do weryfikacji (${verify.length})`, `4. To verify (${verify.length})`)} items={verify.map((c) => c.label)} empty="Brak." />
+        <Block icon={<AlertOctagon className="h-4 w-4 text-red-600" />} title={tr(`5. Niespełnione wymogi (${fail.length})`, `5. Unmet requirements (${fail.length})`)} items={fail.map((c) => `${c.label}: ${c.detail}`)} empty="Brak niespełnionych wymogów obowiązkowych." danger={fail.length > 0} />
+        <Block icon={<ArrowRight className="h-4 w-4 text-navy" />} title={tr('6. Co zrobić dalej', '6. What to do next')} items={m.nextSteps} ordered />
       </div>
     </div>
   )

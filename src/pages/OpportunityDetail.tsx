@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/currency/format'
 import { tr } from '@/lib/edition'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -8,7 +9,7 @@ import { CheckRow, DemoBanner, EligibilityBadge, InformalBadge, OpportunityStatu
 import { MatchExplanation } from '@/components/MatchExplanation'
 import { useStore } from '@/store/AppStore'
 import { APPLICANT_MODE_LABELS, AREA_LABELS, ORG_TYPE_LABELS } from '@/lib/labels'
-import { cn, deadlineLabel, formatDate, formatMonth, formatPLN } from '@/lib/format'
+import { cn, deadlineLabel, formatDate, formatMonth } from '@/lib/format'
 import { RequirementsSheet } from '@/components/knowledge/Requirements'
 import { matchForm, FORM_MATCH_LABELS } from '@/knowledge/formMatch'
 
@@ -216,7 +217,7 @@ export default function OpportunityDetail() {
         <aside className="space-y-4 lg:sticky lg:top-6 lg:h-fit">
           <Card className="p-5">
             <dl className="space-y-3.5 text-sm">
-              <Fact icon={<Coins className="h-4 w-4" />} label={tr('Kwota dotacji', 'Grant amount')} value={`${formatPLN(o.minGrant)} – ${formatPLN(o.maxGrant)}`} />
+              <Fact icon={<Coins className="h-4 w-4" />} label={tr('Kwota dotacji', 'Grant amount')} value={`${formatMoney(o.minGrant, o.currency ?? 'PLN')} – ${formatMoney(o.maxGrant, o.currency ?? 'PLN')}`} />
               <Fact icon={<CalendarClock className="h-4 w-4" />} label={tr('Termin składania', 'Submission deadline')} value={`${formatDate(o.deadline)} (${deadlineLabel(o.deadline)})`} />
               {o.opensAt && <Fact icon={<CalendarClock className="h-4 w-4" />} label={tr('Start naboru', 'Call opens')} value={formatDate(o.opensAt)} />}
               <Fact icon={<Timer className="h-4 w-4" />} label={tr('Czas realizacji', 'Duration')} value={tr(`${o.minDurationMonths}–${o.maxDurationMonths} mies., zakończenie do ${formatMonth(o.latestEnd)}`, `${o.minDurationMonths}–${o.maxDurationMonths} months, ending by ${formatMonth(o.latestEnd)}`)} />

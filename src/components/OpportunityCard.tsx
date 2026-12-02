@@ -1,10 +1,12 @@
+import { formatMoney } from '@/lib/currency/format'
+import { tr } from '@/lib/edition'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarClock, ChevronDown, Coins, MapPin, Star, ArrowRight } from 'lucide-react'
 import type { MatchResult, Opportunity } from '@/types'
 import { Badge, Button, Card, ScoreRing } from './ui'
 import { CheckRow, DemoBanner, EligibilityBadge, InformalBadge, OpportunityStatusBadge } from './domain'
-import { cn, deadlineLabel, daysUntil, formatDate, formatPLN } from '@/lib/format'
+import { cn, deadlineLabel, daysUntil, formatDate } from '@/lib/format'
 import { useStore } from '@/store/AppStore'
 import { MatchExplanation } from './MatchExplanation'
 
@@ -41,9 +43,9 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
               <OpportunityStatusBadge status={o.status} />
             </div>
             <Link to={`/finansowanie/${o.id}`} className="mt-2 block text-lg font-semibold leading-snug text-navy hover:text-teal-700">{o.name}</Link>
-            <p className="text-sm text-navy-500">{o.funder} <span className="text-navy-300">· organizacja fikcyjna</span></p>
+            <p className="text-sm text-navy-500">{o.funder} <span className="text-navy-300">{tr('· organizacja fikcyjna', '· fictional organisation')}</span></p>
           </div>
-          <button onClick={() => toggleFavorite(o.id)} className={cn('rounded-lg p-2 transition-colors', fav ? 'text-amber-500 hover:bg-amber-50' : 'text-navy-300 hover:bg-navy-50 hover:text-navy-500')} aria-label={fav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'} aria-pressed={fav}>
+          <button onClick={() => toggleFavorite(o.id)} className={cn('rounded-lg p-2 transition-colors', fav ? 'text-amber-500 hover:bg-amber-50' : 'text-navy-300 hover:bg-navy-50 hover:text-navy-500')} aria-label={fav ? tr('Usuń z ulubionych', 'Unstar') : tr('Dodaj do ulubionych', 'Star')} aria-pressed={fav}>
             <Star className={cn('h-5 w-5', fav && 'fill-current')} />
           </button>
         </div>
@@ -51,9 +53,9 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
         <p className="mt-3 text-sm leading-relaxed text-navy-600">{o.shortDescription}</p>
 
         <div className="mt-4 grid gap-2 text-sm text-navy-600 sm:grid-cols-3">
-          <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" />{formatPLN(o.minGrant)} – {formatPLN(o.maxGrant)}</span>
+          <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" />{formatMoney(o.minGrant, o.currency ?? 'PLN')} – {formatMoney(o.maxGrant, o.currency ?? 'PLN')}</span>
           <span className={cn('flex items-center gap-1.5', days >= 0 && days < 14 && 'font-medium text-amber-700')}><CalendarClock className="h-4 w-4 text-navy-400" />{formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span>
-          <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-navy-400" />{o.geography.scope === 'cała Polska' ? 'Cała Polska' : o.geography.voivodeships!.join(', ')}</span>
+          <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-navy-400" />{o.geography.scope === tr('cała Polska', 'all of Poland') ? tr('Cała Polska', 'All of Poland') : o.geography.voivodeships!.join(', ')}</span>
         </div>
 
         {m && (
@@ -69,7 +71,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
           </div>
         )}
         {m && m.relevanceReasons.length > 0 && (
-          <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-navy-600"><span className="font-medium text-navy">Dlaczego pasuje: </span>{m.relevanceReasons[0]}</p>
+          <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-navy-600"><span className="font-medium text-navy">{tr('Dlaczego pasuje: ', 'Why it fits: ')}</span>{m.relevanceReasons[0]}</p>
         )}
       </div>
 
@@ -77,7 +79,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
         <div className="border-t border-navy-100 bg-canvas/60 p-5">
           <MatchExplanation m={m} compact />
           <div className="mt-4">
-            <p className="mb-1 text-sm font-semibold text-navy">Wymogi formalne</p>
+            <p className="mb-1 text-sm font-semibold text-navy">{tr('Wymogi formalne', 'Formal requirements')}</p>
             <ul className="divide-y divide-navy-100">{m.checks.map((c) => <CheckRow key={c.id} check={c} />)}</ul>
           </div>
         </div>
@@ -86,15 +88,15 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
       <div className="flex flex-wrap items-center gap-2 border-t border-navy-100 px-5 py-3">
         {m && (
           <Button variant="ghost" size="sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-            <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />{open ? 'Zwiń analizę' : 'Pokaż analizę dopasowania'}
+            <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />{open ? tr('Zwiń analizę', 'Collapse analysis') : tr('Pokaż analizę dopasowania', 'Show fit analysis')}
           </Button>
         )}
         <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-navy-600">
-          <input type="checkbox" checked={compareSelected} onChange={onToggleCompare} className="h-4 w-4 rounded border-navy-200 accent-teal-600" /> Porównaj
+          <input type="checkbox" checked={compareSelected} onChange={onToggleCompare} className="h-4 w-4 rounded border-navy-200 accent-teal-600" />{tr(' Porównaj', ' Compare')}
         </label>
-        <Link to={`/finansowanie/${o.id}`}><Button size="sm" variant="outline">Szczegóły <ArrowRight className="h-4 w-4" /></Button></Link>
+        <Link to={`/finansowanie/${o.id}`}><Button size="sm" variant="outline">{tr('Szczegóły ', 'Details ')}<ArrowRight className="h-4 w-4" /></Button></Link>
       </div>
-      {o.status === 'zamkniety' && <div className="bg-navy-50 px-5 py-2 text-xs text-navy-500"><Badge>Zamknięty</Badge> Nabór zakończony – pokazujemy go, aby można było obserwować kolejne edycje.</div>}
+      {o.status === 'zamkniety' && <div className="bg-navy-50 px-5 py-2 text-xs text-navy-500"><Badge>{tr('Zamknięty', 'Closed')}</Badge>{tr(' Nabór zakończony – pokazujemy go, aby można było obserwować kolejne edycje.', ' Call ended – shown so you can follow future rounds.')}</div>}
     </Card>
   )
 }

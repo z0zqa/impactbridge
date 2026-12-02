@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/currency/format'
 import { tr } from '@/lib/edition'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -11,7 +12,7 @@ import { OpportunityCard } from '@/components/OpportunityCard'
 import { LegalPathways } from '@/components/LegalPathways'
 import { useStore } from '@/store/AppStore'
 import { AREA_LABELS, ORG_TYPE_LABELS, VOIVODESHIPS } from '@/lib/labels'
-import { daysUntil, formatDate, formatPLN } from '@/lib/format'
+import { daysUntil, formatDate } from '@/lib/format'
 
 interface Filters {
   q: string
@@ -211,7 +212,7 @@ function CompareModal({ ids, open, onClose }: { ids: string[]; open: boolean; on
     [tr('Dopasowanie do projektu', 'Project fit'), (o) => (matches[o.id] ? <ScoreRing value={matches[o.id].score} size={44} /> : '—')],
     [tr('Wymogi formalne', 'Formal requirements'), (o) => (matches[o.id] ? <EligibilityBadge value={matches[o.id].eligibility} /> : '—')],
     [tr('Grupa nieformalna', 'Informal group'), (o) => (matches[o.id] ? <InformalBadge mode={matches[o.id].informalGroup.mode} /> : '—')],
-    [tr('Kwota dotacji', 'Grant amount'), (o) => `${formatPLN(o.minGrant)} – ${formatPLN(o.maxGrant)}`],
+    [tr('Kwota dotacji', 'Grant amount'), (o) => `${formatMoney(o.minGrant, o.currency ?? 'PLN')} – ${formatMoney(o.maxGrant, o.currency ?? 'PLN')}`],
     [tr('Termin', 'Deadline'), (o) => formatDate(o.deadline)],
     [tr('Wkład własny', 'Co-funding'), (o) => (o.ownContribution.required ? tr(`min. ${o.ownContribution.minPercent}%${o.ownContribution.allowNonFinancial ? ' (może być niefinansowy)' : ' (tylko finansowy)'}`, `min. ${o.ownContribution.minPercent}%${o.ownContribution.allowNonFinancial ? ' (may be in-kind)' : ' (financial only)'}`) : tr('Nie wymagany', 'Not required'))],
     [tr('Czas realizacji', 'Duration'), (o) => `${o.minDurationMonths}–${o.maxDurationMonths} mies.`],
