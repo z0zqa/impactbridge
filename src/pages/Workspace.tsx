@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarClock, ChevronDown, ClipboardCheck, ClipboardList, Database, Download, FileBarChart, Info, ListChecks, Paperclip, Wallet } from 'lucide-react'
@@ -47,7 +48,7 @@ export default function Workspace() {
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
   }, [exportOpen])
 
-  if (!d) return <div className="py-20 text-center text-navy-500">Nie znaleziono wniosku. <Link to="/wnioski" className="text-teal-700 underline">Moje wnioski</Link></div>
+  if (!d) return <div className="py-20 text-center text-navy-500">{tr('Nie znaleziono wniosku. ', 'Application not found. ')}<Link to="/wnioski" className="text-teal-700 underline">{tr('Moje wnioski', 'My applications')}</Link></div>
   const { opportunity: o, form, ctx, progress, match, usable } = draftContext(d, state)
   const profile = state.profile
   const partnerNeeded = profile?.orgType ? o.eligibleApplicants.find((e) => e.type === profile.orgType)?.mode === 'with_partner' : false
@@ -63,24 +64,24 @@ export default function Workspace() {
     else if (fmt === 'doc') downloadFile(`${base}.doc`, formToHtml(form, d, ctx, match.status), 'application/msword')
     else downloadFile(`${base}.json`, JSON.stringify({ draft: d, formId: form.id, formMatch: match.status, content: state.content, opportunityId: o.id, isDemo: o.isDemo }, null, 2), 'application/json')
     setExportOpen(false)
-    notify('Pobrano plik z wersją roboczą')
+    notify(tr('Pobrano plik z wersją roboczą', 'Draft file downloaded'))
   }
   const atts = attachmentList(o, d)
   const attDone = atts.filter((a) => ['dodany', 'nie_dotyczy'].includes(attachmentState(d, a.id, a.mandatory))).length
   const missingAtt = missingMandatory(o, d)
 
   const tabs: [Tab, typeof ClipboardList, string][] = [
-    ['formularz', ClipboardList, usable ? `Formularz: ${form.short}` : 'Formularz – wymaga decyzji'],
-    ['wymagania', ListChecks, 'Wymagania naboru'],
-    ['baza', Database, 'Baza treści projektu'],
-    ['budzet', Wallet, 'Budżet'],
-    ...(isReport ? [['sprawozdanie', FileBarChart, 'Plan i wykonanie'] as [Tab, typeof ClipboardList, string]] : []),
-    ['zalaczniki', Paperclip, `Załączniki (${attDone}/${atts.length})`],
+    ['formularz', ClipboardList, usable ? `${tr('Formularz', 'Form')}: ${form.short}` : tr('Formularz – wymaga decyzji', 'Form – decision needed')],
+    ['wymagania', ListChecks, tr('Wymagania naboru', 'Call requirements')],
+    ['baza', Database, tr('Baza treści projektu', 'Project content base')],
+    ['budzet', Wallet, tr('Budżet', 'Budget')],
+    ...(isReport ? [['sprawozdanie', FileBarChart, tr('Plan i wykonanie', 'Plan and delivery')] as [Tab, typeof ClipboardList, string]] : []),
+    ['zalaczniki', Paperclip, tr(`Załączniki (${attDone}/${atts.length})`, `Attachments (${attDone}/${atts.length})`)],
   ]
 
   return (
     <div>
-      <Link to="/wnioski" className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" /> Moje wnioski</Link>
+      <Link to="/wnioski" className="mb-4 inline-flex items-center gap-1 text-sm text-navy-500 hover:text-navy"><ArrowLeft className="h-4 w-4" />{tr(' Moje wnioski', ' My applications')}</Link>
 
       <Card className="mb-5 p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -89,44 +90,44 @@ export default function Workspace() {
             <h1 className="mt-2 text-display font-semibold text-navy">{d.title}</h1>
             <p className="mt-0.5 text-sm text-navy-500">
               <Link to={`/finansowanie/${o.id}`} className="hover:text-teal-700">{o.name}</Link> · {o.funder}
-              {!o.unknown?.includes('termin') && <> · <span className="inline-flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" />termin {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span></>}
+              {!o.unknown?.includes('termin') && <> · <span className="inline-flex items-center gap-1"><CalendarClock className="h-3.5 w-3.5" />{tr('termin', 'deadline')} {formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span></>}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <div className="relative" ref={exportRef}>
-              <Button variant="outline" onClick={() => setExportOpen((v) => !v)} aria-expanded={exportOpen} disabled={!usable}><Download className="h-4 w-4" /> Eksportuj <ChevronDown className="h-3.5 w-3.5" /></Button>
+              <Button variant="outline" onClick={() => setExportOpen((v) => !v)} aria-expanded={exportOpen} disabled={!usable}><Download className="h-4 w-4" />{tr(' Eksportuj ', ' Export ')}<ChevronDown className="h-3.5 w-3.5" /></Button>
               {exportOpen && (
                 <div className="pop-in absolute right-0 z-20 mt-1 w-72 origin-top-right rounded-xl border border-navy-100 bg-surface p-1 shadow-pop" role="menu">
-                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('doc')}>Formularz w układzie naboru (.doc)</button>
-                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('txt')}>Pole po polu do przeklejenia (.txt)</button>
-                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('json')}>Dane strukturalne (.json)</button>
-                  <p className="border-t border-navy-100 px-3 py-2 text-xs text-navy-500">ImpactBridge nie wysyła wniosku – składasz go samodzielnie u grantodawcy.</p>
+                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('doc')}>{tr('Formularz w układzie naboru (.doc)', 'Form in the call’s layout (.doc)')}</button>
+                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('txt')}>{tr('Pole po polu do przeklejenia (.txt)', 'Field by field for copy-paste (.txt)')}</button>
+                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-navy-50" onClick={() => exportAs('json')}>{tr('Dane strukturalne (.json)', 'Structured data (.json)')}</button>
+                  <p className="border-t border-navy-100 px-3 py-2 text-xs text-navy-500">{tr('ImpactBridge nie wysyła wniosku – składasz go samodzielnie u grantodawcy.', 'ImpactBridge does not submit the application – you submit it yourself to the funder.')}</p>
                 </div>
               )}
             </div>
-            <Button variant="secondary" onClick={() => nav(`/wnioski/${d.id}/ocena`)}><ClipboardCheck className="h-4 w-4" /> Sprawdź jakość wniosku</Button>
+            <Button variant="secondary" onClick={() => nav(`/wnioski/${d.id}/ocena`)}><ClipboardCheck className="h-4 w-4" />{tr(' Sprawdź jakość wniosku', ' Check application quality')}</Button>
           </div>
         </div>
         {usable ? (
           <div className="mt-4">
             <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-sm">
-              <p className="text-navy-600">Zatwierdzone pola: <b className="tabular-nums text-navy">{progress.approved} z {progress.total}</b></p>
+              <p className="text-navy-600">{tr('Zatwierdzone pola: ', 'Approved fields: ')}<b className="tabular-nums text-navy">{progress.approved} z {progress.total}</b></p>
               <p className="text-navy-500">{[
-                progress.awaitingInput ? `${progress.awaitingInput} ${progress.awaitingInput === 1 ? 'pole czeka' : 'pól czeka'} na Wasze informacje` : null,
-                progress.awaitingVerification ? `${progress.awaitingVerification} do przeczytania i zatwierdzenia` : null,
-                missingAtt ? `${missingAtt} ${missingAtt === 1 ? 'brakujący załącznik' : 'brakujące załączniki'}` : null,
-              ].filter(Boolean).join(' · ') || (progress.approved === progress.total ? 'Wszystkie pola zatwierdzone – możesz sprawdzić jakość i wyeksportować wniosek.' : 'Przeczytaj propozycje i zatwierdź pola.')}</p>
+                progress.awaitingInput ? tr(`${progress.awaitingInput} ${progress.awaitingInput === 1 ? 'pole czeka' : 'pól czeka'} na Wasze informacje`, `${progress.awaitingInput} ${progress.awaitingInput === 1 ? 'field is' : 'fields are'} waiting for your information`) : null,
+                progress.awaitingVerification ? tr(`${progress.awaitingVerification} do przeczytania i zatwierdzenia`, `${progress.awaitingVerification} to read and approve`) : null,
+                missingAtt ? tr(`${missingAtt} ${missingAtt === 1 ? 'brakujący załącznik' : 'brakujące załączniki'}`, `${missingAtt} missing ${missingAtt === 1 ? 'attachment' : 'attachments'}`) : null,
+              ].filter(Boolean).join(' · ') || (progress.approved === progress.total ? tr('Wszystkie pola zatwierdzone – możesz sprawdzić jakość i wyeksportować wniosek.', 'All fields approved – you can check quality and export the application.') : tr('Przeczytaj propozycje i zatwierdź pola.', 'Read the suggestions and approve the fields.'))}</p>
             </div>
             <Progress value={progress.pct} />
           </div>
-        ) : <p className="mt-4 text-sm text-red-700">Postęp nie jest liczony, dopóki formularz nie zostanie potwierdzony lub świadomie wybrany.</p>}
+        ) : <p className="mt-4 text-sm text-red-700">{tr('Postęp nie jest liczony, dopóki formularz nie zostanie potwierdzony lub świadomie wybrany.', 'Progress is not counted until the form is confirmed or deliberately chosen.')}</p>}
       </Card>
 
       <div className="mb-5 flex items-start gap-2 rounded-xl border border-navy-100 bg-surface p-3 text-sm text-navy-600">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" />
         <p className="flex-1">{ai.mode === 'ai'
-          ? 'Propozycje odpowiedzi powstają na podstawie Waszego profilu, opisu projektu i wymagań naboru. Gdy czegoś brakuje, zadamy konkretne pytanie zamiast zgadywać. Każdą propozycję przeczytaj i zatwierdź.'
-          : 'Pola uzupełniamy danymi z Waszego profilu i odpowiedziami na pytania. Gdy czegoś brakuje, zobaczysz konkretne pytanie przy polu. Każdą odpowiedź przeczytaj i zatwierdź.'}</p>
+          ? tr('Propozycje odpowiedzi powstają na podstawie Waszego profilu, opisu projektu i wymagań naboru. Gdy czegoś brakuje, zadamy konkretne pytanie zamiast zgadywać. Każdą propozycję przeczytaj i zatwierdź.', 'Suggested answers are based on your profile, project description and call requirements. When something is missing we ask a specific question instead of guessing. Read and approve every suggestion.')
+          : tr('Pola uzupełniamy danymi z Waszego profilu i odpowiedziami na pytania. Gdy czegoś brakuje, zobaczysz konkretne pytanie przy polu. Każdą odpowiedź przeczytaj i zatwierdź.', 'We fill fields with data from your profile and your answers. When something is missing you will see a specific question next to the field. Read and approve every answer.')}</p>
       </div>
 
       <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-surface p-1 shadow-card" role="tablist">
@@ -141,22 +142,22 @@ export default function Workspace() {
         <div className="space-y-5">
           {(
             <FormMatchPanel o={o} d={d} match={match}
-              onChoose={(formId) => { upd((x) => ({ ...x, formId, altFormAck: { formId, at: new Date().toISOString() } })); notify('Wybrano szablon alternatywny – jest oznaczony w nagłówku i eksporcie', 'info') }}
+              onChoose={(formId) => { upd((x) => ({ ...x, formId, altFormAck: { formId, at: new Date().toISOString() } })); notify(tr('Wybrano szablon alternatywny – jest oznaczony w nagłówku i eksporcie', 'Alternative template chosen – it is marked in the header and in the export'), 'info') }}
               uploading={importing}
-              onRevertUpload={() => { upd((x) => ({ ...x, formId: undefined, uploadedForm: undefined })); notify('Przywrócono szablon naboru. Treść projektu została bez zmian.', 'info') }}
+              onRevertUpload={() => { upd((x) => ({ ...x, formId: undefined, uploadedForm: undefined })); notify(tr('Przywrócono szablon naboru. Treść projektu została bez zmian.', 'Call template restored. Project content unchanged.'), 'info') }}
               onUploadOfficial={async (file) => {
                 setImporting(true)
                 try {
                   // kopia pliku w załącznikach (na tym urządzeniu) – do porównania z oryginałem
                   const meta = await saveFile(file).catch(() => null)
-                  if (meta) upd((x) => ({ ...x, attachmentItems: { ...(x.attachmentItems ?? {}), [OFFICIAL_FORM_ID]: { status: 'dodany', fileIds: [...(x.attachmentItems?.[OFFICIAL_FORM_ID]?.fileIds ?? []), meta.id], note: 'wzór formularza grantodawcy' } } }))
+                  if (meta) upd((x) => ({ ...x, attachmentItems: { ...(x.attachmentItems ?? {}), [OFFICIAL_FORM_ID]: { status: 'dodany', fileIds: [...(x.attachmentItems?.[OFFICIAL_FORM_ID]?.fileIds ?? []), meta.id], note: tr('wzór formularza grantodawcy', 'funder’s form template') } } }))
                   const parsed = await liveApi.parseForm(file)
                   setImported({ parsed, name: file.name })
                 } catch (e) { notify((e as Error).message, 'warn') } finally { setImporting(false) }
               }} />
           )}
           <FormImportModal open={!!imported} onClose={() => setImported(null)} parsed={imported?.parsed ?? null} fileName={imported?.name ?? ''}
-            onConfirm={(f) => { upd((x) => ({ ...x, uploadedForm: f, formId: uploadedFormId(x.id) })); setImported(null); notify(`Utworzono szablon z wgranego wzoru (${f.sections.reduce((a, s) => a + s.fields.length, 0)} pól). Dotychczasowa treść projektu została zachowana.`) }} />
+            onConfirm={(f) => { upd((x) => ({ ...x, uploadedForm: f, formId: uploadedFormId(x.id) })); setImported(null); notify(tr(`Utworzono szablon z wgranego wzoru (${f.sections.reduce((a, s) => a + s.fields.length, 0)} pól). Dotychczasowa treść projektu została zachowana.`, `Template created from the uploaded form (${f.sections.reduce((a, s) => a + s.fields.length, 0)} fields). Existing project content was kept.`)) }} />
           {usable && (
             <FormView form={form} d={d} ctx={ctx} onGoToBlock={goToBlock}
               onUpdateField={(fid, st) => upd((x) => { const fields = { ...(x.fields ?? {}) }; if (st) fields[fid] = st; else delete fields[fid]; return { ...x, fields } })} />

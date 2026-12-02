@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HelpCircle, MessageSquareText, ShieldAlert } from 'lucide-react'
@@ -48,19 +49,19 @@ export function MissingInfoPanel({ ctx, d, form, onOpen }: { ctx: FormContext; d
   return (
     <Card className={cn('p-5', entries.length ? 'border-amber-200' : 'border-teal-200')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 font-semibold text-navy"><HelpCircle className="h-5 w-5 text-amber-500" /> Brakujące informacje ({entries.length})</p>
-        <Button size="sm" onClick={onOpen} disabled={!entries.length}><MessageSquareText className="h-4 w-4" /> Odpowiedz na brakujące pytania</Button>
+        <p className="flex items-center gap-2 font-semibold text-navy"><HelpCircle className="h-5 w-5 text-amber-500" />{tr(' Brakujące informacje (', ' Missing information (')}{entries.length})</p>
+        <Button size="sm" onClick={onOpen} disabled={!entries.length}><MessageSquareText className="h-4 w-4" />{tr(' Odpowiedz na brakujące pytania', ' Answer the missing questions')}</Button>
       </div>
-      <p className="mt-1 text-sm text-navy-500">Asystent nie wstawia do treści luk ani zmyślonych danych – zbiera pytania tutaj. Odpowiedzi zapisują się w banku odpowiedzi i są używane we wszystkich formularzach.</p>
+      <p className="mt-1 text-sm text-navy-500">{tr('Asystent nie wstawia do treści luk ani zmyślonych danych – zbiera pytania tutaj. Odpowiedzi zapisują się w banku odpowiedzi i są używane we wszystkich formularzach.', 'The assistant never inserts gaps or made-up data – it collects questions here. Answers are saved in the answer bank and used in all forms.')}</p>
       {entries.length > 0 && (
         <ul className="mt-3 space-y-1 text-sm">
-          {entries.slice(0, 6).map((e) => <li key={e.item.key} className="flex flex-wrap items-center gap-1.5"><span className="text-navy-700">• {e.item.question}</span>{e.blocks.map((b) => <Badge key={b} tone="sand">{blockTitle(b)}</Badge>)}{e.required > 0 && <Badge tone="red">pole obowiązkowe</Badge>}</li>)}
+          {entries.slice(0, 6).map((e) => <li key={e.item.key} className="flex flex-wrap items-center gap-1.5"><span className="text-navy-700">• {e.item.question}</span>{e.blocks.map((b) => <Badge key={b} tone="sand">{blockTitle(b)}</Badge>)}{e.required > 0 && <Badge tone="red">{tr('pole obowiązkowe', 'mandatory field')}</Badge>}</li>)}
           {entries.length > 6 && <li className="text-navy-400">…i {entries.length - 6} więcej</li>}
         </ul>
       )}
       {verify.length > 0 && (
         <div className="mt-3 border-t border-navy-100 pt-3 text-sm">
-          <p className="flex items-center gap-1.5 font-medium text-amber-800"><ShieldAlert className="h-4 w-4" /> Do potwierdzenia ({verify.length})</p>
+          <p className="flex items-center gap-1.5 font-medium text-amber-800"><ShieldAlert className="h-4 w-4" />{tr(' Do potwierdzenia (', ' To confirm (')}{verify.length})</p>
           <ul className="mt-1 space-y-0.5 text-navy-600">{verify.slice(0, 5).map((v) => <li key={v}>• {v}</li>)}</ul>
         </div>
       )}
@@ -108,29 +109,29 @@ export function InterviewModal({ open, onClose, ctx, d, form, onlyBlock }: { ope
       for (const b of blocks) if (!patches[b]) patches[b] = { ...state.content.blocks[b], missing: mergeMissing([], (state.content.blocks[b].missing ?? []).filter((m) => !keys.has(m.key))) }
       updateBlocks(patches)
       const remaining = Object.values({ ...state.content.blocks, ...patches }).reduce((a, x) => a + (x?.missing?.length ?? 0), 0)
-      notify(`Zapisano ${filled.length} ${filled.length === 1 ? 'odpowiedź' : 'odpowiedzi'}; zaktualizowano ${updated} ${updated === 1 ? 'blok' : 'bloków'}${kept ? `, ${kept} zatwierdzonych zostawiono bez zmian` : ''}. Pozostało brakujących informacji: ${remaining}.`, remaining ? 'info' : 'ok')
+      notify(tr(`Zapisano ${filled.length} ${filled.length === 1 ? 'odpowiedź' : 'odpowiedzi'}; zaktualizowano ${updated} ${updated === 1 ? 'blok' : 'bloków'}${kept ? `, ${kept} zatwierdzonych zostawiono bez zmian` : ''}. Pozostało brakujących informacji: ${remaining}.`, `Saved ${filled.length} ${filled.length === 1 ? 'answer' : 'answers'}; updated ${updated} ${updated === 1 ? 'block' : 'blocks'}${kept ? `, ${kept} approved left unchanged` : ''}. Missing information left: ${remaining}.`), remaining ? 'info' : 'ok')
       setVals({})
       onClose()
     } finally { setBusy(false) }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Uzupełnij brakujące informacje" wide
-      footer={<><Button variant="ghost" onClick={onClose}>Anuluj</Button><Button onClick={save} loading={busy} disabled={!state.profile}>Zapisz odpowiedzi i zaktualizuj propozycje</Button></>}>
-      {!entries.length ? <p className="text-sm text-navy-600">Brak brakujących informacji.</p> : (
+    <Modal open={open} onClose={onClose} title={tr('Uzupełnij brakujące informacje', 'Fill in missing information')} wide
+      footer={<><Button variant="ghost" onClick={onClose}>{tr('Anuluj', 'Cancel')}</Button><Button onClick={save} loading={busy} disabled={!state.profile}>{tr('Zapisz odpowiedzi i zaktualizuj propozycje', 'Save answers and update suggestions')}</Button></>}>
+      {!entries.length ? <p className="text-sm text-navy-600">{tr('Brak brakujących informacji.', 'No missing information.')}</p> : (
         <div className="space-y-3">
-          <p className="text-sm text-navy-500">Pytania od najważniejszych (pola obowiązkowe, punktowane kryteria). Odpowiadaj faktami – możesz pominąć pytanie, jeśli coś Was nie dotyczy.</p>
+          <p className="text-sm text-navy-500">{tr('Pytania od najważniejszych (pola obowiązkowe, punktowane kryteria). Odpowiadaj faktami – możesz pominąć pytanie, jeśli coś Was nie dotyczy.', 'Questions start with the most important ones (mandatory fields, scored criteria). Answer with facts – you can skip a question that does not apply to you.')}</p>
           {shown.map((e) => (
             <div key={e.item.key} className="rounded-lg border border-navy-100 p-3">
               <p className="text-sm font-medium text-navy">{e.item.question}</p>
               {e.item.hint && <p className="text-xs text-navy-500">Podpowiedź: {e.item.hint}</p>}
-              <p className="mt-0.5 text-xs text-navy-400">{e.blocks.length ? `Blok: ${e.blocks.map(blockTitle).join(', ')}` : ''}{e.fields.length ? ` · pola: ${e.fields.slice(0, 3).join(' · ')}${e.fields.length > 3 ? '…' : ''}` : ''}</p>
+              <p className="mt-0.5 text-xs text-navy-400">{e.blocks.length ? `${tr('Blok', 'Block')}: ${e.blocks.map(blockTitle).join(', ')}` : ''}{e.fields.length ? ` · ${tr('pola', 'fields')}: ${e.fields.slice(0, 3).join(' · ')}${e.fields.length > 3 ? '…' : ''}` : ''}</p>
               {e.item.key.startsWith('profil-')
-                ? <Link to="/profil" className="mt-1 inline-block text-sm font-medium text-teal-700 underline">Uzupełnij w profilu organizacji</Link>
-                : <Textarea className="mt-2 min-h-[64px]" value={vals[e.item.key] ?? ''} onChange={(ev) => setVals({ ...vals, [e.item.key]: ev.target.value })} aria-label={e.item.question} placeholder={e.item.sentence ? 'Napisz całe zdanie – zastąpi zdanie z lukami' : 'Odpowiedź'} />}
+                ? <Link to="/profil" className="mt-1 inline-block text-sm font-medium text-teal-700 underline">{tr('Uzupełnij w profilu organizacji', 'Complete in the organisation profile')}</Link>
+                : <Textarea className="mt-2 min-h-[64px]" value={vals[e.item.key] ?? ''} onChange={(ev) => setVals({ ...vals, [e.item.key]: ev.target.value })} aria-label={e.item.question} placeholder={e.item.sentence ? 'Napisz całe zdanie – zastąpi zdanie z lukami' : tr('Odpowiedź', 'Answer')} />}
             </div>
           ))}
-          {entries.length > 8 && !showAll && <Button size="sm" variant="ghost" onClick={() => setShowAll(true)}>Pokaż wszystkie ({entries.length})</Button>}
+          {entries.length > 8 && !showAll && <Button size="sm" variant="ghost" onClick={() => setShowAll(true)}>{tr('Pokaż wszystkie (', 'Show all (')}{entries.length})</Button>}
         </div>
       )}
     </Modal>
