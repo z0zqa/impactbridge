@@ -79,7 +79,7 @@ export function FormImportModal({ open, onClose, parsed, fileName, onConfirm }: 
                         <div className="flex">
                           <Button size="icon" variant="ghost" onClick={() => moveField(si, fi, -1)} disabled={fi === 0} aria-label={tr('Przesuń w górę', 'Move up')}><ArrowUp className="h-4 w-4" /></Button>
                           <Button size="icon" variant="ghost" onClick={() => moveField(si, fi, 1)} disabled={fi === s.fields.length - 1} aria-label={tr('Przesuń w dół', 'Move down')}><ArrowDown className="h-4 w-4" /></Button>
-                          <Button size="icon" variant="ghost" onClick={() => removeField(si, fi)} aria-label={`Usuń pole ${f.label}`}><Trash2 className="h-4 w-4" /></Button>
+                          <Button size="icon" variant="ghost" onClick={() => removeField(si, fi)} aria-label={`${tr('Usuń pole', 'Remove field')} ${f.label}`}><Trash2 className="h-4 w-4" /></Button>
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs">

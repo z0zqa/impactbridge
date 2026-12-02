@@ -144,7 +144,7 @@ export default function KnowledgeBase() {
                   ))}
                   <p className="md:col-span-2"><span className="text-navy-400">{tr('Wiarygodność', 'Reliability')}: </span>{LEVEL_LABELS[d.level]} · <span className="text-navy-400">{tr('Aktualność', 'Validity')}: </span>{VALIDITY_LABELS[d.validity]}</p>
                   {d.notes && <p className="md:col-span-2 text-navy-600"><span className="text-navy-400">{tr('Uwagi', 'Notes')}: </span>{d.notes}</p>}
-                  <p className="md:col-span-2 text-xs text-navy-400">Indeks: {d.chunks} fragmentów, {Math.round(d.chars / 1000)} tys. znaków{d.relatedForms.length ? ` · szablony: ${d.relatedForms.join(', ')}` : ''}</p>
+                  <p className="md:col-span-2 text-xs text-navy-400">{tr('Indeks', 'Index')}: {d.chunks} {tr('fragmentów', 'passages')}, {Math.round(d.chars / 1000)} {tr('tys. znaków', 'k characters')}{d.relatedForms.length ? ` · ${tr('szablony', 'templates')}: ${d.relatedForms.join(', ')}` : ''}</p>
                 </div>
                 <div className="mt-3 flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => { setEditing(d); setDraft({}) }}><Pencil className="h-3.5 w-3.5" />{tr(' Edytuj metadane', ' Edit metadata')}</Button>
@@ -156,7 +156,7 @@ export default function KnowledgeBase() {
         </ul>
         {!f.category && examples.length > 0 && (
           <details className="border-t border-navy-100 px-5 py-3.5 text-sm">
-            <summary className="cursor-pointer text-navy-500">{tr('Materiały do nauki wzorców (', 'Pattern-learning materials (')}{examples.length}) – publiczne przykłady wniosków</summary>
+            <summary className="cursor-pointer text-navy-500">{tr('Materiały do nauki wzorców (', 'Pattern-learning materials (')}{examples.length}) – {tr('publiczne przykłady wniosków', 'public application examples')}</summary>
             <p className="mt-2 text-navy-500">{tr('Z tych przykładów asystent wyciąga strukturę dobrych odpowiedzi (szkielety w formularzu). Nie są źródłem zasad i nie pojawiają się w odpowiedziach jako cytowane dokumenty.', 'The assistant learns the structure of good answers from these examples (outlines in the form). They are not a source of rules and are never cited in answers.')}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-navy-600">{examples.map((d) => <li key={d.id}>{d.title}</li>)}</ul>
           </details>
@@ -189,7 +189,7 @@ export default function KnowledgeBase() {
             {manifest?.similar.slice(0, 14).map((s) => (
               <li key={`${s.a}-${s.b}`} className="rounded-lg border border-navy-100 p-2.5">
                 <p className="text-navy"><CopyIcon className="mr-1 inline h-3.5 w-3.5 text-navy-400" />{byId(s.a)?.title ?? s.a} <span className="text-navy-400">↔</span> {byId(s.b)?.title ?? s.b}</p>
-                <p className="text-xs text-navy-500">{Math.round(s.containment * 100)}% wspólnej treści – {similarityLabel(s.containment)}</p>
+                <p className="text-xs text-navy-500">{Math.round(s.containment * 100)}% {tr('wspólnej treści', 'shared content')} – {similarityLabel(s.containment)}</p>
               </li>
             ))}
           </ul>
@@ -203,7 +203,7 @@ export default function KnowledgeBase() {
           {PROGRAMMES.map((p) => (
             <li key={p.id} className={cn('rounded-lg border p-3 text-sm', p.validity === 'historyczny' ? 'border-navy-100 bg-navy-50/40' : 'border-teal-100')}>
               <Link to={`/finansowanie/kb:${p.id}`} className="font-medium text-navy hover:text-teal-700">{p.name}</Link>
-              <p className="text-xs text-navy-500">{p.facts.length} faktów ze źródłami · {p.formId ? `formularz: ${p.formBasis === 'wzor' ? tr('oficjalny wzór', 'official template') : tr('odtworzony z podręcznika', 'reconstructed from the guide')}` : tr('brak potwierdzonego formularza', 'no confirmed form')}{p.validity === 'historyczny' ? tr(' · historyczny', ' · historical') : ''}</p>
+              <p className="text-xs text-navy-500">{p.facts.length} {tr('faktów ze źródłami', 'facts with sources')} · {p.formId ? `${tr('formularz', 'form')}: ${p.formBasis === 'wzor' ? tr('oficjalny wzór', 'official template') : tr('odtworzony z podręcznika', 'reconstructed from the guide')}` : tr('brak potwierdzonego formularza', 'no confirmed form')}{p.validity === 'historyczny' ? tr(' · historyczny', ' · historical') : ''}</p>
             </li>
           ))}
         </ul>

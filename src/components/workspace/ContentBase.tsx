@@ -187,7 +187,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
                 const cur = content.blocks[active]
                 const p = processDraft(text, answers)
                 updateBlock(active, { content: cur.content.trim() ? `${cur.content.trimEnd()}\n\n${p.content}` : p.content, origin: cur.content.trim() ? cur.origin : 'ai', confirmed: false, missing: [...(cur.missing ?? []), ...p.missing.filter((m) => !(cur.missing ?? []).some((x) => x.key === m.key))], verify: Array.from(new Set([...(cur.verify ?? []), ...p.verify])) })
-                notify(p.missing.length ? `Wstawiono szkielet – ${p.missing.length} pytań czeka w panelu „Brakujące informacje”` : tr('Wstawiono szkielet', 'Outline inserted'), 'info')
+                notify(p.missing.length ? tr(`Wstawiono szkielet – ${p.missing.length} pytań czeka w panelu „Brakujące informacje”`, `Outline inserted – ${p.missing.length} questions are waiting in the “Missing information” panel`) : tr('Wstawiono szkielet', 'Outline inserted'), 'info')
               }}
               criteria={opportunity.evaluationCriteria.filter((c) => c.sections.includes(active))}
             />
@@ -199,7 +199,7 @@ export function ContentBase({ draft, opportunity, form, active, setActive }: {
         footer={<><Button variant="ghost" onClick={() => setPending(null)}>{tr('Anuluj', 'Cancel')}</Button><Button variant="outline" onClick={() => pending && apply(pending.kind, pending.g, 'append')}>{tr('Dopisz na końcu', 'Append at the end')}</Button><Button onClick={() => pending && apply(pending.kind, pending.g, 'replace')}>{tr('Zastąp treść', 'Replace content')}</Button></>}>
         <p className="mb-3 text-sm text-navy-600">{tr('Czy zastąpić obecną treść, czy dopisać nową na końcu? Pamiętaj, że blok jest wspólny dla wszystkich wniosków. Podgląd:', 'Replace the current content or append the new text at the end? Remember the block is shared by all applications. Preview:')}</p>
         <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-canvas p-3 font-sans text-sm text-navy-700">{pending?.g.content}</pre>
-        {pending && pending.g.missing.length > 0 && <p className="mt-2 text-xs text-navy-500">{tr('Brakujące informacje (', 'Missing information (')}{pending.g.missing.length}) trafią do panelu „Brakujące informacje”.</p>}
+        {pending && pending.g.missing.length > 0 && <p className="mt-2 text-xs text-navy-500">{tr('Brakujące informacje (', 'Missing information (')}{pending.g.missing.length}) {tr('trafią do panelu „Brakujące informacje”.', 'will go to the “Missing information” panel.')}</p>}
       </Modal>
       <InterviewModal open={interview} onClose={() => setInterview(false)} ctx={{ profile: profile ?? DEMO_PROFILE, content, opportunity: opportunity ?? NEUTRAL_OPPORTUNITY }} d={view} form={form} onlyBlock={active === 'budget-lines' ? undefined : active} />
     </div>

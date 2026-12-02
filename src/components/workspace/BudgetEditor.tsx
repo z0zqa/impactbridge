@@ -13,7 +13,7 @@ const splitItems = (s: string) => s.split(/[;\n]+/).map((x) => x.trim().replace(
  * Budżet w postaci strukturalnej – jedna lista pozycji, z której formularze budują własne układy
  * (opis do 1000 znaków, kosztorys „z dotacji / z innych źródeł”, koszty według działań, wydatki ogółem / dofinansowanie).
  */
-export function BudgetEditor({ lines, onChange, profile, title = '', funder, onInvoice, heading = 'Pozycje budżetu' }: { lines: BudgetLine[]; onChange: (l: BudgetLine[]) => void; profile: OrgProfile | null; title?: string; funder?: string; onInvoice?: (l: BudgetLine) => void; heading?: string }) {
+export function BudgetEditor({ lines, onChange, profile, title = '', funder, onInvoice, heading }: { lines: BudgetLine[]; onChange: (l: BudgetLine[]) => void; profile: OrgProfile | null; title?: string; funder?: string; onInvoice?: (l: BudgetLine) => void; heading?: string }) {
   const [invoiceFor, setInvoiceFor] = useState<BudgetLine | null>(null)
   const t = budgetTotals(lines)
   const set = (id: string, patch: Partial<BudgetLine>) => onChange(lines.map((l) => (l.id === id ? { ...l, ...patch } : l)))
@@ -30,7 +30,7 @@ export function BudgetEditor({ lines, onChange, profile, title = '', funder, onI
     <Card>
       <div className="border-b border-navy-100 p-5">
         <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">{tr('Budżet – pozycje', 'Budget – items')}</span>
-        <h2 className="mt-1 text-lg font-semibold text-navy">{heading}</h2>
+        <h2 className="mt-1 text-lg font-semibold text-navy">{heading ?? tr('Pozycje budżetu', 'Budget items')}</h2>
         <p className="mt-1 text-sm text-navy-600">{tr('Wpisz koszty raz – każdy formularz pokaże je we własnym układzie. Nie wpisujemy kwot za Ciebie: ceny ustal na podstawie ofert lub cenników.', 'Enter costs once – each form shows them in its own layout. We never enter amounts for you: base prices on quotes or price lists.')}</p>
       </div>
       <div className="space-y-3 p-5">

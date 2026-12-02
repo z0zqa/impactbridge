@@ -56,7 +56,7 @@ export function MissingInfoPanel({ ctx, d, form, onOpen }: { ctx: FormContext; d
       {entries.length > 0 && (
         <ul className="mt-3 space-y-1 text-sm">
           {entries.slice(0, 6).map((e) => <li key={e.item.key} className="flex flex-wrap items-center gap-1.5"><span className="text-navy-700">• {e.item.question}</span>{e.blocks.map((b) => <Badge key={b} tone="sand">{blockTitle(b)}</Badge>)}{e.required > 0 && <Badge tone="red">{tr('pole obowiązkowe', 'mandatory field')}</Badge>}</li>)}
-          {entries.length > 6 && <li className="text-navy-400">…i {entries.length - 6} więcej</li>}
+          {entries.length > 6 && <li className="text-navy-400">…{tr('i', 'and')} {entries.length - 6} {tr('więcej', 'more')}</li>}
         </ul>
       )}
       {verify.length > 0 && (
@@ -124,11 +124,11 @@ export function InterviewModal({ open, onClose, ctx, d, form, onlyBlock }: { ope
           {shown.map((e) => (
             <div key={e.item.key} className="rounded-lg border border-navy-100 p-3">
               <p className="text-sm font-medium text-navy">{e.item.question}</p>
-              {e.item.hint && <p className="text-xs text-navy-500">Podpowiedź: {e.item.hint}</p>}
+              {e.item.hint && <p className="text-xs text-navy-500">{tr('Podpowiedź', 'Hint')}: {e.item.hint}</p>}
               <p className="mt-0.5 text-xs text-navy-400">{e.blocks.length ? `${tr('Blok', 'Block')}: ${e.blocks.map(blockTitle).join(', ')}` : ''}{e.fields.length ? ` · ${tr('pola', 'fields')}: ${e.fields.slice(0, 3).join(' · ')}${e.fields.length > 3 ? '…' : ''}` : ''}</p>
               {e.item.key.startsWith('profil-')
                 ? <Link to="/profil" className="mt-1 inline-block text-sm font-medium text-teal-700 underline">{tr('Uzupełnij w profilu organizacji', 'Complete in the organisation profile')}</Link>
-                : <Textarea className="mt-2 min-h-[64px]" value={vals[e.item.key] ?? ''} onChange={(ev) => setVals({ ...vals, [e.item.key]: ev.target.value })} aria-label={e.item.question} placeholder={e.item.sentence ? 'Napisz całe zdanie – zastąpi zdanie z lukami' : tr('Odpowiedź', 'Answer')} />}
+                : <Textarea className="mt-2 min-h-[64px]" value={vals[e.item.key] ?? ''} onChange={(ev) => setVals({ ...vals, [e.item.key]: ev.target.value })} aria-label={e.item.question} placeholder={e.item.sentence ? tr('Napisz całe zdanie – zastąpi zdanie z lukami', 'Write a full sentence – it replaces the sentence with gaps') : tr('Odpowiedź', 'Answer')} />}
             </div>
           ))}
           {entries.length > 8 && !showAll && <Button size="sm" variant="ghost" onClick={() => setShowAll(true)}>{tr('Pokaż wszystkie (', 'Show all (')}{entries.length})</Button>}

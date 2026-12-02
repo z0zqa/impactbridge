@@ -74,7 +74,7 @@ export default function Applications() {
       )}
       <Modal open={!!del} onClose={() => setToDelete(null)} title={tr('Usunąć wersję roboczą?', 'Delete the draft?')}
         footer={<><Button variant="ghost" onClick={() => setToDelete(null)}>{tr('Anuluj', 'Cancel')}</Button><Button variant="danger" onClick={() => { deleteApplication(toDelete!); setToDelete(null); notify(tr('Usunięto wersję roboczą', 'Draft deleted'), 'info') }}><Trash2 className="h-4 w-4" />{tr(' Usuń', ' Delete')}</Button></>}>
-        <p className="text-sm text-navy-600">{tr('Wniosek „', 'Application “')}{del?.title}” zostanie trwale usunięty z tej przeglądarki. Jeśli chcesz zachować treść, najpierw go wyeksportuj.</p>
+        <p className="text-sm text-navy-600">{tr('Wniosek „', 'Application “')}{del?.title}” {tr('zostanie trwale usunięty z tej przeglądarki. Jeśli chcesz zachować treść, najpierw go wyeksportuj.', 'will be permanently deleted from this browser. Export it first if you want to keep the content.')}</p>
       </Modal>
     </div>
   )

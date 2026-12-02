@@ -83,7 +83,7 @@ export function SectionEditor(props: {
           <p className="mt-1 text-sm text-navy-600">{def.question}</p>
           <p className="mt-1.5 text-xs text-navy-400">
             {props.usedIn?.length ? <>{tr('W tym formularzu trafia do: ', 'In this form it goes into: ')}<span className="text-navy-600">{props.usedIn.join(' · ')}</span>. </> : null}
-            Blok wykorzystywany w {blockReuse(sid)} z {FORM_COUNT} szablonów formularzy – wypełniasz go raz.
+            {tr(`Blok wykorzystywany w ${blockReuse(sid)} z ${FORM_COUNT} szablonów formularzy – wypełniasz go raz.`, `Block used in ${blockReuse(sid)} of ${FORM_COUNT} form templates – you fill it in once.`)}
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export function SectionEditor(props: {
                 <p className="flex items-center gap-1.5 font-medium text-amber-900"><AlertTriangle className="h-4 w-4" />{tr(' Brakujące informacje w tym bloku (', ' Missing information in this block (')}{s.missing!.length})</p>
                 <Button size="sm" variant="outline" onClick={props.onInterview}><MessageSquareText className="h-4 w-4" />{tr(' Odpowiedz na brakujące pytania', ' Answer the missing questions')}</Button>
               </div>
-              <ul className="mt-1.5 space-y-0.5 text-navy-700">{s.missing!.slice(0, 6).map((m) => <li key={m.key}>• {m.question}{m.hint ? <span className="text-navy-400"> – {m.hint}</span> : null}</li>)}{s.missing!.length > 6 && <li className="text-navy-400">…i {s.missing!.length - 6} więcej</li>}</ul>
+              <ul className="mt-1.5 space-y-0.5 text-navy-700">{s.missing!.slice(0, 6).map((m) => <li key={m.key}>• {m.question}{m.hint ? <span className="text-navy-400"> – {m.hint}</span> : null}</li>)}{s.missing!.length > 6 && <li className="text-navy-400">…{tr('i', 'and')} {s.missing!.length - 6} {tr('więcej', 'more')}</li>}</ul>
               <p className="mt-1 text-xs text-navy-500">{tr('Fragmenty bez tych informacji pominięto w propozycji – po odpowiedzi propozycja zostanie przygotowana ponownie.', 'Parts without this information were left out of the suggestion – after you answer, the suggestion will be prepared again.')}</p>
             </div>
           )}
@@ -155,7 +155,7 @@ export function SectionEditor(props: {
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor={`ans-${sid}`} className="text-sm font-medium text-navy">{tr('Twoja odpowiedź ', 'Your answer ')}<span className="font-normal text-navy-400">{tr('(możesz ją dowolnie edytować)', '(you can edit it freely)')}</span></label>
-              <span className={cn('text-xs', len > def.charLimit ? 'font-semibold text-red-600' : 'text-navy-400')}>{len} / {def.charLimit} znaków</span>
+              <span className={cn('text-xs', len > def.charLimit ? 'font-semibold text-red-600' : 'text-navy-400')}>{len} / {def.charLimit} {tr('znaków', 'characters')}</span>
             </div>
             <Textarea
               id={`ans-${sid}`}
@@ -199,7 +199,7 @@ export function FeedbackPanel({ kind, items }: { kind: 'wymagania' | 'braki'; it
     <Card>
       <div className="flex items-center justify-between border-b border-navy-100 px-5 py-3">
         <p className="flex items-center gap-1.5 font-semibold text-navy">{kind === 'wymagania' ? <ListChecks className="h-4 w-4 text-teal-600" /> : <SearchCheck className="h-4 w-4 text-teal-600" />}{kind === 'wymagania' ? tr('Sprawdzenie wymagań', 'Requirements check') : tr('Wykryte braki', 'Gaps found')}</p>
-        <span className="text-xs text-navy-400">{ok}/{items.length} w porządku · ocena automatyczna – sprawdź ręcznie</span>
+        <span className="text-xs text-navy-400">{ok}/{items.length} {tr('w porządku · ocena automatyczna – sprawdź ręcznie', 'OK · automatic check – verify manually')}</span>
       </div>
       <ul className="divide-y divide-navy-100 px-5">
         {items.map((it, i) => {
@@ -211,7 +211,7 @@ export function FeedbackPanel({ kind, items }: { kind: 'wymagania' | 'braki'; it
                 <p className="font-medium text-navy">{it.label} <span className={cn('ml-1 text-xs font-semibold', M.cls)}>{M.label}</span></p>
                 <p className="text-navy-600">{it.explanation}</p>
                 {it.suggestion && <p className="mt-0.5 text-navy-500"><span className="font-medium text-teal-700">Sugestia: </span>{it.suggestion}</p>}
-                {it.source && <p className="mt-1 text-xs uppercase tracking-wide text-navy-300">Źródło: {it.source}</p>}
+                {it.source && <p className="mt-1 text-xs uppercase tracking-wide text-navy-300">{tr('Źródło', 'Source')}: {it.source}</p>}
               </div>
             </li>
           )
@@ -276,7 +276,7 @@ export function PracticesHint({ sid, onInsert }: { sid: SectionId; onInsert: (te
               <p className="text-navy-600">{pr.text}</p>
               <EvidenceQuotes items={pr.evidence} />
               <PatternBox pattern={pr.pattern} onInsert={onInsert} />
-              <p className="mt-0.5 text-xs text-navy-400">Źródło: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
+              <p className="mt-0.5 text-xs text-navy-400">{tr('Źródło', 'Source')}: {pr.refs.map((r) => `${PRACTICE_SOURCES[r.source].short}, ${r.pages}`).join('; ')}</p>
             </li>
           ))}
         </ul>

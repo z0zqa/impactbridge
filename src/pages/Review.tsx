@@ -46,7 +46,7 @@ export default function Review() {
       <PageHeader
         eyebrow={o.isDemo ? <DemoBanner compact /> : <Badge tone="mint">{tr('Nabór z bazy wiedzy', 'Call from the knowledge base')}</Badge>}
         title={tr('Kontrola jakości wniosku', 'Application quality check')}
-        description={<>„{d.title}” · {o.name}. Sprawdzamy kompletność i spójność wniosku z kryteriami programu.</>}
+        description={<>„{d.title}” · {o.name}. {tr('Sprawdzamy kompletność i spójność wniosku z kryteriami programu.', 'We check the application’s completeness and consistency with the programme criteria.')}</>}
         actions={<Link to={`/wnioski/${d.id}`}><Button><PencilLine className="h-4 w-4" />{tr(' Popraw wniosek', ' Improve the application')}</Button></Link>}
       />
 
@@ -74,7 +74,7 @@ export default function Review() {
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-semibold text-navy">Formularz: {dc.form.name}</p>
-            <p className="text-sm text-navy-500">{tr('Zatwierdzone ', 'Approved ')}{dc.progress.approved}/{dc.progress.total} · z profilu {dc.progress.fromProfile} · propozycje AI {dc.progress.aiDrafts} · do weryfikacji {dc.progress.awaitingVerification} · czeka na dane {dc.progress.awaitingInput} · za długie {dc.progress.tooLong}</p>
+            <p className="text-sm text-navy-500">{tr('Zatwierdzone ', 'Approved ')}{dc.progress.approved}/{dc.progress.total} · {tr('z profilu', 'from profile')} {dc.progress.fromProfile} · {tr('propozycje AI', 'AI suggestions')} {dc.progress.aiDrafts} · {tr('do weryfikacji', 'to verify')} {dc.progress.awaitingVerification} · {tr('czeka na dane', 'awaiting data')} {dc.progress.awaitingInput} · {tr('za długie', 'too long')} {dc.progress.tooLong}</p>
           </div>
           <Link to={`/wnioski/${d.id}`}><Button variant="outline" size="sm">{tr('Przejdź do formularza', 'Go to the form')}</Button></Link>
         </div>

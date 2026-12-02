@@ -27,7 +27,7 @@ export function ReportEditor({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Ap
         <div className="flex flex-wrap items-center gap-2"><ClipboardCheck className="h-5 w-5 text-teal-600" /><p className="font-semibold text-navy">{tr('Sprawozdanie: plan i wykonanie', 'Report: plan and delivery')}</p><Badge tone="neutral">{tr('Dokument po realizacji – nie wniosek', 'Post-project document – not an application')}</Badge></div>
         <p className="mt-1 text-sm text-navy-500">
           {plan ? <>{tr('Plan pochodzi z kopii wniosku „', 'The plan comes from a copy of the application “')}{plan.sourceTitle}” {tr('zapisanej', 'saved on')} {new Date(plan.takenAt).toLocaleDateString(locale())}. </> : tr('Brak kopii planu – utwórz sprawozdanie z poziomu „Moje wnioski”. ', 'No copy of the plan – create the report from “My applications”. ')}
-          Kolumny „wykonanie” wypełniasz wyłącznie Ty – asystent nie wpisuje wartości faktycznych i nie stwierdza, że działania się odbyły.
+          {tr('Kolumny „wykonanie” wypełniasz wyłącznie Ty – asystent nie wpisuje wartości faktycznych i nie stwierdza, że działania się odbyły.', 'Only you fill in the “actual” columns – the assistant never enters actual values or states that activities took place.')}
         </p>
         <label className="mt-3 block max-w-sm text-sm"><span className="text-xs text-navy-400">{tr('Okres sprawozdawczy', 'Reporting period')}</span><Input value={r.period} onChange={(e) => set({ period: e.target.value })} placeholder={tr('np. 01.03.2027 – 31.10.2027', 'e.g. 01.03.2027 – 31.10.2027')} /></label>
       </Card>
@@ -39,7 +39,7 @@ export function ReportEditor({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Ap
             {r.results.map((x) => (
               <div key={x.id} className="grid gap-2 px-5 py-4 md:grid-cols-6">
                 <div className="md:col-span-2"><p className="text-xs text-navy-400">{tr('Wskaźnik (z planu)', 'Indicator (from the plan)')}</p><p className="text-sm font-medium text-navy">{x.name}</p><p className="text-xs text-navy-500">{tr('Bazowa', 'Baseline')}: {x.baseline || '—'} · {tr('Docelowa', 'Target')}: {x.target || '—'}</p></div>
-                <label className="text-sm"><span className="text-xs text-navy-400">{tr('Osiągnięto (faktycznie)', 'Achieved (actual)')}</span><Input value={x.actual} onChange={(e) => setRes(x.id, { actual: e.target.value })} aria-label={`Osiągnięto: ${x.name}`} /></label>
+                <label className="text-sm"><span className="text-xs text-navy-400">{tr('Osiągnięto (faktycznie)', 'Achieved (actual)')}</span><Input value={x.actual} onChange={(e) => setRes(x.id, { actual: e.target.value })} aria-label={`${tr('Osiągnięto', 'Achieved')}: ${x.name}`} /></label>
                 <label className="text-sm"><span className="text-xs text-navy-400">{tr('Sposób pomiaru', 'Measurement method')}</span><Input value={x.method} onChange={(e) => setRes(x.id, { method: e.target.value })} /></label>
                 <label className="text-sm"><span className="text-xs text-navy-400">{tr('Dowód / dokument', 'Evidence / document')}</span><Input value={x.evidence} onChange={(e) => setRes(x.id, { evidence: e.target.value })} placeholder={tr('np. listy obecności', 'e.g. attendance lists')} /></label>
                 <label className="text-sm"><span className="text-xs text-navy-400">{tr('Różnica / przyczyny odstępstwa', 'Difference / reasons for deviation')}</span><Input value={x.deviation} onChange={(e) => setRes(x.id, { deviation: e.target.value })} /></label>

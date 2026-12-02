@@ -120,7 +120,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
           {questions.length > 0 && (
             <ul className="space-y-1">
               {questions.slice(0, 5).map((e) => <li key={e.item.key} className="text-navy-700">• {e.item.question}{e.required > 0 && <span className="ml-1.5 text-xs text-red-700">{tr('(pole obowiązkowe)', '(mandatory field)')}</span>}</li>)}
-              {questions.length > 5 && <li className="text-navy-500">…i {questions.length - 5} więcej</li>}
+              {questions.length > 5 && <li className="text-navy-500">…{tr('i', 'and')} {questions.length - 5} {tr('więcej', 'more')}</li>}
             </ul>
           )}
           {profileGaps.length > 0 && (
@@ -132,7 +132,7 @@ export function FormView({ form, d, ctx, onGoToBlock, onUpdateField }: {
           {need.incompleteBlocks.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5"><span className="text-navy-500">{tr('Bloki z brakującymi informacjami:', 'Blocks with missing information:')}</span>{need.incompleteBlocks.map((b) => <button key={b} onClick={() => onGoToBlock(b)}><Badge tone="amber" className="hover:opacity-80">{blockTitle(b)}</Badge></button>)}</div>
           )}
-          {need.budgetMissing && <div className="flex items-center gap-1.5"><span className="text-navy-500">Budżet:</span><button onClick={() => onGoToBlock('budget-lines')}><Badge tone="red">{tr('brak pozycji budżetu', 'no budget items')}</Badge></button></div>}
+          {need.budgetMissing && <div className="flex items-center gap-1.5"><span className="text-navy-500">{tr('Budżet', 'Budget')}:</span><button onClick={() => onGoToBlock('budget-lines')}><Badge tone="red">{tr('brak pozycji budżetu', 'no budget items')}</Badge></button></div>}
           {verify.length > 0 && <div className="pt-1"><p className="font-medium text-amber-800">{tr('Do potwierdzenia (', 'To confirm (')}{verify.length})</p><ul className="mt-0.5 text-navy-600">{verify.slice(0, 4).map((v) => <li key={v}>• {v}</li>)}</ul></div>}
         </div>
         {rules.length > 0 && (
@@ -300,7 +300,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
                 <span className="mt-1 flex gap-1.5 pl-3"><Input className="h-8 max-w-xs text-sm" inputMode={NUMERIC_PROFILE_KEYS.has(pk) ? 'numeric' : undefined} value={profileAns[m.key] ?? ''} onChange={(e) => setProfileAns((a) => ({ ...a, [m.key]: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && saveProfileAnswer(m.key)} aria-label={m.question} /><Button size="sm" variant="outline" onClick={() => saveProfileAnswer(m.key)}>{tr('Zapisz', 'Save')}</Button></span>
               )}
             </li>
-          })}{info.missing.length > 5 && <li className="text-navy-400">…i {info.missing.length - 5} więcej – użyj „Uzupełnij brakujące informacje”.</li>}</ul>}
+          })}{info.missing.length > 5 && <li className="text-navy-400">…{tr(`i ${info.missing.length - 5} więcej – użyj „Uzupełnij brakujące informacje”.`, `and ${info.missing.length - 5} more – use “Fill in missing information”.`)}</li>}</ul>}
         </div>
       )}
       {info.omitted.length > 0 && v.shortened && (

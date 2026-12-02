@@ -42,7 +42,7 @@ export function BudgetPanel({ d, o, upd }: { d: ApplicationDraft; o: Opportunity
           {report.issues.map((i) => (
             <li key={i.code + i.text} className="flex gap-2">
               {i.level === 'ok' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" /> : i.level === 'blad' ? <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />}
-              <span className="text-navy-700">{i.text}{i.source && <span className="ml-1 text-xs text-navy-400">(źródło: {i.source})</span>}</span>
+              <span className="text-navy-700">{i.text}{i.source && <span className="ml-1 text-xs text-navy-400">({tr('źródło', 'source')}: {i.source})</span>}</span>
             </li>
           ))}
         </ul>
@@ -62,7 +62,7 @@ export function BudgetPanel({ d, o, upd }: { d: ApplicationDraft; o: Opportunity
               ))}
               <div className="grid grid-cols-3 gap-2">
                 {([['grossAmount', tr('Wartość', 'Value')], ['grantAmount', tr('Z dotacji', 'From the grant')], ['otherAmount', tr('Inne źródła', 'Other sources')]] as const).map(([k, label]) => (
-                  <label key={k}><span className="text-xs text-navy-400">{label} (zł)</span><Input type="number" min={0} value={invoice[k] ?? ''} onChange={(e) => setInvoice({ ...invoice, [k]: num(e.target.value) })} /></label>
+                  <label key={k}><span className="text-xs text-navy-400">{label} ({currency()})</span><Input type="number" min={0} value={invoice[k] ?? ''} onChange={(e) => setInvoice({ ...invoice, [k]: num(e.target.value) })} /></label>
                 ))}
               </div>
               <fieldset className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
@@ -132,7 +132,7 @@ function AwardPanel({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Application
             <Button variant="outline" disabled={!award.scenario} onClick={() => setAward({ revision: state.content.budget.map((l) => ({ ...l })) })}>{tr('Utwórz wersję roboczą budżetu po korekcie', 'Create a revised budget draft')}</Button>
           ) : (
             <>
-              <BudgetEditor heading="Wersja robocza budżetu po korekcie" lines={award.revision} onChange={(l) => setAward({ revision: l })} profile={state.profile} />
+              <BudgetEditor heading={tr('Wersja robocza budżetu po korekcie', 'Revised budget draft')} lines={award.revision} onChange={(l) => setAward({ revision: l })} profile={state.profile} />
               {analysis && (
                 <div className={cn('rounded-xl border p-4 text-sm', analysis.remaining === 0 ? 'border-teal-200 bg-mint/40' : 'border-amber-200 bg-amber-50/60')}>
                   <p className="font-semibold text-navy">{analysis.remaining === 0 ? tr('Suma „z dotacji” w wersji roboczej równa się przyznanej kwocie.', 'The draft’s grant-funded total equals the awarded amount.') : analysis.remaining > 0 ? tr(`Do zmniejszenia pozostało ${formatPLN(analysis.remaining)} (z dotacji w wersji roboczej: ${formatPLN(analysis.revisionGrant)}).`, `Still to reduce: ${formatPLN(analysis.remaining)} (grant-funded in the draft: ${formatPLN(analysis.revisionGrant)}).`) : tr(`Wersja robocza jest o ${formatPLN(-analysis.remaining)} poniżej przyznanej kwoty.`, `The draft is ${formatPLN(-analysis.remaining)} below the awarded amount.`)}</p>
