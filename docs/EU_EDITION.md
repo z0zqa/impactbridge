@@ -40,7 +40,9 @@ EU-wide sources (Funding & Tenders API, Interreg, European Cultural Foundation) 
 - **not used**: the Polish crawlers (NIW, Polish foundations), Polish aggregators and Polish queries;
 - results and `/api/grants` lists contain only records of the user’s country and EU-level calls.
 
-Project descriptions written in English are recognised (`EN_RE` in `queries.mjs`).
+Project descriptions are recognised in Polish, English and 12 more EU languages (DE, FR, IT, ES, PT, NL, SV, DA, CS, SK, RO, HU) – shared word stems in `src/lib/live/concepts-ml.json`, used both by the search (`queries.mjs`) and by thematic matching (`matching.ts`). Rule-based extraction from funder pages reads deadlines (month names, `dd.mm.yyyy`, `dd/mm/yyyy`, `yyyy-mm-dd`, times such as `12h00`/`ore 12:00`), maximum amounts (`bis zu 30.000 Euro`, `plafonnée à 15 000 €`, `högst 500 000 kronor`, `up to €60,000`, with SEK/DKK/CZK/RON/HUF) and eligible applicants with exclusions (`Vereine`, `associations`, `enti del Terzo settore`, `Unternehmen sind ausgeschlossen`) in these languages.
+
+**Live check (December 2026, without an AI key):** 18 random searches in 9 countries through the real server API – country filtering correct (no call from another country), no closed call shown as open; before the fix every description in French, Italian, Spanish, Czech or Swedish produced the same 9 generic results, after it the topic is recognised and results are thematic (or honestly empty). Without an AI or Brave key, national sources outside Poland are not searched at all (they are discovered only through web search) – only EU programmes from the Funding & Tenders API. Deadlines are converted in Central European time, so for IE/PT (WET) and FI/EE/LV/LT/GR/BG/RO/CY (EET) the hour can be off by one; the date is correct.
 
 ## Matching outside Poland
 

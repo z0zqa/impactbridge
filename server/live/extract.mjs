@@ -21,13 +21,25 @@ export function warsawToIso(y, m, d, time, endOfDay = false) {
 }
 
 const MONTHS = { stycznia: 1, lutego: 2, marca: 3, kwietnia: 4, maja: 5, czerwca: 6, lipca: 7, sierpnia: 8, września: 9, wrzesnia: 9, października: 10, pazdziernika: 10, listopada: 11, grudnia: 12,
-  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12, jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 }
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12, jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+  // strony naborów w językach UE (DE, FR, IT, ES, PT, NL, SV/DA, CS – dopełniacz)
+  januar: 1, jänner: 1, februar: 2, märz: 3, maerz: 3, mai: 5, juni: 6, juli: 7, oktober: 10, dezember: 12,
+  janvier: 1, février: 2, fevrier: 2, mars: 3, avril: 4, juin: 6, juillet: 7, août: 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, décembre: 12, decembre: 12,
+  gennaio: 1, febbraio: 2, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, dicembre: 12,
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
+  janeiro: 1, fevereiro: 2, março: 3, maio: 5, junho: 6, julho: 7, setembro: 9, outubro: 10, novembro: 11, dezembro: 12,
+  januari: 1, februari: 2, maart: 3, augustus: 8, juni_: 6, januar_: 1, augusti: 8, mars_: 3,
+  ledna: 1, února: 2, března: 3, dubna: 4, května: 5, června: 6, července: 7, srpna: 8, září: 9, října: 10, listopadu: 11, prosince: 12 }
+for (const k of Object.keys(MONTHS)) if (k.endsWith('_')) delete MONTHS[k]
 
-const TIME = /(?:,?\s*(?:godz\.?|godzina|o godz\.?|do godz\.?|at)\s*(\d{1,2})[:.](\d{2}))?/
+// godzina: po słowie kluczowym („godz.”, „um”, „à”, „ore”…) albo sama w formacie 12:00 (nie 10.000 z kwoty)
+const TIME = /(?:,?\s*(?:(?:godz\.?|godzina|o godz\.?|do godz\.?|at|um|à|alle|ore|a las|às|om|kl\.?|klockan)\s*|(?=\d{1,2}:\d{2}))(\d{1,2})[:.h](\d{2}))?/
 const DATE_RES = [
   { re: new RegExp(`\\b(20\\d{2})\\s?[–-]\\s?(\\d{1,2})\\s?[–-]\\s?(\\d{1,2})\\b${TIME.source}`, 'gi'), f: (m) => [+m[1], +m[2], +m[3], m[4] ? `${m[4]}:${m[5]}` : null] },
-  { re: new RegExp(`\\b(\\d{1,2})\\.(\\d{1,2})\\.(20\\d{2})\\s*(?:r\\.)?${TIME.source}`, 'gi'), f: (m) => [+m[3], +m[2], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
-  { re: new RegExp(`\\b(\\d{1,2})\\s+(${Object.keys(MONTHS).join('|')})\\.?\\s+(20\\d{2})\\s*(?:r\\.)?${TIME.source}`, 'gi'), f: (m) => [+m[3], MONTHS[m[2].toLowerCase()], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
+  { re: new RegExp(`\\b(\\d{1,2})\\.\\s?(\\d{1,2})\\.\\s?(20\\d{2})\\s*(?:r\\.)?${TIME.source}`, 'gi'), f: (m) => [+m[3], +m[2], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
+  // 19/11/2026 (IT, FR, ES, PT, IE)
+  { re: new RegExp(`\\b(\\d{1,2})/(\\d{1,2})/(20\\d{2})${TIME.source}`, 'gi'), f: (m) => [+m[3], +m[2], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
+  { re: new RegExp(`(?<![\\p{L}\\d])(\\d{1,2})(?:\\.|er|º)?\\s+(?:de\\s+)?(${Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|')})\\.?\\s+(?:de\\s+)?(20\\d{2})\\s*(?:r\\.)?${TIME.source}`, 'giu'), f: (m) => [+m[3], MONTHS[m[2].toLowerCase()], +m[1], m[4] ? `${m[4]}:${m[5]}` : null] },
 ]
 
 export function findDates(text) {
@@ -41,8 +53,8 @@ export function findDates(text) {
 }
 
 const KW = {
-  deadline: /(termin\w*\s+(składania|naboru|przyjmowania|zgłosze)|zakończeni\w*\s+naboru|nabór\s+(trwa|potrwa)\s+do|do\s+dnia|wnioski\s+(można|należy)\s+(składać|złożyć)\s+do|oferty\s+(można|należy)\s+(składać|złożyć)\s+do|deadline|closing date|termin\s+zgłosze|nieprzekraczalny|zgłoszenia\s+przyjmujemy\s+do)/i,
-  opening: /(rozpoczęci\w*\s+naboru|otwarci\w*\s+naboru|nabór\s+(rozpocznie|startuje|ruszy)|od\s+dnia|opening date|planned opening|start\w*\s+naboru)/i,
+  deadline: /(termin\w*\s+(składania|naboru|przyjmowania|zgłosze)|zakończeni\w*\s+naboru|nabór\s+(trwa|potrwa)\s+do|do\s+dnia|wnioski\s+(można|należy)\s+(składać|złożyć)\s+do|oferty\s+(można|należy)\s+(składać|złożyć)\s+do|deadline|closing date|termin\s+zgłosze|nieprzekraczalny|zgłoszenia\s+przyjmujemy\s+do|antragsfrist|einreichungsfrist|bewerbungsschluss|einsendeschluss|frist\s+(endet|bis)|date\s+limite|clôture\s+(des\s+)?(candidatures|dépôts)|scadenza|termine\s+(ultimo|di\s+presentazione)|plazo\s+(de\s+presentación|hasta)|fecha\s+límite|prazo|data\s+limite|uiterlijk|sluitingsdatum|sista\s+ansökningsdag|ansøgningsfrist|uzávěrk|termín\s+(pro\s+)?podání|termen\s+limită|beadási\s+határidő)/iu,
+  opening: /(rozpoczęci\w*\s+naboru|otwarci\w*\s+naboru|nabór\s+(rozpocznie|startuje|ruszy)|od\s+dnia|opening date|planned opening|start\w*\s+naboru|antragsstart|antragstellung\s+ab|ouverture\s+des\s+(candidatures|dépôts)|apertura\s+(del\s+bando|delle\s+candidature|de\s+la\s+convocatoria)|abertura\s+das\s+candidaturas|aanvragen\s+vanaf|öppnar\s+för\s+ansökan|otevření\s+výzvy)/iu,
   ignore: /(wynik|rozstrzygnię|realizac|realizowan|ogłoszenie wyników|sprawozdani|opublikowano|data publikacji|aktualizac|zmodyfikowano|okres kwalifikowalności)/i,
 }
 
@@ -71,11 +83,14 @@ export function parseScheduleRows(text) {
 
 // ---------- Kwoty ----------
 
-const num = (s) => Number(s.replace(/[\s .]/g, '').replace(',', '.'))
-const AMT = '(\\d{1,3}(?:[\\s\\u00a0.]\\d{3})+|\\d+)(?:,\\d{2})?\\s*(?:tys\\.?|tysięcy)?\\s*'
+/** Waluta z zapisu kwoty (zł, €, kronor, Kč…) – bez zgadywania kursu. */
+const currencyOf = (t = '') => (/EUR|euro|€/i.test(t) ? 'EUR' : /SEK|kronor|^kr$/i.test(t) ? 'SEK' : /DKK/i.test(t) ? 'DKK' : /Kč|CZK/i.test(t) ? 'CZK' : /lei|RON/i.test(t) ? 'RON' : /Ft|HUF/i.test(t) ? 'HUF' : 'PLN')
+/** Liczba z zapisu kwoty: separatory tysięcy „ ”, „.”, „,” (60,000 / 60.000 / 60 000); przecinek dziesiętny tylko przed 1–2 cyframi. */
+const num = (s) => Number(s.replace(/[\s ]/g, '').replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.'))
+const AMT = '(\\d{1,3}(?:[\\s\\u00a0.,]\\d{3})+|\\d+)(?:,\\d{2})?\\s*(?:tys\\.?|tysięcy)?\\s*'
 export function findAmounts(text) {
   const out = { min: null, max: null, currency: null, evidence: null }
-  const ctx = /(dotacj|grant|kwot|dofinansowa|wsparci|mikrograntu|subwencj|award|funding)/i
+  const ctx = /(dotacj|grant|kwot|dofinansowa|wsparci|mikrograntu|subwencj|award|funding|förder|zuschuss|subvention|montant|aide|contribut|finanziament|financiaci|subvenci|ayuda|apoio|financiamento|subsidie|bijdrage|bidrag|tilskud|dotac|příspěv|finanțare|támogatás)/i
   const bad = /(alokacj|łączna kwota|budżet programu|pula|całkowita kwota środków|total budget|na realizację programu|wydatk|inwestyc|środk\w*\s+trwał|jednostkow|amortyz|wartości\s+niematerialn|w\s+tym\s+\d)/i
   const range = new RegExp(`od\\s+${AMT}(zł|złotych|PLN|EUR|euro)?\\s+do\\s+${AMT}(zł|złotych|PLN|EUR|euro)`, 'gi')
   for (const m of text.matchAll(range)) {
@@ -86,13 +101,21 @@ export function findAmounts(text) {
     out.currency = /EUR|euro/i.test(m[4] ?? m[2] ?? '') ? 'EUR' : 'PLN'; out.evidence = s
     return out
   }
-  const maxRe = new RegExp(`(maksymaln\\w+|max\\.?|nie\\s+(?:może\\s+)?przekracza\\w*|do)\\s+(?:kwot\\w+\\s+|wysokości\\s+)?${AMT}(zł|złotych|PLN|EUR|euro)`, 'gi')
+  const maxRe = new RegExp(`(maksymaln\\w+|max\\.?|maximum|maximal|nie\\s+(?:może\\s+)?przekracza\\w*|do|up\\s+to|bis\\s+(?:zu|max\\.?)|höchstens|jusqu.à|plafonn\\p{L}*\\s+à|fino\\s+a|massimo\\s+di|hasta|até|tot|maximaal|högst|upp\\s+till|op\\s+til|až|maximálně|până\\s+la|legfeljebb)\\s+(?:kwot\\w+\\s+|wysokości\\s+|de\\s+|di\\s+|€\\s*)?${AMT}(zł|złotych|PLN|EUR|euro|€|kronor|kr|SEK|DKK|Kč|CZK|lei|RON|Ft|HUF)`, 'giu')
+  // zapis z walutą przed kwotą: „up to €60,000”, „bis zu € 30.000”
+  const preRe = new RegExp(`(up\\s+to|maximum\\s+of|max\\.?|bis\\s+zu|jusqu.à|fino\\s+a|hasta|até|tot|upp\\s+till)\\s+(€|EUR)\\s*${AMT}`, 'giu')
+  for (const m of text.matchAll(preRe)) {
+    const s = sentenceAround(text, m.index, m[0].length)
+    if (!ctx.test(s) || bad.test(s)) continue
+    out.max = num(m[3]); out.currency = 'EUR'; out.evidence = s
+    return out
+  }
   for (const m of text.matchAll(maxRe)) {
     const s = sentenceAround(text, m.index, m[0].length)
     // słowo „dotacja/grant/dofinansowanie” musi stać tuż przed kwotą (nie gdzieś w zdaniu)
     const near = text.slice(Math.max(0, m.index - 70), m.index)
-    if (!/(dotacj|grant|dofinansowa|mikrogrant|award)\w*[^.\n]{0,40}$/i.test(near) || bad.test(s)) continue
-    out.max = num(m[2]) * (/tys/.test(m[0]) ? 1000 : 1); out.currency = /EUR|euro/i.test(m[3]) ? 'EUR' : 'PLN'; out.evidence = s
+    if (!/(dotacj|grant|dofinansowa|mikrogrant|award|förder|zuschuss|subvention|montant|aide|contribut|finanziament|subvenci|ayuda|apoio|subsidie|bijdrage|bidrag|tilskud|dotac|příspěv|finanțare|támogatás)\w*[^.\n]{0,40}$/iu.test(near) || bad.test(s)) continue
+    out.max = num(m[2]) * (/tys/.test(m[0]) ? 1000 : 1); out.currency = currencyOf(m[3]); out.evidence = s
     return out
   }
   return out
@@ -100,23 +123,26 @@ export function findAmounts(text) {
 
 // ---------- Wnioskodawcy i grupy nieformalne ----------
 
+// Polskie sformułowania + odpowiedniki w językach UE (EN, DE, FR, IT, ES, PT, NL, SV, DA, CS, SK, RO, HU) – strony naborów
+// zagranicznych podają uprawnionych w języku kraju; bez tego „associations, schools” dawało tylko [szkoły] i fałszywe odrzucenie.
+const W = '(?<![\\p{L}])'
 const APPLICANTS = [
-  ['organizacje pozarządowe', /organizacj\w*\s+pozarządow|art\.?\s*3\s*ust\.?\s*2|\bNGOs?\b|non-governmental organi[sz]ations/i],
-  ['fundacje', /\bfundacj(e|i|om)\b/i],
-  ['stowarzyszenia', /\bstowarzysze(nia|ń|niom|niami)(?![\p{L}])(?!\s+zwykł)/iu],
+  ['organizacje pozarządowe', new RegExp(`organizacj\\w*\\s+pozarządow|art\\.?\\s*3\\s*ust\\.?\\s*2|${W}NGOs?${W.replace('<', '')}|non-governmental organi[sz]ations|${W}non-?profit organi[sz]ations|not-for-profit organi[sz]ations|civil society organi[sz]ations|gemeinnützige\\s+(organisation|träger|einrichtung)|nichtregierungsorganisation|organismes?\\s+(à|sans)\\s+but\\s+non\\s+lucratif|${W}ONGs?(?![\\p{L}])|organizzazion\\p{L}*\\s+non\\s+governativ|enti\\s+del\\s+terzo\\s+settore|organizaciones\\s+no\\s+gubernamentales|entidades\\s+sin\\s+(ánimo|fines)\\s+de\\s+lucro|organizações\\s+não\\s+governamentais|maatschappelijke\\s+organisaties|ideella\\s+organisationer|nestátní\\s+neziskov|mimovládne\\s+organizácie|organizații\\p{L}*\\s+neguvernamentale|civil\\s+szervezet|nonprofit\\s+szervezet`, 'iu')],
+  ['fundacje', new RegExp(`\\bfundacj(e|i|om)\\b|${W}(foundations|stiftungen|fondations|fondazioni|fundaciones|fundações|stichtingen|stiftelser|nadace|nadácie|fundații|alapítványok)(?![\\p{L}])`, 'iu')],
+  ['stowarzyszenia', new RegExp(`\\bstowarzysze(nia|ń|niom|niami)(?![\\p{L}])(?!\\s+zwykł)|${W}(associations|vereine|eingetragene\\s+vereine|associazioni|asociaciones|associações|verenigingen|föreningar|foreninger|spolky|občianske\\s+združenia|asociații|egyesületek)(?![\\p{L}])`, 'iu')],
   ['stowarzyszenia zwykłe', /stowarzysze\p{L}*\s+zwykł/iu],
-  ['grupy nieformalne', /grup\p{L}*\s+nieformaln|informal group/iu],
+  ['grupy nieformalne', /grup\p{L}*\s+nieformaln|informal group|informelle\s+gruppen|nicht\s+eingetragene|groupes?\s+informels?|collectifs?\s+d.habitants|gruppi\s+informali|grupos?\s+informa(les|is)|informele\s+groepen|informella\s+grupper|neformální\s+skupin|grupuri\s+informale|informális\s+csoport/iu],
   ['koła gospodyń wiejskich', /koł\w*\s+gospodyń/i],
   ['spółdzielnie socjalne', /spółdzielni\w*\s+socjaln/i],
-  ['jednostki samorządu terytorialnego', /jednost\w*\s+samorządu|local authorit/i],
-  ['szkoły i placówki oświatowe', /\bszkoł|placówk\w*\s+oświat|school/i],
-  ['osoby fizyczne', /osob\w*\s+fizyczn|individuals/i],
-  ['przedsiębiorstwa', /przedsiębior|\bSME\b|enterprises/i],
+  ['jednostki samorządu terytorialnego', /jednost\w*\s+samorządu|local authorit|municipalit|kommunen(?![\p{L}])|gemeinden(?![\p{L}])|collectivités\s+territoriales|enti\s+locali|entidades\s+locales|ayuntamientos|autarquias|gemeenten(?![\p{L}])|kommuner(?![\p{L}])|önkormányzat/iu],
+  ['szkoły i placówki oświatowe', /\bszkoł|placówk\w*\s+oświat|school|(?<![\p{L}])schulen(?![\p{L}])|(?<![\p{L}])écoles(?![\p{L}])|(?<![\p{L}])scuole(?![\p{L}])|centros\s+educativos|(?<![\p{L}])escolas(?![\p{L}])|(?<![\p{L}])scholen(?![\p{L}])|(?<![\p{L}])skolor(?![\p{L}])/iu],
+  ['osoby fizyczne', /osob\w*\s+fizyczn|individuals|natural persons|privatpersonen|natürliche\s+personen|personnes\s+physiques|persone\s+fisiche|personas\s+físicas|pessoas\s+singulares|natuurlijke\s+personen|privatpersoner|fyzické\s+osoby|persoane\s+fizice|magánszemély/iu],
+  ['przedsiębiorstwa', /przedsiębior|\bSMEs?\b|enterprises|companies|(?<![\p{L}])unternehmen(?![\p{L}])|(?<![\p{L}])entreprises(?![\p{L}])|(?<![\p{L}])imprese(?![\p{L}])|(?<![\p{L}])empresas(?![\p{L}])|(?<![\p{L}])bedrijven(?![\p{L}])|(?<![\p{L}])företag(?![\p{L}])/iu],
   ['podmioty z art. 3 ust. 3', /art\.?\s*3\s*ust\.?\s*3/i],
 ]
 
-const EXCL_BEFORE = /(?<![\p{L}])(z\s+wyłączeniem|z\s+wyjątkiem|wyłączając|za\s+wyjątkiem|excluding|except(\s+for)?|nie\s+mogą\s+(się\s+)?(ubiegać|składać|aplikować|być)|nie\s+są\s+uprawnion\p{L}*|wyłączon\p{L}*\s+(są|z)?)(?![\p{L}])/iu
-const EXCL_AFTER = /^\s*(nie\s+mogą|nie\s+może|nie\s+są\s+uprawnion|są\s+wyłączon|są\s+wykluczon|are\s+not\s+eligible|cannot\s+apply)/iu
+const EXCL_BEFORE = /(?<![\p{L}])(z\s+wyłączeniem|z\s+wyjątkiem|wyłączając|za\s+wyjątkiem|excluding|except(\s+for)?|ausgenommen|mit\s+ausnahme|außer|à\s+l.exclusion|sauf|ad\s+eccezione|esclus[ioe]|excepto|con\s+excepción|exceto|com\s+exceção|met\s+uitzondering|uitgezonderd|med\s+undantag|undantaget|kromě|s\s+výjimkou|cu\s+excepția|kivéve|nie\s+mogą\s+(się\s+)?(ubiegać|składać|aplikować|być)|nie\s+są\s+uprawnion\p{L}*|wyłączon\p{L}*\s+(są|z)?)(?![\p{L}])/iu
+const EXCL_AFTER = /^\s*(nie\s+mogą|nie\s+może|nie\s+są\s+uprawnion|są\s+wyłączon|są\s+wykluczon|are\s+not\s+eligible|cannot\s+apply|are\s+excluded|sind\s+(ausgeschlossen|nicht\s+antragsberechtigt)|können\s+nicht|ne\s+sont\s+pas\s+éligibles|sont\s+exclu|ne\s+peuvent\s+pas|non\s+(sono\s+ammess|possono)|sono\s+esclus|no\s+(son\s+elegibles|pueden|podrán)|(están|quedan)\s+excluid|não\s+(são\s+elegíveis|podem)|zijn\s+uitgesloten|komen\s+niet\s+in\s+aanmerking|(är|blir)\s+undantag|får\s+inte|kan\s+ikke|jsou\s+vyloučen|nemohou|sunt\s+exclus|nu\s+pot|nem\s+pályázhat)/iu
 /**
  * Czy wzmianka o wnioskodawcy stoi w klauzuli wykluczenia („z wyłączeniem fundacji”, „fundacje nie mogą składać wniosków”).
  * Patrzymy na krótki fragment przed wzmianką w obrębie zdania – jeśli po słowie wykluczenia pada znów „mogą/uprawnione”, to już osobna klauzula pozytywna.
@@ -153,7 +179,7 @@ export function normalizeApplicants(values) {
 export function findApplicants(text) {
   const found = []
   // typowe sformułowania regulaminów i ogłoszeń: „o dotację mogą ubiegać się”, „oferty mogą składać”, „konkurs skierowany jest do”…
-  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant|wsparcie)\w*\s+mo(gą|że)\s+(ubiegać\s+się|wnioskować)|uprawnion\w*\s+(do\s+(składania|udziału|złożenia)|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać|wziąć\s+udział)|wnioskodawcą\s+mo(że|gą)\s+być|wnioskodawcami\s+mogą\s+być|(oferty|wnioski|zgłoszenia)\s+mo(gą|że)\s+(składać|złożyć)|do\s+konkursu\s+mogą\s+przystąpić|(konkurs|program|nab[oó]r)\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*|przeznaczon\w*)\s+(jest\s+)?(do|dla)|(granty|dotacje|środki)\s+(są\s+)?przeznaczone\s+(są\s+)?dla|eligible applicants|who can apply)[\s\S]{0,900}/i)?.[0] ?? ''
+  const scope = text.match(/(o\s+(dotację|dofinansowanie|grant|wsparcie)\w*\s+mo(gą|że)\s+(ubiegać\s+się|wnioskować)|uprawnion\w*\s+(do\s+(składania|udziału|złożenia)|wnioskodawc|podmiot)|kto\s+może\s+(złożyć|aplikować|się\s+ubiegać|wziąć\s+udział)|wnioskodawcą\s+mo(że|gą)\s+być|wnioskodawcami\s+mogą\s+być|(oferty|wnioski|zgłoszenia)\s+mo(gą|że)\s+(składać|złożyć)|do\s+konkursu\s+mogą\s+przystąpić|(konkurs|program|nab[oó]r)\w*\s+(jest\s+)?(skierowan\w*|adresowan\w*|przeznaczon\w*)\s+(jest\s+)?(do|dla)|(granty|dotacje|środki)\s+(są\s+)?przeznaczone\s+(są\s+)?dla|eligible applicants|who can apply|are eligible|can apply|antragsberechtigt|antrag\s+stellen\s+können|können\s+(sich\s+)?bewerben|peuvent\s+(candidater|déposer|bénéficier)|sont\s+éligibles|bénéficiaires\s+éligibles|possono\s+(partecipare|presentare)|soggetti\s+ammissibili|pueden\s+(solicitar|presentar|participar)|podrán\s+(ser\s+beneficiari|solicitar)|podem\s+candidatar|entidades\s+elegíveis|kunnen\s+(aanvragen|een\s+aanvraag)|komen\s+in\s+aanmerking|kan\s+söka|får\s+söka|kan\s+ansøge|oprávnění\s+žadatelé|žádat\s+mohou|oprávnení\s+žiadatelia|solicitanți\s+eligibili|pályázhatnak)[\s\S]{0,900}/iu)?.[0] ?? ''
   for (const x of labelsIn(scope).sort((a, b) => APPLICANTS.findIndex(([l]) => l === a.label) - APPLICANTS.findIndex(([l]) => l === b.label))) found.push({ label: asLabel(x), evidence: sentenceAround(scope, x.index, x.length) })
   // wykluczenia bywają w innym miejscu regulaminu („Z udziału w konkursie wyłączone są fundacje…”)
   const head = text.slice(0, 30000)
@@ -302,7 +328,7 @@ export function extractFromDocument(doc) {
     const sentence = sentenceAround(text, d.index, d.raw.length)
     if (KW.ignore.test(ctx) || /(rejestr|zarejestrowan|realizac|kwalifikowal|okres\s+realizacji)/i.test(ctx)) continue
     const iso = (end) => warsawToIso(d.y, d.m, d.d, d.time, end)
-    const callCtx = /(nab[oó]r|skład|zgłosz|wniosk|ofert|aplikac|deadline|applications?)/i.test(ctx + sentence)
+    const callCtx = /(nab[oó]r|skład|zgłosz|wniosk|ofert|aplikac|deadline|applications?|antrag|bewerb|einreich|candidat|dépôt|dossier|domand|presentaci|solicitud|candidatur|aanvra|ansök|ansøg|žádost|žiadost|uzávěrk|cerer|pályáz|scadenza|plazo|prazo|frist)/iu.test(ctx + sentence)
     if (KW.deadline.test(ctx) && callCtx) { if (!deadline) { deadline = iso(true); ev('deadline', sentence) } }
     else if (KW.opening.test(ctx) && callCtx && !/\bdo\s+(maksymalnie\s+|dnia\s+)?$/i.test(ctx.slice(-25)) && !/złożenia\s+wniosku/i.test(ctx)) { if (!opening) { opening = iso(false); ev('opening_date', sentence) } }
   }

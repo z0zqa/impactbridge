@@ -18,6 +18,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY --from=build /app/public/knowledge ./public/knowledge
 COPY --from=build /app/src/lib/network/vocab.json ./src/lib/network/vocab.json
+COPY --from=build /app/src/lib/live/concepts-ml.json ./src/lib/live/concepts-ml.json
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node
 EXPOSE 8787

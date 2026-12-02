@@ -293,7 +293,7 @@ describe('nabory kaskadowe KE (finansowanie organizacji trzecich)', () => {
     const { mapEcResult } = await import('./providers/ec.mjs')
     const r = mapEcResult({ metadata: { type: ['8'], identifier: ['CERV-2025-DAPHNE'], title: ['Call for proposals to prevent and combat gender-based violence and violence against children'], url: ['https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/47589185'], status: ['31094502'], startDate: ['2026-09-18T00:00:00.000+0000'], deadlineDate: ['2026-11-23T15:00:00.000+0000', '2027-03-01T15:00:00.000+0000'], projectAcronym: ['CoPower'], budget: ['900000'], duration: ['6 up to 20 months'], furtherInformation: ['<p>The CoPower project is implemented by Oxfam Italia ETS, Action Aid Hellas, Asociación Bienestar y Desarolloa and We World-GVC. Its objective is to strengthen the capacity of CSOs across six European countries: Italy, Greece, Spain, Serbia, Romania, and Albania.</p>'] } })
     expect(r.call_reference).toBe('CERV-2025-DAPHNE#CoPower')
-    expect(r.call_name).toMatch(/nabór kaskadowy projektu CoPower/)
+    expect(r.call_name).toMatch(/cascade funding call \(project CoPower\)/)
     expect(r.institution).toMatch(/Oxfam Italia ETS/)
     expect(r.call_profile.cascade.countries).toEqual(expect.arrayContaining(['Włochy', 'Grecja', 'Hiszpania', 'Serbia', 'Rumunia', 'Albania']))
     expect(r.call_profile.cascade.countries).not.toContain('Polska')

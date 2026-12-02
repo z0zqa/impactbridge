@@ -6,6 +6,7 @@ import { bilingual, countryName, currentCountry, EU_COUNTRIES, tr } from '@/lib/
 import type { OrgProfile } from '@/types'
 import type { InformalMode, LiveOpportunity } from './types'
 import { PROGRAMMES, type ProgrammeRecord } from '@/knowledge/programmes'
+import ML_STEMS from './concepts-ml.json'
 
 /**
  * SILNIK DOPASOWANIA NABORÓW
@@ -73,7 +74,15 @@ const CONCEPTS: { id: string; label: string; re: RegExp; w: number }[] = [
 /** Porównanie odporne na brak polskich znaków („zajecia dla osob starszych” = „zajęcia dla osób starszych”). */
 export const foldPl = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
 const FOLDED = new Map(CONCEPTS.map((c) => [c.id, new RegExp(foldPl(c.re.source), c.re.flags)]))
-const conceptIn = (c: { id: string; re: RegExp }, text: string, folded: string) => c.re.test(text) || (FOLDED.get(c.id)?.test(folded) ?? false)
+/**
+ * Te same pojęcia w językach państw UE (wspólny plik z wyszukiwarką): opis projektu po francusku czy strona naboru po niemiecku
+ * dają ten sam temat co opis po polsku lub angielsku. Sufiks „!” = całe słowo.
+ */
+const ML_ID: Record<string, string> = { 'gospodarka-obiegu': 'obieg', infrastruktura: 'przestrzen' }
+const mlEsc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, (m) => (m === '.' ? '.' : `\\${m}`))
+const mlStem = (x: string) => (x.endsWith('!') ? `${mlEsc(x.slice(0, -1))}(?![\\p{L}])` : mlEsc(x))
+const ML_RE = new Map(Object.entries(ML_STEMS as Record<string, string[] | string>).filter(([k, v]) => k !== '_comment' && Array.isArray(v)).map(([k, v]) => [ML_ID[k] ?? k, new RegExp(`(?<![\\p{L}])(${(v as string[]).map(mlStem).join('|')})`, 'iu')]))
+const conceptIn = (c: { id: string; re: RegExp }, text: string, folded: string) => c.re.test(text) || (FOLDED.get(c.id)?.test(folded) ?? false) || (ML_RE.get(c.id)?.test(text) ?? false)
 /** Pojęcia szerokie – pasują do wielu programów, więc same nie świadczą o dopasowaniu tematu projektu. */
 const BROAD = new Set(['lokalne', 'dzieci', 'mlodziez', 'edukacja', 'spolecznosc', 'wolontariat', 'obywatelskie'])
 const AREA_TO_CONCEPT: Record<string, string> = { edukacja: 'edukacja', srodowisko: 'srodowisko', wlaczenie: 'wlaczenie', kultura: 'kultura', mlodziez: 'mlodziez', dzieci: 'dzieci', spolecznosc: 'lokalne', sport: 'sport', seniorzy: 'seniorzy', mobilnosc: 'mobilnosc', zdrowie: 'zdrowie' }
@@ -305,12 +314,21 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     const ngoAll = has('organizacje pozarządowe') || has('podmioty z art. 3 ust. 3')
     const t = p.orgType
     const excludedMe = ORG_EXCLUDED[t] && has(`wyłączone: ${ORG_EXCLUDED[t]}`)
-    const res: CondResult = !ea.length ? 'UNKNOWN'
+    // poza Polską lista uprawnionych pochodzi z ekstrakcji tekstu w obcym języku: jeśli nie wymienia ŻADNEJ formy organizacji społecznej
+    // (np. tylko szkoły i samorządy), mogła je przeoczyć – wtedy „do sprawdzenia”, nie odrzucenie
+    const CIVIL = ['organizacje pozarządowe', 'fundacje', 'stowarzyszenia', 'stowarzyszenia zwykłe', 'grupy nieformalne', 'koła gospodyń wiejskich', 'spółdzielnie socjalne', 'podmioty z art. 3 ust. 3']
+    const namesCivil = ea.some((l) => CIVIL.includes(l.replace(/^wyłączone: /, '')))
+    const KNOWN = [...CIVIL, 'jednostki samorządu terytorialnego', 'szkoły i placówki oświatowe', 'osoby fizyczne', 'przedsiębiorstwa']
+    // wpis spoza znanych kategorii (np. surowy tekst „Vereine”) – nie umiemy go ocenić, więc nie odrzucamy
+    const unknownEntry = ea.some((l) => !KNOWN.includes(l.replace(/^wyłączone: /, '')))
+    const uncertainForeign = (home !== 'PL' && !namesCivil) || unknownEntry
+    const res0: CondResult = !ea.length ? 'UNKNOWN'
       : excludedMe ? 'FAIL'
       : t === 'fundacja' ? (ngoAll || has('fundacje') ? 'PASS' : 'FAIL')
       : t === 'stowarzyszenie' ? (ngoAll || has('stowarzyszenia') ? 'PASS' : 'FAIL')
       : t === 'stowarzyszenie_zwykle' ? (has('stowarzyszenia zwykłe') || has('organizacje pozarządowe') ? 'PASS' : has('stowarzyszenia') ? 'UNKNOWN' : 'FAIL')
       : 'UNKNOWN'
+    const res: CondResult = res0 === 'FAIL' && !excludedMe && uncertainForeign ? 'UNKNOWN' : res0
     const label = ORG_LABEL[t] ?? tr('Wasza forma prawna', 'Your legal form')
     const detail = !ea.length ? tr('Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.', 'The source does not list eligible applicants – check the rules.')
       : res === 'PASS' ? `${tr('Uprawnieni', 'Eligible')}: ${ea.join(', ')}.`

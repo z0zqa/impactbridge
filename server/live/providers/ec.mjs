@@ -67,7 +67,7 @@ export function mapEcResult(r) {
   }
   return {
     programme_name: PROGRAMMES.find(([re]) => re.test(id ?? ''))?.[1] ?? 'Program UE (Funding & Tenders)',
-    call_name: cascade ? `${first(m.title) ?? id} – nabór kaskadowy projektu ${cascadeInfo.project ?? 'UE'}` : first(m.title) ?? r.summary,
+    call_name: cascade ? `${first(m.title) ?? id} – cascade funding call (project ${cascadeInfo.project ?? 'EU'})` : first(m.title) ?? r.summary,
     // nabór kaskadowy ma własny identyfikator (ten sam temat KE może mieć kilka takich naborów i własny, zamknięty nabór główny)
     call_reference: cascade ? `${id}#${cascadeInfo.project ?? first(m.ccm2Id) ?? 'kaskada'}` : id,
     institution: cascade ? `${cascadeInfo.organizer ?? 'Beneficjent projektu UE'} (projekt ${cascadeInfo.project ?? 'UE'})` : 'Komisja Europejska / agencja wykonawcza',

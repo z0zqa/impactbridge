@@ -24,10 +24,11 @@ const CONCEPTS = [
   { id: 'infrastruktura', kw: 'świetlica', pl: 'przestrzeń społeczna', en: 'community space', re: /kiosk|świetlic|przestrzeń|lokal|remont|adaptac/i },
   { id: 'obywatelskie', kw: 'obywatel', pl: 'aktywność obywatelska', en: 'civic participation', re: /obywatel|partycypac|demokrac|rzecznictw/i },
   { id: 'rozwoj-org', kw: 'rozwój organizacji', pl: 'rozwój organizacji', en: 'capacity building', re: /rozwój organizacji|wzmocnieni|instytucjonaln|nowej organizacji/i },
-  { id: 'cyfrowe', kw: 'cyfrowe', pl: 'kompetencje cyfrowe', en: 'digital skills', re: /cyfrow|komputer|internet|AI|technolog/i },
+  { id: 'cyfrowe', kw: 'cyfrowe', pl: 'kompetencje cyfrowe', en: 'digital skills', re: /cyfrow|komputer|internet|\bAI\b|technolog/i },
 ]
 
 import { COUNTRY_SEARCH } from './national.mjs'
+import ML_STEMS from '../../src/lib/live/concepts-ml.json' with { type: 'json' }
 
 const VOIV_EN = { 'dolnośląskie': 'Lower Silesia', 'mazowieckie': 'Masovia', 'małopolskie': 'Lesser Poland', 'łódzkie': 'Łódź region' }
 
@@ -53,6 +54,20 @@ const EN_RE = {
   obywatelskie: /civic|citizen|democra|participat|advocacy/i, 'rozwoj-org': /capacity building|organisational development|organizational development/i, cyfrowe: /digital|computer|internet|\bAI\b|technolog/i,
 }
 
+
+/**
+ * Rozpoznawanie pojęć w opisach w językach państw UE (DE, FR, IT, ES, PT, NL, SV, DA, CS, SK, RO, HU).
+ * Rdzenie dopasowujemy od początku słowa (bez „przyklejania” w środku innych słów). Organizacja z Francji czy Włoch
+ * opisuje projekt w swoim języku – bez tego wyszukiwarka nie znała tematu i szukała ogólnie „civil society”.
+ */
+const { _comment, ...ML } = ML_STEMS
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, (m) => (m === '.' ? '.' : `\\${m}`))
+/** Wzorce wielojęzyczne: rdzeń od początku słowa (np. „kinder” łapie „Kinder”, „Kindergarten”, ale nie „Rinder”). */
+// „!” na końcu = całe słowo (np. czeskie „obec” ≠ polskie „obecnie”, szwedzkie „konst” ≠ „konstrukcja”)
+const stemRe = (x) => (x.endsWith('!') ? `${esc(x.slice(0, -1))}(?![\\p{L}])` : esc(x))
+const ML_RE = Object.fromEntries(Object.entries(ML).map(([id, stems]) => [id, new RegExp(`(?<![\\p{L}])(${stems.map(stemRe).join('|')})`, 'iu')]))
+export const conceptsInText = (t) => CONCEPTS.filter((c) => ML_RE[c.id]?.test(t)).map((c) => c.id)
+
 const foldPl = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
 
 export function interpret({ text = '', profile = {}, filters = {} }) {
@@ -63,7 +78,7 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const fromAreas = new Set((Array.isArray(profile.areas) ? profile.areas : []).map((a) => AREA_TO_CONCEPT[a]).filter(Boolean))
   // opis wpisany bez polskich znaków („zajecia dla osob starszych”) rozpoznajemy tak samo
   const folded = foldPl(corpus)
-  const concepts = CONCEPTS.filter((c) => c.re.test(corpus) || new RegExp(foldPl(c.re.source), c.re.flags).test(folded) || EN_RE[c.id]?.test(corpus) || fromAreas.has(c.id))
+  const concepts = CONCEPTS.filter((c) => c.re.test(corpus) || new RegExp(foldPl(c.re.source), c.re.flags).test(folded) || EN_RE[c.id]?.test(corpus) || ML_RE[c.id]?.test(corpus) || fromAreas.has(c.id))
   const ranked = [...concepts].sort((a, b) => (GENERAL.has(a.id) ? 1 : 0) - (GENERAL.has(b.id) ? 1 : 0))
   const amount = filters.maxAmount ?? text.match(/(\d{1,3}(?:[\s.]\d{3})+|\d+)\s*(?:tys\.?\s*)?(zł|pln)/i)?.[0] ?? (profile.fundingNeeded ? `${profile.fundingNeeded} zł` : null)
   const informal = /grup\p{L}*\s+nieformaln|nie\s+mamy\s+(osobowości|rejestracji|stowarzyszenia)|niezarejestrowan|bez\s+(osobowości\s+prawnej|rejestracji)|sąsiad\p{L}*\s+bez/iu.test(text) || profile.orgType === 'grupa_nieformalna'
