@@ -55,7 +55,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
         <div className="mt-4 grid gap-2 text-sm text-navy-600 sm:grid-cols-3">
           <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" />{formatMoney(o.minGrant, o.currency ?? 'PLN')} – {formatMoney(o.maxGrant, o.currency ?? 'PLN')}</span>
           <span className={cn('flex items-center gap-1.5', days >= 0 && days < 14 && 'font-medium text-amber-700')}><CalendarClock className="h-4 w-4 text-navy-400" />{formatDate(o.deadline)} ({deadlineLabel(o.deadline)})</span>
-          <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-navy-400" />{o.geography.scope === tr('cała Polska', 'all of Poland') ? tr('Cała Polska', 'All of Poland') : o.geography.voivodeships!.join(', ')}</span>
+          <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-navy-400" />{o.geography.scope === 'cała Polska' ? tr('Cała Polska', 'All of Poland') : (o.geography.voivodeships ?? []).join(', ')}</span>
         </div>
 
         {m && (
@@ -65,7 +65,7 @@ export function OpportunityCard({ o, m, compareSelected, onToggleCompare, isInfo
             <InformalBadge mode={m.informalGroup.mode} className={cn(!isInformal && 'opacity-70')} />
             {counts && (
               <span className="text-xs text-navy-500">
-                Wymogi: <b className="text-teal-700">{counts.ok} spełnione</b> · <b className="text-amber-700">{counts.verify} do weryfikacji</b> · <b className="text-red-700">{counts.fail} niespełnione</b>
+                {tr('Wymogi', 'Requirements')}: <b className="text-teal-700">{counts.ok} {tr('spełnione', 'met')}</b> · <b className="text-amber-700">{counts.verify} {tr('do weryfikacji', 'to verify')}</b> · <b className="text-red-700">{counts.fail} {tr('niespełnione', 'not met')}</b>
               </span>
             )}
           </div>

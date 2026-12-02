@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { Link } from 'react-router-dom'
 import { ArrowRight, FlaskConical, Handshake, Search, Sparkles } from 'lucide-react'
 import { Badge, Button, Card, Progress } from '@/components/ui'
@@ -64,18 +65,18 @@ export function ProjectCard() {
       <div className="grid gap-0 lg:grid-cols-[1fr_280px]">
         <div className="p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="ib-eyebrow">Bieżący projekt</p>
-            {showcase && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>Demo – dane ilustracyjne</Badge>}
+            <p className="ib-eyebrow">{tr('Bieżący projekt', 'Current project')}</p>
+            {showcase && <Badge tone="amber" icon={<FlaskConical className="h-3 w-3" />}>{tr('Demo – dane ilustracyjne', 'Demo – illustrative data')}</Badge>}
           </div>
           <h2 className="mt-2 text-[1.75rem] font-normal leading-tight text-navy">{p.projectTitle}</h2>
           {p.projectLocation && <p className="mt-1 text-sm text-navy-500">{p.projectLocation}</p>}
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            <div><p className="font-display text-sm text-navy-500">Potrzebne finansowanie</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{p.fundingNeeded ? formatPLN(p.fundingNeeded) : '—'}</p></div>
-            <div><p className="font-display text-sm text-navy-500">Budżet w bazie treści</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{total ? formatPLN(total) : '—'}</p>{total > 0 && <p className="text-xs text-navy-500">{lines.length} pozycji{p.fundingNeeded && total === p.fundingNeeded ? ' · zgodny z potrzebą' : ''}</p>}</div>
-            <div><p className="font-display text-sm text-navy-500">Opis projektu</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{pct}%</p><Progress value={pct} className="mt-1.5" /></div>
+            <div><p className="font-display text-sm text-navy-500">{tr('Potrzebne finansowanie', 'Funding needed')}</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{p.fundingNeeded ? formatPLN(p.fundingNeeded) : '—'}</p></div>
+            <div><p className="font-display text-sm text-navy-500">{tr('Budżet w bazie treści', 'Budget in the content base')}</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{total ? formatPLN(total) : '—'}</p>{total > 0 && <p className="text-xs text-navy-500">{lines.length} {tr('pozycji', 'items')}{p.fundingNeeded && total === p.fundingNeeded ? tr(' · zgodny z potrzebą', ' · matches the need') : ''}</p>}</div>
+            <div><p className="font-display text-sm text-navy-500">{tr('Opis projektu', 'Project description')}</p><p className="ib-num mt-1 text-[2rem] font-light leading-tight text-navy">{pct}%</p><Progress value={pct} className="mt-1.5" /></div>
           </div>
           {total > 0 && (
-            <ul className="mt-5 space-y-1.5" aria-label="Budżet projektu">
+            <ul className="mt-5 space-y-1.5" aria-label={tr('Budżet projektu', 'Project budget')}>
               {lines.map((l) => (
                 <li key={l.name} className="grid grid-cols-[1fr_auto] items-center gap-3 text-sm">
                   <span className="min-w-0"><span className="block truncate text-navy-700">{l.name}</span><span className="mt-1.5 block h-1 rounded-full bg-navy-100"><i className="ib-grad-progress block h-full rounded-full" style={{ width: `${Math.round((l.amount / total) * 100)}%` }} /></span></span>
@@ -85,20 +86,20 @@ export function ProjectCard() {
             </ul>
           )}
           <div className="mt-6 flex flex-wrap gap-2">
-            <Link to="/finansowanie"><Button size="sm"><Search className="h-4 w-4" /> Szukaj finansowania</Button></Link>
-            <Link to="/asystent"><Button size="sm" variant="outline"><Sparkles className="h-4 w-4" /> Asystent projektu</Button></Link>
-            {showcase && <Link to="/siec"><Button size="sm" variant="outline"><Handshake className="h-4 w-4" /> Partnerzy biznesowi</Button></Link>}
+            <Link to="/finansowanie"><Button size="sm"><Search className="h-4 w-4" />{tr(' Szukaj finansowania', ' Find funding')}</Button></Link>
+            <Link to="/asystent"><Button size="sm" variant="outline"><Sparkles className="h-4 w-4" />{tr(' Asystent projektu', ' Project assistant')}</Button></Link>
+            {showcase && <Link to="/siec"><Button size="sm" variant="outline"><Handshake className="h-4 w-4" />{tr(' Partnerzy biznesowi', ' Business partners')}</Button></Link>}
           </div>
         </div>
         {showcase && (
           <div className="ib-well m-2 flex flex-col gap-4 p-5">
             <SeniorWalkArt className="w-full rounded-[1.25rem]" />
             <div>
-              <p className="font-display text-sm text-navy-500">Rezultaty docelowe (ilustracyjne)</p>
+              <p className="font-display text-sm text-navy-500">{tr('Rezultaty docelowe (ilustracyjne)', 'Target results (illustrative)')}</p>
               <ul className="mt-2 space-y-1.5 text-sm">{SENIOR_TARGETS.map((t) => <li key={t.label} className="flex items-baseline gap-2"><b className="whitespace-nowrap tabular-nums text-navy">{t.value}</b><span className="text-navy-600">{t.label}</span></li>)}</ul>
-              <p className="mt-2 text-xs text-navy-400">Cele, nie zmierzone efekty.</p>
+              <p className="mt-2 text-xs text-navy-400">{tr('Cele, nie zmierzone efekty.', 'Targets, not measured results.')}</p>
             </div>
-            <Link to="/przyklady/nabory" className="tap inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Przykładowe nabory dla projektu <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/przyklady/nabory" className="tap inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">{tr('Przykładowe nabory dla projektu ', 'Sample calls for the project ')}<ArrowRight className="h-4 w-4" /></Link>
           </div>
         )}
       </div>

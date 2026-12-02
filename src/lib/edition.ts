@@ -97,6 +97,6 @@ export const flag = (code: string) => code.toUpperCase().replace(/./g, (ch) => S
 /** Słownik etykiet z getterami – zwraca tekst w języku interfejsu; użycie (LABELS[klucz], Object.entries) bez zmian. */
 export function bilingual<K extends string>(pairs: Record<K, [string, string]>): Record<K, string> {
   const out = {} as Record<K, string>
-  for (const k of Object.keys(pairs) as K[]) Object.defineProperty(out, k, { get: () => tr(pairs[k][0], pairs[k][1]), enumerable: true })
+  for (const k of Object.keys(pairs) as K[]) Object.defineProperty(out, k, { get: () => tr(pairs[k][0], pairs[k][1]), enumerable: true, configurable: true })
   return out
 }

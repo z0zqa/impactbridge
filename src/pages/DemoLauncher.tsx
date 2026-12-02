@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/layout/AppLayout'
@@ -22,7 +23,7 @@ export default function DemoLauncher() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 text-navy-500" role="status">
       <Logo className="h-14" />
-      <p>Uruchamiamy scenariusz demonstracyjny „Srebrny Krok”…</p>
+      <p>{tr('Uruchamiamy scenariusz demonstracyjny „Srebrny Krok”…', 'Starting the “Srebrny Krok” demo scenario…')}</p>
     </div>
   )
 }

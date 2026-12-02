@@ -68,8 +68,8 @@ export default function Funders() {
             <option value="">{tr('Każdy temat', 'Any theme')}</option>
             {data && Object.entries(data.themes).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
           </Select>
-          {!isEU() && <Select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Województwo">
-            <option value="">Cała Polska</option>
+          {!isEU() && <Select value={region} onChange={(e) => setRegion(e.target.value)} aria-label={tr('Województwo', 'Region')}>
+            <option value="">{tr('Cała Polska', 'All of Poland')}</option>
             {regions.map((r) => <option key={r} value={r}>{r}</option>)}
           </Select>}
         </div>

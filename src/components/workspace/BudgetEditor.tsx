@@ -5,6 +5,8 @@ import type { BudgetLine, CostType, OrgProfile } from '@/types'
 import { Button, Card, Input, Modal, Select } from '@/components/ui'
 import { invoiceDescription } from '@/lib/invoice'
 import { budgetTotals, COST_TYPE_LABELS, lineTotal } from '@/forms/compose'
+
+const COST_TYPE_EN: Record<keyof typeof COST_TYPE_LABELS, string> = { dotacja: 'from grant', wklad_finansowy: 'own financial contribution', wklad_osobowy: 'volunteer work (in-kind)', wklad_rzeczowy: 'in-kind contribution', inne_zrodla: 'other sources' }
 import { cn, formatPLN, uid } from '@/lib/format'
 
 const splitItems = (s: string) => s.split(/[;\n]+/).map((x) => x.trim().replace(/\.$/, '')).filter(Boolean)
@@ -46,7 +48,7 @@ export function BudgetEditor({ lines, onChange, profile, title = '', funder, onI
               <label className="md:col-span-4"><span className="text-xs text-navy-400">{tr('Działanie', 'Activity')}</span><Input value={l.activity} onChange={(e) => set(l.id, { activity: e.target.value })} placeholder={tr('np. Zakup narzędzi', 'e.g. Purchase of tools')} /></label>
               <label className="md:col-span-3"><span className="text-xs text-navy-400">{tr('Finansowanie', 'Funding')}</span>
                 <Select value={l.costType} onChange={(e) => set(l.id, { costType: e.target.value as CostType })}>
-                  {Object.entries(COST_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  {Object.entries(COST_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{tr(v, COST_TYPE_EN[k as keyof typeof COST_TYPE_EN])}</option>)}
                 </Select>
               </label>
               <label className="md:col-span-2"><span className="text-xs text-navy-400">{tr('Jednostka', 'Unit')}</span><Input value={l.unit} onChange={(e) => set(l.id, { unit: e.target.value })} /></label>

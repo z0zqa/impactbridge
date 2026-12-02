@@ -2,14 +2,14 @@ import { tr } from '@/lib/edition'
 import { AlertTriangle, CheckCircle2, CircleHelp, FlaskConical, Handshake, Sparkles, UserRound, Users, XCircle, PencilLine, CircleDashed, ShieldAlert } from 'lucide-react'
 import type { ApplicantMode, CheckStatus, ContentOrigin, EligibilityCheck, MatchResult, OpportunityStatus, SectionStatus } from '@/types'
 import { Badge } from './ui'
-import { DEMO_BANNER, STATUS_LABELS } from '@/lib/labels'
+import { DEMO_BANNER_TEXT, STATUS_LABELS } from '@/lib/labels'
 import { cn } from '@/lib/format'
 
 export function DemoBanner({ compact, className }: { compact?: boolean; className?: string }) {
   return (
     <div className={cn('inline-flex items-center gap-1.5 rounded-md border border-sand-200 bg-sand font-medium text-navy-700', compact ? 'px-1.5 py-0.5 text-xs' : 'px-2.5 py-1 text-xs', className)}>
       <FlaskConical className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
-      {DEMO_BANNER}
+      {DEMO_BANNER_TEXT()}
     </div>
   )
 }
@@ -48,10 +48,10 @@ export function CheckRow({ check }: { check: EligibilityCheck }) {
           <span className="text-sm font-medium text-navy">{check.label}</span>
           <span className={cn('text-xs font-semibold', m.cls)}>{m.label}</span>
           {check.mandatory && check.status === 'niespelnione' && <Badge tone="red">{tr('Wymóg obowiązkowy', 'Mandatory requirement')}</Badge>}
-          {!check.mandatory && <span className="text-xs text-navy-400">(nieobowiązkowe)</span>}
+          {!check.mandatory && <span className="text-xs text-navy-400">{tr('(nieobowiązkowe)', '(optional)')}</span>}
         </div>
         <p className="mt-0.5 text-sm text-navy-500">{check.detail}</p>
-        <p className="mt-0.5 text-xs uppercase tracking-wide text-navy-300">Źródło: {check.source}</p>
+        <p className="mt-0.5 text-xs uppercase tracking-wide text-navy-300">{tr('Źródło', 'Source')}: {tr(check.source, check.source.replace('profil', 'profile').replace('regulamin', 'call rules'))}</p>
       </div>
     </li>
   )

@@ -1,3 +1,4 @@
+import { bilingual, tr } from '@/lib/edition'
 import { LEGACY_FIELD_CONCEPT, resolveConcept } from '@/lib/org/autofill'
 import type { ApplicationDraft, BudgetLine, MissingItem, Opportunity, OrgProfile, ProjectContent, SectionId } from '@/types'
 import type { FormField, FormSection, FormTemplate } from './types'
@@ -442,14 +443,14 @@ export function fieldStatus(field: FormField, d: ApplicationDraft, ctx: FormCont
 
 export type FieldState6 = 'puste' | 'z_profilu' | 'propozycja_ai' | 'weryfikacja' | 'zatwierdzone' | 'nie_dotyczy'
 
-export const FIELD_STATE_LABELS: Record<FieldState6, string> = {
-  puste: 'Puste',
-  z_profilu: 'Uzupełniono z profilu',
-  propozycja_ai: 'Propozycja AI',
-  weryfikacja: 'Wymaga weryfikacji',
-  zatwierdzone: 'Zatwierdzone przez użytkownika',
-  nie_dotyczy: 'Nie dotyczy',
-}
+export const FIELD_STATE_LABELS: Record<FieldState6, string> = bilingual<FieldState6>({
+  puste: ['Puste', 'Empty'],
+  z_profilu: ['Uzupełniono z profilu', 'Filled in from profile'],
+  propozycja_ai: ['Propozycja AI', 'AI suggestion'],
+  weryfikacja: ['Wymaga weryfikacji', 'Needs verification'],
+  zatwierdzone: ['Zatwierdzone przez użytkownika', 'Approved by user'],
+  nie_dotyczy: ['Nie dotyczy', 'Not applicable'],
+})
 
 /** Sygnatura treści – zatwierdzenie traci ważność, gdy treść pola się zmieni. */
 export function textHash(t: string) {
@@ -474,7 +475,7 @@ export function fieldInfo(field: FormField, d: ApplicationDraft, ctx: FormContex
   const st = d.fields?.[field.id]
   const base: Omit<FieldInfo, 'state'> = { text: '', missing: [], verify: [], reasons: [], tooLong: false, condensed: false, omitted: [] }
   if (st?.notApplicable) return { ...base, state: 'nie_dotyczy' }
-  if (field.type === 'consent') return { ...base, state: st?.checked ? 'zatwierdzone' : 'puste', reasons: st?.checked ? [] : ['Oświadczenie zaznacza wyłącznie użytkownik.'] }
+  if (field.type === 'consent') return { ...base, state: st?.checked ? 'zatwierdzone' : 'puste', reasons: st?.checked ? [] : [tr('Oświadczenie zaznacza wyłącznie użytkownik.', 'Only the user can tick a declaration.')] }
   if (field.type === 'choice') return { ...base, state: st?.choice ? 'zatwierdzone' : 'puste', text: st?.choice ?? '' }
   // pole ręczne wypełnia wyłącznie użytkownik – wpisanie wartości jest jego decyzją
   if (field.type === 'manual') return { ...base, text: st?.content ?? '', state: st?.content?.trim() ? 'zatwierdzone' : 'puste' }
@@ -489,7 +490,7 @@ export function fieldInfo(field: FormField, d: ApplicationDraft, ctx: FormContex
   }
   // pytania zgłoszone przy propozycji asystenta dla tego konkretnego pola (pola bez odpowiednika w bazie treści)
   for (const m of st?.missing ?? []) if (!missing.some((x) => x.key === m.key)) missing.push(m)
-  for (const k of v.missingProfile) missing.push({ key: `profil-${String(k)}`, question: PROFILE_QUESTIONS[k] ?? `${profileLabel(k)} – uzupełnij w profilu organizacji.` })
+  for (const k of v.missingProfile) missing.push({ key: `profil-${String(k)}`, question: PROFILE_QUESTIONS[k] ?? `${profileLabel(k)} – ${tr('uzupełnij w profilu organizacji', 'add it to the organisation profile')}.` })
   for (const m of text.matchAll(/\[UZUPEŁNIJ:\s*([^\]]*)\]/g)) { const key = `pole-${field.id}-${m[1]}`; if (!missing.some((x) => x.key === key)) missing.push({ key, question: questionize(m[1]) }) }
   for (const m of text.matchAll(/\[DO WERYFIKACJI:\s*([^\]]*)\]/g)) if (!verify.includes(m[1].trim())) verify.push(m[1].trim())
   const tooLong = !!field.charLimit && text.length > field.charLimit
@@ -498,11 +499,11 @@ export function fieldInfo(field: FormField, d: ApplicationDraft, ctx: FormContex
   // pole z brakującymi informacjami nie liczy się jako zatwierdzone, nawet jeśli wcześniej je zatwierdzono
   if (st?.approvedHash && st.approvedHash === textHash(text) && !missing.length) return { ...info, state: 'zatwierdzone' }
   const reasons: string[] = []
-  if (tooLong) reasons.push(`Przekroczony limit: ${text.length}/${field.charLimit} znaków – przeredaguj treść (nie obcinamy jej automatycznie).`)
-  if (v.shortened) reasons.push('Treść skondensowano do limitu – sprawdź, czy nie wypadło nic ważnego.')
-  if (verify.length) reasons.push(`Do potwierdzenia: ${verify.length}.`)
-  if (missing.length) reasons.push(`Brakujące informacje: ${missing.length}.`)
-  if (v.edited) reasons.push('Treść wpisana ręcznie – zatwierdź pole, gdy będzie gotowe.')
+  if (tooLong) reasons.push(tr(`Przekroczony limit: ${text.length}/${field.charLimit} znaków – przeredaguj treść (nie obcinamy jej automatycznie).`, `Limit exceeded: ${text.length}/${field.charLimit} characters – edit the text (we never cut it automatically).`))
+  if (v.shortened) reasons.push(tr('Treść skondensowano do limitu – sprawdź, czy nie wypadło nic ważnego.', 'The text was condensed to fit the limit – check nothing important was lost.'))
+  if (verify.length) reasons.push(tr(`Do potwierdzenia: ${verify.length}.`, `To confirm: ${verify.length}.`))
+  if (missing.length) reasons.push(tr(`Brakujące informacje: ${missing.length}.`, `Missing information: ${missing.length}.`))
+  if (v.edited) reasons.push(tr('Treść wpisana ręcznie – zatwierdź pole, gdy będzie gotowe.', 'Text entered manually – approve the field when ready.'))
   const origins = blocks.map((b) => ctx.content.blocks[b]?.origin).filter(Boolean)
   const fromAi = origins.includes('ai')
   const onlyProfile = !v.edited && (blocks.length ? origins.every((o) => o === 'profile') : true)

@@ -70,7 +70,7 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
           <div><dt className="text-navy-400">{tr('Instytucja', 'Institution')}</dt><dd>{p.institution}</dd></div>
           <div><dt className="text-navy-400">{tr('Akcja / sektor', 'Action / sector')}</dt><dd>{[p.action, p.sector].filter(Boolean).join(' · ') || NONE()}</dd></div>
           <div><dt className="text-navy-400">{tr('Termin', 'Deadline')}</dt><dd>{p.deadline ? new Date(p.deadline).toLocaleString(locale(), { dateStyle: 'long', timeStyle: 'short' }) : NONE()}</dd></div>
-          <div><dt className="text-navy-400">{tr('Kwota', 'Amount')}</dt><dd>{p.lumpSums ? `ryczałt do wyboru: ${p.lumpSums.map((x) => money(x, p.currency)).join(tr(' albo ', ' or '))}` : p.minGrant != null || p.maxGrant != null ? `${money(p.minGrant, p.currency) ?? '—'} – ${money(p.maxGrant, p.currency) ?? '—'}` : NONE()}</dd></div>
+          <div><dt className="text-navy-400">{tr('Kwota', 'Amount')}</dt><dd>{p.lumpSums ? `${tr('ryczałt do wyboru', 'lump sum options')}: ${p.lumpSums.map((x) => money(x, p.currency)).join(tr(' albo ', ' or '))}` : p.minGrant != null || p.maxGrant != null ? `${money(p.minGrant, p.currency) ?? '—'} – ${money(p.maxGrant, p.currency) ?? '—'}` : NONE()}</dd></div>
           <div><dt className="text-navy-400">{tr('Model finansowania', 'Funding model')}</dt><dd>{FUNDING_MODEL_LABELS[p.fundingModel]}</dd></div>
           <div><dt className="text-navy-400">{tr('Wkład własny / współfinansowanie', 'Own contribution / co-financing')}</dt><dd>{p.coFinancing ?? NONE()}</dd></div>
           <div><dt className="text-navy-400">{tr('Limit kosztów administracyjnych', 'Administrative cost limit')}</dt><dd>{p.adminCostLimit ?? NONE()}</dd></div>
@@ -101,7 +101,7 @@ export function RequirementsSheet({ o, match }: { o: Opportunity; match?: FormMa
           {p.facts.map((f, i) => (
             <li key={f.label} className="rounded-lg border border-navy-100 p-2.5">
               <p><span className="font-medium text-navy">{f.label}:</span> {f.value}</p>
-              <p className="text-xs text-navy-500">{refs[i] === undefined ? tr('Wyszukiwanie źródła…', 'Searching for the source…') : refs[i] ? `Źródło: ${refs[i]!.page != null ? `str. ${refs[i]!.page}` : tr('bez numeracji stron', 'no page numbers')}${refs[i]!.section ? ` · ${refs[i]!.section}` : ''} – „${f.quote[1]}”` : 'Nie odnaleziono cytatu w indeksie – fakt wymaga weryfikacji.'}</p>
+              <p className="text-xs text-navy-500">{refs[i] === undefined ? tr('Wyszukiwanie źródła…', 'Searching for the source…') : refs[i] ? `${tr('Źródło', 'Source')}: ${refs[i]!.page != null ? `${tr('str.', 'p.')} ${refs[i]!.page}` : tr('bez numeracji stron', 'no page numbers')}${refs[i]!.section ? ` · ${refs[i]!.section}` : ''} – „${f.quote[1]}”` : tr('Nie odnaleziono cytatu w indeksie – fakt wymaga weryfikacji.', 'Quote not found in the index – the fact needs verification.')}</p>
             </li>
           ))}
         </ul>
@@ -146,14 +146,14 @@ export function FormMatchPanel({ o, d, match, onChoose, onUploadOfficial, onReve
   )
   const manual = (
           <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 text-sm">
-            <p className="font-medium text-navy">{blocking || match.status === 'alternatywny' ? '3. ' : ''}Wybierz szablon ręcznie</p>
+            <p className="font-medium text-navy">{blocking || match.status === 'alternatywny' ? '3. ' : ''}{tr('Wybierz szablon ręcznie', 'Choose a template manually')}</p>
             <Select value={choice} onChange={(e) => setChoice(e.target.value)} className="mt-2" aria-label={tr('Szablon alternatywny', 'Alternative template')}>
               <option value="">{tr('— wybierz szablon —', '— choose a template —')}</option>
               {list.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </Select>
             <label className="mt-2 flex items-start gap-2 text-xs text-amber-900">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-amber-600" checked={ack} onChange={(e) => setAck(e.target.checked)} />
-              Rozumiem, że to szablon alternatywny: pola, limity znaków i oświadczenia mogą się różnić od formularza grantodawcy, a dokument trzeba przenieść do właściwego formularza.
+              {tr('Rozumiem, że to szablon alternatywny: pola, limity znaków i oświadczenia mogą się różnić od formularza grantodawcy, a dokument trzeba przenieść do właściwego formularza.', 'I understand this is an alternative template: fields, character limits and declarations may differ from the funder’s form, and the document must be transferred to the proper form.')}
             </label>
             <Button size="sm" className="mt-2" disabled={!choice || !ack} onClick={() => { onChoose(choice, ack); setAck(false); setChoice('') }}>{tr('Użyj szablonu alternatywnego', 'Use an alternative template')}</Button>
           </div>

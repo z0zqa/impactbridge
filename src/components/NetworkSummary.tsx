@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Handshake } from 'lucide-react'
@@ -17,13 +18,13 @@ export function NetworkSummary() {
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 font-semibold text-navy"><Handshake className="h-5 w-5 text-teal-600" /> Partnerzy w ImpactBridge Network {active.isDemo && <Badge tone="amber">demo – fikcyjne</Badge>}</p>
-        <Link to="/siec" className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">Otwórz Network <ArrowRight className="h-4 w-4" /></Link>
+        <p className="flex items-center gap-2 font-semibold text-navy"><Handshake className="h-5 w-5 text-teal-600" />{tr(' Partnerzy w ImpactBridge Network ', ' Partners in ImpactBridge Network ')}{active.isDemo && <Badge tone="amber">{tr('demo – fikcyjne', 'demo – fictional')}</Badge>}</p>
+        <Link to="/siec" className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:underline">{tr('Otwórz Network ', 'Open Network ')}<ArrowRight className="h-4 w-4" /></Link>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <div className="ib-well p-4"><p className="text-xs text-navy-500">Prośby o wsparcie</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.listings.length}</p></div>
-        <div className="ib-well p-4"><p className="text-xs text-navy-500">Zaproszenia w toku</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.incoming.length + d.outgoing.length}</p></div>
-        <div className="ib-well p-4"><p className="text-xs text-navy-500">Partnerstwa</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.partners.length}</p></div>
+        <div className="ib-well p-4"><p className="text-xs text-navy-500">{tr('Prośby o wsparcie', 'Support requests')}</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.listings.length}</p></div>
+        <div className="ib-well p-4"><p className="text-xs text-navy-500">{tr('Zaproszenia w toku', 'Invitations in progress')}</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.incoming.length + d.outgoing.length}</p></div>
+        <div className="ib-well p-4"><p className="text-xs text-navy-500">{tr('Partnerstwa', 'Partnerships')}</p><p className="ib-num mt-1 text-[2rem] font-light leading-none text-navy">{d.partners.length}</p></div>
       </div>
       {biz.length > 0 && (
         <ul className="mt-3 divide-y divide-navy-100/70">

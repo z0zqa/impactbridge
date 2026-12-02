@@ -169,7 +169,7 @@ export default function Welcome() {
                 <p className="ib-num text-[clamp(2.5rem,1.8rem+2.4vw,3.75rem)] font-light leading-none">100–300<span className="ib-sub block text-[0.55em]">{tr('tys. zł', 'thousand PLN')}</span></p>
                 <p className="text-right font-display text-sm leading-5 text-[#4B5F85]">{tr('Cytat z regulaminu', 'Quote from the rules')}<br />NOWEFIO 2027 · P2–4{eu ? ' (Poland)' : ''}</p>
               </div>
-              <p className="mt-8 border-l-2 border-[#1E4DB7] pl-4 text-[1.0625rem] leading-[1.65]">„W ramach konkursu w Priorytetach 2-4 można ubiegać się o dotację w wysokości od 100 tysięcy do 300 tysięcy zł”</p>
+              <p lang="pl" className="mt-8 border-l-2 border-[#1E4DB7] pl-4 text-[1.0625rem] leading-[1.65]">„W ramach konkursu w Priorytetach 2-4 można ubiegać się o dotację w wysokości od 100 tysięcy do 300 tysięcy zł”</p>
             </div>
             <div className="px-4 pb-3 pt-5">
               <p className="font-display text-[1.0625rem] tracking-[-0.01em]">{tr('Kwota dotacji: 100 000–300 000 zł – potwierdzona w oficjalnym dokumencie.', 'Grant amount: PLN 100,000–300,000 – confirmed in the official document (quote kept in the original language).')}</p>
@@ -200,7 +200,7 @@ export default function Welcome() {
                 <option value="firma">{tr('Firma (moduł Network)', 'Company (Network module)')}</option>
               </select>
               {eu ? <p className="mt-5 px-1 font-display text-sm text-white/70">{tr('Kraj', 'Country')}: <span className="text-white">{countryName(currentCountry())}</span> <RegionSwitcher className="ml-2 align-middle" /></p> : <>
-              <label className="mt-5 block px-1 font-display text-sm text-white/70" htmlFor="w-region">Województwo</label>
+              <label className="mt-5 block px-1 font-display text-sm text-white/70" htmlFor="w-region">{tr('Województwo', 'Region')}</label>
               <select id="w-region" value={region} onChange={(e) => setRegion(e.target.value)} disabled={role === 'firma'} className="mt-2 h-12 w-full appearance-none rounded-full bg-white/90 px-5 text-[0.9375rem] text-[#0A1F44] disabled:opacity-60">
                 <option value="">— wybierz —</option>
                 {VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}

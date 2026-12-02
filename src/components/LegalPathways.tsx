@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { useState } from 'react'
 import { ChevronDown, Landmark, Scale } from 'lucide-react'
 import type { OrgProfile } from '@/types'
@@ -22,8 +23,8 @@ export function LegalPathways({ profile, compact }: { profile: OrgProfile; compa
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand text-navy-700"><Landmark className="h-5 w-5" /></div>
         <div>
-          <p className="font-semibold text-navy">Ścieżki ustawowe poza konkursami</p>
-          <p className="mt-0.5 text-sm text-navy-500">Tryby z ustawy o działalności pożytku publicznego i o wolontariacie. To nie są nabory – to możliwości współpracy z samorządem, które warto sprawdzić w swojej gminie.</p>
+          <p className="font-semibold text-navy">{tr('Ścieżki ustawowe poza konkursami', 'Statutory routes outside competitions')}</p>
+          <p className="mt-0.5 text-sm text-navy-500">{tr('Tryby z ustawy o działalności pożytku publicznego i o wolontariacie. To nie są nabory – to możliwości współpracy z samorządem, które warto sprawdzić w swojej gminie.', 'Procedures under the Polish Act on Public Benefit Activity and Volunteering. These are not calls – they are ways of working with local government worth checking in your municipality.')}</p>
         </div>
       </div>
       <ul className="mt-4 space-y-2">
@@ -41,11 +42,11 @@ export function LegalPathways({ profile, compact }: { profile: OrgProfile; compa
                 <div className="space-y-3 border-t border-navy-100 px-3.5 py-3 text-sm">
                   <p className="text-navy-600">{p.summary}</p>
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-400">Dlaczego taka ocena</p>
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-400">{tr('Dlaczego taka ocena', 'Why this assessment')}</p>
                     <ul className="list-disc space-y-1 pl-5 text-navy-600">{p.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
                   </div>
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-400">Jak zacząć</p>
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-400">{tr('Jak zacząć', 'How to start')}</p>
                     <ol className="list-decimal space-y-1 pl-5 text-navy-600">{p.steps.map((r, i) => <li key={i}>{r}</li>)}</ol>
                   </div>
                 </div>
@@ -54,7 +55,7 @@ export function LegalPathways({ profile, compact }: { profile: OrgProfile; compa
           )
         })}
       </ul>
-      <p className="mt-3 flex gap-1.5 text-xs leading-relaxed text-navy-400"><Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" />{LEGAL_DISCLAIMER}</p>
+      <p className="mt-3 flex gap-1.5 text-xs leading-relaxed text-navy-400"><Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" />{LEGAL_DISCLAIMER()}</p>
     </Card>
   )
 }

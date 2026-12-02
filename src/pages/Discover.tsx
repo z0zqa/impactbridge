@@ -49,7 +49,7 @@ export default function Discover() {
       if (!f.showClosed && o.status === 'zamkniety') return false
       if (q && !`${o.name} ${o.funder} ${o.shortDescription} ${o.priorities.join(' ')}`.toLowerCase().includes(q)) return false
       if (f.area && !o.areas.includes(f.area)) return false
-      if (f.voivodeship && o.geography.scope !== tr('cała Polska', 'all of Poland') && !o.geography.voivodeships?.includes(f.voivodeship)) return false
+      if (f.voivodeship && o.geography.scope !== 'cała Polska' && !o.geography.voivodeships?.includes(f.voivodeship)) return false
       if (f.amount && amount > 0 && (amount < o.minGrant || amount > o.maxGrant)) return false
       if (f.orgType && (o.eligibleApplicants.find((e) => e.type === f.orgType)?.mode ?? 'not_eligible') === 'not_eligible') return false
       if (f.deadline) { const d = daysUntil(o.deadline); if (d < 0 || d > Number(f.deadline)) return false }
@@ -216,7 +216,7 @@ function CompareModal({ ids, open, onClose }: { ids: string[]; open: boolean; on
     [tr('Termin', 'Deadline'), (o) => formatDate(o.deadline)],
     [tr('Wkład własny', 'Co-funding'), (o) => (o.ownContribution.required ? tr(`min. ${o.ownContribution.minPercent}%${o.ownContribution.allowNonFinancial ? ' (może być niefinansowy)' : ' (tylko finansowy)'}`, `min. ${o.ownContribution.minPercent}%${o.ownContribution.allowNonFinancial ? ' (may be in-kind)' : ' (financial only)'}`) : tr('Nie wymagany', 'Not required'))],
     [tr('Czas realizacji', 'Duration'), (o) => `${o.minDurationMonths}–${o.maxDurationMonths} mies.`],
-    [tr('Obszar', 'Area'), (o) => (o.geography.scope === tr('cała Polska', 'all of Poland') ? tr('Cała Polska', 'All of Poland') : o.geography.voivodeships!.join(', '))],
+    [tr('Obszar', 'Area'), (o) => (o.geography.scope === 'cała Polska' ? tr('Cała Polska', 'All of Poland') : (o.geography.voivodeships ?? []).join(', '))],
     [tr('Obowiązkowe załączniki', 'Mandatory attachments'), (o) => o.requiredDocuments.filter((d) => d.mandatory).length],
     [tr('Niespełnione wymogi', 'Unmet requirements'), (o) => {
       const fails = matches[o.id]?.checks.filter((c) => c.status === 'niespelnione' && c.mandatory) ?? []

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import type { Area, SectionId } from '@/types'
 
 /**
@@ -8,8 +9,9 @@ import type { Area, SectionId } from '@/types'
  * przed decyzją sprawdź aktualny tekst w ISAP oraz uchwały swojej gminy.
  */
 
-export const LEGAL_DISCLAIMER =
-  'Informacja ogólna, nie porada prawna. Na podstawie tekstu jednolitego ustawy o działalności pożytku publicznego i o wolontariacie (Dz.U. 2019 poz. 688) – przepisy mogły się zmienić. Sprawdź aktualny tekst ustawy oraz uchwały swojej gminy.'
+export const LEGAL_DISCLAIMER = () => tr(
+  'Informacja ogólna, nie porada prawna. Na podstawie tekstu jednolitego ustawy o działalności pożytku publicznego i o wolontariacie (Dz.U. 2019 poz. 688) – przepisy mogły się zmienić. Sprawdź aktualny tekst ustawy oraz uchwały swojej gminy.',
+  'General information, not legal advice. Based on the consolidated text of the Polish Act on Public Benefit Activity and Volunteering (Dz.U. 2019 item 688) – the law may have changed. Check the current text of the Act and your municipality’s resolutions.')
 
 export const LAW_SHORT = 'Ustawa o pożytku publicznym (Dz.U. 2019 poz. 688)'
 export const REG_SHORT = 'Rozporządzenie ws. wzorów ofert (Dz.U. 2018 poz. 2057)'

@@ -222,7 +222,7 @@ export default function OpportunityDetail() {
               {o.opensAt && <Fact icon={<CalendarClock className="h-4 w-4" />} label={tr('Start naboru', 'Call opens')} value={formatDate(o.opensAt)} />}
               <Fact icon={<Timer className="h-4 w-4" />} label={tr('Czas realizacji', 'Duration')} value={tr(`${o.minDurationMonths}–${o.maxDurationMonths} mies., zakończenie do ${formatMonth(o.latestEnd)}`, `${o.minDurationMonths}–${o.maxDurationMonths} months, ending by ${formatMonth(o.latestEnd)}`)} />
               <Fact icon={<PiggyBank className="h-4 w-4" />} label={tr('Wkład własny', 'Co-funding')} value={o.ownContribution.required ? `min. ${o.ownContribution.minPercent}%` : tr('nie wymagany', 'not required')} />
-              <Fact icon={<MapPin className="h-4 w-4" />} label={tr('Obszar', 'Area')} value={o.geography.scope === tr('cała Polska', 'all of Poland') ? tr('Cała Polska', 'All of Poland') : o.geography.voivodeships!.join(', ')} />
+              <Fact icon={<MapPin className="h-4 w-4" />} label={tr('Obszar', 'Area')} value={o.geography.scope === 'cała Polska' ? tr('Cała Polska', 'All of Poland') : (o.geography.voivodeships ?? []).join(', ')} />
             </dl>
             <div className="mt-5">{cta}</div>
             {closed && <p className="mt-2 text-xs text-navy-500">{tr('Nabór jest zamknięty – nie można przygotować wniosku.', 'The call is closed – an application cannot be prepared.')}</p>}

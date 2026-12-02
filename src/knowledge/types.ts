@@ -1,3 +1,4 @@
+import { bilingual } from '@/lib/edition'
 /** Kategorie dokumentów bazy wiedzy (14). */
 export type DocCategory =
   | 'regulamin'              // regulamin naboru / zasady konkursu
@@ -106,34 +107,34 @@ export interface SearchHit extends SourceRef {
   doc: KbDocument
 }
 
-export const CATEGORY_LABELS: Record<DocCategory, string> = {
-  regulamin: 'Regulamin naboru',
-  przewodnik_programu: 'Przewodnik programu',
-  poradnik: 'Poradnik / podręcznik',
-  formularz: 'Wzór formularza',
-  instrukcja: 'Instrukcja wypełniania',
-  ustawa: 'Ustawa',
-  rozporzadzenie: 'Rozporządzenie / urzędowy wzór',
-  decyzja_ocena: 'Decyzja / wyniki oceny',
-  przyklad_dofinansowany: 'Przykład dofinansowanego wniosku',
-  przyklad_wypelnienia: 'Przykład wypełnienia',
-  sprawozdanie: 'Wzór sprawozdania',
-  korekta_aktualizacja: 'Korekta / aktualizacja',
-  rozliczenie_finansowe: 'Rozliczenie finansowe',
-  material_informacyjny: 'Materiał informacyjny',
-}
+export const CATEGORY_LABELS: Record<DocCategory, string> = bilingual<DocCategory>({
+  regulamin: ['Regulamin naboru', 'Call rules'],
+  przewodnik_programu: ['Przewodnik programu', 'Programme guide'],
+  poradnik: ['Poradnik / podręcznik', 'Guide / handbook'],
+  formularz: ['Wzór formularza', 'Form template'],
+  instrukcja: ['Instrukcja wypełniania', 'Completion instructions'],
+  ustawa: ['Ustawa', 'Act (law)'],
+  rozporzadzenie: ['Rozporządzenie / urzędowy wzór', 'Regulation / official template'],
+  decyzja_ocena: ['Decyzja / wyniki oceny', 'Decision / assessment results'],
+  przyklad_dofinansowany: ['Przykład dofinansowanego wniosku', 'Example of a funded application'],
+  przyklad_wypelnienia: ['Przykład wypełnienia', 'Completed example'],
+  sprawozdanie: ['Wzór sprawozdania', 'Report template'],
+  korekta_aktualizacja: ['Korekta / aktualizacja', 'Correction / update'],
+  rozliczenie_finansowe: ['Rozliczenie finansowe', 'Financial reporting'],
+  material_informacyjny: ['Materiał informacyjny', 'Information material'],
+})
 
-export const LEVEL_LABELS: Record<ReliabilityLevel, string> = {
-  1: 'Poziom 1 – wiążący dokument oficjalny',
-  2: 'Poziom 2 – oficjalny materiał wyjaśniający',
-  3: 'Poziom 3 – przykład praktyczny (nie reguła)',
-  4: 'Poziom 4 – materiał pomocniczy',
-}
+export const LEVEL_LABELS = bilingual<`${ReliabilityLevel}`>({
+  '1': ['Poziom 1 – wiążący dokument oficjalny', 'Level 1 – binding official document'],
+  '2': ['Poziom 2 – oficjalny materiał wyjaśniający', 'Level 2 – official explanatory material'],
+  '3': ['Poziom 3 – przykład praktyczny (nie reguła)', 'Level 3 – practical example (not a rule)'],
+  '4': ['Poziom 4 – materiał pomocniczy', 'Level 4 – supporting material'],
+})
 
-export const VALIDITY_LABELS: Record<Validity, string> = {
-  aktualny: 'aktualny',
-  historyczny: 'historyczny – nie stosuj jako aktualnej reguły',
-  do_sprawdzenia: 'aktualność do sprawdzenia',
-}
+export const VALIDITY_LABELS: Record<Validity, string> = bilingual<Validity>({
+  aktualny: ['aktualny', 'current'],
+  historyczny: ['historyczny – nie stosuj jako aktualnej reguły', 'historical – do not apply as a current rule'],
+  do_sprawdzenia: ['aktualność do sprawdzenia', 'currency to be checked'],
+})
 
 export const NO_SOURCE_MESSAGE = 'Nie znaleziono wystarczającego potwierdzenia w bazie wiedzy.'

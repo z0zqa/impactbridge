@@ -79,9 +79,9 @@ export function ReviewerPanel({ findings, programme }: { findings: Finding[]; pr
                     <div className="flex flex-wrap items-center gap-2"><Badge tone={TONE[f.status]}>{FINDING_LABELS[f.status]}</Badge><span className="font-medium text-navy">{f.field}</span></div>
                     <p className="mt-1 text-navy-700"><b>Problem:</b> {f.problem}</p>
                     {f.why && <p className="text-navy-600"><b>{tr('Dlaczego to ważne:', 'Why it matters:')}</b> {f.why}</p>}
-                    <p className="text-navy-600"><b>Wymóg:</b> {f.requirement}</p>
+                    <p className="text-navy-600"><b>{tr('Wymóg', 'Requirement')}:</b> {f.requirement}</p>
                     {f.status !== 'spelniono' && <p className="text-navy-600"><b>Rekomendacja:</b> {f.recommendation}</p>}
-                    {f.source && <p className="mt-1 text-xs text-navy-400">Źródło: {src ? `${src.title}${src.ref ? `, ${src.ref.page != null ? `str. ${src.ref.page}` : tr('bez numeracji stron', 'no page numbers')} – „${f.source[1]}”` : tr(' – nie odnaleziono cytatu w indeksie', ' – quote not found in the index')}` : 'wyszukiwanie…'}</p>}
+                    {f.source && <p className="mt-1 text-xs text-navy-400">{tr('Źródło', 'Source')}: {src ? `${src.title}${src.ref ? `, ${src.ref.page != null ? `${tr('str.', 'p.')} ${src.ref.page}` : tr('bez numeracji stron', 'no page numbers')} – „${f.source[1]}”` : tr(' – nie odnaleziono cytatu w indeksie', ' – quote not found in the index')}` : tr('wyszukiwanie…', 'searching…')}</p>}
                   </li>
                 )
               })}

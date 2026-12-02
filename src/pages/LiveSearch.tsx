@@ -131,7 +131,7 @@ export default function LiveSearch() {
           <Textarea value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-[110px] text-base" placeholder={tr('Opisz, czego potrzebuje Twoja organizacja… np. „Potrzebujemy 30 000 zł na warsztaty edukacyjne dla młodzieży w małej miejscowości.”', 'Describe what your organisation needs… e.g. “We need €8,000 for educational workshops for young people in a small town.”')} aria-label={tr('Opisz, czego potrzebuje Twoja organizacja', 'Describe what your organisation needs')} />
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
-            {!eu && <Field label="Województwo"><Select value={f.voivodeship} onChange={(e) => set('voivodeship', e.target.value)}><option value="">Dowolne</option>{VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>}
+            {!eu && <Field label={tr('Województwo', 'Region')}><Select value={f.voivodeship} onChange={(e) => set('voivodeship', e.target.value)}><option value="">{tr('Dowolne', 'Any')}</option>{VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>}
             <Field label={tr('Typ wnioskodawcy', 'Applicant type')}><Select value={f.applicant} onChange={(e) => set('applicant', e.target.value)}><option value="">{tr('Dowolny', 'Any')}</option>{Object.entries(ORG_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
             <Field label={tr('Temat projektu', 'Project topic')}><Input value={f.topic} onChange={(e) => set('topic', e.target.value)} placeholder={tr('np. edukacja ekologiczna', 'e.g. environmental education')} /></Field>
             <Field label={tr('Grupa docelowa', 'Target group')}><Input value={f.targetGroup} onChange={(e) => set('targetGroup', e.target.value)} placeholder={tr('np. dzieci, seniorzy', 'e.g. children, older people')} /></Field>
@@ -169,7 +169,7 @@ export default function LiveSearch() {
             ? <details className="mt-3 text-xs text-navy-500"><summary className="cursor-pointer">{tr('Przeszukane źródła', 'Sources searched')}: {res.diagnostics.providers.slice(0, 3).map(srcLabel).join(', ')} {tr('i', 'and')} {res.diagnostics.providers.length - 3} {tr('innych', 'more')}</summary><p className="mt-1">{res.diagnostics.providers.map(srcLabel).join(', ')}.</p></details>
             : <p className="mt-3 text-xs text-navy-500">{tr('Przeszukane źródła', 'Sources searched')}: {res.diagnostics.providers.map(srcLabel).join(', ') || tr('brak', 'none')}.</p>}
           {!!res.diagnostics.aggregators?.length && (
-            <p className="mt-1 text-xs text-navy-500">Serwisy dla NGO (tylko jako wskazówki – każdy nabór sprawdzamy u grantodawcy): {res.diagnostics.aggregators.map((a) => `${a.source} – ${a.found} ${a.found === 1 ? 'trop' : [2, 3, 4].includes(a.found % 10) && ![12, 13, 14].includes(a.found % 100) ? 'tropy' : 'tropów'}`).join(', ')}.</p>
+            <p className="mt-1 text-xs text-navy-500">{tr('Serwisy dla NGO (tylko jako wskazówki – każdy nabór sprawdzamy u grantodawcy)', 'NGO news sites (leads only – every call is checked with the funder)')}: {res.diagnostics.aggregators.map((a) => `${a.source} – ${a.found} ${tr(a.found === 1 ? 'trop' : [2, 3, 4].includes(a.found % 10) && ![12, 13, 14].includes(a.found % 100) ? 'tropy' : 'tropów', a.found === 1 ? 'lead' : 'leads')}`).join(', ')}.</p>
           )}
         </Card>
       )}
@@ -190,7 +190,7 @@ export default function LiveSearch() {
               <p className="mt-3 font-medium text-navy">{tr('Co możecie zrobić:', 'What you can do:')}</p>
               <ul className="mt-1 space-y-1">
                 <li>{tr('• Zmień status na „Wszystkie”, aby zobaczyć nabory zamknięte i niezweryfikowane – mogą wrócić w kolejnej edycji.', '• Change the status to “All” to see closed and unverified calls – they may return in the next round.')}</li>
-                {profile?.orgType === 'grupa_nieformalna' && !eu && <li>• Jako grupa nieformalna możecie złożyć w gminie wniosek o <b>inicjatywę lokalną</b> (art. 19b ustawy o pożytku) albo poszukać organizacji-patrona, która złoży wniosek z Wami. <Link to="/" className="text-teal-700 underline">Ścieżki ustawowe na stronie głównej</Link></li>}
+                {profile?.orgType === 'grupa_nieformalna' && !eu && <li>• {tr('Jako grupa nieformalna możecie złożyć w gminie wniosek o', 'As an informal group you can apply to your municipality for a')} <b>{tr('inicjatywę lokalną', 'local initiative')}</b> {tr('(art. 19b ustawy o pożytku) albo poszukać organizacji-patrona, która złoży wniosek z Wami.', '(art. 19b of the Polish Public Benefit Act) or look for a host organisation to apply with you.')} <Link to="/" className="text-teal-700 underline">{tr('Ścieżki ustawowe na stronie głównej', 'Statutory routes on the dashboard')}</Link></li>}
                 <li>• {tr('Zapytaj', 'Ask the')} <Link to="/asystent" className="text-teal-700 underline">{tr('asystenta grantowego', 'grant assistant')}</Link>{tr(' albo zmień opis projektu i zapytania wyszukiwania.', ' or change the project description and search queries.')}</li>
               </ul>
             </Card>
@@ -218,7 +218,7 @@ export default function LiveSearch() {
 
       {!eu && <Card className="mt-6 p-5">
         <p className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="h-5 w-5 text-teal-600" /> Programy opisane w bazie wiedzy</p>
-        <p className="mt-1 text-sm text-navy-500">Zasady programów (np. PROO, NOWEFIO, Erasmus+, mały grant z art. 19a) na podstawie oficjalnych dokumentów. To opis programów, nie aktualne ogłoszenia – terminy sprawdzaj w wynikach wyszukiwania.</p>
+        <p className="mt-1 text-sm text-navy-500">{tr('Zasady programów (np. PROO, NOWEFIO, Erasmus+, mały grant z art. 19a) na podstawie oficjalnych dokumentów. To opis programów, nie aktualne ogłoszenia – terminy sprawdzaj w wynikach wyszukiwania.', 'Programme rules (e.g. PROO, NOWEFIO, Erasmus+, the art. 19a small grant) based on official documents. These describe programmes, not current calls – check deadlines in the search results.')}</p>
         {/* kolejność i ocena według profilu organizacji: najpierw programy, do których możecie aplikować i które pasują tematycznie */}
         <ul className="mt-3 grid gap-2 md:grid-cols-2">{KB_OPPORTUNITIES.filter((o) => o.status !== 'zamkniety').map((o) => ({ o, m: matches[o.id] })).sort((a, b) => (a.m ? (a.m.eligibility === 'niespelnione' ? 1 : 0) : 0) - (b.m ? (b.m.eligibility === 'niespelnione' ? 1 : 0) : 0) || (b.m?.score ?? 0) - (a.m?.score ?? 0)).map(({ o, m }) => <li key={o.id} className="flex flex-wrap items-center gap-2"><Link to={`/finansowanie/${o.id}`} className="text-sm font-medium text-teal-800 hover:underline">{o.name}</Link>{m && <EligibilityBadge value={m.eligibility} />}</li>)}</ul>
       </Card>}

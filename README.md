@@ -154,7 +154,7 @@ ImpactBridge is no longer Polish-only. **Organisations from any of the 27 EU mem
 
 `EDITION=eu` on the server only makes the first-visit picker appear in English; the actual choice belongs to each user and is stored in their browser.
 
-**Status.** The national catalogue and the legal-form/identifier configuration for the 26 non-Polish countries were compiled from known institutions; addresses and formats still need checking against official registers (the app shows “Check on site”). The application workspace templates, the knowledge base of Polish programme rules, the Network module and the demo case are still in Polish. Details: [`docs/EU_EDITION.md`](docs/EU_EDITION.md); country-by-country funding research (366 sources, CSV included): [`reports/`](reports/); matching audit: [`docs/audit/AUDIT_REPORT.md`](docs/audit/AUDIT_REPORT.md).
+**Status.** The national catalogue and the legal-form/identifier configuration for the 26 non-Polish countries were compiled from known institutions; addresses and formats still need checking against official registers (the app shows “Check on site”). Every screen is now available in English (application workspace, quality review, knowledge base, Network module, settings). Source content stays in its original language: Polish call data and verbatim quotes from call rules, the good-practice library built from Polish guides, official Polish form templates and the fictional demo case. Details: [`docs/EU_EDITION.md`](docs/EU_EDITION.md); country-by-country funding research (366 sources, CSV included): [`reports/`](reports/); matching audit: [`docs/audit/AUDIT_REPORT.md`](docs/audit/AUDIT_REPORT.md).
 
 ## ImpactBridge Network
 
@@ -407,7 +407,7 @@ Technical deployment steps are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - **Form import** handles text-based PDFs and Word/ODT files; scanned PDFs are not supported, and multi-column PDF tables may need manual correction in the preview.
 - **Single-device storage** for the grant module — no accounts or synchronisation of drafts.
 - **Network accounts without passwords** — a Network account is bound to the browser cookie; clearing cookies loses access to it. There is no e-mail verification, moderation, blocking or reporting yet, and messaging is refresh-based rather than real-time.
-- The interface is available in Polish and English; in the European edition the application workspace, the knowledge base, the Network module and the demo case are still in Polish.
+- The interface is available in Polish and English on every screen. Source content is not machine-translated: Polish call data, verbatim quotes, the good-practice library (Polish guides), official Polish form templates and the demo case stay in Polish.
 - **European edition data** (national funders and legal-form/identifier rules for 26 countries) is not yet verified against official registers.
 
 ## Roadmap

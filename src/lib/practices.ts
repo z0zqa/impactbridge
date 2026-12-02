@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import type { ApplicationDraft, FeedbackItem, Opportunity, OrgProfile, SectionId } from '@/types'
 import { BEST_PRACTICES, formatRefs, type BestPractice } from '@/data/bestPractices'
 import { FILL_RE, VERIFY_RE } from './ai/types'
@@ -146,11 +147,11 @@ const CHECKS: Record<string, (c: PracticeContext) => Result> = {
 
 function toFeedback(p: BestPractice, r: Exclude<Result, null>): FeedbackItem {
   const source = formatRefs(p.refs)
-  if (r === true) return { status: 'ok', label: `Dobra praktyka: ${p.title}`, explanation: 'Odpowiedź uwzględnia tę wskazówkę.', source }
+  if (r === true) return { status: 'ok', label: `${tr('Dobra praktyka', 'Good practice')}: ${p.title}`, explanation: tr('Odpowiedź uwzględnia tę wskazówkę.', 'The answer follows this tip.'), source }
   const quote = p.evidence?.find((e) => e.tone === 'minus') ?? p.evidence?.[0]
-  const expert = quote ? ` Z uzasadnienia oceny eksperckiej: „${quote.quote}”` : ''
-  if (r === 'verify') return { status: 'weryfikacja', label: `Dobra praktyka: ${p.title}`, explanation: p.text + expert, suggestion: 'Sprawdź to w regulaminie naboru i w odpowiedzi.', source }
-  return { status: 'popraw', label: `Dobra praktyka: ${p.title}`, explanation: p.text + expert, suggestion: 'Uzupełnij odpowiedź zgodnie z tą wskazówką – tylko o prawdziwe informacje.', source }
+  const expert = quote ? ` ${tr('Z uzasadnienia oceny eksperckiej', 'From an expert assessment')}: „${quote.quote}”` : ''
+  if (r === 'verify') return { status: 'weryfikacja', label: `${tr('Dobra praktyka', 'Good practice')}: ${p.title}`, explanation: p.text + expert, suggestion: tr('Sprawdź to w regulaminie naboru i w odpowiedzi.', 'Check this against the call rules and your answer.'), source }
+  return { status: 'popraw', label: `${tr('Dobra praktyka', 'Good practice')}: ${p.title}`, explanation: p.text + expert, suggestion: tr('Uzupełnij odpowiedź zgodnie z tą wskazówką – tylko o prawdziwe informacje.', 'Complete the answer following this tip – with true information only.'), source }
 }
 
 /** Ocena praktyk dla jednej sekcji. */

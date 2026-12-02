@@ -4,7 +4,7 @@ import { tr } from '@/lib/edition'
 /** Słownik modułu Network – etykieta w języku interfejsu (getter: język ustalany po starcie aplikacji). */
 type Item = { id: string; label: string; en?: string }
 const loc = (xs: Item[]) => xs.map((x) => ({ id: x.id, get label() { return tr(x.label, x.en ?? x.label) } }))
-const map = (xs: Item[]) => { const out: Record<string, string> = {}; for (const x of xs) Object.defineProperty(out, x.id, { get: () => tr(x.label, x.en ?? x.label), enumerable: true }); return out }
+const map = (xs: Item[]) => { const out: Record<string, string> = {}; for (const x of xs) Object.defineProperty(out, x.id, { get: () => tr(x.label, x.en ?? x.label), enumerable: true, configurable: true }); return out }
 export const THEMES = loc(VOCAB.themes)
 export const SUPPORT = loc(VOCAB.support)
 export const COOPERATION = loc(VOCAB.cooperation)

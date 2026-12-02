@@ -131,7 +131,7 @@ export default function Profile() {
                       <Input value={p.city} onChange={(e) => set('city', e.target.value)} />
                     </Field>
                     {!eu && (
-                    <Field label="Województwo" required>
+                    <Field label={tr('Województwo', 'Region (voivodeship)')} required>
                       <Select value={p.voivodeship} onChange={(e) => set('voivodeship', e.target.value as Voivodeship)}>
                         <option value="">{tr('Wybierz…', 'Choose…')}</option>
                         {VOIVODESHIPS.map((v) => <option key={v} value={v}>{v}</option>)}
@@ -282,12 +282,12 @@ function Summary({ p, completion, onEdit, onFind }: { p: OrgProfile; completion:
       </Card>
       {p.areas.length > 0 && !isEU() && (
         <Card className="p-5">
-          <p className="font-semibold text-navy">Sfery pożytku publicznego</p>
-          <p className="mt-0.5 text-sm text-navy-500">Wasze obszary działalności odpowiadają sferom zadań publicznych z art. 4 ust. 1 ustawy. Przyda się to przy wypełnianiu pola „Rodzaj zadania publicznego” w ofertach do samorządu.</p>
+          <p className="font-semibold text-navy">{tr('Sfery pożytku publicznego', 'Public-benefit spheres')}</p>
+          <p className="mt-0.5 text-sm text-navy-500">{tr('Wasze obszary działalności odpowiadają sferom zadań publicznych z art. 4 ust. 1 ustawy. Przyda się to przy wypełnianiu pola „Rodzaj zadania publicznego” w ofertach do samorządu.', 'Your areas of activity correspond to the public-task spheres in art. 4(1) of the Polish Act. This helps with the “Type of public task” field in offers to local government.')}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {spheresForAreas(p.areas).map((s) => <li key={s}><Badge tone="sand">pkt {s} – {sphereLabel(s)}</Badge></li>)}
           </ul>
-          <p className="mt-2 text-xs text-navy-400">Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło: {LAW_SHORT}, art. 4 ust. 1.</p>
+          <p className="mt-2 text-xs text-navy-400">{tr('Przypisanie przybliżone – zweryfikuj w ogłoszeniu konkursu. Źródło', 'Approximate mapping – check the call announcement. Source')}: {LAW_SHORT}, art. 4 ust. 1.</p>
         </Card>
       )}
       {PROFILE_STEPS.map((s, i) => (

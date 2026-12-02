@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import { cloneElement, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Loader2, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
@@ -154,7 +155,7 @@ export function ScoreRing({ value, size = 56 }: { value: number; size?: number }
   const c = 2 * Math.PI * r
   const color = value >= 70 ? 'rgb(var(--teal-600))' : value >= 45 ? 'rgb(var(--amber-600))' : 'rgb(var(--navy-300))'
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={`Dopasowanie ${value} na 100`}>
+    <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={tr(`Dopasowanie ${value} na 100`, `Fit ${value} out of 100`)}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} stroke="rgb(var(--navy-100))" strokeWidth="3" fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
@@ -295,7 +296,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
           <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true"><span className="h-1.5 w-10 rounded-full bg-navy-200" /></div>
           <div className="flex items-center justify-between border-b border-navy-100 px-5 py-3.5 sm:py-4">
             <h2 className="text-base font-semibold text-navy">{title}</h2>
-            <button onClick={onClose} className="pressable rounded-md p-1 text-navy-400 hover:bg-navy-50 hover:text-navy" aria-label="Zamknij"><X className="h-5 w-5" /></button>
+            <button onClick={onClose} className="pressable rounded-md p-1 text-navy-400 hover:bg-navy-50 hover:text-navy" aria-label={tr('Zamknij', 'Close')}><X className="h-5 w-5" /></button>
           </div>
         </div>
         <div className="max-h-[65vh] overflow-y-auto overscroll-contain px-5 py-4">{children}</div>

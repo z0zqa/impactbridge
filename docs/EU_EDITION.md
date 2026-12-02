@@ -53,9 +53,11 @@ Project descriptions written in English are recognised (`EN_RE` in `queries.mjs`
 
 ## What is translated
 
-Landing page, region picker, navigation, dashboard, organisation profile, funding search, funders directory, call details, grant assistant, matching explanations, status labels, dates and money formats, server error messages and AI answers.
+Every screen: landing page, region picker, navigation, dashboard, organisation profile, funding search, funders directory, call details, grant assistant, application workspace (form view, content base, budget editor, attachments, reports, form import), quality review and its findings, budget validation, matching explanations and eligibility checks, statutory routes (Poland), knowledge base, Network module, settings, admin diagnostics, status labels, dates and money formats, server error messages and AI answers.
 
-**Not yet translated (stage 3):** the application workspace and form templates (they model Polish forms – PROO, NOWEFIO, local-government offers), the knowledge base of Polish programme rules, the quality review, the Network module pages, settings and the fictional demo case. In the European edition these screens still appear in Polish.
+**Deliberately not translated (source content):** Polish call records and verbatim quotes from call rules (quotes must match the source document), the good-practice library compiled from Polish applicant guides, official Polish form templates (PROO, NOWEFIO, local-government offer) and the fictional demo case. Programme and document names keep their official titles.
+
+Checks: `node scripts/check-i18n.mjs` fails if `tr()` is evaluated at module level (before the language is known); labels defined at module level use `bilingual()` getters or functions.
 
 ## Organisation profiles by country (December 2026)
 

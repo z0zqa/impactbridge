@@ -1,3 +1,4 @@
+import { tr } from '@/lib/edition'
 import type { OrgProfile, SectionId } from '@/types'
 
 export interface SectionDef {
@@ -215,6 +216,132 @@ export const EXTRA_SECTIONS: SectionDef[] = [
     rubric: [{ label: 'Podano udział lub kwotę', keywords: [], needsNumber: true, suggestion: 'Podaj kwoty lub udział procentowy.' }],
   },
 ]
+
+/** Angielskie nazwy, pytania i wskazówki bloków – wybierane przez getter zależnie od języka interfejsu. */
+const SECTION_EN: Record<SectionId, [string, string, string]> = {
+  "title": [
+    "Project title",
+    "Give a short project title that captures its essence.",
+    "The title should be short (up to about 100 characters), clear and say what you do and for whom."
+  ],
+  "problem": [
+    "Problem analysis",
+    "What social problem or need does the project address? How do you know the problem exists?",
+    "Describe the problem concretely and locally. Say who it affects and give your sources (conversations, surveys, observation, municipal data). Do not give numbers you cannot confirm."
+  ],
+  "objectives": [
+    "Project objectives",
+    "What is the main objective and what are the specific objectives?",
+    "The main objective should respond to the problem described. Phrase specific objectives so that their achievement can be checked."
+  ],
+  "target": [
+    "Target group",
+    "Who will benefit from the project? How will you reach and recruit participants?",
+    "Describe the beneficiaries (age, where they live, needs), the planned number of participants and how you will recruit them."
+  ],
+  "activities": [
+    "Planned activities",
+    "What activities will you carry out in the project?",
+    "List activities in the order they will happen. For each, say who delivers it and how often."
+  ],
+  "timeline": [
+    "Timeline",
+    "When and in what order will you carry out the activities?",
+    "Give the months for each activity. The timeline must fit within the period set by the call rules."
+  ],
+  "results": [
+    "Expected results",
+    "What concrete results will the project achieve?",
+    "Results should be measurable (number, scope, date). Distinguish outputs (e.g. a renovated room) from social change."
+  ],
+  "indicators": [
+    "Indicators",
+    "Which indicators will measure the results and how will you verify them?",
+    "For each indicator give a target value and a means of verification (e.g. attendance list, survey, photo documentation)."
+  ],
+  "sustainability": [
+    "Sustainability",
+    "What will happen to the project’s results after the funding ends?",
+    "Explain who will continue the activities and how, and who will look after equipment and premises."
+  ],
+  "team": [
+    "Team and resources",
+    "Who will deliver the project and what resources do you have?",
+    "Describe the people involved, their roles and experience, and your own resources (equipment, premises, volunteers). Give true information only."
+  ],
+  "budget": [
+    "Budget justification",
+    "Justify the planned costs and how they relate to activities.",
+    "Every budget line should follow from a specific activity. Check the eligible and ineligible costs in the call rules."
+  ],
+  "risks": [
+    "Risks and mitigation",
+    "What risks could hinder the project and how will you prevent them?",
+    "Name 2–4 real risks (e.g. delays, low attendance, weather) and a mitigation plan for each."
+  ],
+  "summary": [
+    "Project summary",
+    "Describe the project in a few sentences: what, for whom, where, through which activities and what change it will bring.",
+    "Many forms use the summary as the “project description”. Write simply and concretely – an outsider should understand the idea after one reading."
+  ],
+  "volunteering": [
+    "Volunteer involvement",
+    "What will volunteers do, and how will you recruit, prepare and support them?",
+    "Describe real volunteer roles (not just small tasks), recruitment, preparation, support and formalities (agreements, insurance)."
+  ],
+  "community": [
+    "Community involvement",
+    "How will you involve local residents in preparing and delivering the project?",
+    "Describe the real involvement of residents and volunteers – in planning, delivery and sustaining results."
+  ],
+  "partners": [
+    "Partnership",
+    "Who are you working with and what is each partner’s role?",
+    "List only partners who have actually agreed to cooperate. For each, give their role at each stage of the project."
+  ],
+  "management": [
+    "Project management",
+    "Who manages the project, how are decisions made and how do you monitor progress?",
+    "Describe coordination, division of tasks, monitoring of activities, indicators and budget, and how you will report."
+  ],
+  "communication": [
+    "Communication and promotion",
+    "How will you inform people about the project and its results?",
+    "Name the channels, the audiences and how you will acknowledge the funding source."
+  ],
+  "equality": [
+    "Equal opportunities and non-discrimination",
+    "How does the project ensure equal access and prevent discrimination (including on grounds of gender)?",
+    "Required e.g. in applications for EU funds. Describe concrete measures in recruitment and delivery – not general statements."
+  ],
+  "accessibility": [
+    "Accessibility for people with special needs",
+    "How will you ensure physical, digital and information accessibility?",
+    "Describe whether the venue and materials are accessible and, if not, what adjustments you will provide."
+  ],
+  "environment": [
+    "Sustainability and the environment",
+    "How does the project take environmental protection and sustainable development into account?",
+    "Describe real practices: reducing waste, repairing instead of discarding, transport, materials."
+  ],
+  "sdg": [
+    "Sustainable Development Goals (Agenda 2030)",
+    "Which Agenda 2030 goals does the project address, and how?",
+    "Name only goals the project is really linked to and briefly justify each."
+  ],
+  "otherFunding": [
+    "Other funding and own contribution",
+    "What other sources will fund the project and what is their share?",
+    "Give your own contribution (financial and in-kind) and other sources with an amount or percentage."
+  ]
+}
+
+for (const sec of [...CORE_SECTIONS, ...EXTRA_SECTIONS]) {
+  const en = SECTION_EN[sec.id]
+  if (!en) continue
+  const pl = { title: sec.title, question: sec.question, guidance: sec.guidance }
+  ;(['title', 'question', 'guidance'] as const).forEach((k, i) => Object.defineProperty(sec, k, { get: () => tr(pl[k], en[i]), enumerable: true, configurable: true }))
+}
 
 export const SECTIONS: SectionDef[] = [...CORE_SECTIONS, ...EXTRA_SECTIONS]
 

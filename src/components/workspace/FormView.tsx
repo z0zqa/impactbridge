@@ -253,7 +253,7 @@ function FieldCard({ f, d, ctx, onGoToBlock, onUpdate }: { f: FormField; d: Appl
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead><tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-navy-400">{tb.columns.map((c) => <th key={c} className="px-2 py-1.5 font-medium">{c}</th>)}</tr></thead>
-              <tbody className="divide-y divide-navy-50">{tb.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={cn('px-2 py-1.5 align-top text-navy-700', r[0].startsWith('I.') && r[1].startsWith(tr('Działanie', 'Activity')) && 'font-medium text-navy')}>{c}</td>)}</tr>)}</tbody>
+              <tbody className="divide-y divide-navy-50">{tb.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={cn('px-2 py-1.5 align-top text-navy-700', r[0].startsWith('I.') && r[1].startsWith('Działanie') && 'font-medium text-navy')}>{c}</td>)}</tr>)}</tbody>
               <tfoot><tr className="border-t border-navy-200 font-semibold text-navy">{tb.footer.map((c, j) => <td key={j} className="px-2 py-1.5">{c}</td>)}</tr></tfoot>
             </table>
           </div>

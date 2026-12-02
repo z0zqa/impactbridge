@@ -122,7 +122,7 @@ function AwardPanel({ d, upd }: { d: ApplicationDraft; upd: (fn: (x: Application
       {diff != null && diff !== 0 && !award.appliedAt && (
         <div className="mt-4 space-y-4">
           <div className="grid gap-2 md:grid-cols-4">
-            {AWARD_SCENARIOS.map((s) => (
+            {AWARD_SCENARIOS().map((s) => (
               <button key={s.id} onClick={() => setAward({ scenario: s.id })} className={cn('rounded-lg border p-3 text-left text-sm', award.scenario === s.id ? 'border-teal-500 bg-teal-50' : 'border-navy-100 hover:border-navy-200')} aria-pressed={award.scenario === s.id}>
                 <p className="font-medium text-navy">{s.label}</p><p className="mt-0.5 text-xs text-navy-500">{s.text}</p>
               </button>
