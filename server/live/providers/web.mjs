@@ -4,14 +4,22 @@
  *  - narzędzie web_search w Claude API (ANTHROPIC_API_KEY) – zwracamy wyłącznie adresy z wyników narzędzia, nie tekst modelu.
  * Wynik: [{ url, title, description, published }]. Bez klucza dostawca jest „niepołączony” – nie symulujemy wyników.
  */
+/** Państwa UE, dla których Brave Search przyjmuje parametr country (sprawdzone 12.2026). */
+export const BRAVE_COUNTRIES = new Set(['AT', 'BE', 'DE', 'DK', 'ES', 'FI', 'FR', 'GR', 'IT', 'NL', 'PL', 'PT', 'SE'])
+
 export function createBraveProvider({ apiKey = process.env.BRAVE_SEARCH_API_KEY, fetchImpl = fetch } = {}) {
   return {
     id: 'brave', label: 'Brave Search API', connected: !!apiKey,
     reason: apiKey ? null : 'Brak zmiennej BRAVE_SEARCH_API_KEY na serwerze.',
     async search(q, { count = 10, lang = 'pl', country = null } = {}) {
       if (!apiKey) throw Object.assign(new Error('Wyszukiwarka Brave nie jest skonfigurowana.'), { code: 'search_unavailable' })
-      const u = `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}&search_lang=${lang}&country=${country && country !== 'PL' ? country.toLowerCase() : lang === 'pl' ? 'pl' : 'all'}&freshness=py`
-      const res = await fetchImpl(u, { headers: { 'X-Subscription-Token': apiKey, Accept: 'application/json' } })
+      // Brave filtruje tylko część państw UE (bez m.in. CZ, IE, HU, RO, SK, BG, HR, CY, EE, LV, LT, LU, MT, SI – HTTP 422);
+      // wtedy szukamy bez filtra kraju – zapytania i tak zawierają nazwę kraju i słowa w jego języku
+      const cc = country && country !== 'PL' ? country.toUpperCase() : lang === 'pl' ? 'PL' : null
+      const want = cc && BRAVE_COUNTRIES.has(cc) ? cc.toLowerCase() : 'all'
+      const url = (c) => `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}&search_lang=${lang}&country=${c}&freshness=py`
+      let res = await fetchImpl(url(want), { headers: { 'X-Subscription-Token': apiKey, Accept: 'application/json' } })
+      if (res.status === 422 && want !== 'all') res = await fetchImpl(url('all'), { headers: { 'X-Subscription-Token': apiKey, Accept: 'application/json' } })
       if (res.status === 429) throw Object.assign(new Error('Przekroczono limit zapytań wyszukiwarki.'), { code: 'rate_limited' })
       if (!res.ok) throw new Error(`Brave Search: HTTP ${res.status}`)
       const j = await res.json()

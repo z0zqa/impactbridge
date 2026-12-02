@@ -64,3 +64,13 @@ describe('termin naboru ze strony w języku kraju', () => {
     ['Bando 2027 – scadenza 19/11/2026 ore 12:00', '2026-11-19T11:00'],
   ])('%s', (text, iso) => expect(extractFromDocument({ text, url: 'https://example.org' }).deadline).toContain(iso))
 })
+
+describe('termin po słowach „bis zum”, „entro il”, „avant le”, „hasta el”; data publikacji to nie termin', () => {
+  it.each([
+    ['Il formulario deve essere inviato online entro il 23 febbraio 2026 (ore 13.00).', '2026-02-23'],
+    ['Anträge können bis zum 31. Januar 2027 eingereicht werden.', '2027-01-31'],
+    ['Dossier de candidature à déposer avant le 15 mars 2027.', '2027-03-15'],
+    ['Solicitudes hasta el 3 de febrero de 2027.', '2027-02-03'],
+  ])('%s', (text, d) => expect(extractFromDocument({ text, url: 'https://example.org' }).deadline).toContain(d))
+  it('„Publié le 22/06/2026” nie jest terminem', () => expect(extractFromDocument({ text: 'Appel à projets. Publié le 22/06/2026', url: 'https://example.org' }).deadline).toBeNull())
+})

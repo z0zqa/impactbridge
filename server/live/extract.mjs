@@ -53,9 +53,9 @@ export function findDates(text) {
 }
 
 const KW = {
-  deadline: /(termin\w*\s+(składania|naboru|przyjmowania|zgłosze)|zakończeni\w*\s+naboru|nabór\s+(trwa|potrwa)\s+do|do\s+dnia|wnioski\s+(można|należy)\s+(składać|złożyć)\s+do|oferty\s+(można|należy)\s+(składać|złożyć)\s+do|deadline|closing date|termin\s+zgłosze|nieprzekraczalny|zgłoszenia\s+przyjmujemy\s+do|antragsfrist|einreichungsfrist|bewerbungsschluss|einsendeschluss|frist\s+(endet|bis)|date\s+limite|clôture\s+(des\s+)?(candidatures|dépôts)|scadenza|termine\s+(ultimo|di\s+presentazione)|plazo\s+(de\s+presentación|hasta)|fecha\s+límite|prazo|data\s+limite|uiterlijk|sluitingsdatum|sista\s+ansökningsdag|ansøgningsfrist|uzávěrk|termín\s+(pro\s+)?podání|termen\s+limită|beadási\s+határidő)/iu,
+  deadline: /(termin\w*\s+(składania|naboru|przyjmowania|zgłosze)|zakończeni\w*\s+naboru|nabór\s+(trwa|potrwa)\s+do|do\s+dnia|wnioski\s+(można|należy)\s+(składać|złożyć)\s+do|oferty\s+(można|należy)\s+(składać|złożyć)\s+do|deadline|closing date|termin\s+zgłosze|nieprzekraczalny|zgłoszenia\s+przyjmujemy\s+do|bis\s+(zum|spätestens)|entro\s+(il|e\s+non\s+oltre)|avant\s+le|au\s+plus\s+tard\s+le|hasta\s+el|antes\s+del|até\s+(ao|dia)|senast|nejpozději\s+do|antragsfrist|einreichungsfrist|bewerbungsschluss|einsendeschluss|frist\s+(endet|bis)|date\s+limite|clôture\s+(des\s+)?(candidatures|dépôts)|scadenza|termine\s+(ultimo|di\s+presentazione)|plazo\s+(de\s+presentación|hasta)|fecha\s+límite|prazo|data\s+limite|uiterlijk|sluitingsdatum|sista\s+ansökningsdag|ansøgningsfrist|uzávěrk|termín\s+(pro\s+)?podání|termen\s+limită|beadási\s+határidő)/iu,
   opening: /(rozpoczęci\w*\s+naboru|otwarci\w*\s+naboru|nabór\s+(rozpocznie|startuje|ruszy)|od\s+dnia|opening date|planned opening|start\w*\s+naboru|antragsstart|antragstellung\s+ab|ouverture\s+des\s+(candidatures|dépôts)|apertura\s+(del\s+bando|delle\s+candidature|de\s+la\s+convocatoria)|abertura\s+das\s+candidaturas|aanvragen\s+vanaf|öppnar\s+för\s+ansökan|otevření\s+výzvy)/iu,
-  ignore: /(wynik|rozstrzygnię|realizac|realizowan|ogłoszenie wyników|sprawozdani|opublikowano|data publikacji|aktualizac|zmodyfikowano|okres kwalifikowalności)/i,
+  ignore: /(wynik|rozstrzygnię|realizac|realizowan|ogłoszenie wyników|sprawozdani|opublikowano|data publikacji|aktualizac|zmodyfikowano|okres kwalifikowalności|publié|veröffentlicht|pubblicat|publicad|gepubliceerd|publicerad|zveřejněn|graduatoria|ergebnisse)/iu,
 }
 
 const sentenceAround = (text, index, len = 0) => {
@@ -328,7 +328,7 @@ export function extractFromDocument(doc) {
     const sentence = sentenceAround(text, d.index, d.raw.length)
     if (KW.ignore.test(ctx) || /(rejestr|zarejestrowan|realizac|kwalifikowal|okres\s+realizacji)/i.test(ctx)) continue
     const iso = (end) => warsawToIso(d.y, d.m, d.d, d.time, end)
-    const callCtx = /(nab[oó]r|skład|zgłosz|wniosk|ofert|aplikac|deadline|applications?|antrag|bewerb|einreich|candidat|dépôt|dossier|domand|presentaci|solicitud|candidatur|aanvra|ansök|ansøg|žádost|žiadost|uzávěrk|cerer|pályáz|scadenza|plazo|prazo|frist)/iu.test(ctx + sentence)
+    const callCtx = /(nab[oó]r|skład|zgłosz|wniosk|ofert|aplikac|deadline|applications?|antrag|anträg|formular|invia|bewerb|einreich|candidat|dépôt|dossier|domand|presentaci|solicitud|candidatur|aanvra|ansök|ansøg|žádost|žiadost|uzávěrk|cerer|pályáz|scadenza|plazo|prazo|frist)/iu.test(ctx + sentence)
     if (KW.deadline.test(ctx) && callCtx) { if (!deadline) { deadline = iso(true); ev('deadline', sentence) } }
     else if (KW.opening.test(ctx) && callCtx && !/\bdo\s+(maksymalnie\s+|dnia\s+)?$/i.test(ctx.slice(-25)) && !/złożenia\s+wniosku/i.test(ctx)) { if (!opening) { opening = iso(false); ev('opening_date', sentence) } }
   }

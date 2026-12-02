@@ -34,3 +34,15 @@ describe('tematy w językach UE', () => {
     expect(interpret({ text: 'warsztaty o AI dla seniorów', filters: {} }).concepts.map((c) => c.id)).toContain('cyfrowe')
   })
 })
+
+describe('zapytanie w języku kraju używa słów użytkownika, nie angielskich tematów', () => {
+  it.each([
+    ['FR', 'Accompagnement numérique des personnes âgées isolées', /appel à projets associations .*personnes âgées/],
+    ['IT', 'Laboratori per giovani su cittadinanza attiva e volontariato', /bando associazioni terzo settore .*giovani/],
+    ['SE', 'Fritidsverksamhet för unga i förorten', /föreningar .*unga/],
+  ])('%s', (country, text, re) => {
+    const q = interpret({ text, filters: { country } }).queries.national
+    expect(q.some((x) => re.test(x))).toBe(true)
+    expect(q.find((x) => re.test(x))).not.toMatch(/senior citizens|youth|social inclusion/)
+  })
+})

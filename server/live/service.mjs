@@ -41,8 +41,12 @@ const looksLikeCall = (doc, x) => {
   if (x.deadline || x.opening_date || x.rows.length) return true
   // strona-hub edycji bez dat nie jest osobnym naborem (nabór opisuje podstrona)
   if (/^edycja\s+20\d{2}$/i.test(title.trim())) return false
-  return /(nab[oó]r|konkurs|ogłoszeni|call for proposals)/i.test(title) && x.documents.some((d) => ['regulamin', 'ogloszenie', 'formularz'].includes(d.type))
+  if (/(nab[oó]r|konkurs|ogłoszeni|call for proposals)/i.test(title) && x.documents.some((d) => ['regulamin', 'ogloszenie', 'formularz'].includes(d.type))) return true
+  // strony naborów w językach UE: tytuł mówi wprost o naborze, a treść o składaniu wniosków (bez dat – status „do sprawdzenia”)
+  return CALL_TITLE_ML.test(doc.title ?? '') && APPLY_ML.test(doc.text ?? '')
 }
+const CALL_TITLE_ML = /(call for (proposals|applications|projects)|open call|ausschreibung|förderaufruf|projektaufruf|appel\s+(à|a)\s+(projets|candidatures|manifestation)|bando|avviso\s+pubblico|convocatoria|aviso\s+de\s+abertura|subsidieregeling|oproep|utlysning|udbud|výzva|výzvy|apel\s+de\s+proiecte|pályázat)/iu
+const APPLY_ML = /(antrag|bewerb|einreich|candidat|dépôt|dossier|domand|presentaci|solicitud|candidatura|aanvra|ansök|ansøg|žádost|žiadost|cerer|pályáz|apply|application|submit)/iu
 const GENERIC_CALL = /^(nabór wniosków|nabór|edycja 20\d{2}|konkurs|otwarty konkurs ofert|konkurs ofert|ogłoszenie|ogłoszenie o naborze|ogłoszenie o konkursie)$/i
 
 function relevance(rec, interp) {

@@ -110,11 +110,15 @@ export function interpret({ text = '', profile = {}, filters = {} }) {
   const cs = COUNTRY_SEARCH[country]
   const local = (filters.city || profile.city || '').trim()
   const enR = ranked.slice(0, 4).map((c) => c.en)
+  // do zapytania w języku kraju: słowa z opisu użytkownika, które wyznaczyły temat (np. „personnes âgées”), a nie angielskie odpowiedniki
+  const localTerms = [...new Set(ranked.slice(0, 3).map((c) => { const m = ML_RE[c.id]?.exec(corpus); return m ? corpus.slice(m.index).match(/^[\p{L}'’-]+(\s+(âgées|mayores|idosas|fisica|física|physique)\b)?/iu)?.[0] : null }).filter(Boolean))]
+  const locR = localTerms.length ? localTerms : enR
   const nationalQ = country !== 'PL' && cs ? [
     `${cs[0]} grants for NGOs ${yy} ${enR.slice(0, 2).join(' ')}`,
     `${cs[0]} call for proposals ${y} ${informal ? 'informal groups' : 'non-profit organisations'} ${enR[0] ?? ''}`,
-    `${cs[1]} ${y} ${enR[0] ?? ''}`,
-    local ? `${local} ${cs[1]} ${y}` : null,
+    // od października szukamy też naborów na kolejny rok (jak w zapytaniach polskich)
+    `${cs[1]} ${yy} ${locR.slice(0, 2).join(' ')}`,
+    local ? `${local} ${cs[1]} ${y} ${locR[0] ?? ''}` : null,
     `Erasmus+ ${cs[0]} national agency call ${y} ${enR.some((k) => /youth/.test(k)) ? 'youth' : 'adult education'}`,
     `European Solidarity Corps solidarity projects ${cs[0]} ${y}`,
     `foundation grant programme ${cs[0]} ${yy} ${enR.slice(0, 2).join(' ')}`,
