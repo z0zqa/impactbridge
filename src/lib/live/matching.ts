@@ -483,7 +483,7 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
   const missing = conditions.filter((c) => c.result === 'UNKNOWN').map((c) => `${c.label}: ${c.detail}`)
   const howToApply = [o.submission_method ?? tr('Sposób składania nie został odnaleziony – sprawdź ogłoszenie.', 'The submission method was not found – check the announcement.'), ...(o.documents ?? []).filter((d) => ['regulamin', 'ogloszenie', 'formularz', 'instrukcja'].includes(d.type)).slice(0, 4).map((d) => `${tr('Przeczytaj', 'Read')}: ${d.title}`)]
   const summary = failed.length
-    ? `${tr('Nie dla tego projektu', 'Not for this project')}: ${failed.map((c) => c.label.toLowerCase()).join(', ')}.`
+    ? `${tr('Nie dla tego projektu – niespełniony warunek', 'Not for this project – condition not met')}: ${failed.map((c) => c.label.toLowerCase()).join(', ')}.`
     : o.status === 'UNVERIFIED' ? tr('Nie potwierdzono w oficjalnym źródle, że nabór jest otwarty (brak aktualnego terminu) – nie rekomendujemy go, dopóki tego nie sprawdzisz.', 'It was not confirmed in an official source that the call is open (no current deadline) – we don’t recommend it until you check.')
     : thematicScore == null ? NO_DATA
     : recommendation === 'slabe' ? tr('Słabe dopasowanie tematyczne – program ma inny cel niż Wasz projekt.', 'Weak thematic fit – the programme has a different goal from your project.')
