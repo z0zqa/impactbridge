@@ -5,6 +5,7 @@ import { profileLegalForm } from '@/lib/org/profile-fields'
 import { bilingual, countryName, currentCountry, EU_COUNTRIES, tr } from '@/lib/edition'
 import type { OrgProfile } from '@/types'
 import type { InformalMode, LiveOpportunity } from './types'
+import { applicantLabel, applicantList } from './types'
 import { PROGRAMMES, type ProgrammeRecord } from '@/knowledge/programmes'
 import ML_STEMS from './concepts-ml.json'
 
@@ -331,11 +332,11 @@ export function matchLive(o: LiveOpportunity, p: OrgProfile | null, fx: Fx | nul
     const res: CondResult = res0 === 'FAIL' && !excludedMe && uncertainForeign ? 'UNKNOWN' : res0
     const label = ORG_LABEL[t] ?? tr('Wasza forma prawna', 'Your legal form')
     const detail = !ea.length ? tr('Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.', 'The source does not list eligible applicants – check the rules.')
-      : res === 'PASS' ? `${tr('Uprawnieni', 'Eligible')}: ${ea.join(', ')}.`
-      : excludedMe ? tr(`Regulamin wyklucza tę formę prawną (${ORG_EXCLUDED[t]}) – ${label.toLowerCase()} nie może złożyć wniosku.`, `The rules exclude this legal form (${ORG_EXCLUDED[t]}) – ${label.toLowerCase()} cannot apply.`)
-      : res === 'FAIL' ? tr(`Uprawnieni według źródła: ${ea.join(', ')} – ${label.toLowerCase()} nie jest wśród nich.`, `Eligible according to the source: ${ea.join(', ')} – ${label.toLowerCase()} is not among them.`)
-      : t === 'stowarzyszenie_zwykle' ? `Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy obejmuje to stowarzyszenia zwykłe (bez osobowości prawnej).`
-      : tr(`Uprawnieni: ${ea.join(', ')} – sprawdź w regulaminie, czy Wasza forma prawna jest wśród nich.`, `Eligible: ${ea.join(', ')} – check in the rules whether your legal form is among them.`)
+      : res === 'PASS' ? `${tr('Uprawnieni', 'Eligible')}: ${applicantList(ea)}.`
+      : excludedMe ? tr(`Regulamin wyklucza tę formę prawną (${applicantLabel(ORG_EXCLUDED[t])}) – ${label.toLowerCase()} nie może złożyć wniosku.`, `The rules exclude this legal form (${applicantLabel(ORG_EXCLUDED[t])}) – ${label.toLowerCase()} cannot apply.`)
+      : res === 'FAIL' ? tr(`Uprawnieni według źródła: ${applicantList(ea)} – ${label.toLowerCase()} nie jest wśród nich.`, `Eligible according to the source: ${applicantList(ea)} – ${label.toLowerCase()} is not among them.`)
+      : t === 'stowarzyszenie_zwykle' ? tr(`Uprawnieni: ${applicantList(ea)} – sprawdź w regulaminie, czy obejmuje to stowarzyszenia zwykłe (bez osobowości prawnej).`, `Eligible: ${applicantList(ea)} – check in the rules whether this includes unregistered associations (without legal personality).`)
+      : tr(`Uprawnieni: ${applicantList(ea)} – sprawdź w regulaminie, czy Wasza forma prawna jest wśród nich.`, `Eligible: ${applicantList(ea)} – check in the rules whether your legal form is among them.`)
     if (ea.length) add({ id: 'status_prawny', dimension: 'formalny', label: tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: res, mandatory: true, detail, evidence: ev('eligible_applicants') })
     else add({ id: 'status_prawny', dimension: 'formalny', label: tr('Forma prawna wnioskodawcy', 'Applicant’s legal form'), result: 'UNKNOWN', mandatory: true, detail: tr('Źródło nie wymienia uprawnionych wnioskodawców – sprawdź regulamin.', 'The source does not list eligible applicants – check the rules.') })
   }

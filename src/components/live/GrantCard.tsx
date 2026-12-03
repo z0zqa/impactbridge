@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CalendarClock, Coins, Landmark, Star, Users } from 'lucide-react'
 import { Badge, Button, Card, ScoreRing } from '@/components/ui'
 import type { LiveOpportunity } from '@/lib/live/types'
-import { INFORMAL_LABELS } from '@/lib/live/types'
+import { INFORMAL_LABELS, applicantList } from '@/lib/live/types'
 import { NO_DATA, type LiveMatch } from '@/lib/live/matching'
 import { EligBadge, LiveStatusBadge, RecBadge, SourceButtons, StaleWarning, GrantAmount, fmtDate } from './shared'
 import { cn } from '@/lib/format'
@@ -30,7 +30,7 @@ export function GrantCard({ o, m, saved, onSave, compare, onCompare, onVerified 
             <span className="flex items-center gap-1.5"><Landmark className="h-4 w-4 text-navy-400" />{o.institution ?? 'instytucja nieznana'}</span>
             <span className="flex items-center gap-1.5"><Coins className="h-4 w-4 text-navy-400" /><GrantAmount o={o} target={m.financial.needCurrency} />{o.grant_min != null || o.grant_max != null ? tr(' na projekt', ' per project') : ''}</span>
             <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4 text-navy-400" />{tr('termin: ', 'deadline: ')}{o.deadline ? fmtDate(o.deadline) : 'niepotwierdzony'}</span>
-            <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-navy-400" />{(o.eligible_applicants ?? []).length ? o.eligible_applicants!.join(', ') : 'wnioskodawcy: do sprawdzenia w regulaminie'}</span>
+            <span className="flex items-center gap-1.5"><Users className="h-4 w-4 text-navy-400" />{(o.eligible_applicants ?? []).length ? applicantList(o.eligible_applicants) : tr('wnioskodawcy: do sprawdzenia w regulaminie', 'applicants: check the rules')}</span>
           </div>
           {m.informalPath !== 'nie_dotyczy' && <p className="mt-1.5 text-xs font-medium text-violet-800">{INFORMAL_LABELS[m.informalPath]}</p>}
           <p className={cn('mt-3 text-sm', unavailable ? 'text-red-800' : 'text-navy-700')}>{m.summary}</p>

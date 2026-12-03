@@ -122,7 +122,7 @@ export default function Settings() {
       <p className="text-right text-xs text-navy-400"><Link to="/admin" className="hover:text-navy-600">{tr('Panel administratora', 'Admin panel')}</Link></p>
 
       <Modal open={confirm === 'reset'} onClose={() => setConfirm(null)} title={sample ? tr('Zacząć przykład od nowa?', 'Restart the example?') : tr('Usunąć Twoje dane?', 'Delete your data?')}
-        footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>{tr('Anuluj', 'Cancel')}</Button><Button variant="danger" onClick={() => { resetAll(); setConfirm(null); if (sample) loadDemo(); nav('/') }}><Trash2 className="h-4 w-4" /> {sample ? 'Zacznij od nowa' : tr('Usuń dane', 'Delete data')}</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setConfirm(null)}>{tr('Anuluj', 'Cancel')}</Button><Button variant="danger" onClick={() => { resetAll(); setConfirm(null); if (sample) loadDemo(); nav('/') }}><Trash2 className="h-4 w-4" /> {sample ? tr('Zacznij od nowa', 'Start over') : tr('Usuń dane', 'Delete data')}</Button></>}>
         <p className="text-sm text-navy-600">{sample ? tr('Zmiany w przykładowym projekcie zostaną usunięte. Twoje konto pozostanie bez zmian.', 'Changes in the sample project will be deleted. Your account stays unchanged.') : tr('Profil, wszystkie wersje robocze wniosków i ulubione nabory zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć – jeśli chcesz, najpierw pobierz kopię danych.', 'Your profile, all application drafts and starred calls will be deleted from this device. This cannot be undone – download a copy first if you wish.')}</p>
       </Modal>
     </div>

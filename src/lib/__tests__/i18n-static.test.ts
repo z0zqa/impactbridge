@@ -69,6 +69,7 @@ function dataSignature(n: ts.Expression): string[] {
 /** Świadome wyjątki (plik:linia → powód): tłumaczenie z innego źródła danych o tym samym znaczeniu. */
 const SIGNATURE_OK: [string, string][] = [
   ['src/components/workspace/BudgetEditor.tsx', 'etykieta typu kosztu: polska z COST_TYPE_LABELS (wartość), angielska z COST_TYPE_EN (klucz)'],
+  ['src/lib/live/types.ts', 'etykieta kategorii uprawnionych: polska z danych (base), angielska ze słownika APPLICANT_EN'],
   ['src/data/sections.ts', 'getter sekcji: pl[k] i en[i] to ta sama właściwość (title/question/guidance)'],
 ]
 
@@ -173,6 +174,24 @@ describe('JSX – brak polskiego tekstu poza tr()', () => {
         ts.forEachChild(n, visit)
       }
       visit(src)
+    }
+    expect(bad).toEqual([])
+  })
+
+  it('literały w wyrażeniach JSX (gałęzie ? :, ||, ??) – po polsku tylko przez tr()', () => {
+    const bad: string[] = []
+    const insideTr = (x: ts.Node) => { for (let q = x.parent; q; q = q.parent) if (isTrCall(q)) return true; return false }
+    for (const { src } of parsed.filter((x) => x.file.endsWith('.tsx'))) {
+      const visit = (n: ts.Node, inJsx: boolean) => {
+        const here = inJsx || ts.isJsxExpression(n)
+        if (here && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && /\p{L}+\s+\p{L}+/u.test(n.text) && isPolish(n.text) && !insideTr(n) && !insidePl(n)) {
+          const p = n.parent
+          const neutral = (ts.isBinaryExpression(p) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(p.operatorToken.kind)) || ts.isCaseClause(p) || ts.isElementAccessExpression(p) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isCallExpression(p)
+          if (!neutral) bad.push(`${where(src, n)}: '${n.text.slice(0, 60)}'`)
+        }
+        ts.forEachChild(n, (c) => visit(c, here && !ts.isJsxElement(c) && !ts.isJsxSelfClosingElement(c)))
+      }
+      visit(src, false)
     }
     expect(bad).toEqual([])
   })

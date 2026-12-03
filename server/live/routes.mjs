@@ -9,6 +9,7 @@ import { FUNDER_TYPES, FUNDER_TYPES_EN } from './funders.mjs'
 import { CONCEPT_LABELS, CONCEPT_LABELS_EN } from './queries.mjs'
 import { EU_CODES } from './eu.mjs'
 import { isStale } from './status.mjs'
+import { localizeAlerts, localizeOpp } from './localize.mjs'
 import { passagesForOpportunity } from './passages.mjs'
 import { logEvent, markSuccess } from './diagnostics.mjs'
 import { verifyOrganization } from './registers.mjs'
@@ -120,13 +121,15 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     markSuccess('wyszukiwanie')
     // użytkownik dostaje wyniki i zakres przeszukanych źródeł – bez szczegółów technicznych
     out.diagnostics = { providers: out.diagnostics.providers, unavailable: out.diagnostics.unavailable.map((u) => ({ provider: u.provider, ...(u.connection ? { connection: true } : {}) })), errors: [], queries: (out.diagnostics.queries ?? []).map((q) => ({ query: q.query, results: q.results })), rejected: (out.diagnostics.rejected ?? []).length, aggregators: out.diagnostics.aggregators ?? [] }
+    // teksty generowane przez serwer (powód statusu, program UE, instytucja…) w języku interfejsu
+    out.results = out.results.map((r) => localizeOpp(r, lang))
     send(res, 200, out); return true
   }
   if (p === '/api/grants' && req.method === 'GET') {
     // nabory właściwe dla kraju organizacji: krajowe (ten kraj) i programy UE; rekordy bez kraju traktujemy jak polskie (dane sprzed edycji europejskiej)
     const inCountry = (r) => r.country === 'UE' || r.country === 'EU' || (r.country ?? 'PL') === country
     const rows = db.listOpportunities({ status: url.searchParams.get('status') ?? undefined, q: url.searchParams.get('q') ?? undefined, limit: 400 }).filter(inCountry).slice(0, 200)
-    send(res, 200, { results: rows.map((r) => ({ ...r, stale: isStale(r), sources: db.sources(r.id) })) }); return true
+    send(res, 200, { results: rows.map((r) => localizeOpp({ ...r, stale: isStale(r), sources: db.sources(r.id) }, lang)) }); return true
   }
   const m = p.match(/^\/api\/grants\/(opp_[a-f0-9-]{36})(\/[a-z-]+)?$/)
   if (m) {
@@ -134,12 +137,13 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
     const opp = db.getOpportunity(id)
     if (!opp) { send(res, 404, { error: t('Nie znaleziono naboru.', 'Call not found.') }); return true }
     if (!action && req.method === 'GET') {
-      send(res, 200, { opportunity: service.withMeta(opp), versions: db.versions(id).map(({ snapshot, ...v }) => ({ ...v, deadline: snapshot.deadline, status: snapshot.status, grant_max: snapshot.grant_max })), log: db.verificationLog(id) }); return true
+      send(res, 200, { opportunity: localizeOpp(service.withMeta(opp), lang), versions: db.versions(id).map(({ snapshot, ...v }) => ({ ...v, deadline: snapshot.deadline, status: snapshot.status, grant_max: snapshot.grant_max })), log: db.verificationLog(id) }); return true
     }
     if (action === '/verify' && req.method === 'POST') {
       // świeży rekord nie jest odpytywany ponownie częściej niż co minutę (ochrona źródeł)
-      if (!rateLimit(`v:${id}`, 1, 60000) && !isStale(opp, 0.02)) { send(res, 200, { ok: true, throttled: true, opportunity: service.withMeta(opp), changed: [] }); return true }
-      send(res, 200, await service.verify(id)); return true
+      if (!rateLimit(`v:${id}`, 1, 60000) && !isStale(opp, 0.02)) { send(res, 200, { ok: true, throttled: true, opportunity: localizeOpp(service.withMeta(opp), lang), changed: [] }); return true }
+      const v = await service.verify(id)
+      send(res, 200, { ...v, opportunity: localizeOpp(v.opportunity, lang) }); return true
     }
     if (action === '/eligibility' && req.method === 'POST') {
       if (!ai) { send(res, 503, { code: 'ai_unavailable', error: 'Szczegółowa analiza jest teraz niedostępna. Ocena warunków na stronie naboru nadal działa.' }); return true }
@@ -164,7 +168,7 @@ export async function handleLive(req, res, url, { db, service, ai, send, readBod
   if (p === '/api/saved' && req.method === 'GET') {
     const saved = db.saved(userId).map((s) => ({ ...s, opportunity: db.getOpportunity(s.funding_opportunity_id) })).filter((s) => s.opportunity)
     const alerts = db.alertsFor(saved.map((s) => s.funding_opportunity_id))
-    send(res, 200, { saved: saved.map((s) => ({ ...s, opportunity: { ...s.opportunity, stale: isStale(s.opportunity) } })), alerts }); return true
+    send(res, 200, { saved: saved.map((s) => ({ ...s, opportunity: localizeOpp({ ...s.opportunity, stale: isStale(s.opportunity) }, lang) })), alerts: localizeAlerts(alerts, lang) }); return true
   }
   if (p === '/api/searches' && req.method === 'GET') { send(res, 200, { searches: db.searches(userId) }); return true }
 

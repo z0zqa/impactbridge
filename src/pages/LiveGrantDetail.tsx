@@ -7,7 +7,7 @@ import { Badge, Button, Card, ScoreRing } from '@/components/ui'
 import { useStore } from '@/store/AppStore'
 import { liveApi } from '@/lib/live/api'
 import type { LiveOpportunity } from '@/lib/live/types'
-import { INFORMAL_LABELS, STATUS_LABELS } from '@/lib/live/types'
+import { INFORMAL_LABELS, STATUS_LABELS, applicantList } from '@/lib/live/types'
 import { matchLive } from '@/lib/live/matching'
 import { COND_META, EligBadge, LiveStatusBadge, RecBadge, SourceButtons, GrantAmount, fmtDate, useCapabilities } from '@/components/live/shared'
 import { AssistantPanel } from '@/components/live/AssistantPanel'
@@ -141,7 +141,7 @@ export default function LiveGrantDetail() {
               <div><dt className="text-navy-400">{tr('Otwarcie naboru', 'Call opens')}</dt><dd>{fmtDate(o.opening_date)}</dd></div>
               <div><dt className="text-navy-400">{tr('Kwota', 'Amount')}</dt><dd><GrantAmount o={o} target={m.financial.needCurrency} /></dd></div>
               <div><dt className="text-navy-400">{tr('Wkład własny', 'Co-funding')}</dt><dd>{o.own_contribution ?? <i className="text-navy-300">{tr('nieznany', 'unknown')}</i>}</dd></div>
-              <div className="md:col-span-2"><dt className="text-navy-400">{tr('Uprawnieni wnioskodawcy', 'Eligible applicants')}</dt><dd>{(o.eligible_applicants ?? []).join(', ') || <i className="text-navy-300">{tr('nie znaleziono w źródle – sprawdź regulamin', 'not found in the source – check the rules')}</i>}</dd></div>
+              <div className="md:col-span-2"><dt className="text-navy-400">{tr('Uprawnieni wnioskodawcy', 'Eligible applicants')}</dt><dd>{applicantList(o.eligible_applicants) || <i className="text-navy-300">{tr('nie znaleziono w źródle – sprawdź regulamin', 'not found in the source – check the rules')}</i>}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Grupy nieformalne', 'Informal groups')}</dt><dd>{INFORMAL_LABELS[o.informal_groups?.mode ?? 'unknown']}</dd></div>
               <div className="md:col-span-2"><dt className="text-navy-400">{tr('Sposób składania', 'Submission method')}</dt><dd>{o.submission_method ?? <i className="text-navy-300">{tr('nieznany', 'unknown')}</i>}</dd></div>
               {o.partnership && <div className="md:col-span-2"><dt className="text-navy-400">Partnerstwo</dt><dd>{o.partnership}</dd></div>}

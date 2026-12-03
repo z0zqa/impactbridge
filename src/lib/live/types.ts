@@ -1,4 +1,4 @@
-import { bilingual } from '@/lib/edition'
+import { bilingual, tr } from '@/lib/edition'
 /** Typy naborów na żywo (z serwera) – zgodne z tabelą funding_opportunities. */
 export type LiveStatus = 'OPEN' | 'UPCOMING' | 'CLOSED' | 'UNVERIFIED' | 'CANCELLED'
 export type InformalMode = 'direct' | 'with_partner' | 'registered_only' | 'other_entity' | 'unknown'
@@ -164,3 +164,18 @@ export interface FundersResponse { funders: Funder[]; types: Record<string, stri
 
 /** Rodzaj grantodawcy w liczbie pojedynczej (etykieta karty). */
 export const FUNDER_TYPE_ONE: Record<string, string> = bilingual({ korporacyjna: ['Fundacja korporacyjna', 'Corporate foundation'], prywatna: ['Fundacja prywatna / operator programu', 'Private foundation / programme operator'], publiczna: ['Instytucja publiczna', 'Public institution'], ue: ['Unia Europejska', 'EU programme'], samorzadowa: ['Samorządy', 'Local government'], zagraniczna: ['Współpraca międzynarodowa', 'International cooperation'] })
+
+/** Kategorie uprawnionych wnioskodawców (kanoniczne etykiety z ekstrakcji – po polsku, bo na nich opiera się dopasowanie) → tekst w języku interfejsu. */
+const APPLICANT_EN: Record<string, string> = {
+  'organizacje pozarządowe': 'non-governmental organisations', fundacje: 'foundations', stowarzyszenia: 'associations', 'stowarzyszenia zwykłe': 'unregistered (ordinary) associations',
+  'grupy nieformalne': 'informal groups', 'koła gospodyń wiejskich': 'rural women’s associations (KGW)', 'spółdzielnie socjalne': 'social cooperatives',
+  'jednostki samorządu terytorialnego': 'local authorities', 'szkoły i placówki oświatowe': 'schools and educational institutions', 'osoby fizyczne': 'individuals',
+  przedsiębiorstwa: 'companies', 'podmioty z art. 3 ust. 3': 'entities under art. 3(3) of the Polish Act',
+}
+export const applicantLabel = (l: string) => {
+  const excluded = l.startsWith('wyłączone: ')
+  const base = excluded ? l.slice('wyłączone: '.length) : l
+  const name = tr(base, APPLICANT_EN[base] ?? base)
+  return excluded ? tr(`wyłączone: ${base}`, `excluded: ${name}`) : name
+}
+export const applicantList = (ea: string[] | null | undefined) => (ea ?? []).map(applicantLabel).join(', ')

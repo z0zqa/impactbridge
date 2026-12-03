@@ -57,7 +57,7 @@ export function ReviewerPanel({ findings, programme }: { findings: Finding[]; pr
           <table className="mt-3 w-full text-sm">
             <thead><tr className="text-left text-xs uppercase tracking-wide text-navy-400"><th className="py-1">{tr('Kryterium', 'Criterion')}</th><th>{tr('Orientacyjnie', 'Indicative')}</th><th>{tr('Maks.', 'Max.')}</th><th>{tr('Próg', 'Threshold')}</th></tr></thead>
             <tbody className="divide-y divide-navy-50">
-              {rubric.rows.map((r) => <tr key={r.name} className={cn(r.belowThreshold && 'text-red-700')}><td className="py-1.5 pr-2">{r.name}</td><td>{r.indicative ?? '—'}</td><td>{r.maxPoints ?? 'brak wagi'}</td><td>{r.minPoints ?? '—'}{r.belowThreshold ? ' ⚠' : ''}</td></tr>)}
+              {rubric.rows.map((r) => <tr key={r.name} className={cn(r.belowThreshold && 'text-red-700')}><td className="py-1.5 pr-2">{r.name}</td><td>{r.indicative ?? '—'}</td><td>{r.maxPoints ?? tr('brak wagi', 'no weight')}</td><td>{r.minPoints ?? '—'}{r.belowThreshold ? ' ⚠' : ''}</td></tr>)}
             </tbody>
             <tfoot><tr className="border-t border-navy-200 font-semibold"><td className="py-1.5">{tr('Razem (kryteria z wagami)', 'Total (weighted criteria)')}</td><td>{rubric.total}</td><td>{rubric.max}</td><td>{programme?.minTotalPoints ?? '—'}</td></tr></tfoot>
           </table>

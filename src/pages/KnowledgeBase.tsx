@@ -175,7 +175,7 @@ export default function KnowledgeBase() {
                 <ul className="mt-2 space-y-1 text-xs text-navy-500">
                   {c.quotes.map(([docId, t], i) => {
                     const ref = conflictRefs[c.id]?.[i]
-                    return <li key={i}>• {byId(docId)?.title ?? docId}{ref ? `, ${ref.page != null ? `str. ${ref.page}` : tr('bez numeracji stron', 'no page numbers')}` : ''}: „{t}”{ref === null ? ' (nie odnaleziono w indeksie)' : ''}</li>
+                    return <li key={i}>• {byId(docId)?.title ?? docId}{ref ? `, ${ref.page != null ? `str. ${ref.page}` : tr('bez numeracji stron', 'no page numbers')}` : ''}: „{t}”{ref === null ? tr(' (nie odnaleziono w indeksie)', ' (not found in the index)') : ''}</li>
                   })}
                 </ul>
               </li>
