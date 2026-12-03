@@ -57,6 +57,10 @@ const typeOf = (cat) => (/^aggregator/i.test(cat) ? 'aggregator' : /^EU|EU progr
 const CATEGORY = { ue: 'eu', zagraniczna: 'foreign', prywatna: 'private', publiczna: 'national_public', aggregator: 'aggregator' }
 
 const rows = parseCsv(fs.readFileSync(CSV, 'utf8'))
+// wynik scripts/check-research-urls.mjs (jeśli jest): martwe adresy wypadają, działające dostają datę weryfikacji
+const CHECK_FILE = path.join(ROOT, 'reports/research-url-check.json')
+const CHECK = fs.existsSync(CHECK_FILE) ? JSON.parse(fs.readFileSync(CHECK_FILE, 'utf8')) : null
+const checkOf = (u) => CHECK?.urls.find((x) => x.url === u)?.result ?? null
 // hosty używane przez kilka wpisów = wspólne portale (rząd, ministerstwo) – przypisujemy ścieżkę, nie całą domenę
 const hostCount = {}
 for (const r of rows) for (const h of new Set([host(r['Official website URL']), host(r['Direct funding/calls URL'])].filter(Boolean))) hostCount[h] = (hostCount[h] ?? 0) + 1
@@ -65,13 +69,17 @@ for (const r of rows) for (const h of new Set([host(r['Official website URL']), 
 const AGG_HOSTS = new Set(rows.filter((r) => /^aggregator/i.test(r.Category)).map((r) => host(r['Official website URL']) ?? host(r['Direct funding/calls URL'])).filter(Boolean))
 const out = []
 const seen = new Set()
-let skippedKnown = 0, skippedPl = 0, skippedNoUrl = 0, skippedAggOnly = 0
+let skippedKnown = 0, skippedPl = 0, skippedNoUrl = 0, skippedAggOnly = 0, skippedDead = 0
 for (const r of rows) {
   const country = CODES[r.Country]
   if (!country) continue
   if (country === 'PL') { skippedPl++; continue }
   const main = url(r['Official website URL']) ?? url(r['Direct funding/calls URL'])
   if (!main) { skippedNoUrl++; continue }
+  const checks = [checkOf(r['Official website URL']), checkOf(r['Direct funding/calls URL'])].filter(Boolean)
+  // oba adresy nie istnieją (404/410) – wpis nieaktualny
+  if (checks.length && checks.every((c) => c === 'nie_istnieje')) { skippedDead++; continue }
+  const ok = checks.includes('ok')
   const h = main.hostname.toLowerCase().replace(/^www\./, '')
   if (AGG_HOSTS.has(h) && !/^aggregator/i.test(r.Category)) { skippedAggOnly++; continue }
   if (known(h, main.pathname)) { skippedKnown++; continue }
@@ -93,10 +101,11 @@ for (const r of rows) {
     url: callsUrl, kind: 'search', official: type !== 'aggregator', reliability: /^Search-verified \(official/.test(r.Verification_status) ? 1 : 2,
     themes, tags: [], applicants: r['Eligible applicants'], informal: r['Informal groups eligible'], note: r.Description,
     amounts: r['Typical amounts'] || null, language: r['Application language'] || null,
-    verified: null, lang: 'en', research: { status: r.Verification_status, checked: (r['Verification date and method'] ?? '').slice(0, 10) || null },
+    verified: ok ? { at: CHECK.checked.slice(0, 10), how: 'http' } : null, blocksBots: checks.includes('blokuje_boty') && !ok, lang: 'en', research: { status: r.Verification_status, checked: (r['Verification date and method'] ?? '').slice(0, 10) || null },
   })
 }
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n')
 const byC = {}; for (const o of out) byC[o.country] = (byC[o.country] ?? 0) + 1
-console.log(`Zaimportowano ${out.length} źródeł (pominięte: ${skippedKnown} już w katalogu, ${skippedPl} Polska – osobny katalog, ${skippedNoUrl} bez adresu, ${skippedAggOnly} tylko z adresem agregatora).`)
+console.log(`Zaimportowano ${out.length} źródeł (pominięte: ${skippedKnown} już w katalogu, ${skippedPl} Polska – osobny katalog, ${skippedNoUrl} bez adresu, ${skippedAggOnly} tylko z adresem agregatora, ${skippedDead} z martwymi adresami).`)
+console.log(`Zweryfikowane (HTTP 200): ${out.filter((o) => o.verified).length}, blokują automatyczne pobieranie: ${out.filter((o) => o.blocksBots).length}.`)
 console.log(Object.entries(byC).sort().map(([c, n]) => `${c}:${n}`).join(' '))

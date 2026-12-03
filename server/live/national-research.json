@@ -24,6 +24,7 @@
   "amounts": "Not verified (no current ceilings found)",
   "language": "English/French",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -61,6 +62,7 @@
   "amounts": "EUR 45,000-65,000 per project",
   "language": "English",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -96,7 +98,11 @@
   "note": "NGO cooperation support programme (Lithuania office page).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -134,7 +140,11 @@
   "note": "Project support facility for Baltic Sea region cooperation; 2026 call page exists.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -169,7 +179,11 @@
   "note": "Annual call for cultural cooperation among the three Baltic states.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Not publicly specified (in sources found)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -201,7 +215,11 @@
   "note": "EUR 2.5m programme for preventing and combating gender-based violence.",
   "amounts": "Programme EUR 2.5m",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -236,7 +254,11 @@
   "note": "7-month mentoring programme (2 h/month); priority for small rural, women-led and minority groups.",
   "amounts": "Non-financial (mentoring)",
   "language": "Slovak/Hungarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -275,7 +297,11 @@
   "note": "Annual call announced via gov.si.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Not publicly specified (in sources found)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -305,6 +331,7 @@
   "amounts": "n/a",
   "language": "Multilingual",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -332,6 +359,7 @@
   "amounts": "n/a",
   "language": "English",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -358,7 +386,11 @@
   "note": "Grant listings incl. EEA Civil Society Fund calls (secondary evidence).",
   "amounts": "n/a",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -388,7 +420,11 @@
   "note": "CERV-funded regranting to Austrian civil society.",
   "amounts": "Up to EUR 1m total in call; small 'agile activities' line EUR 3,000-15,000",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -418,7 +454,11 @@
   "note": "Framework programmes (3-4 years, need prior ADA experience; no EoIs accepted at time of search) and co-financing of EU-funded projects; development-education call.",
   "amounts": "EU complementary financing EUR 50,000-500,000 per project",
   "language": "German (English pages)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -448,7 +488,11 @@
   "note": "Annual call for women's projects (economic and health self-determination).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -478,7 +522,11 @@
   "note": "AMIF 2025/26 call for project proposals.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -508,7 +556,11 @@
   "note": "City of Vienna development-cooperation grants (SDG 10); MA 7 culture grants also exist (individual artists).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -538,7 +590,11 @@
   "note": "Neighbourhood actions (parklets, gardens, play streets, street parties; over 150 actions in 2026) and district-budget projects.",
   "amounts": "Graetzllabor projects cost EUR 5,000-15,000",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -567,7 +623,11 @@
   "note": "Lists federal, Laender and municipal funding services for NPOs; some entries open to individuals and groups without association.",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -596,40 +656,14 @@
   "note": "Foundation network; newsletter relays foundation calls (e.g. an open-internet call of EUR 300,000 total, up to EUR 60,000 per project, Vereine eligible; funder not named).",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
-   "checked": "2026-12-02"
-  }
- },
- {
-  "id": "at-r-radius-or-at",
-  "name": "radius Grassroots Foundation (planned)",
-  "type": "prywatna",
-  "category": "private",
-  "country": "AT",
-  "domains": [
-   "radius.or.at"
-  ],
-  "searchDomain": "radius.or.at",
-  "url": "https://radius.or.at/stiftung/",
-  "kind": "search",
-  "official": true,
-  "reliability": 2,
-  "themes": [
-   "obywatelskie"
-  ],
-  "tags": [],
-  "applicants": "Not publicly specified (in sources found)",
-  "informal": "Not publicly specified (in sources found)",
-  "note": "Planned foundation for social movements and democracy; launch planned from autumn 2026, status unconfirmed.",
-  "amounts": "Not publicly specified (in sources found)",
-  "language": "German",
-  "verified": null,
-  "lang": "en",
-  "research": {
-   "status": "Search-verified (historical/planned)",
    "checked": "2026-12-02"
   }
  },
@@ -658,7 +692,11 @@
   "note": "Jugendbuero is the Erasmus+ Youth/ESC NA for the German-speaking Community; Jugendstrategieplan offers grants for special projects; a local poverty/integration project call existed (Dec 2024).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -688,7 +726,11 @@
   "note": "Runs ESC for the Federation Wallonie-Bruxelles; a supporting organisation can apply on a youth group's behalf.",
   "amounts": "EU lump sums",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -722,7 +764,11 @@
   "note": "Merged citizen calls (sustainable/green neighbourhoods, community gardens, composting); support plus project funding.",
   "amounts": "Up to EUR 15,000",
   "language": "FR/NL",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -753,41 +799,14 @@
   "note": "City of Brussels 2026 call on urban cooling.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "FR/NL",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
-   "checked": "2026-12-02"
-  }
- },
- {
-  "id": "be-r-watermael-boitsfort-be",
-  "name": "Watermael-Boitsfort - transition call",
-  "type": "publiczna",
-  "category": "national_public",
-  "country": "BE",
-  "domains": [
-   "watermael-boitsfort.be"
-  ],
-  "searchDomain": "watermael-boitsfort.be",
-  "url": "https://watermael-boitsfort.be/fr/vivre-a-watermael-boitsfort/transition/appel-a-projets",
-  "kind": "search",
-  "official": true,
-  "reliability": 1,
-  "themes": [
-   "lokalne",
-   "srodowisko"
-  ],
-  "tags": [],
-  "applicants": "Not publicly specified (in sources found)",
-  "informal": "Not publicly specified (in sources found)",
-  "note": "Commune call for transition projects.",
-  "amounts": "Not publicly specified (in sources found)",
-  "language": "French",
-  "verified": null,
-  "lang": "en",
-  "research": {
-   "status": "Search-verified (official domain)",
    "checked": "2026-12-02"
   }
  },
@@ -811,7 +830,11 @@
   "note": "Central list of Walloon Region calls; eligibility per call.",
   "amounts": "n/a",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -840,7 +863,11 @@
   "note": "Union of Walloon municipalities' list of calls (ESC, WBI, KBS), e.g. WBI sustainable-development partnership call (submit before 15 Sep 2026).",
   "amounts": "n/a",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -867,7 +894,11 @@
   "note": "French-language listing of current calls for asbl.",
   "amounts": "n/a",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -897,6 +928,7 @@
   "amounts": "n/a",
   "language": "Dutch",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -926,7 +958,11 @@
   "note": "Project grants under the Amateurkunstendecreet 2024 and bovenlokaal cultuurdecreet; updated maxima for 2026 submissions.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -957,6 +993,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -988,7 +1025,11 @@
   "note": "Municipal project subsidy for international exchanges of young people and youth workers.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1019,7 +1060,11 @@
   "note": "Municipal subsidy linked to solidarity projects; names JINT as contact.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1049,7 +1094,11 @@
   "note": "Maison de la Participation et des Associations local list of calls.",
   "amounts": "n/a",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1080,7 +1129,11 @@
   "note": "New EEA civil-society fund launched 12 May 2026 in Sofia; priorities democratic values and civic participation, human rights and social justice, gender equality, climate action. activecitizensfund.bg is the old 2014-2021 domain.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Bulgarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -1110,7 +1163,11 @@
   "note": "Project funding for civil organisations; 28 organisations received almost EUR 1.5m.",
   "amounts": "Programme budget EUR 1,489,644.34",
   "language": "Bulgarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1140,7 +1197,11 @@
   "note": "Second competition (opened 4 Mar 2026) supporting informal parent groups and parent initiatives; WCIF is also EEA CSF partner.",
   "amounts": "Up to EUR 10,000 (informal parent groups); up to EUR 30,000 (parent initiatives)",
   "language": "Bulgarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -1168,7 +1229,11 @@
   "note": "Grant scheme for NGO financial sustainability; BCNL also runs ngobg.info.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Bulgarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1198,7 +1263,11 @@
   "note": "2026 indicative work programme plans a procedure for strengthening civic participation, to be announced by Q2 2026.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Bulgarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1225,7 +1294,11 @@
   "note": "Open-programmes listing and donor directory (https://www.ngobg.info/bg/donors.html).",
   "amounts": "n/a",
   "language": "Bulgarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1252,7 +1325,11 @@
   "note": "Regional digest of funding opportunities.",
   "amounts": "n/a",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1282,7 +1359,11 @@
   "note": "EUR 12m fund; 2026 activity limited to an external-evaluators call (10 Jul 2026) and a procedures suspension (2-22 Oct 2026). Old ACF site acfcroatia.hr is archive.",
   "amounts": "Fund EUR 12m",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1316,7 +1397,11 @@
   "note": "2026 calls (Organisational Development; arts for mental health of children/young people) for artistic organisations and associations.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1348,6 +1433,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Croatian",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1378,7 +1464,11 @@
   "note": "Grants for associations in extracurricular/out-of-institution education; last confirmed deadline 31 Jul 2024.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1408,7 +1498,11 @@
   "note": "Calls for CSOs in environment and energy efficiency (2024 guidelines).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1437,7 +1531,11 @@
   "note": "Calendar of culture-sector calls.",
   "amounts": "n/a",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1466,7 +1564,11 @@
   "note": "News listing of calls.",
   "amounts": "n/a",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1493,7 +1595,11 @@
   "note": "EU/national funding search (referenced only).",
   "amounts": "n/a",
   "language": "Croatian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -1522,6 +1628,7 @@
   "amounts": "Budget EUR 339,516",
   "language": "English",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1551,7 +1658,11 @@
   "note": "State allocation to 142 voluntary organisations; amount ambiguous (URL slug 'e27 million', possibly EUR 2.7m; article not read); administering body unverified (likely Commissioner for Volunteerism, volunteerism.gov.cy unverified).",
   "amounts": "Ambiguous (see description)",
   "language": "Greek",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -1582,6 +1693,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Greek",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1612,7 +1724,11 @@
   "note": "Cypriot NA (site also idep.org.cy, unverified).",
   "amounts": "EU lump sums",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -1639,7 +1755,11 @@
   "note": "Hub for Cypriot CSOs: EEA operator, info sessions, funding news.",
   "amounts": "n/a",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1666,7 +1786,11 @@
   "note": "Government portal listing EU and national calls (e.g. Creative Europe, CERV operating grants).",
   "amounts": "n/a",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1696,7 +1820,11 @@
   "note": "Community programme whose 2025 financial manual has a section on informal groups (receipts in recipient's name; group representative is the recipient).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1728,7 +1856,11 @@
   "note": "Calendar programmes; Podpora regionu and Oranzove hriste run year-round; Wellbeing 2nd round planned 2027.",
   "amounts": "Stromy up to CZK 150,000; Stopy a trasy up to CZK 500,000; Wellbeing up to CZK 100,000",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1761,7 +1893,11 @@
   "note": "2026 calls: vulnerable young people and environment; mental health of children in institutional care.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1792,7 +1928,11 @@
   "note": "Youth-work subsidies for NNO and recognition title call 2027-2029 (launched 17 Apr 2026).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1820,7 +1960,11 @@
   "note": "Ministry of Labour and Social Affairs subsidy rounds for NNO for 2027, incl. family support.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1850,7 +1994,11 @@
   "note": "2027 NNO subsidy round (call dated 11 Aug 2026).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1878,7 +2026,11 @@
   "note": "2027 NNO call.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1909,7 +2061,11 @@
   "note": "2027 NNO subsidy round.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1939,7 +2095,11 @@
   "note": "Annual subsidy calls (2026).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1969,7 +2129,11 @@
   "note": "Foreign ministry annual calls for NNO (transition promotion; Czech-Polish Forum https://mzv.gov.cz/file/6158739/Dotacni_vyzva_CPF_2026.docx).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -1997,7 +2161,11 @@
   "note": "City grants; praha.eu also republishes foundation calls (CEZ, Tesco, SFK 2027).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2026,7 +2194,11 @@
   "note": "Periodic bulletin of funding opportunities for municipalities and NNO.",
   "amounts": "n/a",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2053,7 +2225,11 @@
   "note": "Grant calendar (no 2026 search hit).",
   "amounts": "n/a",
   "language": "Czech",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -2084,7 +2260,11 @@
   "note": "Quarterly calendar of application pools in social and elderly areas (e.g. handicap organisations ULHAN, Sjaeldne-delpuljen, Saerlige sociale formaal); deadlines per pool.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2116,7 +2296,11 @@
   "note": "2026 guides under Folkeoplysningsloven par. 44 (consultancy, staff training, participation of persons with disabilities); payment to NemKonto linked to CVR/SE number.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2149,7 +2333,11 @@
   "note": "Municipal grants incl. statutory par. 18 grants for volunteer social work (every Danish municipality runs these) and a new pool for vulnerable-elderly activities.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2179,7 +2367,11 @@
   "note": "Small neighbourhood pools run by local committees (example: Kgs. Enghave pool guide).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2209,7 +2401,11 @@
   "note": "Grant areas for social projects, volunteering and psychological distress/loneliness.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Danish/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2236,7 +2432,11 @@
   "note": "Subscription database of 7,000+ Danish foundations and pools with deadlines; institutional WAYF login.",
   "amounts": "n/a",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -2263,7 +2463,11 @@
   "note": "Guide to funding for associations; context: Denmark has 12,000+ private foundations and state pools do not fund general operations.",
   "amounts": "n/a",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2292,7 +2496,11 @@
   "note": "Lists private, local and municipal funds (per search summary).",
   "amounts": "n/a",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -2322,7 +2530,11 @@
   "note": "Curated PDF list of funds for local volunteers.",
   "amounts": "n/a",
   "language": "Danish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2353,7 +2565,11 @@
   "note": "2026 youth-field application rounds and grant decisions to civil-society partners.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2383,7 +2599,11 @@
   "note": "Endowments by cultural field; historically funds individuals as well as organisations (not verified).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2413,7 +2633,11 @@
   "note": "Operated the EEA/Norway Active Citizens Fund 2014-2021 with Vabauhenduste Liit (ended); no 2026 open grant call found.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (historical/planned)",
@@ -2441,7 +2665,11 @@
   "note": "City procedure for awarding project and activity support to non-profits (Riigi Teataja act 412042024013); 2026 city budget adopted.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -2472,7 +2700,11 @@
   "note": "2026 rounds for diaspora education, heritage and communities' own-initiative projects.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2502,7 +2734,11 @@
   "note": "2026 grant allocations published Apr 2026.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2530,7 +2766,11 @@
   "note": "2026 call document (Dec 2025); filename suggests a Ukraine-related call (inference).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2557,7 +2797,11 @@
   "note": "Funding info/calendar; former ACF co-operator.",
   "amounts": "n/a",
   "language": "Estonian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -2591,6 +2835,7 @@
   "amounts": "Youth organisations ~EUR 18m total",
   "language": "Finnish/Swedish",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2621,7 +2866,11 @@
   "note": "Supports Swedish-language culture and education in Finland; separate lines for associations and for individuals/working groups.",
   "amounts": "Volunteer-run associations up to EUR 5,000",
   "language": "Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2651,7 +2900,11 @@
   "note": "Research, art, journalism and activism with a Finland connection; separate 'For the Woods' call.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Finnish/Swedish/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2681,7 +2934,11 @@
   "note": "Operating grants for cultural-heritage communities.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Finnish/Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -2711,7 +2968,11 @@
   "note": "Associations' grant round (opens in May); sports-grant reform.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Finnish/Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2738,7 +2999,11 @@
   "note": "Regional advisory centres relaying funding information.",
   "amounts": "n/a",
   "language": "Finnish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2767,7 +3032,11 @@
   "note": "Ministry-run free aggregator of financial and engineering aid for local authorities and partners incl. associations; 600+ funders publish there.",
   "amounts": "n/a",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2794,7 +3063,11 @@
   "note": "Official explainer on association subsidies (cash or in kind).",
   "amounts": "n/a",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2824,7 +3097,11 @@
   "note": "Manages ESC and Erasmus+ Youth in France (erasmusplus-jeunesse.fr unverified); solidarity projects 2-12 months.",
   "amounts": "Up to EUR 500/month cited by etudiant.gouv.fr (confirm in current Guide)",
   "language": "French/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2854,7 +3131,11 @@
   "note": "Micro-grants for one-off resident projects, mainly in politique-de-la-ville neighbourhoods (Paris, Gonesse, Chartres, Maubeuge, Melun, Besancon...).",
   "amounts": "Set locally; not stated",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2882,7 +3163,11 @@
   "note": "Call on getting people into work.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2910,7 +3195,11 @@
   "note": "Mostly financing and engineering support rather than small grants.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2940,7 +3229,11 @@
   "note": "Ministry page on its association subsidies.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -2970,7 +3263,11 @@
   "note": "Youth and media projects call.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -3000,7 +3297,11 @@
   "note": "Competition for individual young people.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -3029,7 +3330,11 @@
   "note": "Funding database for civic engagement.",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3061,7 +3366,11 @@
   "note": "Sociocultural project funding; one application per round.",
   "amounts": "EUR 5,000-30,000, max 80% (third-party portal says 70%, EUR 3,000-30,000)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -3092,7 +3401,11 @@
   "note": "One-off start-up aid for new local groups, young associations and small local organisations; about 50 initiatives a year (secondary).",
   "amounts": "Up to EUR 500 once (material costs only)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -3124,7 +3437,11 @@
   "note": "Funding for social movements; online portal since July 2026 (foerderung.bewegungsstiftung.de).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3154,7 +3471,11 @@
   "note": "Project funding in rounds (2026-1H etc.); one application per organisation.",
   "amounts": "Tiered (e.g. guideline up to EUR 30,000); exact tiers not extracted",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -3184,7 +3505,11 @@
   "note": "District neighbourhood funds (also Friedrichshain-Kreuzberg).",
   "amounts": "Up to EUR 3,500 per measure",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3214,7 +3539,11 @@
   "note": "EUR 10,000 per QM area per year for resident actions.",
   "amounts": "Up to EUR 1,500 per action",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3244,7 +3573,11 @@
   "note": "EUR 72,000 total in 2026; Kiezkasse Baumschulenweg EUR 6,600 (loose initiatives and individuals may submit, secondary source).",
   "amounts": "Max EUR 3,000 per project",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3271,7 +3604,11 @@
   "note": "Federal database of federal, Laender and EU public programmes.",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3298,7 +3635,11 @@
   "note": "Foundation search; about 12,522 free entries (June 2023, secondary).",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -3325,7 +3666,11 @@
   "note": "Funding database for associations.",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -3354,7 +3699,11 @@
   "note": "Commercial funding portal; its Fonds Soziokultur data conflicted with the official page.",
   "amounts": "n/a",
   "language": "German",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -3384,7 +3733,11 @@
   "note": "EUR 14.3m (Norway page: EUR 14.4m); launched 16 Sep 2026; 12 calls planned, 120+ projects. Reported calls: media pluralism EUR 50k-100k; organisational grants EUR 100k-200k.",
   "amounts": "EUR 50,000-200,000 depending on call (aggregator)",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3417,7 +3770,11 @@
   "note": "Rolling grants to non-profits; SNF paused new Greek requests in Dec 2018; current status of Greek applications not confirmed.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3448,7 +3805,11 @@
   "note": "Annual call (funding in following year); also co-funds 'Points of Support' (9th round closed 30 Apr 2026).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Greek/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3478,7 +3839,11 @@
   "note": "Funding for registered civil-protection volunteer organisations (decision 53381/01-07-2026); window extended to 4 months for 2026.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Greek",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -3510,7 +3875,11 @@
   "note": "About EUR 20m through 2031; grant types: Quick Intervention, Organisational, Capacity Building and Networking, 'We Stand with Ukraine!'.",
   "amounts": "Fund about EUR 20m",
   "language": "Hungarian (some English)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3541,7 +3910,11 @@
   "note": "2026 youth and community calls (GYIA-KOZ, -AKTIV, -LEPJ, -KOZB).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Hungarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3572,7 +3945,11 @@
   "note": "Neighbourhood-festival call run by Jozsefvaros Kozossegeiert Nonprofit Zrt. and Kozossegi Reszveteli Iroda.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Hungarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3600,7 +3977,11 @@
   "note": "Civil award cycle 2025-26.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Hungarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3630,7 +4011,11 @@
   "note": "Award focused on mental wellbeing.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Hungarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3657,7 +4042,11 @@
   "note": "Funding monitor with a section for civil organisations and foundations.",
   "amounts": "n/a",
   "language": "Hungarian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3687,7 +4076,11 @@
   "note": "Weekly thematic bulletins (youth, social, culture...).",
   "amounts": "n/a",
   "language": "Hungarian/Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3717,7 +4110,11 @@
   "note": "EUR 7m for small community groups (small capital works and equipment); formerly Community Activities Fund / Community Enhancement Programme.",
   "amounts": "Measure 1 up to EUR 1,000; Measure 2 up to EUR 6,000",
   "language": "English (Irish available)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3748,7 +4145,11 @@
   "note": "Community heritage grants.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3776,7 +4177,11 @@
   "note": "Grants for human rights and equality work.",
   "amounts": "Small grants up to EUR 7,000",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3804,7 +4209,11 @@
   "note": "North-South civil-society cooperation fund (details not verified).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3837,7 +4246,11 @@
   "note": "Themed funds: AI for Good (30 Sep-9 Nov 2026), Skills for Tomorrow (EUR 1.5m), Growth Fund (previous awardees), Disability Participation 4, Sustainability Step-Up (EUR 1.5m).",
   "amounts": "Fund pots e.g. EUR 1.5m",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3866,7 +4279,11 @@
   "note": "Searchable funding database (fundingpoint.ie, unverified); councils distribute Funding Point Local digests, free via council sponsorship in some areas (inferred).",
   "amounts": "n/a",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -3895,7 +4312,11 @@
   "note": "County networks reposting national and local calls.",
   "amounts": "n/a",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3926,7 +4347,11 @@
   "note": "Small grants for creative community projects.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3956,7 +4381,11 @@
   "note": "Social inclusion grants.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -3987,7 +4416,11 @@
   "note": "Community climate small grants.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4014,7 +4447,11 @@
   "note": "Council list of funding programmes.",
   "amounts": "n/a",
   "language": "English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4042,7 +4479,11 @@
   "note": "Annual national call for Third Sector projects of national relevance (adopted by DD 213 of 10.09.2026). ItaliaOggi headline '10.5 million' conflicts with decree figures.",
   "amounts": "EUR 8,127,195.90 (art. 72) + EUR 300,000 (art. 73); up to 80% for APS/ODV",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4071,6 +4512,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Italian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4100,7 +4542,11 @@
   "note": "Contributions for volunteer bodies' general-interest activities.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4131,7 +4577,11 @@
   "note": "After-school projects by Third Sector entities (decree 7 Aug 2026).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4161,7 +4611,11 @@
   "note": "Funding for participatory processes.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4191,7 +4645,11 @@
   "note": "Youth call (about EUR 2.08m) and regional calendar of calls.",
   "amounts": "Call about EUR 2.08m",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4221,7 +4679,11 @@
   "note": "'A Scuola per il Futuro' 2026 and Premio Innovazione Sociale 2026.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4252,37 +4714,14 @@
   "note": "Local youth microgrants; 22 Over-18 and 8 Under-18 projects; example of Italian municipal microgrants for 'gruppi informali'.",
   "amounts": "EUR 800-1,800 (Over-18); EUR 800-1,000 (Under-18)",
   "language": "Italian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
-   "checked": "2026-12-02"
-  }
- },
- {
-  "id": "it-r-italianonprofit-it",
-  "name": "Italia non profit - bandi",
-  "category": "aggregator",
-  "country": "IT",
-  "domains": [
-   "italianonprofit.it"
-  ],
-  "searchDomain": "italianonprofit.it",
-  "url": "https://italianonprofit.it/bandi/",
-  "kind": "search",
-  "official": false,
-  "reliability": 2,
-  "themes": [],
-  "tags": [],
-  "applicants": "n/a",
-  "informal": "n/a",
-  "note": "Listing of calls for non-profits.",
-  "amounts": "n/a",
-  "language": "Italian",
-  "verified": null,
-  "lang": "en",
-  "research": {
-   "status": "Unverified",
    "checked": "2026-12-02"
   }
  },
@@ -4309,6 +4748,7 @@
   "amounts": "n/a",
   "language": "Italian",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -4336,7 +4776,11 @@
   "note": "Grants for development-cooperation projects in selected recipient countries.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Latvian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4368,7 +4812,11 @@
   "note": "33 neighbourhood development societies supported in 2026; social-support NGO contest with 31 projects approved (rent, utilities, transport, office costs); neighbourhood initiative regulations.",
   "amounts": "Social NGOs up to EUR 3,000 co-financing per project",
   "language": "Latvian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4399,7 +4847,11 @@
   "note": "Residents' ideas for city investment; 2026 idea workshops held Mar 2026.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Latvian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -4429,7 +4881,11 @@
   "note": "2026 free-time youth project descriptions.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Latvian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4459,7 +4915,11 @@
   "note": "Initiative projects competition rules (year and eligibility not confirmed).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Latvian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4487,6 +4947,7 @@
   "amounts": "n/a",
   "language": "Latvian",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -4515,6 +4976,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Lithuanian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4545,6 +5007,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Lithuanian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4575,6 +5038,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Lithuanian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4606,6 +5070,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Lithuanian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -4635,7 +5100,11 @@
   "note": "2026 competition rules (content not fetched).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Lithuanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4664,7 +5133,11 @@
   "note": "Information, consultancy, training, coalition-building; partner in a CPVA NGO-strengthening project. Lithuania also has a 1.2% personal income tax designation to NGOs (not a grant).",
   "amounts": "n/a",
   "language": "Lithuanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -4694,7 +5167,11 @@
   "note": "Intercultural-encounter project subsidies (operating costs excluded).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4724,7 +5201,11 @@
   "note": "Five calls (Sept 2026) incl. residencies and museum inventories.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4755,6 +5236,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "English/French",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4784,7 +5266,11 @@
   "note": "2026 grants (ceramics, theatre writing, Bert Theis grant) with expert juries.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Not publicly specified (in sources found)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -4814,7 +5300,11 @@
   "note": "Fonds pour la protection de l'environnement calls; projects start 2027-2029, up to 5 years.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -4844,7 +5334,11 @@
   "note": "Mini-projects for cultural exchange and intergenerational engagement.",
   "amounts": "Up to EUR 4,000 per project",
   "language": "Not publicly specified (in sources found)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4874,7 +5368,11 @@
   "note": "Projects for disabled and disadvantaged children (full name not confirmed).",
   "amounts": "Max EUR 20,000 per project",
   "language": "French",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4904,7 +5402,11 @@
   "note": "Public-services portal (mainly business/citizen aid), NGO directory (https://echwellechkann.lu/) and culture aid directory.",
   "amounts": "n/a",
   "language": "FR/DE/EN",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -4934,7 +5436,11 @@
   "note": "Youth funding programmes for 2026; INVEST operational grants 2026-2028; Carnival youth scheme awarded EUR 160,000 to 42 NGOs.",
   "amounts": "INVEST top award EUR 60,000, several about EUR 36,000",
   "language": "English/Maltese",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -4966,6 +5472,7 @@
   "amounts": "EU lump sums",
   "language": "English",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -4993,7 +5500,11 @@
   "note": "Separate track for residents' initiatives (plus organisations track); decision within 2 weeks of closing date; corresponds only in Dutch.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5023,7 +5534,11 @@
   "note": "Opportunities for people in vulnerable situations (financial security, homelessness); 'Skanfonds' is a predecessor name.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -5053,7 +5568,11 @@
   "note": "Buurtbudget rules with three models (Amsterdam begroot, co-creation, community-based budgeting); residents' initiative rules (some dated 2016-2021; CVDR722137 runs to 31 Dec 2028).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5083,7 +5602,11 @@
   "note": "Buurtbudget passed to a foundation that splits it among residents' initiatives; Initiatievenfonds for residents' own ideas.",
   "amounts": "At most a few hundred euros per initiative (buurtbudget)",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5110,7 +5633,11 @@
   "note": "Fund profiles (some pages 500-1,000+ days old).",
   "amounts": "n/a",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5139,7 +5666,11 @@
   "note": "Fund directories (national endowment funds; culture funds).",
   "amounts": "n/a",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5166,7 +5697,11 @@
   "note": "Paid fund directory (no online source found); Groningen regional booklet example.",
   "amounts": "n/a",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -5195,7 +5730,11 @@
   "note": "Thematic overview of subsidies and funds.",
   "amounts": "n/a",
   "language": "Dutch",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5223,7 +5762,11 @@
   "note": "Outcome-oriented social-innovation grants via regional avisos (Norte, Centro, Lisboa, Alentejo, Algarve); 494 applications approved by Mar 2026, associations most frequent.",
   "amounts": "Social investors co-finance 20%",
   "language": "Portuguese",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -5250,7 +5793,11 @@
   "note": "Annual plan May 2026-Apr 2027: 211 avisos (EUR 3.2bn EU funds), 124 in May-Sep 2026; applications via balcaofundosue.pt (unverified).",
   "amounts": "n/a",
   "language": "Portuguese",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -5281,7 +5828,11 @@
   "note": "Biennial, annual and one-off support for youth activities; related 2026 programmes Cuida-Te and Voluntariado Jovem para a Natureza e Florestas; new youth associativism regime proposed.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Portuguese",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -5314,6 +5865,7 @@
   "amounts": "EUR 5m total; Capacitar EUR 1.1m; Infancia EUR 1.4m; Seniores EUR 1.4m",
   "language": "Portuguese",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5343,7 +5895,11 @@
   "note": "2026 edition only 'Ignicao' dimension; at least two entities per application; reported payment delays (15% received past mid-contract).",
   "amounts": "First tranche EUR 400,000 (2026)",
   "language": "Portuguese",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5373,7 +5929,11 @@
   "note": "Session I/2026 budget RON 53.9m across 12 areas; multiannual programmes RON 6m; press reports further sessions (from 6 Jul; 1-30 Sep).",
   "amounts": "Max RON 250,000 per project; at least 10% co-financing",
   "language": "Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5402,6 +5962,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Romanian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -5432,7 +5993,11 @@
   "note": "'In ZONA TA' (3rd edition) and 'Cartierul perfect' (EUR 150,000 total); FCB says unregistered groups with a non-profit idea can apply.",
   "amounts": "In ZONA TA up to EUR 15,000 per project",
   "language": "Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5463,7 +6028,11 @@
   "note": "Science-club grants (Stiintescu fund runs across several community foundations - inference).",
   "amounts": "RON 5,000-10,000",
   "language": "Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -5494,6 +6063,7 @@
   "amounts": "Not publicly specified (in sources found)",
   "language": "Romanian",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -5521,7 +6091,11 @@
   "note": "Announced EUR 1m in grants incl. NGO sustainability accelerator (undated announcement).",
   "amounts": "EUR 1m total",
   "language": "Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -5548,7 +6122,11 @@
   "note": "Funding-news portal with grants section.",
   "amounts": "n/a",
   "language": "Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5575,7 +6153,11 @@
   "note": "Publishes data from 34 key funders on NGO-sector funding (exact URL unverified).",
   "amounts": "n/a",
   "language": "Romanian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -5603,6 +6185,7 @@
   "amounts": "n/a",
   "language": "Romanian",
   "verified": null,
+  "blocksBots": true,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5632,7 +6215,11 @@
   "note": "Online-safety education grants.",
   "amounts": "EUR 50,000 total (2026)",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (secondary source only)",
@@ -5662,7 +6249,11 @@
   "note": "Regional culture fund.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -5692,7 +6283,11 @@
   "note": "Science and youth grant calls.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5722,7 +6317,11 @@
   "note": "Numbered calls (e.g. Vyzva 8/2026) and year-round call under 2026 principles.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5755,7 +6354,11 @@
   "note": "Regional subsidy scheme by theme (environment/rural, health...); no legal entitlement.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5785,7 +6388,11 @@
   "note": "Residents propose and vote; municipality implements (not a grant).",
   "amounts": "Stare Mesto start EUR 100,000; Vajnory EUR 3,000",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5812,7 +6419,11 @@
   "note": "Bulletins listing NGO and foundation calls with deadlines.",
   "amounts": "n/a",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5842,7 +6453,11 @@
   "note": "Government civil-society office (participatory budget resources, Open Government plan 2026-2028).",
   "amounts": "n/a",
   "language": "Slovak",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Partially verified",
@@ -5873,7 +6488,11 @@
   "note": "Spending programme 2025-2026: volunteer organisations, NGO professionalisation, support environment 2023-2027; new programme for 2027+ not found.",
   "amounts": "Support environment EUR 1,335,000 in 2026",
   "language": "Slovenian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5901,6 +6520,7 @@
   "amounts": "n/a",
   "language": "Slovenian",
   "verified": null,
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5929,7 +6549,11 @@
   "note": "Lists every public grant call in Spain (state, regional, local); best way to discover municipal calls.",
   "amounts": "n/a",
   "language": "Spanish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -5960,7 +6584,11 @@
   "note": "Youth initiatives by unassociated groups.",
   "amounts": "Line budget up to EUR 50,000 (per-project not stated)",
   "language": "Spanish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -5991,7 +6619,11 @@
   "note": "Youth grants; strategy aims to promote associative and informal participation.",
   "amounts": "EUR 100,000 total (2026)",
   "language": "Spanish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6021,7 +6653,11 @@
   "note": "Competitive youth initiative grants (budget line 'Asociaciones Juveniles').",
   "amounts": "EUR 15,000 total",
   "language": "Spanish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6051,7 +6687,11 @@
   "note": "Youth and family project grants (details not captured).",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Spanish/Valencian",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6083,7 +6723,11 @@
   "note": "Themed calls (e.g. Grannskapsinitiativet 2022; Sept 2024 call); 2026 calls not confirmed.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Swedish (English available)",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6113,7 +6757,11 @@
   "note": "Compensation to voluntary defence organisations.",
   "amounts": "Not publicly specified (in sources found)",
   "language": "Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6144,7 +6792,11 @@
   "note": "Swedish NA (utbyten.se did not surface in search).",
   "amounts": "EU lump sums",
   "language": "Swedish/English",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Unverified",
@@ -6173,7 +6825,11 @@
   "note": "Annual funding guide for rural associations.",
   "amounts": "n/a",
   "language": "Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6200,7 +6856,11 @@
   "note": "Quarterly call digest.",
   "amounts": "n/a",
   "language": "Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",
@@ -6229,7 +6889,11 @@
   "note": "List of culture scholarships and grants.",
   "amounts": "n/a",
   "language": "Swedish",
-  "verified": null,
+  "verified": {
+   "at": "2026-12-03",
+   "how": "http"
+  },
+  "blocksBots": false,
   "lang": "en",
   "research": {
    "status": "Search-verified (official domain)",

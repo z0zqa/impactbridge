@@ -1,0 +1,6678 @@
+{
+ "checked": "2026-12-03T17:53:33.979Z",
+ "urls": [
+  {
+   "url": "https://www.eacea.ec.europa.eu/grants/2021-2027/citizens-equality-rights-and-values-cerv_en",
+   "status": 200,
+   "final": null,
+   "ms": 627,
+   "result": "ok"
+  },
+  {
+   "url": "https://erasmus-plus.ec.europa.eu/erasmus-programme-guide?lang=en",
+   "status": 200,
+   "final": null,
+   "ms": 697,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.eacea.ec.europa.eu/news-events/news/2026-cerv-programme-calls-proposals-funding-and-tenders-portal-2025-12-17_en",
+   "status": 200,
+   "final": null,
+   "ms": 708,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/young-people/solidarity-projects_de",
+   "status": 200,
+   "final": null,
+   "ms": 752,
+   "result": "ok"
+  },
+  {
+   "url": "https://cinea.ec.europa.eu/life-calls-proposals-2026_en",
+   "status": 200,
+   "final": null,
+   "ms": 1041,
+   "result": "ok"
+  },
+  {
+   "url": "https://www2.fundsforngos.org/volunteerism/applications-open-for-v4-gen-mini-grant-program/",
+   "status": 403,
+   "final": null,
+   "ms": 375,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.coe.int/en/web/european-youth-foundation/what-we-support",
+   "status": 403,
+   "final": null,
+   "ms": 348,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.coe.int/en/web/european-youth-foundation/deadlines",
+   "status": 403,
+   "final": null,
+   "ms": 335,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals",
+   "status": 200,
+   "final": null,
+   "ms": 1417,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.norden.org/en/information/prosperous-future-grant-programme-civil-society-cooperation-nordic-baltic-region",
+   "status": 403,
+   "final": null,
+   "ms": 218,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://culture.ec.europa.eu/node/3995",
+   "status": 200,
+   "final": "https://culture.ec.europa.eu/whats-new/news/2026-creative-europe-call-for-european-cooperation-projects-open",
+   "ms": 1641,
+   "result": "ok"
+  },
+  {
+   "url": "https://culturalfoundation.eu/programmes/culture-of-solidarity-fund/",
+   "status": 200,
+   "final": null,
+   "ms": 593,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.visegradfund.org/apply/",
+   "status": 200,
+   "final": "https://www.visegradfund.org/grants",
+   "ms": 1746,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.norden.org/en/funding-opportunities/open-call-prosperous-future-grant-programme-invites-civil-society",
+   "status": 403,
+   "final": null,
+   "ms": 434,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://hadea.ec.europa.eu/programmes/eu4health/how-apply_es",
+   "status": 200,
+   "final": "https://hadea.ec.europa.eu/programmes/eu4health/how-apply_en?prefLang=es",
+   "ms": 2414,
+   "result": "ok"
+  },
+  {
+   "url": "https://eeagrants.org/node/17439",
+   "status": 404,
+   "final": null,
+   "ms": 2439,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://cultureofsolidarityfund.eu/",
+   "status": 200,
+   "final": null,
+   "ms": 1420,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.visegradfund.org/strategic-grants-apply",
+   "status": 200,
+   "final": null,
+   "ms": 1906,
+   "result": "ok"
+  },
+  {
+   "url": "https://kulka.ee/news",
+   "status": 200,
+   "final": null,
+   "ms": 1059,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.visegradfund.org/visegrad-grants-apply",
+   "status": 200,
+   "final": null,
+   "ms": 2257,
+   "result": "ok"
+  },
+  {
+   "url": "https://kulka.ee/news/the-baltic-culture-fund-open-call-until-february-22-2026",
+   "status": 200,
+   "final": null,
+   "ms": 1152,
+   "result": "ok"
+  },
+  {
+   "url": "https://cbss.org/psf/psf-2026-call/",
+   "status": 200,
+   "final": null,
+   "ms": 1349,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gmfus.org/program-na-posilnenie-kapacit-obcianskej-spolocnosti-v-madarsku-na-slovensku",
+   "status": 200,
+   "final": null,
+   "ms": 590,
+   "result": "ok"
+  },
+  {
+   "url": "https://osf.cz/wp-content/uploads/2026/03/Stronger_Roots_sazba_cz-final-final.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 884,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.pl/web/magyarorszag",
+   "status": 200,
+   "final": null,
+   "ms": 808,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.pl/web/magyarorszag/a-lengyel-magyar-civil-szervezetek-egyttmkdsrl-szolo-program-13-kiadsa",
+   "status": 200,
+   "final": null,
+   "ms": 702,
+   "result": "ok"
+  },
+  {
+   "url": "https://norden.lt/en/programme/support-programme-for-non-governmental-organisations-cooperation-between-the-nordic-and-baltic-countries/",
+   "status": 200,
+   "final": null,
+   "ms": 2019,
+   "result": "ok"
+  },
+  {
+   "url": "https://ec.europa.eu/regional_policy/funding/erdf_en",
+   "status": 200,
+   "final": null,
+   "ms": 606,
+   "result": "ok"
+  },
+  {
+   "url": "https://osf.cz/en/roadmap-of-our-work/stronger-roots/stronger-roots-2026_2027/",
+   "status": 200,
+   "final": null,
+   "ms": 2360,
+   "result": "ok"
+  },
+  {
+   "url": "https://ec.europa.eu/regional_policy/funding/just-transition-fund_en",
+   "status": 200,
+   "final": null,
+   "ms": 683,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cei.int",
+   "status": 200,
+   "final": "https://www.cei.int/",
+   "ms": 1411,
+   "result": "ok"
+  },
+  {
+   "url": "https://european-social-fund-plus.ec.europa.eu/",
+   "status": 200,
+   "final": "https://european-social-fund-plus.ec.europa.eu/select-language?destination=/home",
+   "ms": 1165,
+   "result": "ok"
+  },
+  {
+   "url": "https://www2.fundsforngos.org/",
+   "status": 403,
+   "final": null,
+   "ms": 56,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.developmentaid.org/grants/view/1715847/active-communities-protected-rights-sustainable-future-project-grants",
+   "status": 403,
+   "final": null,
+   "ms": 173,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://eu-cap-network.ec.europa.eu",
+   "status": 200,
+   "final": "https://eu-cap-network.ec.europa.eu/index_en",
+   "ms": 987,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/novice/2026-04-08-objavljen-je-letni-razpis-srednjeevropske-pobude/",
+   "status": 200,
+   "final": null,
+   "ms": 1768,
+   "result": "ok"
+  },
+  {
+   "url": "https://ec.europa.eu/social/easi",
+   "status": 200,
+   "final": "https://european-social-fund-plus.ec.europa.eu/en/direct-management-easi",
+   "ms": 1484,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.developmentaid.org/",
+   "status": 200,
+   "final": null,
+   "ms": 441,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bodossaki.gr/en/two-and-a-half-million-euros-for-the-prevention-and-combating-of-gender-based-violence-in-greece-and-cyprus-through-the-new-european-voices-programme/",
+   "status": 200,
+   "final": null,
+   "ms": 2449,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bodossaki.gr/en/our-partnerships/institutionalorganisations/voices-cerv/open-call-for-project-proposals/",
+   "status": 200,
+   "final": null,
+   "ms": 2437,
+   "result": "ok"
+  },
+  {
+   "url": "https://programmes.eurodesk.eu/eu/programme/20933/eu",
+   "status": 403,
+   "final": null,
+   "ms": 709,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://interreg.eu",
+   "status": 200,
+   "final": "https://interreg.eu/",
+   "ms": 808,
+   "result": "ok"
+  },
+  {
+   "url": "https://home-affairs.ec.europa.eu/funding/asylum-migration-and-integration-funds_en",
+   "status": 200,
+   "final": null,
+   "ms": 1037,
+   "result": "ok"
+  },
+  {
+   "url": "https://erasmusplus.oead.at/de/jugend/jugendbegegnungen/antragstellung",
+   "status": 200,
+   "final": null,
+   "ms": 795,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.entwicklung.at/",
+   "status": 200,
+   "final": null,
+   "ms": 962,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bmfwf.gv.at/frauen-und-gleichstellung/services/frauenprojektfoerderungen/foerderungsaufruf_2026.html",
+   "status": 404,
+   "final": null,
+   "ms": 1025,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.bmfwf.gv.at/",
+   "status": 200,
+   "final": null,
+   "ms": 1068,
+   "result": "ok"
+  },
+  {
+   "url": "https://proeuropeanvalues.at/",
+   "status": 200,
+   "final": null,
+   "ms": 1394,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bundeskanzleramt.gv.at/",
+   "status": 200,
+   "final": null,
+   "ms": 1165,
+   "result": "ok"
+  },
+  {
+   "url": "https://oead.at/",
+   "status": 200,
+   "final": "https://oead.at/de/",
+   "ms": 1729,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bundeskanzleramt.gv.at/dam/jcr:7e7a9efa-1e0e-4fc6-99ea-e5f5e2e7ca0b/amif_2025_2026_aufruf_projektvorschlaege.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1109,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bundeskanzleramt.gv.at/dam/jcr:62c79bb6-34ca-4c84-b44a-d3a1f88cb710/foerderaufruf_volksgruppenfoerderung_25_26.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1028,
+   "result": "ok"
+  },
+  {
+   "url": "https://transparenzportal.gv.at/tdb/tp/situation/npo/gesellschaft-und-verantwortung/gesellschaft-politik/alle",
+   "status": 200,
+   "final": null,
+   "ms": 1041,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.entwicklung.at/akteure/zivilgesellschaft/eu-ergaenzungsfinanzierung",
+   "status": 200,
+   "final": "https://www.entwicklung.at/foerderportal/zgi/eu-ergaenzungsfinanzierung",
+   "ms": 1985,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bundeskanzleramt.gv.at/themen/nachhaltige-entwicklung-agenda-2030/erfolgsgeschichten-agenda-2023/erfolgsgeschichten-aus-2026/aktionsprogramm-graetzloase.html",
+   "status": 200,
+   "final": null,
+   "ms": 835,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.wien.gv.at/pdf/ma27/foerderrichtlinie-entwicklungszusammenarbeit.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1045,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.wien.gv.at/",
+   "status": 200,
+   "final": null,
+   "ms": 1157,
+   "result": "ok"
+  },
+  {
+   "url": "https://fgoe.org/",
+   "status": 200,
+   "final": null,
+   "ms": 919,
+   "result": "ok"
+  },
+  {
+   "url": "https://la21.wien/projekt/das-foerderprogramm-des-graetzllabors/",
+   "status": 200,
+   "final": null,
+   "ms": 1039,
+   "result": "ok"
+  },
+  {
+   "url": "https://transparenzportal.gv.at/",
+   "status": 200,
+   "final": "https://transparenzportal.gv.at/tdb/tp/startpage",
+   "ms": 1488,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.stiften.at/newsletter/newsletter-juni-2026/",
+   "status": 200,
+   "final": null,
+   "ms": 1509,
+   "result": "ok"
+  },
+  {
+   "url": "https://kbs-frb.be",
+   "status": 200,
+   "final": "https://kbs-frb.be/nl",
+   "ms": 1377,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.wig.or.at/presse/presseaussendungen/presseaussendungen/bewegte-nachbarschaft-1",
+   "status": 200,
+   "final": null,
+   "ms": 2213,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.stiften.at/",
+   "status": 200,
+   "final": null,
+   "ms": 1717,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.monasbl.be/nouvelles/financement/les-appels-projets-saisir-en-ce-debut-dannee-2026",
+   "status": 200,
+   "final": null,
+   "ms": 650,
+   "result": "ok"
+  },
+  {
+   "url": "https://kbs-frb.be/fr/generations-solidaires",
+   "status": 200,
+   "final": null,
+   "ms": 1442,
+   "result": "ok"
+  },
+  {
+   "url": "https://kbs-frb.be/fr/vis-mon-village-2026",
+   "status": 200,
+   "final": null,
+   "ms": 1481,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.uvcw.be/logement/actus/art-10026",
+   "status": 200,
+   "final": null,
+   "ms": 1652,
+   "result": "ok"
+  },
+  {
+   "url": "https://proeuropeanvalues.at/5mio-staerkung-zivilgesellschaft/",
+   "status": 200,
+   "final": null,
+   "ms": 4225,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.lesbij.be",
+   "status": null,
+   "error": "0",
+   "ms": 410,
+   "result": "blad_0"
+  },
+  {
+   "url": "https://media.kbs-frb.be/de/media/14745/Burgerfonds_Ostbelgien_Auswhalkriterien_2026_C",
+   "status": 200,
+   "final": null,
+   "ms": 784,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.rdj.be/wp-content/uploads/dritterjugendstrategieplanbroschurea5.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 930,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.jint.be",
+   "status": 200,
+   "final": "https://www.jint.be/",
+   "ms": 1354,
+   "result": "ok"
+  },
+  {
+   "url": "https://inspironslequartier.brussels/en-pratique/",
+   "status": 200,
+   "final": null,
+   "ms": 1056,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.uvcw.be/international/appels-a-projets/art-9858",
+   "status": 200,
+   "final": null,
+   "ms": 1474,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bruxellestoday.be/actualite/appel-projets-fraicheur-ville-bruxelles.html",
+   "status": 200,
+   "final": null,
+   "ms": 975,
+   "result": "ok"
+  },
+  {
+   "url": "https://wallonie.be/fr/appels-a-projets",
+   "status": 200,
+   "final": null,
+   "ms": 406,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.uvcw.be/international,appels-a-projets/liste",
+   "status": 200,
+   "final": null,
+   "ms": 308,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.jugendbuero.be",
+   "status": 200,
+   "final": "https://jugendbuero.be/",
+   "ms": 2218,
+   "result": "ok"
+  },
+  {
+   "url": "https://mechelen.be/solidarity-projects-subsidies",
+   "status": 404,
+   "final": "https://www.mechelen.be/solidarity-projects-subsidies",
+   "ms": 2134,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.bruxelles.be/appel-projets-inspirons-le-quartier",
+   "status": 200,
+   "final": null,
+   "ms": 1681,
+   "result": "ok"
+  },
+  {
+   "url": "https://uvcw.be/appels-a-projets/liste",
+   "status": 200,
+   "final": null,
+   "ms": 1038,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.vlamo.be/subsidies",
+   "status": 200,
+   "final": null,
+   "ms": 658,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.vlaio.be/nl/subsidies-financiering/subsidiedatabank",
+   "status": 403,
+   "final": null,
+   "ms": 1062,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://stad.gent",
+   "status": 200,
+   "final": "https://stad.gent/",
+   "ms": 502,
+   "result": "ok"
+  },
+  {
+   "url": "https://watermael-boitsfort.be/fr/vivre-a-watermael-boitsfort/transition/appel-a-projets",
+   "status": 404,
+   "final": null,
+   "ms": 2156,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://stad.gent/nl/kinderen/stadsbestuur/wat-doet-het-bestuur/gent-kind-en-jeugdvriendelijke-stad/projectsubsidie-voor-internationale-uitwisselingen-voor-jongeren-en-jeugdwerkers-aanvragen",
+   "status": 200,
+   "final": null,
+   "ms": 564,
+   "result": "ok"
+  },
+  {
+   "url": "https://omgeving.vlaanderen.be",
+   "status": null,
+   "error": "UND_ERR_SOCKET",
+   "ms": 949,
+   "result": "blad_UND_ERR_SOCKET"
+  },
+  {
+   "url": "https://www.monasbl.be/appels-a-projets/inspirons-le-quartier-pour-une-region-plus-ecologique-et-solidaire",
+   "status": 404,
+   "final": null,
+   "ms": 1515,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://omgeving.vlaanderen.be/nl/subsidies-premies-en-steunmaatregelen/subsidiefiche-startsubsidie-2024-2026-voor-gewestelijke-thematische-omgevingsverenigingen",
+   "status": null,
+   "error": "UND_ERR_SOCKET",
+   "ms": 993,
+   "result": "blad_UND_ERR_SOCKET"
+  },
+  {
+   "url": "https://www.fri.bg",
+   "status": null,
+   "error": "0",
+   "ms": 195,
+   "result": "blad_0"
+  },
+  {
+   "url": "https://radius.or.at/stiftung/",
+   "status": 404,
+   "final": null,
+   "ms": 4927,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.danspunt.be/info-advies/subsidie-en-financiering/vlaamse-overheid",
+   "status": 200,
+   "final": null,
+   "ms": 1521,
+   "result": "ok"
+  },
+  {
+   "url": "https://bgfundforwomen.org",
+   "status": 200,
+   "final": "https://bgfundforwomen.org/",
+   "ms": 695,
+   "result": "ok"
+  },
+  {
+   "url": "https://bgfundforwomen.org/2026/10/29/programa-silna-2026-feministka-solidarnost-za-protivodeystvie-na-polovo-baziranoto-nasilie/",
+   "status": 200,
+   "final": null,
+   "ms": 683,
+   "result": "ok"
+  },
+  {
+   "url": "https://mechelen.be",
+   "status": 200,
+   "final": "https://www.mechelen.be/",
+   "ms": 1034,
+   "result": "ok"
+  },
+  {
+   "url": "https://mpacharleroi.be/appels-a-projets/",
+   "status": 200,
+   "final": null,
+   "ms": 1010,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_bg",
+   "status": 200,
+   "final": null,
+   "ms": 614,
+   "result": "ok"
+  },
+  {
+   "url": "https://osis.bg",
+   "status": 200,
+   "final": "https://osis.bg/",
+   "ms": 1482,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.eufunds.bg/sites/default/files/uploads/opgg/docs/2025-11/%D0%9E%D0%B1%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0%20%D0%98%D0%93%D0%A0%D0%9F%202026%20%D0%BD%D0%B0%20%D0%9F%D0%A2%D0%9F.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1087,
+   "result": "ok"
+  },
+  {
+   "url": "https://bcnl.org/en/new-opportunities-for-ngo-financial-sustainability-applications-are-now-open-for-grant-scheme-2-a-financially-sustainable-civil-society-together-for-causes",
+   "status": 200,
+   "final": null,
+   "ms": 1543,
+   "result": "ok"
+  },
+  {
+   "url": "https://bcnl.org",
+   "status": 200,
+   "final": "https://bcnl.org/",
+   "ms": 1822,
+   "result": "ok"
+  },
+  {
+   "url": "https://bgfundforwomen.org/2026/04/06/bfw-obyavyava-programa-cennosti-za-finansirane-na-proekti-na-grazhdanski-organizacii/",
+   "status": 200,
+   "final": null,
+   "ms": 2267,
+   "result": "ok"
+  },
+  {
+   "url": "https://hrdc.bg",
+   "status": 200,
+   "final": "https://hrdc.bg/",
+   "ms": 1614,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.eufunds.bg",
+   "status": 200,
+   "final": "https://www.eufunds.bg/bg",
+   "ms": 1583,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ngobg.info",
+   "status": 200,
+   "final": "https://www.ngobg.info/",
+   "ms": 1206,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ngobg.info/bg/financing/archive.html",
+   "status": 200,
+   "final": null,
+   "ms": 1154,
+   "result": "ok"
+  },
+  {
+   "url": "https://balkancsd.net",
+   "status": 200,
+   "final": "https://balkancsd.net/",
+   "ms": 993,
+   "result": "ok"
+  },
+  {
+   "url": "https://balkancsd.net/category/email-alerts-events-and-opportunities/page/2/",
+   "status": 200,
+   "final": null,
+   "ms": 970,
+   "result": "ok"
+  },
+  {
+   "url": "https://gov.hr/hr/podrska-djelovanju-udruga/600",
+   "status": 200,
+   "final": null,
+   "ms": 784,
+   "result": "ok"
+  },
+  {
+   "url": "https://eufunds.media/tag/fondatsiya-rabotilnitsa-za-grazhdanski-initsiativi/",
+   "status": 200,
+   "final": null,
+   "ms": 2922,
+   "result": "ok"
+  },
+  {
+   "url": "https://eeagrants.org/en/eea-civil-society-fund-croatia/news-events/news",
+   "status": 200,
+   "final": null,
+   "ms": 644,
+   "result": "ok"
+  },
+  {
+   "url": "https://udruge.gov.hr",
+   "status": 200,
+   "final": "https://udruge.gov.hr/",
+   "ms": 952,
+   "result": "ok"
+  },
+  {
+   "url": "https://zaklada.civilnodrustvo.hr",
+   "status": 200,
+   "final": "https://zaklada.civilnodrustvo.hr/",
+   "ms": 1433,
+   "result": "ok"
+  },
+  {
+   "url": "https://zaklada.civilnodrustvo.hr/hr/novosti/vijesti/objavljen-kalendar-natjecaja-i-poziva-u-2026.-godini.html",
+   "status": 200,
+   "final": null,
+   "ms": 1297,
+   "result": "ok"
+  },
+  {
+   "url": "https://kulturanova.hr/program-podrske/aktivni-pozivi",
+   "status": 200,
+   "final": null,
+   "ms": 565,
+   "result": "ok"
+  },
+  {
+   "url": "https://environnement.brussels/citoyen/services-et-demandes/repondre-un-appel-projets/participez-lappel-projets-inspirons-le-quartier",
+   "status": 200,
+   "final": null,
+   "ms": 6462,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.zagreb.hr",
+   "status": null,
+   "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+   "ms": 785,
+   "result": "blad_UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "url": "https://www.zagreb.hr/userdocsimages/arhiva/socijalna_skrb/2026%20-%20javni%20natje%C4%8Daji/trogodi%C5%A1nji%20-%20razvoj%20mre%C5%BEe/TEKST%20JAVNOG%20NATJE%C4%8CAJA%202026.%20-%20Razvoj%20mre%C5%BEe%20socijalnih%20usluga.doc",
+   "status": null,
+   "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+   "ms": 841,
+   "result": "blad_UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "url": "https://mzom.gov.hr",
+   "status": 200,
+   "final": "https://mzom.gov.hr/",
+   "ms": 960,
+   "result": "ok"
+  },
+  {
+   "url": "https://mzom.gov.hr/UserDocsImages/dokumenti/Obrazovanje/UdrugeIzvaninstitucionalni/Rok-31-7-2024/Natjecaj-za-dodjelu-bespovratnih-sredstava.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 968,
+   "result": "ok"
+  },
+  {
+   "url": "https://eeagrants.hr/en/programs/civil-society/",
+   "status": 200,
+   "final": "https://eeagrants.org/hr/croatia",
+   "ms": 1895,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ampeu.hr",
+   "status": 200,
+   "final": "https://www.ampeu.hr/",
+   "ms": 1193,
+   "result": "ok"
+  },
+  {
+   "url": "https://fzoeu.hr/docs/245/Upute%20za%20prijavitelje%20JN%20ZO-EnU%202024.pdf",
+   "status": 200,
+   "final": "https://www.fzoeu.hr/docs/245/Upute%20za%20prijavitelje%20JN%20ZO-EnU%202024.pdf",
+   "ms": 1327,
+   "result": "ok"
+  },
+  {
+   "url": "https://dlightfulservices.com/hr/kalendar-natjecaja/",
+   "status": 200,
+   "final": null,
+   "ms": 1248,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_hr",
+   "status": 200,
+   "final": null,
+   "ms": 1404,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.norway.no/en/cyprus/news-events/fund-operator-civil-society-fund/",
+   "status": 403,
+   "final": null,
+   "ms": 444,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.norway.no/en/cyprus/news-events/eea-bilateral-fund/",
+   "status": 403,
+   "final": null,
+   "ms": 432,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.developmentaid.org/grants/view/1643578/cypriot-civil-society-in-action-x",
+   "status": 403,
+   "final": null,
+   "ms": 159,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://kulturanova.hr",
+   "status": 200,
+   "final": "https://kulturanova.hr/",
+   "ms": 2648,
+   "result": "ok"
+  },
+  {
+   "url": "https://cyprus.representation.ec.europa.eu/news/call-proposals-worth-over-eu2-million-launched-support-civil-society-organisations-throughout-cyprus-2026-04-20_en",
+   "status": 200,
+   "final": null,
+   "ms": 671,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.panora.hr/natjecaji/",
+   "status": 200,
+   "final": null,
+   "ms": 1954,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.panora.hr/natjecaji/objavljeni-javni-pozivi-na-predlaganje-programa-i-projekata-za-dodjelu-bespovratnih-sredstava-organizacijama-civilnog-drustva-na-podrucju-suvremene-kulture-i-umjetnosti/",
+   "status": 200,
+   "final": null,
+   "ms": 1796,
+   "result": "ok"
+  },
+  {
+   "url": "https://ngo-sc.org",
+   "status": 200,
+   "final": "https://ngo-sc.org/",
+   "ms": 1858,
+   "result": "ok"
+  },
+  {
+   "url": "https://fzoeu.hr",
+   "status": 200,
+   "final": "https://www.fzoeu.hr/",
+   "ms": 3192,
+   "result": "ok"
+  },
+  {
+   "url": "https://financijskepodrske.hr",
+   "status": 200,
+   "final": "https://www.financijskepodrske.hr/",
+   "ms": 2517,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fundingprogrammesportal.gov.cy",
+   "status": 200,
+   "final": "https://www.fundingprogrammesportal.gov.cy/",
+   "ms": 398,
+   "result": "ok"
+  },
+  {
+   "url": "https://ngo-sc.org/information-workshops-opportunity-for-funding-for-civil-society-in-cyprus/",
+   "status": 200,
+   "final": null,
+   "ms": 1245,
+   "result": "ok"
+  },
+  {
+   "url": "https://national-policies.eacea.ec.europa.eu/youthwiki/chapters/cyprus/47-youth-work-to-foster-social-inclusion",
+   "status": 200,
+   "final": null,
+   "ms": 2128,
+   "result": "ok"
+  },
+  {
+   "url": "https://cyprus-mail.com/2026/07/13/state-allocates-e27-million-to-support-142-voluntary-organisations",
+   "status": 200,
+   "final": null,
+   "ms": 2194,
+   "result": "ok"
+  },
+  {
+   "url": "https://onek.org.cy",
+   "status": 200,
+   "final": "https://onek.org.cy/",
+   "ms": 3257,
+   "result": "ok"
+  },
+  {
+   "url": "https://onek.org.cy/en/programmata-ypiresies/efkairies-chrimatodotisis/protovoulies-neon/",
+   "status": 200,
+   "final": null,
+   "ms": 3219,
+   "result": "ok"
+  },
+  {
+   "url": "https://osf.cz",
+   "status": 200,
+   "final": "https://osf.cz/",
+   "ms": 1741,
+   "result": "ok"
+  },
+  {
+   "url": "https://osf.cz/en/news/",
+   "status": 200,
+   "final": null,
+   "ms": 1427,
+   "result": "ok"
+  },
+  {
+   "url": "https://cc.cz/snite-o-sousedskych-setkanich-a-spolecnych-zahoncich-kaufland-vam-na-komunitni-zahradu-prispeje-az-sto-tisic/",
+   "status": 200,
+   "final": null,
+   "ms": 1387,
+   "result": "ok"
+  },
+  {
+   "url": "https://cdn0.erstegroup.com/content/dam/cz/csas/www_dokazemevic_cz/dokumenty/Financni-manual2025.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 961,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadacecez.cz",
+   "status": 200,
+   "final": "https://www.nadacecez.cz/",
+   "ms": 1009,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadacecez.cz/file/edee/2025/12/podminky-gr-neziskovky-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 744,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mlsi.gov.cy",
+   "status": 500,
+   "final": "http://www.gov.cy/mlsi",
+   "ms": 4073,
+   "result": "http_500"
+  },
+  {
+   "url": "https://www.erasmusplus.cy",
+   "status": 200,
+   "final": "https://idep.org.cy/",
+   "ms": 3958,
+   "result": "ok"
+  },
+  {
+   "url": "https://msmt.gov.cz",
+   "status": 200,
+   "final": "https://msmt.gov.cz/",
+   "ms": 704,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kb.cz/cs/o-bance/tiskove-zpravy/grantova-vyzva-srdecni-zalezitost-2026",
+   "status": 200,
+   "final": null,
+   "ms": 1138,
+   "result": "ok"
+  },
+  {
+   "url": "https://mpsv.gov.cz",
+   "status": 200,
+   "final": "https://mpsv.gov.cz/",
+   "ms": 809,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mlsi.gov.cy/dmsw/sws.nsf/14080947f1a74b5ec22581ae003e8c2e/33ECF7B19A3E1CE3C2258AD20029443E/$file/%CE%A3%CF%87%CE%AD%CE%B4%CE%B9%CE%BF%20%CE%9A%CF%81%CE%B1%CF%84%CE%B9%CE%BA%CF%8E%CE%BD%20%CE%95%CE%BD%CE%B9%CF%83%CF%87%CF%8D%CF%83%CE%B5%CF%89%CE%BD%20%CE%89%CF%83%CF%83%CE%BF%CE%BD%CE%BF%CF%82%20%CE%A3%CE%B7%CE%BC%CE%B1%CF%83%CE%AF%CE%B1%CF%82%202024.pdf",
+   "status": 404,
+   "final": null,
+   "ms": 4526,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://mv.gov.cz",
+   "status": 200,
+   "final": "https://mv.gov.cz/",
+   "ms": 628,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kb.cz",
+   "status": 200,
+   "final": "https://www.kb.cz/cs/obcane",
+   "ms": 1834,
+   "result": "ok"
+  },
+  {
+   "url": "https://mpsv.gov.cz/dotacni-rizeni-pro-rok-2027",
+   "status": 200,
+   "final": null,
+   "ms": 1044,
+   "result": "ok"
+  },
+  {
+   "url": "https://mv.gov.cz/adaptacne-integracni-kurzy-2027",
+   "status": 200,
+   "final": null,
+   "ms": 786,
+   "result": "ok"
+  },
+  {
+   "url": "https://mocr.mo.gov.cz/assets/finance-a-zakazky/dotacni-politika/vyzva-k-podani-zadosti-o-dotace-pro-nno-v-roce-2027.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 805,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fundingprogrammesportal.gov.cy/en/call/european-cooperation-projects-en-2026/",
+   "status": 200,
+   "final": null,
+   "ms": 4574,
+   "result": "ok"
+  },
+  {
+   "url": "https://vlada.gov.cz",
+   "status": 200,
+   "final": "https://vlada.gov.cz/",
+   "ms": 651,
+   "result": "ok"
+  },
+  {
+   "url": "https://msmt.gov.cz/file/66088_1_1/",
+   "status": 200,
+   "final": "https://msmt.gov.cz/file/66088_1_1",
+   "ms": 2044,
+   "result": "ok"
+  },
+  {
+   "url": "https://mze.gov.cz/public/portal/mze/-a100380---8axiPMA7/vyhlaseni-vr-nno-2027",
+   "status": 200,
+   "final": null,
+   "ms": 1064,
+   "result": "ok"
+  },
+  {
+   "url": "https://mzv.gov.cz/file/6014977/VR_vyzva_TRANS_2026_fin_sanitized_.docx",
+   "status": 200,
+   "final": null,
+   "ms": 461,
+   "result": "ok"
+  },
+  {
+   "url": "https://vlada.gov.cz/assets/ppov/zalezitosti-romske-komunity/dotace/prevence/Vyzva_2026_PR.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 945,
+   "result": "ok"
+  },
+  {
+   "url": "https://mocr.mo.gov.cz",
+   "status": 200,
+   "final": "https://mocr.mo.gov.cz/",
+   "ms": 1885,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.dzs.cz",
+   "status": 200,
+   "final": "https://www.dzs.cz/",
+   "ms": 864,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.dzs.cz/en/program/european-solidarity-corps/projects-and-grants",
+   "status": 200,
+   "final": null,
+   "ms": 1216,
+   "result": "ok"
+  },
+  {
+   "url": "https://mze.gov.cz",
+   "status": 200,
+   "final": "https://mze.gov.cz/public/portal/mze/",
+   "ms": 2365,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.sbst.dk",
+   "status": 200,
+   "final": "https://www.sbst.dk/",
+   "ms": 821,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadacevia.cz",
+   "status": 200,
+   "final": "https://www.nadacevia.cz/",
+   "ms": 5486,
+   "result": "ok"
+  },
+  {
+   "url": "https://mzv.gov.cz",
+   "status": 200,
+   "final": "https://mzv.gov.cz/jnp/",
+   "ms": 2112,
+   "result": "ok"
+  },
+  {
+   "url": "https://metropolitni.brno.cz/wp-content/uploads/2026/06/2026_c.15-Dotacni-moznosti-pro-BMO.pdf",
+   "status": 404,
+   "final": null,
+   "ms": 1313,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://praha.eu",
+   "status": 200,
+   "final": "https://praha.eu/",
+   "ms": 1645,
+   "result": "ok"
+  },
+  {
+   "url": "https://slks.dk/fileadmin/user_upload/SLKS/Tilskud/Folkeoplysning/Folkeoplysningspuljer/Vejledning____44_stk_2._Folkeoplys._virksomhed_for_pers2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 622,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kk.dk",
+   "status": 200,
+   "final": "https://www.kk.dk/",
+   "ms": 712,
+   "result": "ok"
+  },
+  {
+   "url": "https://slks.dk",
+   "status": 200,
+   "final": "https://slks.dk/",
+   "ms": 843,
+   "result": "ok"
+  },
+  {
+   "url": "https://metropolitni.brno.cz",
+   "status": 200,
+   "final": "https://metropolitni.brno.cz/",
+   "ms": 2398,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.sbst.dk/Media/639125285280039162/23-04-26_Puljekalender_2.%20kvartal.pdf",
+   "status": 200,
+   "final": "https://cdn2.gopublic.dk/socialboligstyrelsen/Media/639125285280039162/23-04-26_Puljekalender_2.%20kvartal.pdf",
+   "ms": 1433,
+   "result": "ok"
+  },
+  {
+   "url": "https://kongensenghavelokaludvalg.kk.dk",
+   "status": 200,
+   "final": "https://kongensenghavelokaludvalg.kk.dk/",
+   "ms": 931,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.praha.eu/documents/d/praha/podpora-regionu-cez-2026",
+   "status": 200,
+   "final": "https://praha.eu/documents/d/praha/podpora-regionu-cez-2026",
+   "ms": 2623,
+   "result": "ok"
+  },
+  {
+   "url": "https://kongensenghavelokaludvalg.kk.dk/sites/default/files/2024-11/Kgs.%20Enghave%20puljeguide%20redigeret%20nov%202024.pdf",
+   "status": 404,
+   "final": null,
+   "ms": 1188,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.neziskovky.cz",
+   "status": 200,
+   "final": "https://neziskovky.cz/",
+   "ms": 2390,
+   "result": "ok"
+  },
+  {
+   "url": "https://via.ritzau.dk/pressemeddelelse/14610217/75-mio-kr-til-renovering-af-landets-lokale-modesteder",
+   "status": 200,
+   "final": null,
+   "ms": 1028,
+   "result": "ok"
+  },
+  {
+   "url": "https://villumfonden.dk",
+   "status": 200,
+   "final": "https://villumfonden.dk/da",
+   "ms": 876,
+   "result": "ok"
+  },
+  {
+   "url": "https://minforening.dk",
+   "status": 200,
+   "final": "https://minforening.dk/",
+   "ms": 707,
+   "result": "ok"
+  },
+  {
+   "url": "https://nordeafonden.dk",
+   "status": 200,
+   "final": "https://nordeafonden.dk/",
+   "ms": 1542,
+   "result": "ok"
+  },
+  {
+   "url": "https://frivillignet.hjerteforeningen.dk",
+   "status": 200,
+   "final": "https://frivillignet.hjerteforeningen.dk/",
+   "ms": 691,
+   "result": "ok"
+  },
+  {
+   "url": "https://frivillignet.hjerteforeningen.dk/wp-content/uploads/2026/08/Fonde-til-lokale-ansoegninger_opdateret-august-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 526,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cbs.dk/bibliotek/soeg-i-biblioteket/online-ressourcer/fondedk",
+   "status": 200,
+   "final": null,
+   "ms": 1431,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kk.dk/artikel/tilskud-og-puljer",
+   "status": 200,
+   "final": "https://www.kk.dk/brug-byen/foreninger-og-fritidsliv/tilskud-og-puljer-for-foreninger-og-aftenskoler",
+   "ms": 2569,
+   "result": "ok"
+  },
+  {
+   "url": "https://veluxfoundations.dk",
+   "status": 200,
+   "final": "https://fondene.dk/da",
+   "ms": 2051,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.hm.ee/sites/default/files/documents/2026-03/Toetuse%20eraldamine%20eelarvevahenditest_noortevaldkonna%20taotlusvoorud.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 558,
+   "result": "ok"
+  },
+  {
+   "url": "https://villumfonden.dk/en/group/grantarea/social-projects-0",
+   "status": 200,
+   "final": "https://veluxfonden.dk/en/group/grantarea/social-initiatives",
+   "ms": 2025,
+   "result": "ok"
+  },
+  {
+   "url": "https://minforening.dk/soeg-stoette-til-din-forening",
+   "status": 200,
+   "final": "https://minforening.dk/blog/2019/02/28/soeg-stoette-til-din-forening/",
+   "ms": 1675,
+   "result": "ok"
+  },
+  {
+   "url": "https://foreningstilskud.dk",
+   "status": 200,
+   "final": "https://fundraisingclub.dk/foreningstilskud/",
+   "ms": 1613,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.hm.ee",
+   "status": 200,
+   "final": "https://www.hm.ee/",
+   "ms": 802,
+   "result": "ok"
+  },
+  {
+   "url": "https://kulka.ee",
+   "status": 200,
+   "final": "https://kulka.ee/",
+   "ms": 845,
+   "result": "ok"
+  },
+  {
+   "url": "https://kulka.ee/endowments/architecture",
+   "status": 200,
+   "final": null,
+   "ms": 846,
+   "result": "ok"
+  },
+  {
+   "url": "https://oef.org.ee",
+   "status": 200,
+   "final": "https://oef.org.ee/",
+   "ms": 1157,
+   "result": "ok"
+  },
+  {
+   "url": "https://oef.org.ee/fileadmin/user_upload/Avatud_Eesti_Fond_2024.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1101,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kysk.ee",
+   "status": 200,
+   "final": "https://kysk.ee/",
+   "ms": 2310,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ra.ee/wp-content/uploads/2026/04/Toetuste-eraldused-2026_VEEBI.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1121,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.globalestonian.com/en/node/8613",
+   "status": 200,
+   "final": "https://www.globalestonian.com/en/news/application-round-open-support-projects-estonian-communities-abroad",
+   "ms": 1430,
+   "result": "ok"
+  },
+  {
+   "url": "https://estdev.ee/sites/default/files/2025-12/taotluskutseua26.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 684,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.globalestonian.com",
+   "status": 200,
+   "final": "https://www.globalestonian.com/et",
+   "ms": 1782,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.tallinn.ee",
+   "status": 200,
+   "final": "https://www.tallinn.ee/et",
+   "ms": 1791,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ra.ee",
+   "status": 200,
+   "final": "https://www.ra.ee/",
+   "ms": 1730,
+   "result": "ok"
+  },
+  {
+   "url": "https://heakodanik.ee",
+   "status": 200,
+   "final": "https://heakodanik.ee/",
+   "ms": 1057,
+   "result": "ok"
+  },
+  {
+   "url": "https://estdev.ee",
+   "status": 200,
+   "final": "https://estdev.ee/et",
+   "ms": 1705,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_et",
+   "status": 200,
+   "final": null,
+   "ms": 818,
+   "result": "ok"
+  },
+  {
+   "url": "https://heakodanik.ee/rahastus/",
+   "status": 404,
+   "final": null,
+   "ms": 1252,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://valtioneuvosto.fi",
+   "status": 403,
+   "final": "https://valtioneuvosto.fi/",
+   "ms": 747,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://valtioneuvosto.fi/-/1410845/okm-n-valtionavustusten-asiointipalvelu-sulkeutuu-15.6.2026",
+   "status": 403,
+   "final": null,
+   "ms": 751,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.oph.fi",
+   "status": 200,
+   "final": "https://www.oph.fi/fi",
+   "ms": 727,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.stea.fi/wp-content/uploads/2026/08/Avustusopas-2027-4.9.2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1123,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.stea.fi",
+   "status": 200,
+   "final": "https://www.stea.fi/",
+   "ms": 1263,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.oph.fi/fi/ohjelmat/euroopan-solidaarisuusjoukot-solidaarisuushanke",
+   "status": 200,
+   "final": null,
+   "ms": 1040,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.hel.fi/fi/uutiset/jarjestojen-avustushaku-avautuu-jalleen-toukokuussa-0",
+   "status": 200,
+   "final": null,
+   "ms": 155,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.oph.fi/fi/funding/yleisavustus-jarjestoille-2026",
+   "status": 200,
+   "final": null,
+   "ms": 1257,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kulturfonden.fi",
+   "status": 200,
+   "final": "https://www.kulturfonden.fi/",
+   "ms": 1226,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.museovirasto.fi",
+   "status": 200,
+   "final": "https://www.museovirasto.fi/",
+   "ms": 882,
+   "result": "ok"
+  },
+  {
+   "url": "https://koneensaatio.fi/en/",
+   "status": 200,
+   "final": null,
+   "ms": 965,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.sttinfo.fi/tiedote/72349764/museovirasto-avasi-avustushaun-kulttuuriperintoalan-yhteisojen-toimintaan-vuodelle-2027?lang=fi",
+   "status": 200,
+   "final": null,
+   "ms": 875,
+   "result": "ok"
+  },
+  {
+   "url": "https://koneensaatio.fi/en/grants/grantapplicants/criteria-for-applying/",
+   "status": 200,
+   "final": null,
+   "ms": 972,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kulturfonden.fi/stipendierobidrag/",
+   "status": 200,
+   "final": null,
+   "ms": 1170,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.hel.fi/fi/uutiset/asukasosallisuuden-avustushaku-avautuu-jalleen-toukokuussa",
+   "status": 200,
+   "final": null,
+   "ms": 449,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.hel.fi",
+   "status": 200,
+   "final": "https://www.hel.fi/fi",
+   "ms": 1197,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3180",
+   "status": 200,
+   "final": null,
+   "ms": 646,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ekhva.fi",
+   "status": 200,
+   "final": "https://www.ekhva.fi/",
+   "ms": 894,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ekhva.fi/wp-content/uploads/2025/12/Etela-Karjalan-jarjestopaiva-4.12.2025_Sini-Seemer.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 943,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.paris.fr/pages/le-fonds-de-participation-des-habitants-un-outil-au-service-d-initiatives-d-habitants-33049",
+   "status": 200,
+   "final": null,
+   "ms": 184,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nord.gouv.fr/Actions-de-l-Etat/Jeunesse-sports-et-vie-associative/Vie-associative/Fonds-de-developpement-de-la-vie-associative/Soutien-au-fonctionnement-et-aux-projets-innovants-des-associations-FDVA-2026",
+   "status": 200,
+   "final": null,
+   "ms": 944,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.corpseuropeensolidarite.fr",
+   "status": 200,
+   "final": "https://www.corpseuropeensolidarite.fr/",
+   "ms": 874,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ac-paris.fr/projets-de-solidarite-corps-europeen-de-solidarite-132565",
+   "status": 403,
+   "final": null,
+   "ms": 879,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.fondationdefrance.org/images/pdf/2026/FdF_Appel-a-Projets_2026_VF.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 466,
+   "result": "ok"
+  },
+  {
+   "url": "https://aides-territoires.beta.gouv.fr",
+   "status": 200,
+   "final": "https://aides-territoires.beta.gouv.fr/",
+   "ms": 1697,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.banquedesterritoires.fr",
+   "status": 200,
+   "final": "https://www.banquedesterritoires.fr/",
+   "ms": 467,
+   "result": "ok"
+  },
+  {
+   "url": "https://fondation.societegenerale.com/sites/default/files/2026-01/733593C_248417%20COMM%20EMS%20Fondation_PDF_Reglement%20AAP_Insertion%20PRO%202026_BAT.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 820,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.associations.gouv.fr/fdva.html",
+   "status": 200,
+   "final": "https://associations.gouv.fr/fonds-pour-le-developpement-de-la-vie-associative-fdva",
+   "ms": 2206,
+   "result": "ok"
+  },
+  {
+   "url": "https://melunvaldeseine.fr/au-quotidien/participation-citoyenne-lien-social/le-fonds-de-participation-des-habitants/pdf",
+   "status": 404,
+   "final": null,
+   "ms": 1449,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.fondationdefrance.org",
+   "status": 200,
+   "final": "https://www.fondationdefrance.org/fr/",
+   "ms": 1387,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ecologie.gouv.fr",
+   "status": 200,
+   "final": "https://www.ecologie.gouv.fr/",
+   "ms": 645,
+   "result": "ok"
+  },
+  {
+   "url": "https://fondation.societegenerale.com",
+   "status": 200,
+   "final": "https://fondation.societegenerale.com/fr",
+   "ms": 1428,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.etudiant.gouv.fr/fr/concours-declics-jeunes-2602",
+   "status": 200,
+   "final": null,
+   "ms": 549,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.francetvpro.fr/contenu-de-presse/75959752",
+   "status": 200,
+   "final": null,
+   "ms": 825,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ecologie.gouv.fr/politiques-publiques/subventions-aux-associations",
+   "status": 200,
+   "final": null,
+   "ms": 1040,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.deutsche-stiftung-engagement-und-ehrenamt.de/",
+   "status": 200,
+   "final": null,
+   "ms": 801,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.deutsche-stiftung-engagement-und-ehrenamt.de/wp-content/uploads/2026/02/DSEE_Foerderaufruf_Mikrofoerderprogramm_2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 729,
+   "result": "ok"
+  },
+  {
+   "url": "https://foerderdatenbank.d-s-e-e.de/foerderprogramme/foerderungen-der-bewegungsstiftung",
+   "status": 200,
+   "final": null,
+   "ms": 1033,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.demokratie-leben.de/",
+   "status": 200,
+   "final": null,
+   "ms": 649,
+   "result": "ok"
+  },
+  {
+   "url": "https://aktion-mensch.de/foerderung",
+   "status": 403,
+   "final": "https://www.aktion-mensch.de/foerderung",
+   "ms": 806,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://foerderdatenbank.d-s-e-e.de/",
+   "status": 200,
+   "final": null,
+   "ms": 1219,
+   "result": "ok"
+  },
+  {
+   "url": "https://demokratie-leben.de/fileadmin/Demokratie-Leben/Downloads_Dokumente/Foerderung/240515_Foerderaufruf_PB_Partnerschaften_fuer_Demokratie.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 627,
+   "result": "ok"
+  },
+  {
+   "url": "https://aktion-mensch.de/",
+   "status": 200,
+   "final": "https://www.aktion-mensch.de/",
+   "ms": 1272,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.jugendfuereuropa.de/",
+   "status": 200,
+   "final": null,
+   "ms": 1001,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.banquedesterritoires.fr/partenaire-associations-economie-sociale-solidaire",
+   "status": 200,
+   "final": null,
+   "ms": 2932,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mitarbeit.de/",
+   "status": 200,
+   "final": null,
+   "ms": 859,
+   "result": "ok"
+  },
+  {
+   "url": "https://a.storyblok.com/f/276879/x/dfea30d664/forderrichtlinien-2026-01-2-28-07-2025.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 240,
+   "result": "ok"
+  },
+  {
+   "url": "https://live.fonds-soziokultur.de/de/projektfoerderung/ueberblick",
+   "status": 200,
+   "final": null,
+   "ms": 1132,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.jugendfuereuropa.de/programme-foerderung/europaeisches-solidaritaetskorps/solidaritaetsprojekte/foerderinformation-solidaritaetsprojekte",
+   "status": 200,
+   "final": null,
+   "ms": 1297,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.postcode-lotterie.de/",
+   "status": 200,
+   "final": null,
+   "ms": 708,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bewegungsstiftung.de/gut-zu-wissen/foerderungen/antrag-stellen",
+   "status": 200,
+   "final": null,
+   "ms": 795,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.berlin.de/",
+   "status": 403,
+   "final": null,
+   "ms": 391,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.berlin.de/ba-spandau/aktuelles/pressemitteilungen/2026/pressemitteilung.1634461.php",
+   "status": 200,
+   "final": null,
+   "ms": 480,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fonds-soziokultur.de/",
+   "status": 200,
+   "final": "https://www.fonds-soziokultur.de/de",
+   "ms": 1649,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.quartiersmanagement-berlin.de",
+   "status": 200,
+   "final": "https://www.quartiersmanagement-berlin.de/",
+   "ms": 889,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bewegungsstiftung.de/",
+   "status": 200,
+   "final": "https://www.bewegungsstiftung.de/magazin",
+   "ms": 2161,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.quartiersmanagement-berlin.de/nachrichten/artikel/aktionsfonds-erster-aufruf-fuer-das-jahr-2026.html",
+   "status": 200,
+   "final": null,
+   "ms": 1118,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.foerderdatenbank.de/FDB/Content/DE/Foerderprogramm/Bund/BMAS",
+   "status": 200,
+   "final": "https://www.foerderdatenbank.de/FDB/DE/Home/home.html",
+   "ms": 1013,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.foerderbase.de/foerderprogramme/fonds-soziokultur",
+   "status": 200,
+   "final": null,
+   "ms": 397,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.verbandsbuero.de/service/foerderdatenbank-vereine-verbaende/",
+   "status": 200,
+   "final": null,
+   "ms": 851,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.foerderdatenbank.de/",
+   "status": 200,
+   "final": "https://www.foerderdatenbank.de/FDB/DE/Home/home.html",
+   "ms": 1215,
+   "result": "ok"
+  },
+  {
+   "url": "https://mein.berlin.de/vorhaben/2026-01335/",
+   "status": 200,
+   "final": null,
+   "ms": 1334,
+   "result": "ok"
+  },
+  {
+   "url": "https://www2.fundsforngos.org/?p=493865",
+   "status": 403,
+   "final": null,
+   "ms": 363,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.snf.org",
+   "status": 200,
+   "final": "https://www.snf.org/",
+   "ms": 1092,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kysk.ee/taotlusvoorud",
+   "status": null,
+   "error": "UND_ERR_CONNECT_TIMEOUT",
+   "ms": 11639,
+   "result": "blad_UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "url": "https://snf.org/en/apply-now",
+   "status": 200,
+   "final": "https://www.snf.org/en/apply-now/",
+   "ms": 1588,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.latsis-foundation.org/amea/eng/public-calls/public-call-for-unsolicited-grant-requests-2026",
+   "status": 200,
+   "final": null,
+   "ms": 726,
+   "result": "ok"
+  },
+  {
+   "url": "https://civilprotection.gov.gr",
+   "status": 403,
+   "final": "https://civilprotection.gov.gr/",
+   "ms": 653,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.inedivim.gr",
+   "status": 403,
+   "final": "https://www.inedivim.gr/",
+   "ms": 464,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.latsis-foundation.org",
+   "status": 200,
+   "final": "https://www.latsis-foundation.org/ell/",
+   "ms": 2101,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.stiftungssuche.de/",
+   "status": 200,
+   "final": "https://stiftungssuche.de/",
+   "ms": 3476,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.taxheaven.gr/circulars/54321/53381-01-07-2026",
+   "status": 200,
+   "final": null,
+   "ms": 939,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bodossaki.gr/en/safe-together-programme-open-call-for-grant-proposals/",
+   "status": 200,
+   "final": null,
+   "ms": 2813,
+   "result": "ok"
+  },
+  {
+   "url": "https://okotars.hu",
+   "status": 200,
+   "final": "https://okotars.hu/",
+   "ms": 478,
+   "result": "ok"
+  },
+  {
+   "url": "https://bgazrt.hu/wp-content/uploads/palyazati_kiirasok/nea/2026/NEAG-KP-1-2026_palyazati_utmutato.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 772,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_el",
+   "status": 200,
+   "final": null,
+   "ms": 1413,
+   "result": "ok"
+  },
+  {
+   "url": "https://okotars.hu/node/1506",
+   "status": 200,
+   "final": null,
+   "ms": 782,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bodossaki.gr/en/",
+   "status": 200,
+   "final": null,
+   "ms": 3461,
+   "result": "ok"
+  },
+  {
+   "url": "https://emet.gov.hu/app/uploads/2026/02/GYIA-KOZ-26_Palyazati_felhivas.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 775,
+   "result": "ok"
+  },
+  {
+   "url": "https://tka.hu",
+   "status": 200,
+   "final": "https://tka.hu/",
+   "ms": 952,
+   "result": "ok"
+  },
+  {
+   "url": "https://bgazrt.hu",
+   "status": 200,
+   "final": "https://bgazrt.hu/",
+   "ms": 1985,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bodossaki.gr/en/?p=20174",
+   "status": 200,
+   "final": "https://www.bodossaki.gr/en/our-partnerships/institutionalorganisations/eea-grants/civil-society-fund-greece/",
+   "ms": 4564,
+   "result": "ok"
+  },
+  {
+   "url": "https://lecompteasso.associations.gouv.fr",
+   "status": null,
+   "error": "ECONNRESET",
+   "ms": 10503,
+   "result": "blad_ECONNRESET"
+  },
+  {
+   "url": "https://emet.gov.hu",
+   "status": 200,
+   "final": "https://emet.gov.hu/kategoria/kiemelt-kategoriak/palyazatok/aktualis-palyazatok/",
+   "ms": 1743,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.bodossaki.gr/en/?p=20198",
+   "status": 200,
+   "final": "https://www.bodossaki.gr/en/launch-of-civil-society-fund-greece-with-e14-3-million-to-support-csos-in-greece/",
+   "ms": 4904,
+   "result": "ok"
+  },
+  {
+   "url": "https://jozsefvaros.hu/downloads/2026/02/szomszedunnep-kiiras-2026-pdf-1.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1468,
+   "result": "ok"
+  },
+  {
+   "url": "https://szigetfestival.com/wp-content/uploads/2026/06/SZIGET-SZOCIETY-palyazati-kiiras.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 726,
+   "result": "ok"
+  },
+  {
+   "url": "https://pafi.hu",
+   "status": 200,
+   "final": "https://pafi.hu/",
+   "ms": 816,
+   "result": "ok"
+  },
+  {
+   "url": "https://budapest.hu/api/file/doc/civil-dij-2025-26-palyazati-felhivas-mellekletekkel.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1614,
+   "result": "ok"
+  },
+  {
+   "url": "https://szigetfestival.com",
+   "status": 200,
+   "final": "https://szigetfestival.com/en/",
+   "ms": 1368,
+   "result": "ok"
+  },
+  {
+   "url": "https://hargitamegye.ro",
+   "status": 200,
+   "final": "https://hargitamegye.ro/",
+   "ms": 986,
+   "result": "ok"
+  },
+  {
+   "url": "https://hargitamegye.ro/wp-content/uploads/2026/07/Ifjusagi_Palyazatfigyelo_2026_30.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 908,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.ie/en/department-of-rural-and-community-development-and-the-gaeltacht/policy-information/cl%C3%A1r-funding-for-small-scale-rural-projects/",
+   "status": 200,
+   "final": null,
+   "ms": 338,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.ie/en/department-of-rural-and-community-development-and-the-gaeltacht/news/local-enhancement-programme-2026",
+   "status": 200,
+   "final": "https://www.gov.ie/en/department-of-rural-and-community-development-and-the-gaeltacht/news/local-enhancement-programme-2026/",
+   "ms": 741,
+   "result": "ok"
+  },
+  {
+   "url": "https://pafi.hu/palyazatok/tarsadalmi-szervezetek-es-alapitvanyok?page=1",
+   "status": 200,
+   "final": "https://pafi.hu/palyazatok/tarsadalmi-szervezetek-es-alapitvanyok",
+   "ms": 1613,
+   "result": "ok"
+  },
+  {
+   "url": "https://jozsefvaros.hu",
+   "status": 200,
+   "final": "https://jozsefvaros.hu/otthon/",
+   "ms": 3115,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.communityfoundation.ie",
+   "status": 200,
+   "final": "https://www.communityfoundation.ie/",
+   "ms": 1752,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.ie/en/service/999af-shared-island-civic-society-fund/",
+   "status": 200,
+   "final": "https://www.gov.ie/en/department-of-foreign-affairs/services/shared-island-civic-society-fund/",
+   "ms": 213,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.limerick.ie/council/services/community-and-leisure/grants-and-funding/local-enhancement-programme-2026",
+   "status": 200,
+   "final": null,
+   "ms": 1235,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.heritagecouncil.ie/funding/community-heritage-grant-scheme-2",
+   "status": 200,
+   "final": null,
+   "ms": 921,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.heritagecouncil.ie",
+   "status": 200,
+   "final": "https://www.heritagecouncil.ie/",
+   "ms": 1055,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ihrec.ie",
+   "status": 200,
+   "final": "https://www.ihrec.ie/",
+   "ms": 848,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.limerick.ie/council/services/community-and-leisure/grants-and-funding/clar-2026-scheme-call-for-expressions-of",
+   "status": 200,
+   "final": null,
+   "ms": 1323,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ihrec.ie/civil-society/grantsscheme",
+   "status": 200,
+   "final": null,
+   "ms": 794,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.wheel.ie",
+   "status": 200,
+   "final": "https://www.wheel.ie/",
+   "ms": 436,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fingal.ie/sites/default/files/2026-04/fundingpoint-local-access-fingal-county-council-apr-to-may-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 399,
+   "result": "ok"
+  },
+  {
+   "url": "https://budapest.hu",
+   "status": 200,
+   "final": "https://budapest.hu/",
+   "ms": 3650,
+   "result": "ok"
+  },
+  {
+   "url": "https://rethinkireland.ie",
+   "status": 200,
+   "final": "https://rethinkireland.ie/",
+   "ms": 717,
+   "result": "ok"
+  },
+  {
+   "url": "https://rethinkireland.ie/tag/open/",
+   "status": 200,
+   "final": null,
+   "ms": 888,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.communityfoundation.ie/grants",
+   "status": 200,
+   "final": "https://www.communityfoundation.ie/apply-for-funding/",
+   "ms": 2520,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.limerick.ie",
+   "status": 200,
+   "final": "https://www.limerick.ie/",
+   "ms": 714,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.galwaycity.ie",
+   "status": 200,
+   "final": "https://www.galwaycity.ie/",
+   "ms": 724,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.wheel.ie/news/2026/02/childrens-promise-grants-programme-opening-soon-applications",
+   "status": 200,
+   "final": "http://www.wheel.ie/news-updates/",
+   "ms": 1240,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.donegalcoco.ie",
+   "status": 200,
+   "final": "https://www.donegalcoco.ie/",
+   "ms": 545,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.donegalcoco.ie/en/services/community/funding-programmes-and-grants",
+   "status": 200,
+   "final": null,
+   "ms": 606,
+   "result": "ok"
+  },
+  {
+   "url": "https://mypoint.limerick.ie",
+   "status": 200,
+   "final": "https://mypoint.limerick.ie/",
+   "ms": 971,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.limerick.ie/council/services/community-and-leisure/culture-and-arts/creative-ireland/creative-ireland-made",
+   "status": 200,
+   "final": "https://www.limerick.ie/council/services/community-and-leisure/culture-and-arts/creative-ireland/limerick-creative",
+   "ms": 1294,
+   "result": "ok"
+  },
+  {
+   "url": "https://mypoint.limerick.ie/en/content/community-climate-action-programme-phase-2-small-grants-form",
+   "status": 200,
+   "final": null,
+   "ms": 990,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.leargas.ie",
+   "status": 200,
+   "final": "https://www.leargas.ie/",
+   "ms": 769,
+   "result": "ok"
+  },
+  {
+   "url": "https://mayoppn.ie/sustainability-step-up-fund/",
+   "status": 200,
+   "final": null,
+   "ms": 1745,
+   "result": "ok"
+  },
+  {
+   "url": "https://lavoro.gov.it/documenti/avviso-2-2026",
+   "status": 200,
+   "final": null,
+   "ms": 478,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.lavoro.gov.it",
+   "status": 200,
+   "final": "https://www.lavoro.gov.it/",
+   "ms": 664,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.galwaycity.ie/services/community/community-services/social-inclusion-grants",
+   "status": 200,
+   "final": "https://www.galwaycity.ie/services/community/community-services/social-inclusion-grants-closed-for-2026",
+   "ms": 1998,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.regione.toscana.it",
+   "status": 403,
+   "final": "https://www.regione.toscana.it/",
+   "ms": 876,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.regione.toscana.it/it/-/avviso-pubblico-per-la-concessione-di-contributi-volti-a-promuovere-interventi-in-ambito-sociale",
+   "status": 403,
+   "final": null,
+   "ms": 828,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.leargas.ie/european-solidarity-corps/solidarity-projects",
+   "status": 200,
+   "final": "https://www.leargas.ie/european-solidarity-corps/solidarity-projects/",
+   "ms": 1295,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.galwaycountyppn.ie/?p=15954",
+   "status": 200,
+   "final": "https://www.galwaycountyppn.ie/grant/childrens-promise-grants-programme/",
+   "ms": 2529,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.provincia.tn.it",
+   "status": 200,
+   "final": "https://www.provincia.tn.it/",
+   "ms": 982,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.regione.lombardia.it",
+   "status": 200,
+   "final": "https://www.regione.lombardia.it/",
+   "ms": 359,
+   "result": "ok"
+  },
+  {
+   "url": "https://partecipazione.regione.emilia-romagna.it",
+   "status": 200,
+   "final": "https://partecipazione.regione.emilia-romagna.it/",
+   "ms": 777,
+   "result": "ok"
+  },
+  {
+   "url": "https://partecipazione.regione.emilia-romagna.it/leggi-atti-bandi/bandi/bando-della-partecipazione-2026/documenti/bando-partecipazione-2026.pdf/@@download/file/Bando%20Partecipazione%202026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 566,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/famiglia-casa/politiche-famiglia/FOGLIA81/",
+   "status": 200,
+   "final": null,
+   "ms": 1182,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fondazionecariplo.it",
+   "status": 403,
+   "final": "https://www.fondazionecariplo.it/",
+   "ms": 405,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.fondazionecariplo.it/bandi/",
+   "status": 403,
+   "final": null,
+   "ms": 475,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.provincia.tn.it/Servizi/Bando-contributi-attivita-di-interesse-generale-enti-di-volontariato",
+   "status": 200,
+   "final": null,
+   "ms": 1595,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.regione.fvg.it",
+   "status": 200,
+   "final": "https://www.regione.fvg.it/rafvg/cms/RAFVG/",
+   "ms": 1764,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.conibambini.org/wp-content/uploads/2026/06/Bando-Opportunita-per-me-un-futuro-migliore-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 519,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_it",
+   "status": 200,
+   "final": null,
+   "ms": 1277,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.erasmusplus.it",
+   "status": 200,
+   "final": "https://www.erasmusplus.it/",
+   "ms": 1199,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fondazioneconilsud.it/wp-content/uploads/2026/07/Bando-Volontariato-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 771,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.conibambini.org",
+   "status": 200,
+   "final": "https://www.conibambini.org/",
+   "ms": 926,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.infobandi.csvnet.it",
+   "status": null,
+   "error": "0",
+   "ms": 273,
+   "result": "blad_0"
+  },
+  {
+   "url": "https://www.agenziagioventu.gov.it",
+   "status": 200,
+   "final": "https://agenziagioventu.gov.it/",
+   "ms": 1910,
+   "result": "ok"
+  },
+  {
+   "url": "https://chiari-api.municipiumapp.it",
+   "status": 404,
+   "final": "https://chiari-api.municipiumapp.it/",
+   "ms": 896,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://chiari-api.municipiumapp.it/s3/2046/allegati/bando-pensogiovane-2026_next-horizone.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 919,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cdp.it",
+   "status": 200,
+   "final": "https://www.cdp.it/",
+   "ms": 1482,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fondazioneconilsud.it",
+   "status": 200,
+   "final": "https://www.fondazioneconilsud.it/",
+   "ms": 2021,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cdp.it/internet/public/cms/documents/Fondazione-CDP-Bando-A-Scuola-per-il-Futuro-2026-quarta-edizione.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1339,
+   "result": "ok"
+  },
+  {
+   "url": "https://italianonprofit.it/bandi/",
+   "status": 404,
+   "final": null,
+   "ms": 1180,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://lvportals.lv/dienaskartiba/385823-sif-izsludina-konkursu-lidzfinansejuma-programma-2026",
+   "status": 200,
+   "final": null,
+   "ms": 783,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.sif.gov.lv",
+   "status": 200,
+   "final": "https://www.sif.gov.lv/lv",
+   "ms": 2069,
+   "result": "ok"
+  },
+  {
+   "url": "https://apkaimes.lv/wp-content/uploads/2025/12/Prezentacija_pieteikumu_sagatavosana.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1094,
+   "result": "ok"
+  },
+  {
+   "url": "https://apkaimes.lv",
+   "status": 200,
+   "final": "https://apkaimes.lv/",
+   "ms": 1306,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mfa.gov.lv",
+   "status": 200,
+   "final": "https://www.mfa.gov.lv/lv",
+   "ms": 1430,
+   "result": "ok"
+  },
+  {
+   "url": "https://lvportals.lv/dienaskartiba/386828-marta-notiks-cetras-lidzdalibas-budzeta-radosas-ideju-darbnicas-2026",
+   "status": 200,
+   "final": null,
+   "ms": 243,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.riga.lv",
+   "status": 200,
+   "final": "https://www.riga.lv/lv",
+   "ms": 1649,
+   "result": "ok"
+  },
+  {
+   "url": "https://civicalliance.lv",
+   "status": null,
+   "error": "0",
+   "ms": 82,
+   "result": "blad_0"
+  },
+  {
+   "url": "https://izglitiba.riga.lv/media/JAUNATNE/2026/Prec%20Briva%20laika%20projektu%20apraksti%202026%20.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 915,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cesis.lv/images/userfiles/Iniciat%C4%ABvu_projektu_konkursa_NOLIKUMS_%281%29.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 944,
+   "result": "ok"
+  },
+  {
+   "url": "https://socmin.lrv.lt",
+   "status": 403,
+   "final": "https://socmin.lrv.lt/",
+   "ms": 670,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://socmin.lrv.lt/public/canonical/1759911480/5511/NVOK%20II%20pristatymas.pdf",
+   "status": 403,
+   "final": null,
+   "ms": 643,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.mfa.gov.lv/en/article/foreign-ministry-announces-grant-project-competition-support-development-cooperation-recipient-countries-selected-republic-latvia-2026",
+   "status": 200,
+   "final": null,
+   "ms": 2947,
+   "result": "ok"
+  },
+  {
+   "url": "https://e-seimas.lrs.lt/rs/actualedition/4b227740a65e11ed924fd817f8fa798e/BMPjNyRIjT/",
+   "status": 403,
+   "final": null,
+   "ms": 582,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://sppd.lrv.lt",
+   "status": 403,
+   "final": "https://sppd.lrv.lt/",
+   "ms": 431,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://vilnius.lt",
+   "status": 403,
+   "final": "https://vilnius.lt/",
+   "ms": 208,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www2.fundsforngos.org/?p=481509",
+   "status": 403,
+   "final": null,
+   "ms": 154,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://lvportals.lv/dienaskartiba/391152-sif-izsludina-nvo-fonda-projektu-konkursu-2026",
+   "status": 200,
+   "final": null,
+   "ms": 3983,
+   "result": "ok"
+  },
+  {
+   "url": "https://izglitiba.riga.lv",
+   "status": 200,
+   "final": "https://izglitiba.riga.lv/lv/izglitiba",
+   "ms": 2028,
+   "result": "ok"
+  },
+  {
+   "url": "https://vilnius.lt/rest/assets/e55813ab-e6f1-4879-8fd8-b589a65c6715",
+   "status": 403,
+   "final": null,
+   "ms": 434,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://sppd.lrv.lt/public/canonical/1769669120/2764/skelbimas_%20NVOSG-A-B.pdf",
+   "status": 403,
+   "final": null,
+   "ms": 691,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://lvportals.lv/dienaskartiba/391412-sif-izsludina-projektu-konkursus-mazakumtautibu-nvo-atbalstam-174-000-eiro-apmera-2026",
+   "status": 200,
+   "final": null,
+   "ms": 3944,
+   "result": "ok"
+  },
+  {
+   "url": "https://lvportals.lv/dienaskartiba/391209-izsludinats-projektu-konkurss-gimenu-interesu-parstavoso-nvo-pamatdarbibas-atbalstam-2026",
+   "status": 200,
+   "final": null,
+   "ms": 4214,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.vsaa.lt/wp-content/uploads/2026/04/Nuostatai.docx",
+   "status": 200,
+   "final": null,
+   "ms": 856,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.oeuvre.lu/fr/actualites/participez-lappel-projets-fse-2026",
+   "status": 200,
+   "final": null,
+   "ms": 650,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/young-people/solidarity-projects_lt",
+   "status": 200,
+   "final": null,
+   "ms": 1374,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.oeuvre.lu/",
+   "status": 200,
+   "final": "https://www.oeuvre.lu/fr",
+   "ms": 1229,
+   "result": "ok"
+  },
+  {
+   "url": "https://mfsva.gouvernement.lu/dam-assets/le-minist%C3%A8re/attributions/int%C3%A9gration/assoc/appel-2026-assoc/appel-subsides-2026-fr/modalits-octroi-appel-subsides-2026-associations-fr.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 546,
+   "result": "ok"
+  },
+  {
+   "url": "https://mfsva.gouvernement.lu/dam-assets/le-minist%C3%A8re/attributions/int%C3%A9gration/appel-projets-2026/appel-2026-en/guide-financier-panar-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 148,
+   "result": "ok"
+  },
+  {
+   "url": "https://cpva.lt/en/project/strengthening-the-role-of-ngos-and-increasing-their-transparency",
+   "status": 200,
+   "final": null,
+   "ms": 1744,
+   "result": "ok"
+  },
+  {
+   "url": "https://mfsva.gouvernement.lu",
+   "status": 200,
+   "final": "https://mfsva.gouvernement.lu/fr.html",
+   "ms": 1214,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.culture.lu/",
+   "status": 200,
+   "final": null,
+   "ms": 1078,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.anefore.lu/le-corps-europeen-de-solidarite/projets-de-solidarites/",
+   "status": 200,
+   "final": null,
+   "ms": 1933,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kulturlx.lu/en/support-type/grants/",
+   "status": 403,
+   "final": null,
+   "ms": 1018,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://chronicle.lu/category/culture/59087-focuna-launches-application-call-for-2026-grants",
+   "status": 200,
+   "final": null,
+   "ms": 823,
+   "result": "ok"
+  },
+  {
+   "url": "https://www2.fundsforngos.org/individuals/call-for-intercultural-arts-projects-for-youth-and-children-luxembourg/",
+   "status": 403,
+   "final": null,
+   "ms": 43,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.anefore.lu/",
+   "status": 200,
+   "final": null,
+   "ms": 2510,
+   "result": "ok"
+  },
+  {
+   "url": "https://gouvernement.lu/fr/actualites/toutes_actualites/communiques/2026/09-septembre/25-appels-projets-culture.html",
+   "status": 200,
+   "final": null,
+   "ms": 1408,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.infogreen.lu/un-soutien-financier-pour-les-prairies-et-les-zones-humides.html",
+   "status": 200,
+   "final": null,
+   "ms": 723,
+   "result": "ok"
+  },
+  {
+   "url": "https://guichet.public.lu/",
+   "status": 200,
+   "final": "https://guichet.public.lu/fr/citoyens.html",
+   "ms": 1158,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.aehdl.lu/appels-a-projets-pour-2026/",
+   "status": 200,
+   "final": null,
+   "ms": 1401,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.aehdl.lu",
+   "status": 200,
+   "final": "https://www.aehdl.lu/",
+   "ms": 1605,
+   "result": "ok"
+  },
+  {
+   "url": "https://leader.lu/en/1-call-for-mini-projects-focusing-on-cultural-exchange-and-intergenerational-engagement-in-the-region/",
+   "status": 200,
+   "final": null,
+   "ms": 1770,
+   "result": "ok"
+  },
+  {
+   "url": "https://anci.lombardia.it/documenti/23491-Bando%20'La%20Lombardia%20%C3%A8%20dei%20giovani%202026'.pdf",
+   "status": null,
+   "error": "ECONNRESET",
+   "ms": 10296,
+   "result": "blad_ECONNRESET"
+  },
+  {
+   "url": "https://leader.lu",
+   "status": 200,
+   "final": "https://leader.lu/",
+   "ms": 1978,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cesis.lv",
+   "status": 200,
+   "final": "https://www.cesis.lv/lv/",
+   "ms": 6693,
+   "result": "ok"
+  },
+  {
+   "url": "https://maltacvs.org",
+   "status": 200,
+   "final": "https://maltacvs.org/",
+   "ms": 779,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.developmentaid.org/grants/view/1627783/2026-komunitajiet-aktar-inklussivi-scheme-malta",
+   "status": 403,
+   "final": null,
+   "ms": 347,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://maltacvs.org/wp-content/uploads/2026/02/NCF-Guidelines-for-Applicants-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 578,
+   "result": "ok"
+  },
+  {
+   "url": "https://maltacvs.org/latest-news/small-initiative-support-scheme-2026-launched/",
+   "status": 200,
+   "final": null,
+   "ms": 688,
+   "result": "ok"
+  },
+  {
+   "url": "https://maltacvs.org/wp-content/uploads/2026/04/Community-Support-Sceme-CSS-2027-Guidelines_Version-1.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 636,
+   "result": "ok"
+  },
+  {
+   "url": "https://www2.fundsforngos.org/?p=495154",
+   "status": 403,
+   "final": null,
+   "ms": 46,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.eupa.org.mt",
+   "status": null,
+   "error": "0",
+   "ms": 201,
+   "result": "blad_0"
+  },
+  {
+   "url": "https://www.vofunding.org.mt",
+   "status": 200,
+   "final": "https://www.vofunding.org.mt/",
+   "ms": 907,
+   "result": "ok"
+  },
+  {
+   "url": "https://education.gov.mt/wp-content/uploads/2025/07/Boost-Your-Career-with-Erasmus-ESC-Europass.pdf",
+   "status": 403,
+   "final": null,
+   "ms": 316,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://youth.gov.mt",
+   "status": 200,
+   "final": "https://youth.gov.mt/",
+   "ms": 753,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.culture.lu/aide/19",
+   "status": 200,
+   "final": null,
+   "ms": 2491,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.vsaa.lt",
+   "status": 200,
+   "final": "https://www.vsaa.lt/",
+   "ms": 5944,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.oranjefonds.nl/verbind-je-buurt",
+   "status": 200,
+   "final": null,
+   "ms": 657,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kulturlx.lu/en/support-1/",
+   "status": 403,
+   "final": null,
+   "ms": 4443,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.oranjefonds.nl/geld-aanvragen-bij-het-oranje-fonds",
+   "status": 200,
+   "final": null,
+   "ms": 849,
+   "result": "ok"
+  },
+  {
+   "url": "https://digitaalaanvragen.vsbfonds.nl/project-aanvragen",
+   "status": 200,
+   "final": null,
+   "ms": 806,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.vsbfonds.nl",
+   "status": 200,
+   "final": "https://www.vsbfonds.nl/",
+   "ms": 981,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cultuurfonds.nl/aanvragen/voorwaarden",
+   "status": 200,
+   "final": null,
+   "ms": 640,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cultuurfonds.nl/aanvragen",
+   "status": 200,
+   "final": null,
+   "ms": 889,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kansfonds.nl",
+   "status": 200,
+   "final": "https://www.kansfonds.nl/",
+   "ms": 710,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.erasmusplus.nl",
+   "status": 200,
+   "final": "https://www.erasmusplus.nl/",
+   "ms": 722,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fonds1818.nl",
+   "status": 200,
+   "final": "https://www.fonds1818.nl/",
+   "ms": 1133,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.gov.mt/schemes",
+   "status": 200,
+   "final": "https://youth.gov.mt/schemes/",
+   "ms": 2066,
+   "result": "ok"
+  },
+  {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR666637",
+   "status": 200,
+   "final": null,
+   "ms": 976,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fonds1818.nl/english/residents/submitting-application",
+   "status": 200,
+   "final": null,
+   "ms": 1177,
+   "result": "ok"
+  },
+  {
+   "url": "https://lokaleregelgeving.overheid.nl/CVDR610411",
+   "status": 200,
+   "final": null,
+   "ms": 867,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.utrecht.nl",
+   "status": 200,
+   "final": "https://www.utrecht.nl/",
+   "ms": 939,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.erasmusplus.nl/actueel/agenda/info-session-erasmus-youth-european-solidarity-corps-all-options-online-english/6230",
+   "status": 404,
+   "final": null,
+   "ms": 1158,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.utrecht.nl/bestuur-en-organisatie/initiatief-en-invloed/uw-initiatief/buurtbudget-samen-beslissen-over-geld-voor-de-buurt",
+   "status": 200,
+   "final": null,
+   "ms": 960,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fondsenwerving-nederland.nl/vermogensfondsen/landelijke-vermogensfondsen/vsbfonds",
+   "status": 200,
+   "final": null,
+   "ms": 642,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nationaalprogrammagroningen.nl/app/uploads/2024/03/Fondsenboekje-2024.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 612,
+   "result": "ok"
+  },
+  {
+   "url": "https://cultuurfondswijzer.nl/fondsen/vsbfonds",
+   "status": 200,
+   "final": null,
+   "ms": 845,
+   "result": "ok"
+  },
+  {
+   "url": "https://niw.gov.pl/wp-content/uploads/2025/09/Zmiany-w-Regulaminach-NOWEFIO-PROO-na-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 495,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.pl/web/pozytek/wyniki-konkursu-moc-malych-spolecznosci--dotacje-w-priorytecie-2",
+   "status": 200,
+   "final": null,
+   "ms": 434,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kis.nl",
+   "status": 200,
+   "final": "https://www.kis.nl/",
+   "ms": 721,
+   "result": "ok"
+  },
+  {
+   "url": "https://niw.gov.pl/wp-content/uploads/2025/11/Regulamin-NOWEFIO-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 662,
+   "result": "ok"
+  },
+  {
+   "url": "https://niw.gov.pl/wp-content/uploads/2026/06/Ogloszenie-o-konkursie-Rzadowego-Programu-Fundusz-Mlodziezowy-na-lata-2022-2033-edycja-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 581,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.kis.nl/publication/print/13456",
+   "status": 200,
+   "final": null,
+   "ms": 1000,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.pl/web/pozytek",
+   "status": 200,
+   "final": null,
+   "ms": 496,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fondswervingonline.nl/regelingen/",
+   "status": 200,
+   "final": "https://www.fondswervingonline.nl/regelingen",
+   "ms": 1626,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.pl/web/pozytek/ruszyl-fundusz-inicjatyw-miedzynarodowego-roku-wolontariatu--to-az-25-mln-zl-na-dzialania-organizacji-pozarzadowych-w-calym-kraju",
+   "status": 200,
+   "final": null,
+   "ms": 625,
+   "result": "ok"
+  },
+  {
+   "url": "https://samorzad.gov.pl",
+   "status": 200,
+   "final": "https://samorzad.gov.pl/",
+   "ms": 627,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.maszglos.pl/wp-content/uploads/2022/01/inicjatywa-lokalna_final.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 528,
+   "result": "ok"
+  },
+  {
+   "url": "https://samorzad.gov.pl/web/gmina-hazlach/konkurs-grantowy-dzialaj-lokalnie-2026",
+   "status": 200,
+   "final": null,
+   "ms": 171,
+   "result": "ok"
+  },
+  {
+   "url": "https://eeagrants.org/node/25993",
+   "status": 404,
+   "final": null,
+   "ms": 656,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://samorzad.gov.pl/web/gmina-buczkowice/maly-grant-12112026-kgww",
+   "status": 200,
+   "final": "https://samorzad.gov.pl/",
+   "ms": 1357,
+   "result": "ok"
+  },
+  {
+   "url": "https://katowice.eu/SiteAssets/urzad-miasta/inicjatywa-lokalna/inicjatywa_lokalna_krok_po_kroku-publikacja%20SPLOT.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1176,
+   "result": "ok"
+  },
+  {
+   "url": "https://niw.gov.pl/",
+   "status": 200,
+   "final": null,
+   "ms": 2383,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.rownacszanse.pl/",
+   "status": null,
+   "error": "ERR_TLS_CERT_ALTNAME_INVALID",
+   "ms": 826,
+   "result": "blad_ERR_TLS_CERT_ALTNAME_INVALID"
+  },
+  {
+   "url": "https://samorzad.pap.pl/sites/default/files/2026-05/Zasady_KMG-1.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 657,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_pl",
+   "status": 200,
+   "final": null,
+   "ms": 1336,
+   "result": "ok"
+  },
+  {
+   "url": "https://erasmusplus.org.pl/",
+   "status": 200,
+   "final": null,
+   "ms": 1501,
+   "result": "ok"
+  },
+  {
+   "url": "https://samorzad.gov.pl/web/powiat-dabrowski/nabor-wnioskow-do-konkursu-moc-malopolskich-spolecznosci--tylko-do-14092026-r",
+   "status": 200,
+   "final": null,
+   "ms": 174,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.pap.pl/mediaroom/25-mln-zl-na-rozwoj-kompetencji-spolecznych-dzieci-i-mlodziezy-rusza-ii-edycja-programu",
+   "status": 200,
+   "final": null,
+   "ms": 514,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.korpussolidarnosci.gov.pl/",
+   "status": 200,
+   "final": "https://www.korpussolidarnosci.gov.pl/pl",
+   "ms": 2494,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.batory.org.pl/",
+   "status": 200,
+   "final": null,
+   "ms": 853,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundacja.pzu.pl/",
+   "status": 200,
+   "final": null,
+   "ms": 565,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundusze.ngo.pl/466383-nowy-program-dotacyjny-nck-reymont-interwencje",
+   "status": 403,
+   "final": null,
+   "ms": 190,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://inovacaosocial.portugal2030.pt",
+   "status": null,
+   "error": "0",
+   "ms": 108,
+   "result": "blad_0"
+  },
+  {
+   "url": "https://fundusze.ngo.pl",
+   "status": 403,
+   "final": "https://fundusze.ngo.pl/",
+   "ms": 432,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://programrownychpraw.batory.org.pl/wp-content/uploads/2025/10/PRP_PodrecznikdlaWnioskodawcowiGrantobiorcowDotacjeszybkiegoreagowania_31.10.2025.pdf",
+   "status": 404,
+   "final": null,
+   "ms": 1395,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://portugal2030.pt/wp-content/uploads/sites/3/2026/04/Parcerias-Inovacao-Social_ALGARVE-2026-7.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 501,
+   "result": "ok"
+  },
+  {
+   "url": "https://witkac.pl",
+   "status": 200,
+   "final": "https://witkac.pl/",
+   "ms": 870,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundacja.pzu.pl/_fileserver/item/1515019",
+   "status": 200,
+   "final": null,
+   "ms": 1301,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.dzialajlokalnie.pl/",
+   "status": 200,
+   "final": "https://dzialajlokalnie.pl/",
+   "ms": 2636,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundacja.orlen.pl/",
+   "status": null,
+   "error": "UND_ERR_SOCKET",
+   "ms": 1595,
+   "result": "blad_UND_ERR_SOCKET"
+  },
+  {
+   "url": "https://www.gov.pt/servicos/candidatura-ao-programa-de-apoio-juvenil",
+   "status": 200,
+   "final": null,
+   "ms": 688,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundacaolacaixa.pt",
+   "status": 403,
+   "final": "https://fundacaolacaixa.pt/",
+   "ms": 341,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.funduszeeuropejskie.gov.pl",
+   "status": 200,
+   "final": "https://funduszeeuropejskie.gov.pl/",
+   "ms": 1915,
+   "result": "ok"
+  },
+  {
+   "url": "https://portugal2030.pt",
+   "status": 200,
+   "final": "https://portugal2030.pt/",
+   "ms": 1730,
+   "result": "ok"
+  },
+  {
+   "url": "https://erasmus-plus.ec.europa.eu/pt-pt/node/58",
+   "status": 200,
+   "final": "https://erasmus-plus.ec.europa.eu/pt-pt/programme-guide/part-b/key-action-1/youth-participation",
+   "ms": 1067,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.funduszeeuropejskie.gov.pl/wyszukiwarka/",
+   "status": 200,
+   "final": "https://funduszeeuropejskie.gov.pl/wyszukiwarka/",
+   "ms": 2263,
+   "result": "ok"
+  },
+  {
+   "url": "https://premiosbpi.fundacaolacaixa.pt",
+   "status": 403,
+   "final": "https://premiosbpi.fundacaolacaixa.pt/",
+   "ms": 477,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://gulbenkian.pt",
+   "status": 200,
+   "final": "https://gulbenkian.pt/",
+   "ms": 460,
+   "result": "ok"
+  },
+  {
+   "url": "https://portugal2030.pt/avisos/",
+   "status": 200,
+   "final": null,
+   "ms": 1862,
+   "result": "ok"
+  },
+  {
+   "url": "https://gulbenkian.pt/en/apoios-lista/",
+   "status": 200,
+   "final": "https://gulbenkian.pt/en/bolsas-lista/",
+   "ms": 541,
+   "result": "ok"
+  },
+  {
+   "url": "https://cdn.gulbenkian.pt/civilsocietyfund/wp-content/uploads/sites/59/2026/07/Aviso-de-Concurso-01.pdf",
+   "status": 403,
+   "final": null,
+   "ms": 337,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://gulbenkian.pt/civilsocietyfund/",
+   "status": 200,
+   "final": null,
+   "ms": 621,
+   "result": "ok"
+  },
+  {
+   "url": "https://bipzip.cm-lisboa.pt",
+   "status": 403,
+   "final": "https://bipzip.cm-lisboa.pt/",
+   "ms": 375,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.juventude.pt",
+   "status": 200,
+   "final": "https://www.juventude.pt/pt/",
+   "ms": 1927,
+   "result": "ok"
+  },
+  {
+   "url": "https://ipdj.gov.pt",
+   "status": 200,
+   "final": "https://ipdj.gov.pt/",
+   "ms": 2295,
+   "result": "ok"
+  },
+  {
+   "url": "https://lisboaparapessoas.pt/wp-content/uploads/2026/07/programabipzip26_prop.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 746,
+   "result": "ok"
+  },
+  {
+   "url": "https://tvrinfo.ro/departamentul-pentru-romanii-de-pretutindeni-a-lansat-sesiunea-de-finantare-nerambursabila-2026/",
+   "status": 403,
+   "final": null,
+   "ms": 445,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.adrcentru.ro/wp-content/uploads/2026/05/ONG9.-Departamentul-pt-romanii-de-pretutindeni-Ghidul-de-de-finantare-nerambursabila-2026.pdf",
+   "status": 403,
+   "final": null,
+   "ms": 407,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.fdsc.ro/en/eea-civil-society-fund-in-romania-launches-7-calls-for-applications/",
+   "status": 200,
+   "final": null,
+   "ms": 921,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fdsc.ro",
+   "status": 200,
+   "final": "https://www.fdsc.ro/",
+   "ms": 1084,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.afcn-proiecte.ro/media/Anunt%20lansare%20concurs%20proiecte%20sesiunea%201%20-%202026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1133,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.afcn-proiecte.ro",
+   "status": 200,
+   "final": "https://www.afcn-proiecte.ro/",
+   "ms": 1201,
+   "result": "ok"
+  },
+  {
+   "url": "https://raiffeisencomunitati.ro",
+   "status": 403,
+   "final": "https://raiffeisencomunitati.ro/",
+   "ms": 801,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_ro",
+   "status": 200,
+   "final": null,
+   "ms": 231,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gazetadecarasseverin.ro/fundatia-comunitara-banatul-montan-a-lansat-apelul-de-proiecte-pentru-comunitate-in-miscare-2026/",
+   "status": 301,
+   "final": null,
+   "ms": 1307,
+   "result": "http_301"
+  },
+  {
+   "url": "https://www.finantare.fdsc.ro/library/files/fomvp-ghid-metodologic-fondul-de-finanta-1750228104.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1099,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundatiacomunitarabucuresti.ro",
+   "status": 200,
+   "final": "https://fundatiacomunitarabucuresti.ro/",
+   "ms": 1732,
+   "result": "ok"
+  },
+  {
+   "url": "https://financialintelligence.ro/34-finantatori-cheie-isi-deschid-datele-cu-privire-la-fondurile-alocate-sectorului-ong-intr-o-platforma-unica-la-nivel-national/",
+   "status": 200,
+   "final": null,
+   "ms": 238,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.adrcentru.ro",
+   "status": 403,
+   "final": "https://www.adrcentru.ro/",
+   "ms": 58,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.adrcentru.ro/wp-content/uploads/2026/08/ONG5.-Programul-EEA-Civil-Society-Fund-in-Romania.pdf",
+   "status": 403,
+   "final": null,
+   "ms": 160,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://fundatiacomunitarabucuresti.ro/2026/08/21/cartierul-perfect-aduce-schimbari-reale-pentru-viata-la-comun/",
+   "status": 200,
+   "final": null,
+   "ms": 1890,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.anpcdefp.ro",
+   "status": 200,
+   "final": "https://www.anpcdefp.ro/",
+   "ms": 1360,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.developmentaid.org/grants/view/1611092/cfas-call-no1-for-small-grants-slovakia",
+   "status": 403,
+   "final": null,
+   "ms": 290,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.finantare.ro",
+   "status": 200,
+   "final": "https://www.finantare.ro/",
+   "ms": 887,
+   "result": "ok"
+  },
+  {
+   "url": "https://hargitamegye.ro/wp-content/uploads/2026/08/Apeluri_Proiecte_Sociale_2026_34.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 678,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.teraz.sk/regiony/iniciativa-sadime-buducnost-otvara/1008057-clanok.html",
+   "status": 200,
+   "final": null,
+   "ms": 292,
+   "result": "ok"
+  },
+  {
+   "url": "https://hotnews.ro/?p=1981543",
+   "status": 200,
+   "final": "https://hotnews.ro/raiffeisen-comunitati-continua-sa-sustina-tot-ce-ne-uneste-cu-granturi-in-valoare-totala-de-1-milion-de-euro-1981543",
+   "ms": 1695,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.finantare.ro/stiri-opinii/stiri-finantari/stiri-granturi/page/10",
+   "status": 200,
+   "final": null,
+   "ms": 1158,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadaciaorange.sk",
+   "status": 403,
+   "final": "https://www.nadaciaorange.sk/",
+   "ms": 300,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.observatorulph.ro/eveniment/2793780-fundatia-comunitara-prahova-finanteaza-cluburile-de-stiinta-din-judet-cu-granturi-de-pana-la-10-000-de-lei",
+   "status": 200,
+   "final": null,
+   "ms": 2654,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.erasmusmais.pt",
+   "status": 200,
+   "final": "https://erasmusmais.pt/",
+   "ms": 5035,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadaciapontis.sk/wp-content/uploads/2026/02/Pomahame-pribehom_VYZVA.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 781,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.eset.com/int/nadacia-eset/",
+   "status": 200,
+   "final": null,
+   "ms": 593,
+   "result": "ok"
+  },
+  {
+   "url": "https://cdn0.erstegroup.com/content/dam/sk/slsp/nadacia/documents/grantova-vyzva-fond-pre-regionalnu-kulturu.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1147,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fpu.sk/wp-content/uploads/vyzva-ok-celorocna-vyzva-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 715,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.fpu.sk",
+   "status": 200,
+   "final": "https://www.fpu.sk/sk/",
+   "ms": 988,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadaciaslsp.sk",
+   "status": 200,
+   "final": "https://www.slsp.sk/sk/nadacia",
+   "ms": 1687,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.nadaciapontis.sk",
+   "status": 200,
+   "final": "https://www.nadaciapontis.sk/",
+   "ms": 1854,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ekopolis.sk",
+   "status": 200,
+   "final": "https://ekopolis.sk/",
+   "ms": 2431,
+   "result": "ok"
+  },
+  {
+   "url": "https://bratislavskykraj.sk/wp-content/uploads/2025/10/02-brds-zp-a-rozvoj-vidieka-2026-vyzva.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 851,
+   "result": "ok"
+  },
+  {
+   "url": "https://vajnory.sk/sites/default/files/2026-01/%286%29_Spr%C3%A1va%20o%20priebehu%20participat%C3%ADvneho%20rozpo%C4%8Dtu%20za%20rok%202025.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 864,
+   "result": "ok"
+  },
+  {
+   "url": "https://sita.sk/digitalna-bezpecnost-opat-v-centre-pozornosti-nadacia-orange-cez-grantovy-program-beznastrah-online-rozda-50-000-e/",
+   "status": 200,
+   "final": null,
+   "ms": 2373,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.pl/web/pozytek/rozpoczal-sie-nabor-wnioskow-do-konkursu-fers-budowa-i-rozwoj-potencjalu",
+   "status": null,
+   "error": "ECONNRESET",
+   "ms": 10252,
+   "result": "blad_ECONNRESET"
+  },
+  {
+   "url": "https://www.eset.com/int/nadacia-eset/grantova-vyzva-podpora-mladych/",
+   "status": 200,
+   "final": null,
+   "ms": 2306,
+   "result": "ok"
+  },
+  {
+   "url": "https://eurofondy.gov.sk/wp-content/uploads/2026/07/IPL-8-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 749,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.saaic.sk",
+   "status": 200,
+   "final": "https://www.saaic.sk/",
+   "ms": 1161,
+   "result": "ok"
+  },
+  {
+   "url": "https://bratislavskykraj.sk",
+   "status": 200,
+   "final": "https://bratislavskykraj.sk/",
+   "ms": 2032,
+   "result": "ok"
+  },
+  {
+   "url": "https://eurofondy.gov.sk",
+   "status": 200,
+   "final": "https://eurofondy.gov.sk/",
+   "ms": 1350,
+   "result": "ok"
+  },
+  {
+   "url": "https://eeagrants.org/node/25999",
+   "status": 404,
+   "final": null,
+   "ms": 881,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.minv.sk/swift_data/source/rozvoj_obcianskej_spolocnosti/vseobecne/Z%20dennikov_2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 1068,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.minv.sk/?rozvoj-obcianskej-spolocnosti",
+   "status": 404,
+   "final": null,
+   "ms": 1288,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.gov.si",
+   "status": 200,
+   "final": "https://www.gov.si/",
+   "ms": 641,
+   "result": "ok"
+  },
+  {
+   "url": "https://cnvos.si",
+   "status": 200,
+   "final": "https://cnvos.si/",
+   "ms": 1478,
+   "result": "ok"
+  },
+  {
+   "url": "https://cnvos.si/financna-podpora-za-nvo/impact4values20/razpisi/",
+   "status": 200,
+   "final": null,
+   "ms": 1450,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/zbirke/projekti-in-programi/programskladnvo/",
+   "status": 200,
+   "final": null,
+   "ms": 1306,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cnvos.si/razpisi/",
+   "status": 200,
+   "final": "https://cnvos.si/razpisi/",
+   "ms": 2060,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.movit.si",
+   "status": 200,
+   "final": "https://www.movit.si/",
+   "ms": 749,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.cnvos.si",
+   "status": 200,
+   "final": "https://cnvos.si/",
+   "ms": 2409,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/zbirke/javne-objave/javni-poziv-za-leto-2025-za-sofinanciranje-projektov-nvo/",
+   "status": 200,
+   "final": null,
+   "ms": 1969,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.iuventa.sk",
+   "status": 200,
+   "final": "https://nivam.sk/",
+   "ms": 3750,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/zbirke/javne-objave/javni-razpis-za-izvajanje-projektov-mednarodnega-razvojnega-sodelovanja-in-humanitarne-pomoci-v-obdobju-od-2027-do-2029/",
+   "status": 200,
+   "final": null,
+   "ms": 2024,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/novice/2026-03-25-javni-razpisi-za-sofinanciranje-nvo-na-podrocju-kmetijstva-gozdarstva-in-razvoja-podezelja/",
+   "status": 200,
+   "final": null,
+   "ms": 2120,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/zbirke/javne-objave/javni-razpis-za-izbor-vecletnih-kulturnih-projektov-na-podrocju-umetnosti-v-letih-20262029-sofinancirala-republika-slovenija-iz-proracuna-namenjenega-za-kulturo/",
+   "status": 200,
+   "final": null,
+   "ms": 1731,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.uradni-list.si",
+   "status": null,
+   "error": "CERT_HAS_EXPIRED",
+   "ms": 870,
+   "result": "blad_CERT_HAS_EXPIRED"
+  },
+  {
+   "url": "https://www.uradni-list.si/glasilo-uradni-list-rs/vsebina/2026000400022/javni-razpis-za-sofinanciranje-programov-in-projektov-na-podrocju-mladinskega-sektorja-v-mestni-obcini-koper-za-leto-2026-st--410-1612025-ob-107026",
+   "status": null,
+   "error": "CERT_HAS_EXPIRED",
+   "ms": 884,
+   "result": "blad_CERT_HAS_EXPIRED"
+  },
+  {
+   "url": "https://www.infosubvenciones.es/bdnstrans/GE/es/convocatorias",
+   "status": 200,
+   "final": null,
+   "ms": 626,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/zbirke/javne-objave/javni-poziv-za-sofinanciranje-programov-mladinskega-dela-v-letih-2026-in-2027/",
+   "status": 200,
+   "final": null,
+   "ms": 2754,
+   "result": "ok"
+  },
+  {
+   "url": "https://programaseuropeos.injuve.es/ces/",
+   "status": null,
+   "error": "CERT_SIGNATURE_FAILURE",
+   "ms": 592,
+   "result": "blad_CERT_SIGNATURE_FAILURE"
+  },
+  {
+   "url": "https://programaseuropeos.injuve.es/erasmus",
+   "status": null,
+   "error": "CERT_SIGNATURE_FAILURE",
+   "ms": 527,
+   "result": "blad_CERT_SIGNATURE_FAILURE"
+  },
+  {
+   "url": "https://www.infosubvenciones.es",
+   "status": 200,
+   "final": "https://www.infosubvenciones.es/bdnstrans/GE/es/inicio",
+   "ms": 1043,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundacionlacaixa.org/es/convocatorias-sociales",
+   "status": 403,
+   "final": null,
+   "ms": 331,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.aragon.es/-/solicitar-subvencion-programas-interes-social",
+   "status": 200,
+   "final": null,
+   "ms": 1303,
+   "result": "ok"
+  },
+  {
+   "url": "https://fundacionlacaixa.org",
+   "status": 403,
+   "final": "https://fundacionlacaixa.org/",
+   "ms": 502,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://fundacionlacaixa.org/documents/d/guest/convocatoria-social-cooperacion-internacional-2026-bases-pdf",
+   "status": 403,
+   "final": null,
+   "ms": 359,
+   "result": "blokuje_boty"
+  },
+  {
+   "url": "https://www.sepie.es",
+   "status": null,
+   "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+   "ms": 653,
+   "result": "blad_UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "url": "https://www.dsca.gob.es",
+   "status": 200,
+   "final": "https://www.dsca.gob.es/es",
+   "ms": 1944,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.dsca.gob.es/es/derechos-sociales/nueva-web-ongs-y-subvenciones",
+   "status": 200,
+   "final": null,
+   "ms": 1867,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.zaragoza.es/contenidos/ayudasysubvenciones/Bases-Subv-Juventud-Entidades-2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 804,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.ciudadreal.es/documentos/subvenciones/2026/juventud/Convocatoria_Subvenciones_2026.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 673,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.juntaex.es",
+   "status": 200,
+   "final": "https://www.juntaex.es/",
+   "ms": 1058,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.dsca.gob.es/es/comunicacion/notas-prensa/derechos-sociales-repartira-432-millones-euros-gobiernos-autonomicos",
+   "status": 200,
+   "final": null,
+   "ms": 2478,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.valencia.es/cas/actualidad/-/content/subvenciones-proyectos-familia-y-juventud-val%C3%A8ncia",
+   "status": 200,
+   "final": null,
+   "ms": 852,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.juntaex.es/es/w/3429?inheritRedirect=true",
+   "status": 200,
+   "final": null,
+   "ms": 1319,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.zaragoza.es",
+   "status": 200,
+   "final": "https://www.zaragoza.es/sede/",
+   "ms": 1658,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.arvsfonden.se",
+   "status": 200,
+   "final": "https://www.arvsfonden.se/",
+   "ms": 862,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.arvsfonden.se/ansoka/projektstod",
+   "status": 200,
+   "final": null,
+   "ms": 894,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mucf.se",
+   "status": 200,
+   "final": "https://www.mucf.se/",
+   "ms": 781,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mucf.se/sites/default/files/2026/04/vagledning-for-att-ansoka-om-organisationsbidrag-till-barn-och-ungdomsorganisationer-2027.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 779,
+   "result": "ok"
+  },
+  {
+   "url": "https://postkodstiftelsen.se",
+   "status": 200,
+   "final": "https://postkodlotterietsstiftelse.se/",
+   "ms": 969,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.gov.si/zbirke/storitve/uveljavljanje-financne-pomoci-de-minims-drustva/",
+   "status": 200,
+   "final": "https://www.gov.si/zbirke/storitve/uveljavljanje-financne-pomoci-nevladnim-organizacijam/",
+   "ms": 4777,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.valencia.es",
+   "status": 200,
+   "final": "https://www.valencia.es/cas/inicio",
+   "ms": 1886,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mcf.se",
+   "status": 200,
+   "final": "https://www.mcf.se/",
+   "ms": 675,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mcf.se/contentassets/032968aa75b6466dbb932dbccc30d2db/mcf-2026-01873-beslut-tilldelning-uppdragsersattning-ideella-organisationer-2026-anslag-2-6.pdf",
+   "status": 404,
+   "final": null,
+   "ms": 949,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://postkodstiftelsen.se/en/about-the-postcode-foundation",
+   "status": 404,
+   "final": "https://postkodlotterietsstiftelse.se/en/about-the-postcode-foundation",
+   "ms": 1463,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.ciudadreal.es",
+   "status": 200,
+   "final": "https://www.ciudadreal.es/",
+   "ms": 2708,
+   "result": "ok"
+  },
+  {
+   "url": "https://bygdegardarna.se",
+   "status": 200,
+   "final": "https://bygdegardarna.se/",
+   "ms": 1025,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.mucf.se/sites/default/files/2023/04/Kommunala%20st%C3%B6d%20och%20bidrag%20till%20%20civilsamh%C3%A4llesorganisationer.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 152,
+   "result": "ok"
+  },
+  {
+   "url": "https://bygdegardarna.se/wp-content/uploads/2025/09/Har-finns-pengarna-2025.pdf",
+   "status": 404,
+   "final": null,
+   "ms": 829,
+   "result": "nie_istnieje"
+  },
+  {
+   "url": "https://www.lycksele.se",
+   "status": 200,
+   "final": "https://www.lycksele.se/",
+   "ms": 843,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.lycksele.se/globalassets/bilder/3-naringsliv--arbete/allmanna-bilder-naringsliv--arbete/utlysningar-q4-2025.pdf",
+   "status": 200,
+   "final": null,
+   "ms": 824,
+   "result": "ok"
+  },
+  {
+   "url": "https://youth.europa.eu/solidarity/organisations/calls-for-proposals_sv",
+   "status": 200,
+   "final": null,
+   "ms": 1404,
+   "result": "ok"
+  },
+  {
+   "url": "https://malmo.se",
+   "status": 200,
+   "final": "https://malmo.se/",
+   "ms": 955,
+   "result": "ok"
+  },
+  {
+   "url": "https://malmo.se/Service/Kultur-och-fritid/Stod-till-kulturskapare/Tips-pa-stipendier-och-ekonomiska-stod-inom-kultur.html",
+   "status": 200,
+   "final": "https://malmo.se/For-foretag-och-verksamheter/Stod-till-kulturskapare/Tips-pa-stipendier-och-ekonomiska-stod-inom-kultur.html",
+   "ms": 1817,
+   "result": "ok"
+  },
+  {
+   "url": "https://www.utbyten.se",
+   "status": 200,
+   "final": "https://www.uhr.se/",
+   "ms": 2833,
+   "result": "ok"
+  }
+ ],
+ "rows": [
+  {
+   "country": "EU-wide / cross-border",
+   "name": "CERV - Union values operating grants (FPA + SGA)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "CERV - disability-rights EU networks operating grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "CERV - project strands (Citizens' engagement, Equality/rights, Daphne, Remembrance, Town twinning, Networks of towns)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "CERV national/regional re-granting intermediaries",
+   "research": "Unverified",
+   "official": "brak_adresu",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Erasmus+ - decentralised actions (KA1, KA2 incl. KA210 small-scale partnerships, KA154 youth participation)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Erasmus+ - centralised actions (e.g. sport KA2, European Youth Together, Jean Monnet)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "European Solidarity Corps - Solidarity Projects (ESC30)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "LIFE - NGO operating grants (FPA + SGA)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "LIFE - Standard Action Projects and other project types",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Creative Europe - Culture: European Cooperation Projects (small-scale)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "EU4Health - operating grants to health NGOs",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "EEA and Norway Grants - EEA Civil Society Fund (2021-2028)",
+   "research": "Search-verified (official domain)",
+   "official": "nie_istnieje",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "International Visegrad Fund - Visegrad Grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "International Visegrad Fund - Strategic Grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "International Visegrad Fund - V4 Gen Mini Grants",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Council of Europe - European Youth Foundation (not EU)",
+   "research": "Partially verified",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "European Cultural Foundation - Culture of Solidarity Fund / Culture Helps Solidarity",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Nordic Council of Ministers - Prosperous Future grant programme (Nordic-Baltic civil society cooperation)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Nordic Council of Ministers - NGO cooperation support programme (Nordic-Baltic)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "CBSS Project Support Facility (PSF)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Baltic Culture Fund",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Stronger Roots (CERV-funded matching for crowdfunding)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Bodossaki Foundation - European VOICES (CERV re-granting, GBV)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Transatlantic Foundation (GMF) with PDCS and AKE - civil society capacity programme",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Polish-Hungarian civil cooperation programme (13th edition)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Central European Initiative (CEI) - annual call",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "ESF+ (shared management)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "ESF+ - EaSI strand",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "ERDF",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Just Transition Fund",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "LEADER / CLLD (EAFRD under CAP Strategic Plans)",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "AMIF (Asylum, Migration and Integration Fund)",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Interreg (cross-border A, transnational B, interregional C) incl. Small Project / People-to-People funds",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Horizon Europe Cluster 2 (Culture, Creativity and Inclusive Society)",
+   "research": "Unverified",
+   "official": "brak_adresu",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "EU Funding & Tenders Portal",
+   "research": "Partially verified",
+   "official": "brak_adresu",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "European Youth Portal - ESC calls and organisations pages",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "Eurodesk programmes database",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "FundsforNGOs",
+   "research": "Search-verified (secondary source only)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "EU-wide / cross-border",
+   "name": "DevelopmentAid grants listings",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Austria",
+   "name": "OeAD - Erasmus+ Jugend and Europaeisches Solidaritaetskorps (National Agency)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "ProEuropeanValuesAT - ReGranting / Aktivitaetenfinanzierung",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Austrian Development Agency (ADA) - civil society framework programmes and EU complementary financing",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "BMFWF - Frauenprojektfoerderung",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Austria",
+   "name": "Bundeskanzleramt - AMIF/Integration call",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Bundeskanzleramt - Volksgruppenfoerderung",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Sozialministerium - Anerkennungsfonds fuer freiwilliges Engagement",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Austria",
+   "name": "Stadt Wien MA 27 - Entwicklungszusammenarbeit (NRO-Einzelprojekte)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Vienna Graetzloase (Aktionsprogramm) and Graetzllabor (LA21 Wien)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Fonds Gesundes Oesterreich / Wiener Gesundheitsfoerderung - Bewegte Nachbarschaft",
+   "research": "Search-verified (historical/planned)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Municipal grant lines listed in Transparenzportal (open to action groups)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Transparenzportal (federal grants database)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "Verband fuer gemeinnuetziges Stiften (stiften.at)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Austria",
+   "name": "radius Grassroots Foundation (planned)",
+   "research": "Search-verified (historical/planned)",
+   "official": "nie_istnieje",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Belgium",
+   "name": "King Baudouin Foundation (KBS-FRB) - Vis mon village ! 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "King Baudouin Foundation - Generations Solidaires",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "King Baudouin Foundation - Fonds Pauvrete des Enfants",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "King Baudouin Foundation - Digital For Youth and Devenir grands",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Buergerfonds Ostbelgien (KBS-managed, German-speaking Community)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Deutschsprachige Gemeinschaft - Jugendbuero and Jugendstrategieplan 2023-2027",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "JINT vzw - Flemish NA for Erasmus+ Youth and European Solidarity Corps",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Belgium",
+   "name": "Bureau International Jeunesse (BIJ) - FWB NA for Erasmus+ Youth and ESC",
+   "research": "Unverified",
+   "official": "blad_0",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Inspirons le Quartier / Inspireren in de wijk (Bruxelles Environnement)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Ville de Bruxelles - Rafraichir Bruxelles",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Watermael-Boitsfort - transition call",
+   "research": "Search-verified (official domain)",
+   "official": "nie_istnieje",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Belgium",
+   "name": "Wallonie - appels a projets",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "UVCW - calls list",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "monasbl.be - calls and funding news",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Belgium",
+   "name": "VLAIO Subsidiedatabank (Flanders)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Belgium",
+   "name": "Flemish Department of Culture, Youth and Media - amateur arts and bovenlokaal cultuur project grants",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Flemish Department of Environment - start-up subsidy 2024-2026 for regional thematic environmental associations",
+   "research": "Search-verified (official domain)",
+   "official": "blad_UND_ERR_SOCKET",
+   "calls": "blad_UND_ERR_SOCKET"
+  },
+  {
+   "country": "Belgium",
+   "name": "Gent - project subsidy for international youth exchanges",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Belgium",
+   "name": "Mechelen - subsidies for solidarity projects",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Belgium",
+   "name": "MPA Charleroi - calls list",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "EEA Civil Society Fund Bulgaria (2021-2028) - OSI-Sofia with WCIF",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Bulgarian Fund for Women - Values (Tsennosti) programme 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Bulgarian Fund for Women - Silna 2026 (feminist solidarity against GBV)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Workshop for Civic Initiatives Foundation (WCIF) - Parenting 2.0",
+   "research": "Search-verified (secondary source only)",
+   "official": "blad_0",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Bulgarian Center for Not-for-Profit Law (BCNL) - Grant Scheme 2 'Together for Causes'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Human Resource Development Centre (HRDC) - Erasmus+ and ESC National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Programme for Technical Assistance - civic participation procedure (EU cohesion)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "NGO Bulgaria / ngobg.info (BCNL)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Balkan Civil Society Development Network - What's New alerts",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "Nacionalna zaklada za razvoj civilnoga drustva (NZRCD)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "Ured za udruge Vlade RH + udruge.gov.hr (open calls listing)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "EEA Civil Society Fund Croatia (2021-2028) - Slagalica with SOLIDARNA and SMART",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "Zaklada Kultura nova - support programme",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "Zaklada Kultura nova - Potpora za mikro-inicijative i lokalno kulturno-umjetnicko djelovanje",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "City of Zagreb - public calls for associations",
+   "research": "Search-verified (official domain)",
+   "official": "blad_UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+   "calls": "blad_UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+  },
+  {
+   "country": "Croatia",
+   "name": "Ministry of Science, Education and Youth - grants to associations (out-of-institution education)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "Environmental Protection and Energy Efficiency Fund (FZOEU) - calls for CSOs",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "AMPEU - Erasmus+ and ESC National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "dlightfulservices - Kalendar natjecaja u kulturi",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "Panora.hr - natjecaji",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Croatia",
+   "name": "financijskepodrske.hr",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Cyprus",
+   "name": "EEA Civil Society Fund Cyprus (2021-2028) - NGO Support Centre with GrantXpert",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Cyprus",
+   "name": "EEA Grants bilateral fund Cyprus",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Cyprus",
+   "name": "EU Aid Programme for the Turkish Cypriot community - Cypriot Civil Society in Action",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Cyprus",
+   "name": "Youth Board of Cyprus (ONEK) - Youth Initiatives",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Cyprus",
+   "name": "ONEK - Green Volunteering programme",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Cyprus",
+   "name": "State support to voluntary organisations (142 organisations, 2026)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Cyprus",
+   "name": "Social Welfare Services - de minimis grant scheme for voluntary organisations",
+   "research": "Search-verified (official domain)",
+   "official": "http_500",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Cyprus",
+   "name": "Youth and Lifelong Learning Foundation (IDEP) - Erasmus+ and ESC National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Cyprus",
+   "name": "NGO Support Centre - funding news",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Cyprus",
+   "name": "Cyprus Funding Programmes Portal",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Fond pro obcanskou spolecnost (EEA Civil Society Fund CZ) - Nadace OSF + Vybor dobre vule - Nadace Olgy Havlove",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Nadace VIA (incl. Kaufland 'Uz to roste, uz to klici' community gardens)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Ceska sporitelna 'Dokazeme vic' (administered with Nadace VIA)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Czechia",
+   "name": "Nadace CEZ - grant programmes (Neziskovky, Stromy, Stopy a trasy, Podpora regionu, Oranzove hriste, Wellbeing)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Nadace Komercni banky - Srdecni zalezitost",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "MSMT - Prace s detmi a mladezi (youth NNO subsidies) and 'NNO uznana MSMT'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "MPSV - Dotacni rizeni pro rok 2027 (incl. 'Rodina')",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Ministry of the Interior - programme 10799 / integration courses 2027",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Ministry of Defence - NNO subsidies 2027",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Ministry of Agriculture - VR NNO 2027",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Urad vlady CR - Romani-community prevention and equal opportunities of women and men",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "MZV - Transition Promotion (TRANS) and Czech-Polish Forum",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Dum zahranicni spoluprace (DZS) - Erasmus+ Youth and ESC National Agency",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Hlavni mesto Praha - city grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Czechia",
+   "name": "Brnenska metropolitni oblast - 'Dotacni moznosti' bulletin",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Czechia",
+   "name": "Neziskovky.cz grant calendar",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Denmark",
+   "name": "Social- og Boligstyrelsen (SBST) - ansoegningspuljer (puljekalender)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "Slots- og Kulturstyrelsen (SLKS) - folkeoplysningspuljer",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "Koebenhavns Kommune - tilskud og puljer (incl. par. 18 volunteer social work)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "Copenhagen local committees (lokaludvalg) - local pools",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Denmark",
+   "name": "Nordea-fonden - Lokalpuljen",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Denmark",
+   "name": "Nordea-fonden - Renoveringspulje",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "VELUX FONDEN",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Denmark",
+   "name": "VILLUM FONDEN - social projects and volunteering",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "Spar Nord Fonden - small local grants",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Denmark",
+   "name": "Fonde.dk",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Denmark",
+   "name": "minforening.dk - 'Soeg stoette til din forening'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "Foreningstilskud.dk",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Denmark",
+   "name": "Hjerteforeningen - 'Fonde til lokale ansoegninger' (Aug 2026)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Denmark",
+   "name": "Erasmus+ / ESC National Agency Denmark (Uddannelses- og Forskningsstyrelsen)",
+   "research": "Unverified",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "KUSK - Kodanikuuhiskonna Sihtkapital (National Foundation of Civil Society)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "blad_UND_ERR_CONNECT_TIMEOUT"
+  },
+  {
+   "country": "Estonia",
+   "name": "Haridus- ja Teadusministeerium - youth-field calls and NGO partner grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "Eesti Kultuurkapital (Cultural Endowment of Estonia)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "Avatud Eesti Fond (Open Estonia Foundation)",
+   "research": "Search-verified (historical/planned)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "Tallinn City - project and activity support for non-profits",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Estonia",
+   "name": "Ministry of Foreign Affairs / Global Estonian - diaspora rounds",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "Rahvusarhiiv (National Archives) grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "Estdev - Estonian Centre for International Development",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Estonia",
+   "name": "Vabauhenduste Liit (Network of Estonian Nonprofit Organizations) - funding info",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Estonia",
+   "name": "Estonian Erasmus+ Youth / ESC National Agency",
+   "research": "Unverified",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "STEA - Sosiaali- ja terveysjarjestojen avustuskeskus",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "Ministry of Education and Culture (OKM) state grants via Haeavustuksia.fi",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Finland",
+   "name": "Opetushallitus (OPH/EDUFI) - national grants (e.g. Yleisavustus jarjestoille)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "Opetushallitus (OPH) - Erasmus+ and ESC National Agency (Solidarity Projects)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "Svenska kulturfonden",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "Kone Foundation (Koneen Saatio)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "Museovirasto - grants for cultural-heritage communities 2027",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "City of Helsinki - grants to associations",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "City of Helsinki - resident participation grant (asukasosallisuus)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Finland",
+   "name": "Regional NGO support centres (e.g. EKHVA, South Karelia)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "FDVA 2 - Fonds pour le developpement de la vie associative (fonctionnement-innovation)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Le Compte Asso",
+   "research": "Unverified",
+   "official": "blad_ECONNRESET",
+   "calls": "blad_ECONNRESET"
+  },
+  {
+   "country": "France",
+   "name": "Aides-territoires",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Service-public.fr - Subventions versees aux associations",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Corps europeen de solidarite - Agence Erasmus+ France Jeunesse et Sport (Agence du Service Civique)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "France",
+   "name": "Fonds de participation des habitants (FPH) - municipal / contrat de ville micro-grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "France",
+   "name": "Fondation de France - thematic appels a projets",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Fondation Societe Generale - appel a projets Insertion professionnelle 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Banque des Territoires (Caisse des Depots) - associations and ESS",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Ministry of Ecology - subsidies to associations",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Fondation Engagement Medias pour les Jeunes - 'Ma Parole !'",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "France",
+   "name": "Declics jeunes (Fondation de France)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "DSEE - Mikrofoerderprogramm 'Ehrenamt gewinnen. Engagement binden. Zivilgesellschaft staerken.'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "DSEE Foerderdatenbank",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Aktion Mensch e.V.",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Germany",
+   "name": "Bundesprogramm 'Demokratie leben!' - Partnerschaften fuer Demokratie (local action and initiative funds)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "JUGEND fuer Europa - Erasmus+ Youth and ESC National Agency",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Fonds Soziokultur e.V.",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Stiftung Mitarbeit - Starthilfefoerderung",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Germany",
+   "name": "Bewegungsstiftung",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Deutsche Postcode Lotterie",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Berlin FEIN-Mittel (Freiwilliges Engagement in Nachbarschaften)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Quartiersmanagement Berlin - Aktionsfonds",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Regionalkassen Tempelhof-Schoeneberg / Kiezkassen",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Foerderdatenbank des Bundes",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "Stiftungssuche (Bundesverband Deutscher Stiftungen)",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Germany",
+   "name": "Verbandsbuero Foerderdatenbank",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Germany",
+   "name": "foerderbase.de",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Greece",
+   "name": "EEA Civil Society Fund Greece (2021-2028) - Bodossaki Foundation with SolidarityNow",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Greece",
+   "name": "EEA Civil Society Fund Greece - Community Engagement Actions (small CSOs)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Greece",
+   "name": "Bodossaki Foundation - own thematic programmes (Safe Together, Healthy Ageing)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Greece",
+   "name": "Stavros Niarchos Foundation (SNF)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Greece",
+   "name": "John S. Latsis Public Benefit Foundation - Public Call for Unsolicited Grant Requests",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Greece",
+   "name": "Ministry of Climate Crisis and Civil Protection - support to volunteer civil-protection organisations",
+   "research": "Search-verified (secondary source only)",
+   "official": "blokuje_boty",
+   "calls": "ok"
+  },
+  {
+   "country": "Greece",
+   "name": "INEDIVIM - Erasmus+ Youth and ESC National Agency",
+   "research": "Unverified",
+   "official": "blokuje_boty",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "Nemzeti Egyuttmukodesi Alap (NEA / Civil Alap) - Bethlen Gabor Alapkezelo",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "Norveg Civil Alap / EEA Civil Society Fund Hungary - Okotars with Autonomia and Karpatok",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "EMET - youth/community calls (GYIA-KOZ-26 etc.)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "Tempus Kozalapitvany - Erasmus+ Youth and ESC National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Hungary",
+   "name": "Jozsefvaros (Budapest VIII) - Szomszedunnep 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "Budapest Fovaros - Civil Dij 2025-26",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "Sziget Szociety award",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "pafi.hu Palyazatfigyelo",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Hungary",
+   "name": "Hargita Megye Palyazatfigyelo (weekly Hungarian-language bulletins)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Community Foundation Ireland - Open Grant Rounds",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Local Enhancement Programme (LEP) 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "CLAR (Ceantair Laga Ard-Riachtanais)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Heritage Council - Community Heritage Grant Scheme",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "IHREC Human Rights and Equality Grants Scheme",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Shared Island Civic Society Fund",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Rethink Ireland",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Children's Promise Grants Programme",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "The Wheel / Funding Point",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Public Participation Networks (PPNs) - county grant listings",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Limerick Creative Communities Small Grants Scheme (Creative Ireland)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Galway City Social Inclusion Grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Limerick Community Climate Action Programme Phase 2 small grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Donegal County Council - funding programmes and grants list",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Ireland",
+   "name": "Leargas - Erasmus+ and ESC National Agency",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Ministero del Lavoro - Avviso n. 2/2026 (art. 72-73 Codice del Terzo Settore)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Regione Toscana - contributi interventi in ambito sociale",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Italy",
+   "name": "Provincia autonoma di Trento - contributi attivita di interesse generale enti di volontariato",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Regione Friuli Venezia Giulia - after-school projects by ETS",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Regione Emilia-Romagna - Bando Partecipazione 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Regione Lombardia - 'La Lombardia e dei giovani 2026' and Calendario Bandi",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blad_ECONNRESET"
+  },
+  {
+   "country": "Italy",
+   "name": "Agenzia Italiana per la Gioventu (AIG) - ESC and Erasmus+ Youth National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Agenzia Nazionale Erasmus+ INDIRE / INAPP",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Italy",
+   "name": "Fondazione Cariplo",
+   "research": "Partially verified",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Italy",
+   "name": "Fondazione CON IL SUD",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Con i Bambini (Fondo per il contrasto della poverta educativa minorile)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Fondazione CDP",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "PensoGiovane 2026 - Next Horizon (Ambito 7 Oglio Ovest, Chiari BS)",
+   "research": "Search-verified (official domain)",
+   "official": "nie_istnieje",
+   "calls": "ok"
+  },
+  {
+   "country": "Italy",
+   "name": "Italia non profit - bandi",
+   "research": "Unverified",
+   "official": "nie_istnieje",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Italy",
+   "name": "CSVnet / Centri di Servizio per il Volontariato - infobandi",
+   "research": "Unverified",
+   "official": "blad_0",
+   "calls": "blad_0"
+  },
+  {
+   "country": "Latvia",
+   "name": "Sabiedribas integracijas fonds (SIF) - NVO fonds (Latvian NGO Fund)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "SIF - Co-financing programme for NGOs in international projects (Lidzfinansejuma programma)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "SIF - minority NGO support calls",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "SIF - operating support for family-interest NGOs",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "Ministry of Foreign Affairs - development cooperation grant competition 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "Riga City - neighbourhood development societies and social-NGO support (apkaimes.lv)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "Riga participatory budget (lidzdalibas budzets)",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "Riga Education/Youth - free-time youth projects",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "Cesis municipality - initiative projects competition",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Latvia",
+   "name": "Latvian Civic Alliance (civicalliance.lv)",
+   "research": "Unverified",
+   "official": "blad_0",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Latvia",
+   "name": "JSPA (Jaunatnes starptautisko programmu agentura) - Erasmus+ Youth/ESC National Agency",
+   "research": "Unverified",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Lithuania",
+   "name": "NVO fondas / NGO Fund (Ministry of Social Security and Labour)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Lithuania",
+   "name": "Municipal measure 'Stiprinti bendruomenine veikla savivaldybese' (NGO action plan 2025-2028, measure 2.1.1)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Lithuania",
+   "name": "Socialiniu paslaugu prieziuros departamentas (SPPD) - NGO calls (NVOSG, LJS 2027, LGP 2026)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Lithuania",
+   "name": "Vilnius City Municipality - programme calls (e.g. public health 2026)",
+   "research": "Partially verified",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Lithuania",
+   "name": "Marijampole municipality - 2026 grant",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Lithuania",
+   "name": "Vilnius sports agency (vsaa.lt) - 2026 competition rules",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Lithuania",
+   "name": "NISC - NVO informacijos ir paramos centras",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Lithuania",
+   "name": "JRA / SMPF - Youth Affairs Agency and Erasmus+ NA",
+   "research": "Unverified",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "Oeuvre Nationale de Secours Grande-Duchesse Charlotte",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "Anefore asbl - Erasmus+ and ESC National Agency",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "MFSVA - subsides 'vivre-ensemble interculturel'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "MFSVA - PAN-AR anti-racism call 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "Ministere de la Culture - appels a projets",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "Kultur | lx - Arts Council Luxembourg",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "FOCUNA (Fonds culturel national)",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "Ministere de l'Environnement - Herbages 2026 / Zones humides 2026",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "LEADER Luxembourg - Welle Westen mini-project call",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "Fondation Sommer - intercultural youth/children arts call",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "AEHDL - appels a projets 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Luxembourg",
+   "name": "guichet.lu / echwellechkann.lu / culture.lu aid directory",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Malta",
+   "name": "MCVS - Voluntary Organisations Project Scheme (VOPS)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Malta",
+   "name": "MCVS - Small Initiatives Support Scheme (SIS)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Malta",
+   "name": "MCVS - NGO Co-Financing Fund (NCF)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Malta",
+   "name": "MCVS - other schemes (Sustainable Development Fund support, Utility Bills, IVOS, Community Support Scheme 2027, CSF, Training Initiatives)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Malta",
+   "name": "Ministry for Inclusion and the Voluntary Sector - Komunitajiet Aktar Inklussivi 2026",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Malta",
+   "name": "Agenzija Zghazagh - BOOST, INVEST, Youth Musical Training",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Malta",
+   "name": "EUPA - European Union Programmes Agency (Erasmus+ and ESC NA)",
+   "research": "Unverified",
+   "official": "blad_0",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Malta",
+   "name": "Ministry for Foreign and European Affairs - ODA grants to NGOs",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Oranje Fonds",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "VSBfonds",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Cultuurfonds (formerly Prins Bernhard Cultuurfonds)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Fonds 1818 - residents' initiatives track",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Kansfonds (historically Skanfonds)",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Erasmus+ Jeugd / European Solidarity Corps NA (NJi)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Amsterdam - buurtbudget and bewonersinitiatieven",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Utrecht - Buurtbudget and Initiatievenfonds",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "fondswervingonline.nl",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Fondsenwerving Nederland / cultuurfondswijzer.nl",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "Fondsenboek / regional fondsenboekje (e.g. Groningen 2024)",
+   "research": "Partially verified",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Netherlands",
+   "name": "KIS - overview of subsidies and funds (e.g. Sinti and Roma)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "NIW-CRSO - NOWEFIO (Rzadowy Program Fundusz Inicjatyw Obywatelskich 2021-2030)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "NIW-CRSO - PROO (Program Rozwoju Organizacji Obywatelskich 2018-2030)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "NIW-CRSO - Moc Malych Spolecznosci (2025-2030)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "NIW-CRSO - Rzadowy Program Fundusz Mlodziezowy 2022-2033",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "NIW-CRSO - Korpus Solidarnosci and Fundusz Inicjatyw Miedzynarodowego Roku Wolontariatu",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "Ministries' open competitions and FERS (ESF+) calls for NGOs (incl. KPRM FERS.04.12)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blad_ECONNRESET"
+  },
+  {
+   "country": "Poland",
+   "name": "Regional and municipal grants incl. art. 19a 'maly grant'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "Inicjatywa lokalna (art. 19b-19h ustawy o dzialalnosci pozytku publicznego)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "EEA Civil Society Fund Poland (2021-2028)",
+   "research": "Search-verified (official domain)",
+   "official": "nie_istnieje",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Poland",
+   "name": "FRSE - Erasmus+ and ESC National Agency",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "PAFW / Akademia Rozwoju Filantropii - Dzialaj Lokalnie",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "PAFW - Rownac Szanse (Male Granty, run by Fundacja Gotowi na Przyszlosc)",
+   "research": "Partially verified",
+   "official": "blad_ERR_TLS_CERT_ALTNAME_INVALID",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "Fundacja im. Stefana Batorego (incl. Program Rownych Praw - CERV re-granting, Stronger Roots)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Poland",
+   "name": "Fundacja ORLEN",
+   "research": "Search-verified (secondary source only)",
+   "official": "blad_UND_ERR_SOCKET",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "Fundacja PZU - grant competition on countering disinformation",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "Regional regranting schemes (Moc Malopolskich Spolecznosci, Malopolska Lokalnie, Bezpieczna Polska Lokalnie, Podlaskie microgrants)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "fundusze.ngo.pl (Klon/Jawor)",
+   "research": "Partially verified",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Poland",
+   "name": "witkac.pl",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Poland",
+   "name": "gov.pl/web/pozytek (Departament Pozytku Publicznego, KPRM)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Poland",
+   "name": "funduszeeuropejskie.gov.pl (EU funds portal and call search)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Portugal",
+   "name": "Portugal Inovacao Social - Parcerias para a Inovacao Social (EMPIS / regional PT2030 programmes)",
+   "research": "Partially verified",
+   "official": "blad_0",
+   "calls": "ok"
+  },
+  {
+   "country": "Portugal",
+   "name": "Portugal 2030 - Plano Anual de Avisos / Balcao dos Fundos",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Portugal",
+   "name": "IPDJ - Programa de Apoio Juvenil (PAJ)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Portugal",
+   "name": "Agencia Nacional Erasmus+ Juventude/Desporto e Corpo Europeu de Solidariedade",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Portugal",
+   "name": "Agencia Nacional Erasmus+ Educacao e Formacao",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Portugal",
+   "name": "Premios BPI Fundacao 'la Caixa' (Capacitar, Infancia, Seniores, Solidario) and Concurso Promove",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Portugal",
+   "name": "Fundacao Calouste Gulbenkian - grants (apoios)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Portugal",
+   "name": "EEA Civil Society Fund Portugal (Fundo Sociedade Civil) - Gulbenkian with Fundacao Bissaya Barreto",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Portugal",
+   "name": "Camara Municipal de Lisboa - BIP/ZIP (Bairros e Zonas de Intervencao Prioritaria)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "EEA Civil Society Fund in Romania (2021-2028) - FDSC-led consortium",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Administratia Fondului Cultural National (AFCN)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Departamentul pentru Romanii de Pretutindeni (DRP) and DRRM - non-reimbursable funding",
+   "research": "Search-verified (secondary source only)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Romania",
+   "name": "Fundatia Comunitara Bucuresti (FCB)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Fundatia Comunitara Prahova - Fondul Stiintescu 2026",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Fundatia Comunitara Banatul Montan - Comunitate in Miscare 2026",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "http_301"
+  },
+  {
+   "country": "Romania",
+   "name": "Fundatia OMV Petrom - 'Azi. Impreuna.' fund",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Raiffeisen Comunitati (Raiffeisen Bank Romania)",
+   "research": "Search-verified (secondary source only)",
+   "official": "blokuje_boty",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "ANPCDEFP - Erasmus+ and ESC National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "finantare.ro",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Platforma Finantatorilor / Donor Platform (Code for Romania)",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "Hargita County Council - weekly 'Apeluri de proiecte' digests",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Romania",
+   "name": "ADR Centru - 'ONG' call digests",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Slovakia",
+   "name": "EEA Civil Society Fund Slovakia - Nadacia Ekopolis (lead), OSF Bratislava, Karpatska nadacia",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Nadacia Ekopolis - Sadime buducnost",
+   "research": "Search-verified (secondary source only)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Nadacia Pontis (incl. Nadacny fond Telekom, Impact Lab)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Nadacia Orange - beznastrah.online",
+   "research": "Search-verified (secondary source only)",
+   "official": "blokuje_boty",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Nadacia Slovenskej sporitelne + OSF - Fond pre regionalnu kulturu",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Nadacia ESET - grant calls",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Fond na podporu umenia (FPU)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Bratislavsky samospravny kraj - Bratislavska regionalna dotacna schema (BRDS)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Municipal participatory budgets (e.g. Bratislava-Stare Mesto, Vajnory)",
+   "research": "Search-verified (official domain)",
+   "official": "brak_adresu",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Erasmus+ Youth / ESC National Agency (IUVENTA or SAAIC)",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "eurofondy.gov.sk - IPL information bulletins",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovakia",
+   "name": "Urad splnomocnenca vlady pre rozvoj obcianskej spolocnosti (MV SR)",
+   "research": "Partially verified",
+   "official": "nie_istnieje",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "EEA Civil Society Fund Slovenia (2021-2028)",
+   "research": "Search-verified (secondary source only)",
+   "official": "brak_adresu",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Slovenia",
+   "name": "CNVOS - IMPACT4VALUES 2.0 (CERV re-granting)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "CNVOS - NGO calls listing (razpisi)",
+   "research": "Partially verified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Sklad za razvoj NVO (NGO Development Fund) - Ministry of Public Administration",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Javni poziv - co-financing NGO projects selected under EU/EFTA programmes",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Ministry for Foreign and European Affairs - NGO development/humanitarian co-financing and 2027-2029 call",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Ministry of Agriculture - NGO calls (agriculture, forestry, rural development)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Urad RS za mladino (URSM) - youth-work programmes 2026-2027",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Ministry of Culture - JPR-VP-2026-2029 and JPR-REZ-2027",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Ministry calls: war-veterans NGOs 2026; de minimis aid for drustva 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Slovenia",
+   "name": "MOVIT - Erasmus+ Youth and ESC National Agency",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Municipal youth/NGO calls (MO Ljubljana, Koper, Kranj, Maribor)",
+   "research": "Search-verified (official domain)",
+   "official": "blad_CERT_HAS_EXPIRED",
+   "calls": "blad_CERT_HAS_EXPIRED"
+  },
+  {
+   "country": "Slovenia",
+   "name": "Uradni list RS - Razpisi section",
+   "research": "Search-verified (official domain)",
+   "official": "blad_CERT_HAS_EXPIRED",
+   "calls": "blad_CERT_HAS_EXPIRED"
+  },
+  {
+   "country": "Spain",
+   "name": "Subvenciones 0,7% IRPF/IS - tramo estatal (Ministerio de Derechos Sociales)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Spain",
+   "name": "0,7% IRPF - tramo autonomico (regional calls, e.g. Aragon, Extremadura, Murcia, Galicia)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Spain",
+   "name": "BDNS - Base de Datos Nacional de Subvenciones (infosubvenciones)",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Spain",
+   "name": "INJUVE - Agencia Nacional Espanola Erasmus+ Juventud y Cuerpo Europeo de Solidaridad",
+   "research": "Search-verified (official domain)",
+   "official": "blad_CERT_SIGNATURE_FAILURE",
+   "calls": "blad_CERT_SIGNATURE_FAILURE"
+  },
+  {
+   "country": "Spain",
+   "name": "SEPIE - Erasmus+ Education and Training National Agency",
+   "research": "Unverified",
+   "official": "blad_UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+   "calls": "brak_adresu"
+  },
+  {
+   "country": "Spain",
+   "name": "Fundacion 'la Caixa' - Convocatorias de Proyectos Sociales (territorial)",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Spain",
+   "name": "Fundacion 'la Caixa' - Convocatoria de Cooperacion Internacional 2026",
+   "research": "Search-verified (official domain)",
+   "official": "blokuje_boty",
+   "calls": "blokuje_boty"
+  },
+  {
+   "country": "Spain",
+   "name": "Junta de Extremadura - participacion juvenil Linea III (grupos de jovenes no asociados)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Spain",
+   "name": "Ayuntamiento de Zaragoza - Subvenciones Juventud a entidades 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Spain",
+   "name": "Ayuntamiento de Ciudad Real - Subvenciones proyectos de iniciativa juvenil 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Spain",
+   "name": "Ayuntamiento de Valencia - Subvenciones proyectos familia y juventud",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Sweden",
+   "name": "Allmanna arvsfonden (Swedish Inheritance Fund)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Sweden",
+   "name": "MUCF - statsbidrag (organisationsbidrag 2027 and engagement grant)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Sweden",
+   "name": "Svenska Postkodstiftelsen",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Sweden",
+   "name": "Myndigheten for civilt forsvar (MCF) - uppdragsersattning till ideella organisationer 2026",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Sweden",
+   "name": "UHR / Utbyten.se - Erasmus+ and ESC National Agency",
+   "research": "Unverified",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Sweden",
+   "name": "Bygdegardarnas Riksforbund - 'Har finns pengarna 2025'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "nie_istnieje"
+  },
+  {
+   "country": "Sweden",
+   "name": "Lycksele kommun - 'Utlysningar Q4 2025'",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Sweden",
+   "name": "Malmo stad - tips on cultural grants",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  },
+  {
+   "country": "Sweden",
+   "name": "Municipal foreningsbidrag (all kommuner)",
+   "research": "Search-verified (official domain)",
+   "official": "ok",
+   "calls": "ok"
+  }
+ ]
+}

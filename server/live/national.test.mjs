@@ -29,7 +29,8 @@ describe('katalog krajowy (26 państw UE poza Polską)', () => {
       expect(sourceForUrl(f.url)?.id, f.id).toBe(f.id)
       for (const t of f.themes) expect(CONCEPT_LABELS[t], `${f.id}: ${t}`).toBeTruthy()
       expect(f.note).not.toMatch(/[ąćęłńśźż]/)
-      expect(f.verified).toBeNull()
+      // ręczny katalog: niesprawdzony (null); research: data sprawdzenia adresu (HTTP 200) albo null
+      if (f.verified !== null) expect(f.verified).toMatchObject({ at: expect.stringMatching(/^20\d{2}-\d{2}-\d{2}$/), how: 'http' })
       expect(f.kind).toBe('search')
     }
     expect(Object.keys(CONCEPT_LABELS_EN).sort()).toEqual(Object.keys(CONCEPT_LABELS).sort())
