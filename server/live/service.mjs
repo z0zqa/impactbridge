@@ -390,7 +390,8 @@ export function createLiveService({ db, fetcher, ec, web = [], ai = null, source
         const perQuery = []
         const qs = foreign ? (interp.queries.national ?? []) : interp.queries.pl
         // w edycji europejskiej wyszukiwarka może zawęzić wyniki do oficjalnych domen kraju i UE (Claude web search)
-        const allowedDomains = foreign ? [...new Set([...sources.filter((x) => inScope.has(x.id)).flatMap((x) => x.domains.filter((d) => /\./.test(d) && !d.startsWith('.'))), 'europa.eu'])] : undefined
+        // domeny z katalogu (także z researchu); wpis ze ścieżką („gov.ie/en/…”) → sama domena – API wyszukiwarki przyjmuje domeny
+        const allowedDomains = foreign ? [...new Set([...sources.filter((x) => inScope.has(x.id)).flatMap((x) => [...x.domains, x.searchDomain].filter(Boolean).map((d) => d.split('/')[0]).filter((d) => /\./.test(d) && !d.startsWith('.'))), 'europa.eu'])] : undefined
         for (const q of qs.slice(0, 8)) { const r = await w.search(q, { lang: foreign ? 'en' : 'pl', allowedDomains, country }); perQuery.push(r); diag.queries.push({ provider: w.label, query: q, results: r.length }) }
         mark('zapytania')
         // na zmianę z każdego zapytania (żeby lokalne zapytania nie zostały wyparte przez ogólne), bez agregatorów na początku

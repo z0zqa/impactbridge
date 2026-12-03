@@ -50,7 +50,8 @@ describe('źródła właściwe dla kraju organizacji', () => {
     expect(sourcesForCountry('CZ').map((s) => s.id)).toContain('z-ivf')
     const pl = sourcesForCountry('PL')
     expect(pl.map((s) => s.id)).toEqual(expect.arrayContaining(['niw', 'ec-ft', 'z-eea', 'z-ivf']))
-    expect(pl.some((s) => NATIONAL_FUNDERS.includes(s))).toBe(false)
+    // programy ogólnounijne obejmujące Polskę (np. Rada Nordycka, CBSS) są dozwolone – nie źródła krajowe innych państw
+    expect(pl.some((s) => NATIONAL_FUNDERS.includes(s) && s.country !== 'EU')).toBe(false)
   })
   it('wersja angielska wpisów ogólnoeuropejskich', () => {
     const ec = SOURCES.find((s) => s.id === 'ec-ft')

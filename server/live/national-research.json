@@ -1,0 +1,6239 @@
+[
+ {
+  "id": "eu-r-coe-int",
+  "name": "Council of Europe - European Youth Foundation (not EU)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EU",
+  "domains": [
+   "coe.int"
+  ],
+  "searchDomain": "coe.int",
+  "url": "https://www.coe.int/en/web/european-youth-foundation/deadlines",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Youth NGOs and networks",
+  "informal": "Pilot activities historically open to local groups (unverified; new rules not checked)",
+  "note": "Grants to youth NGOs/networks: pilot activities, international activities, annual work plans, structural grants. Operational Regulation reformed (former regulation applied until 23 Dec 2025).",
+  "amounts": "Not verified (no current ceilings found)",
+  "language": "English/French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-norden-org",
+  "name": "Nordic Council of Ministers - Prosperous Future grant programme (Nordic-Baltic civil society cooperation)",
+  "type": "zagraniczna",
+  "countries": [
+   "DK",
+   "EE",
+   "FI",
+   "LT",
+   "LV",
+   "PL",
+   "SE"
+  ],
+  "category": "foreign",
+  "country": "EU",
+  "domains": [
+   "norden.org"
+  ],
+  "searchDomain": "norden.org",
+  "url": "https://www.norden.org/en/funding-opportunities/open-call-prosperous-future-grant-programme-invites-civil-society",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "CSOs from Nordic countries, Estonia, Latvia, Lithuania, Poland",
+  "informal": "No / not publicly specified",
+  "note": "Civil-society cooperation projects between Nordic and Baltic/Polish CSOs; projects 1 Jun 2027 - 31 Aug 2028.",
+  "amounts": "EUR 45,000-65,000 per project",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-norden-lt",
+  "name": "Nordic Council of Ministers - NGO cooperation support programme (Nordic-Baltic)",
+  "type": "zagraniczna",
+  "countries": [
+   "DK",
+   "EE",
+   "FI",
+   "LT",
+   "LV",
+   "SE"
+  ],
+  "category": "foreign",
+  "country": "EU",
+  "domains": [
+   "norden.lt"
+  ],
+  "searchDomain": "norden.lt",
+  "url": "https://norden.lt/en/programme/support-programme-for-non-governmental-organisations-cooperation-between-the-nordic-and-baltic-countries/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "NGOs",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "NGO cooperation support programme (Lithuania office page).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-cbss-org",
+  "name": "CBSS Project Support Facility (PSF)",
+  "type": "zagraniczna",
+  "countries": [
+   "DE",
+   "DK",
+   "EE",
+   "FI",
+   "LT",
+   "LV",
+   "PL",
+   "SE"
+  ],
+  "category": "foreign",
+  "country": "EU",
+  "domains": [
+   "cbss.org"
+  ],
+  "searchDomain": "cbss.org",
+  "url": "https://cbss.org/psf/psf-2026-call/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Project support facility for Baltic Sea region cooperation; 2026 call page exists.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-kulka-ee-news",
+  "name": "Baltic Culture Fund",
+  "type": "zagraniczna",
+  "countries": [
+   "EE",
+   "LT",
+   "LV"
+  ],
+  "category": "foreign",
+  "country": "EU",
+  "domains": [
+   "kulka.ee/news"
+  ],
+  "searchDomain": "kulka.ee",
+  "url": "https://kulka.ee/news/the-baltic-culture-fund-open-call-until-february-22-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Cultural actors in EE/LV/LT (details not captured)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Annual call for cultural cooperation among the three Baltic states.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Not publicly specified (in sources found)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-bodossaki-gr-en-two-and-a-half-million-e",
+  "name": "Bodossaki Foundation - European VOICES (CERV re-granting, GBV)",
+  "type": "ue",
+  "countries": [
+   "CY",
+   "GR"
+  ],
+  "category": "eu",
+  "country": "EU",
+  "domains": [
+   "bodossaki.gr/en/two-and-a-half-million-euros-for-the-prevention-and-combating-of-gender-based-violence-in-greece-and-cyprus-through-the-new-european-voices-programme"
+  ],
+  "searchDomain": "bodossaki.gr",
+  "url": "https://www.bodossaki.gr/en/two-and-a-half-million-euros-for-the-prevention-and-combating-of-gender-based-violence-in-greece-and-cyprus-through-the-new-european-voices-programme/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "CSOs in Greece and Cyprus",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "EUR 2.5m programme for preventing and combating gender-based violence.",
+  "amounts": "Programme EUR 2.5m",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-gmfus-org",
+  "name": "Transatlantic Foundation (GMF) with PDCS and AKE - civil society capacity programme",
+  "type": "prywatna",
+  "countries": [
+   "HU",
+   "SK"
+  ],
+  "category": "private",
+  "country": "EU",
+  "domains": [
+   "gmfus.org"
+  ],
+  "searchDomain": "gmfus.org",
+  "url": "https://www.gmfus.org/program-na-posilnenie-kapacit-obcianskej-spolocnosti-v-madarsku-na-slovensku",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "rozwoj-org"
+  ],
+  "tags": [],
+  "applicants": "Civic associations, NGOs and informal civic groups",
+  "informal": "Yes (direct)",
+  "note": "7-month mentoring programme (2 h/month); priority for small rural, women-led and minority groups.",
+  "amounts": "Non-financial (mentoring)",
+  "language": "Slovak/Hungarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-cei-int",
+  "name": "Central European Initiative (CEI) - annual call",
+  "type": "publiczna",
+  "countries": [
+   "BG",
+   "CZ",
+   "HR",
+   "HU",
+   "IT",
+   "PL",
+   "RO",
+   "SI",
+   "SK"
+  ],
+  "category": "national_public",
+  "country": "EU",
+  "domains": [
+   "cei.int"
+  ],
+  "searchDomain": "cei.int",
+  "url": "https://www.cei.int/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Annual call announced via gov.si.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Not publicly specified (in sources found)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-programmes-eurodesk-eu",
+  "name": "Eurodesk programmes database",
+  "category": "aggregator",
+  "country": "EU",
+  "domains": [
+   "programmes.eurodesk.eu"
+  ],
+  "searchDomain": "programmes.eurodesk.eu",
+  "url": "https://programmes.eurodesk.eu/eu/programme/20933/eu",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Database of youth funding opportunities, incl. ESC Solidarity Projects.",
+  "amounts": "n/a",
+  "language": "Multilingual",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-www2-fundsforngos-org",
+  "name": "FundsforNGOs",
+  "category": "aggregator",
+  "country": "EU",
+  "domains": [
+   "www2.fundsforngos.org"
+  ],
+  "searchDomain": "www2.fundsforngos.org",
+  "url": "https://www2.fundsforngos.org/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Global grant listing site frequently surfacing EU and national calls (used in this dataset only as secondary evidence; confirm on funder sites).",
+  "amounts": "n/a",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "eu-r-developmentaid-org",
+  "name": "DevelopmentAid grants listings",
+  "category": "aggregator",
+  "country": "EU",
+  "domains": [
+   "developmentaid.org"
+  ],
+  "searchDomain": "developmentaid.org",
+  "url": "https://www.developmentaid.org/grants/view/1715847/active-communities-protected-rights-sustainable-future-project-grants",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Grant listings incl. EEA Civil Society Fund calls (secondary evidence).",
+  "amounts": "n/a",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-proeuropeanvalues-at",
+  "name": "ProEuropeanValuesAT - ReGranting / Aktivitaetenfinanzierung",
+  "type": "ue",
+  "category": "eu",
+  "country": "AT",
+  "domains": [
+   "proeuropeanvalues.at"
+  ],
+  "searchDomain": "proeuropeanvalues.at",
+  "url": "https://proeuropeanvalues.at/5mio-staerkung-zivilgesellschaft/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Civil society organisations in Austria; one activity per organisation per call",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "CERV-funded regranting to Austrian civil society.",
+  "amounts": "Up to EUR 1m total in call; small 'agile activities' line EUR 3,000-15,000",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-entwicklung-at",
+  "name": "Austrian Development Agency (ADA) - civil society framework programmes and EU complementary financing",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "AT",
+  "domains": [
+   "entwicklung.at"
+  ],
+  "searchDomain": "entwicklung.at",
+  "url": "https://www.entwicklung.at/akteure/zivilgesellschaft/eu-ergaenzungsfinanzierung",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Austrian CSOs; EU co-financing needs EC-recognised partners with at least 2% own contribution",
+  "informal": "No",
+  "note": "Framework programmes (3-4 years, need prior ADA experience; no EoIs accepted at time of search) and co-financing of EU-funded projects; development-education call.",
+  "amounts": "EU complementary financing EUR 50,000-500,000 per project",
+  "language": "German (English pages)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-bmfwf-gv-at",
+  "name": "BMFWF - Frauenprojektfoerderung",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "AT",
+  "domains": [
+   "bmfwf.gv.at"
+  ],
+  "searchDomain": "bmfwf.gv.at",
+  "url": "https://www.bmfwf.gv.at/frauen-und-gleichstellung/services/frauenprojektfoerderungen/foerderungsaufruf_2026.html",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "Organisations working on women's self-determination",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Annual call for women's projects (economic and health self-determination).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-bundeskanzleramt-gv-at",
+  "name": "Bundeskanzleramt - AMIF/Integration call",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "AT",
+  "domains": [
+   "bundeskanzleramt.gv.at"
+  ],
+  "searchDomain": "bundeskanzleramt.gv.at",
+  "url": "https://www.bundeskanzleramt.gv.at/dam/jcr:7e7a9efa-1e0e-4fc6-99ea-e5f5e2e7ca0b/amif_2025_2026_aufruf_projektvorschlaege.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wlaczenie"
+  ],
+  "tags": [],
+  "applicants": "National and international NGOs and others",
+  "informal": "No",
+  "note": "AMIF 2025/26 call for project proposals.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-wien-gv-at",
+  "name": "Stadt Wien MA 27 - Entwicklungszusammenarbeit (NRO-Einzelprojekte)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "AT",
+  "domains": [
+   "wien.gv.at"
+  ],
+  "searchDomain": "wien.gv.at",
+  "url": "https://www.wien.gv.at/pdf/ma27/foerderrichtlinie-entwicklungszusammenarbeit.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Vereine and Stiftungen seated in Vienna",
+  "informal": "No",
+  "note": "City of Vienna development-cooperation grants (SDG 10); MA 7 culture grants also exist (individual artists).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-bundeskanzleramt-gv-at-themen-nachhaltig",
+  "name": "Vienna Graetzloase (Aktionsprogramm) and Graetzllabor (LA21 Wien)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "AT",
+  "domains": [
+   "bundeskanzleramt.gv.at/themen/nachhaltige-entwicklung-agenda-2030"
+  ],
+  "searchDomain": "bundeskanzleramt.gv.at",
+  "url": "https://www.bundeskanzleramt.gv.at/themen/nachhaltige-entwicklung-agenda-2030/erfolgsgeschichten-agenda-2023/erfolgsgeschichten-aus-2026/aktionsprogramm-graetzloase.html",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Neighbourhood actions (parklets, gardens, play streets, street parties; over 150 actions in 2026) and district-budget projects.",
+  "amounts": "Graetzllabor projects cost EUR 5,000-15,000",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-transparenzportal-gv-at",
+  "name": "Transparenzportal (federal grants database)",
+  "category": "aggregator",
+  "country": "AT",
+  "domains": [
+   "transparenzportal.gv.at"
+  ],
+  "searchDomain": "transparenzportal.gv.at",
+  "url": "https://transparenzportal.gv.at/tdb/tp/situation/npo/gesellschaft-und-verantwortung/gesellschaft-politik/alle",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Lists federal, Laender and municipal funding services for NPOs; some entries open to individuals and groups without association.",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-stiften-at",
+  "name": "Verband fuer gemeinnuetziges Stiften (stiften.at)",
+  "category": "aggregator",
+  "country": "AT",
+  "domains": [
+   "stiften.at"
+  ],
+  "searchDomain": "stiften.at",
+  "url": "https://www.stiften.at/newsletter/newsletter-juni-2026/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "cyfrowe"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Foundation network; newsletter relays foundation calls (e.g. an open-internet call of EUR 300,000 total, up to EUR 60,000 per project, Vereine eligible; funder not named).",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "at-r-radius-or-at",
+  "name": "radius Grassroots Foundation (planned)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "AT",
+  "domains": [
+   "radius.or.at"
+  ],
+  "searchDomain": "radius.or.at",
+  "url": "https://radius.or.at/stiftung/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Planned foundation for social movements and democracy; launch planned from autumn 2026, status unconfirmed.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (historical/planned)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-jugendbuero-be",
+  "name": "Deutschsprachige Gemeinschaft - Jugendbuero and Jugendstrategieplan 2023-2027",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "jugendbuero.be"
+  ],
+  "searchDomain": "jugendbuero.be",
+  "url": "https://www.jugendbuero.be/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez",
+   "wlaczenie",
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Institutions and associations; informal youth groups for ESC",
+  "informal": "Yes for ESC Solidarity Projects (EU rule); other lines not specified",
+  "note": "Jugendbuero is the Erasmus+ Youth/ESC NA for the German-speaking Community; Jugendstrategieplan offers grants for special projects; a local poverty/integration project call existed (Dec 2024).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-lesbij-be",
+  "name": "Bureau International Jeunesse (BIJ) - FWB NA for Erasmus+ Youth and ESC",
+  "type": "ue",
+  "category": "eu",
+  "country": "BE",
+  "domains": [
+   "lesbij.be"
+  ],
+  "searchDomain": "lesbij.be",
+  "url": "https://www.lesbij.be/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Organisations; groups of young people",
+  "informal": "Yes (ESC; directly or via supporting organisation)",
+  "note": "Runs ESC for the Federation Wallonie-Bruxelles; a supporting organisation can apply on a youth group's behalf.",
+  "amounts": "EU lump sums",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-inspironslequartier-brussels",
+  "name": "Inspirons le Quartier / Inspireren in de wijk (Bruxelles Environnement)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "inspironslequartier.brussels"
+  ],
+  "searchDomain": "inspironslequartier.brussels",
+  "url": "https://inspironslequartier.brussels/en-pratique/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "srodowisko",
+   "gospodarka-obiegu",
+   "mobilnosc",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Pilot group of at least 5 citizens; project in Brussels Region",
+  "informal": "Yes (direct)",
+  "note": "Merged citizen calls (sustainable/green neighbourhoods, community gardens, composting); support plus project funding.",
+  "amounts": "Up to EUR 15,000",
+  "language": "FR/NL",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-bruxelles-be",
+  "name": "Ville de Bruxelles - Rafraichir Bruxelles",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "bruxelles.be"
+  ],
+  "searchDomain": "bruxelles.be",
+  "url": "https://www.bruxelles.be/appel-projets-inspirons-le-quartier",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "retencja",
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "City of Brussels 2026 call on urban cooling.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "FR/NL",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-watermael-boitsfort-be",
+  "name": "Watermael-Boitsfort - transition call",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "watermael-boitsfort.be"
+  ],
+  "searchDomain": "watermael-boitsfort.be",
+  "url": "https://watermael-boitsfort.be/fr/vivre-a-watermael-boitsfort/transition/appel-a-projets",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Commune call for transition projects.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-wallonie-be",
+  "name": "Wallonie - appels a projets",
+  "category": "aggregator",
+  "country": "BE",
+  "domains": [
+   "wallonie.be"
+  ],
+  "searchDomain": "wallonie.be",
+  "url": "https://wallonie.be/fr/appels-a-projets",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Per call",
+  "informal": "Per call",
+  "note": "Central list of Walloon Region calls; eligibility per call.",
+  "amounts": "n/a",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-uvcw-be-appels-a-projets-liste",
+  "name": "UVCW - calls list",
+  "category": "aggregator",
+  "country": "BE",
+  "domains": [
+   "uvcw.be/appels-a-projets/liste"
+  ],
+  "searchDomain": "uvcw.be",
+  "url": "https://uvcw.be/appels-a-projets/liste",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Union of Walloon municipalities' list of calls (ESC, WBI, KBS), e.g. WBI sustainable-development partnership call (submit before 15 Sep 2026).",
+  "amounts": "n/a",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-monasbl-be-nouvelles-financement",
+  "name": "monasbl.be - calls and funding news",
+  "category": "aggregator",
+  "country": "BE",
+  "domains": [
+   "monasbl.be/nouvelles/financement"
+  ],
+  "searchDomain": "monasbl.be",
+  "url": "https://www.monasbl.be/nouvelles/financement/les-appels-projets-saisir-en-ce-debut-dannee-2026",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "French-language listing of current calls for asbl.",
+  "amounts": "n/a",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-vlaio-be",
+  "name": "VLAIO Subsidiedatabank (Flanders)",
+  "category": "aggregator",
+  "country": "BE",
+  "domains": [
+   "vlaio.be"
+  ],
+  "searchDomain": "vlaio.be",
+  "url": "https://www.vlaio.be/nl/subsidies-financiering/subsidiedatabank",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a (some measures yes)",
+  "note": "Official Flemish database of support measures; some measures (e.g. heritage support) open to a vzw, feitelijke vereniging or individual.",
+  "amounts": "n/a",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-vlamo-be",
+  "name": "Flemish Department of Culture, Youth and Media - amateur arts and bovenlokaal cultuur project grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "vlamo.be"
+  ],
+  "searchDomain": "vlamo.be",
+  "url": "https://www.vlamo.be/subsidies",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Non-profit legal entities (vzw)",
+  "informal": "No (feitelijke vereniging only for international amateur-arts projects, or as partner)",
+  "note": "Project grants under the Amateurkunstendecreet 2024 and bovenlokaal cultuurdecreet; updated maxima for 2026 submissions.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-omgeving-vlaanderen-be",
+  "name": "Flemish Department of Environment - start-up subsidy 2024-2026 for regional thematic environmental associations",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "omgeving.vlaanderen.be"
+  ],
+  "searchDomain": "omgeving.vlaanderen.be",
+  "url": "https://omgeving.vlaanderen.be/nl/subsidies-premies-en-steunmaatregelen/subsidiefiche-startsubsidie-2024-2026-voor-gewestelijke-thematische-omgevingsverenigingen",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Environmental associations",
+  "informal": "No",
+  "note": "Start-up subsidy for regional thematic environmental associations.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-stad-gent",
+  "name": "Gent - project subsidy for international youth exchanges",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "stad.gent"
+  ],
+  "searchDomain": "stad.gent",
+  "url": "https://stad.gent/nl/kinderen/stadsbestuur/wat-doet-het-bestuur/gent-kind-en-jeugdvriendelijke-stad/projectsubsidie-voor-internationale-uitwisselingen-voor-jongeren-en-jeugdwerkers-aanvragen",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "lokalne",
+   "mobilnosc"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Municipal project subsidy for international exchanges of young people and youth workers.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-mechelen-be",
+  "name": "Mechelen - subsidies for solidarity projects",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BE",
+  "domains": [
+   "mechelen.be"
+  ],
+  "searchDomain": "mechelen.be",
+  "url": "https://mechelen.be/solidarity-projects-subsidies",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Municipal subsidy linked to solidarity projects; names JINT as contact.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "be-r-mpacharleroi-be",
+  "name": "MPA Charleroi - calls list",
+  "category": "aggregator",
+  "country": "BE",
+  "domains": [
+   "mpacharleroi.be"
+  ],
+  "searchDomain": "mpacharleroi.be",
+  "url": "https://mpacharleroi.be/appels-a-projets/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Maison de la Participation et des Associations local list of calls.",
+  "amounts": "n/a",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-osis-bg",
+  "name": "EEA Civil Society Fund Bulgaria (2021-2028) - OSI-Sofia with WCIF",
+  "type": "zagraniczna",
+  "category": "foreign",
+  "country": "BG",
+  "domains": [
+   "osis.bg"
+  ],
+  "searchDomain": "osis.bg",
+  "url": "https://osis.bg/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "srodowisko",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "New EEA civil-society fund launched 12 May 2026 in Sofia; priorities democratic values and civic participation, human rights and social justice, gender equality, climate action. activecitizensfund.bg is the old 2014-2021 domain.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Bulgarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-bgfundforwomen-org",
+  "name": "Bulgarian Fund for Women - Values (Tsennosti) programme 2026",
+  "type": "prywatna",
+  "category": "private",
+  "country": "BG",
+  "domains": [
+   "bgfundforwomen.org"
+  ],
+  "searchDomain": "bgfundforwomen.org",
+  "url": "https://bgfundforwomen.org/2026/04/06/bfw-obyavyava-programa-cennosti-za-finansirane-na-proekti-na-grazhdanski-organizacii/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Civil society organisations (public benefit)",
+  "informal": "No (unregistered groups and individuals explicitly ineligible)",
+  "note": "Project funding for civil organisations; 28 organisations received almost EUR 1.5m.",
+  "amounts": "Programme budget EUR 1,489,644.34",
+  "language": "Bulgarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-fri-bg",
+  "name": "Workshop for Civic Initiatives Foundation (WCIF) - Parenting 2.0",
+  "type": "prywatna",
+  "category": "private",
+  "country": "BG",
+  "domains": [
+   "fri.bg"
+  ],
+  "searchDomain": "fri.bg",
+  "url": "https://www.fri.bg/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "dzieci"
+  ],
+  "tags": [],
+  "applicants": "Informal parent groups; parent initiatives",
+  "informal": "Yes (direct)",
+  "note": "Second competition (opened 4 Mar 2026) supporting informal parent groups and parent initiatives; WCIF is also EEA CSF partner.",
+  "amounts": "Up to EUR 10,000 (informal parent groups); up to EUR 30,000 (parent initiatives)",
+  "language": "Bulgarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-bcnl-org",
+  "name": "Bulgarian Center for Not-for-Profit Law (BCNL) - Grant Scheme 2 'Together for Causes'",
+  "type": "prywatna",
+  "category": "private",
+  "country": "BG",
+  "domains": [
+   "bcnl.org"
+  ],
+  "searchDomain": "bcnl.org",
+  "url": "https://bcnl.org/en/new-opportunities-for-ngo-financial-sustainability-applications-are-now-open-for-grant-scheme-2-a-financially-sustainable-civil-society-together-for-causes",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "NGOs",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Grant scheme for NGO financial sustainability; BCNL also runs ngobg.info.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Bulgarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-eufunds-bg",
+  "name": "Programme for Technical Assistance - civic participation procedure (EU cohesion)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "BG",
+  "domains": [
+   "eufunds.bg"
+  ],
+  "searchDomain": "eufunds.bg",
+  "url": "https://www.eufunds.bg/sites/default/files/uploads/opgg/docs/2025-11/%D0%9E%D0%B1%D0%BE%D1%81%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0%20%D0%98%D0%93%D0%A0%D0%9F%202026%20%D0%BD%D0%B0%20%D0%9F%D0%A2%D0%9F.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "NGOs (expected)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 indicative work programme plans a procedure for strengthening civic participation, to be announced by Q2 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Bulgarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-ngobg-info",
+  "name": "NGO Bulgaria / ngobg.info (BCNL)",
+  "category": "aggregator",
+  "country": "BG",
+  "domains": [
+   "ngobg.info"
+  ],
+  "searchDomain": "ngobg.info",
+  "url": "https://www.ngobg.info/bg/financing/archive.html",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Open-programmes listing and donor directory (https://www.ngobg.info/bg/donors.html).",
+  "amounts": "n/a",
+  "language": "Bulgarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "bg-r-balkancsd-net",
+  "name": "Balkan Civil Society Development Network - What's New alerts",
+  "category": "aggregator",
+  "country": "BG",
+  "domains": [
+   "balkancsd.net"
+  ],
+  "searchDomain": "balkancsd.net",
+  "url": "https://balkancsd.net/category/email-alerts-events-and-opportunities/page/2/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Regional digest of funding opportunities.",
+  "amounts": "n/a",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-eeagrants-hr",
+  "name": "EEA Civil Society Fund Croatia (2021-2028) - Slagalica with SOLIDARNA and SMART",
+  "type": "zagraniczna",
+  "category": "foreign",
+  "country": "HR",
+  "domains": [
+   "eeagrants.hr"
+  ],
+  "searchDomain": "eeagrants.hr",
+  "url": "https://eeagrants.hr/en/programs/civil-society/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (past ACF used informal-network partner templates - inference)",
+  "note": "EUR 12m fund; 2026 activity limited to an external-evaluators call (10 Jul 2026) and a procedures suspension (2-22 Oct 2026). Old ACF site acfcroatia.hr is archive.",
+  "amounts": "Fund EUR 12m",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-kulturanova-hr",
+  "name": "Zaklada Kultura nova - support programme",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HR",
+  "domains": [
+   "kulturanova.hr"
+  ],
+  "searchDomain": "kulturanova.hr",
+  "url": "https://kulturanova.hr/program-podrske/aktivni-pozivi",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "dzieci",
+   "mlodziez",
+   "kultura",
+   "zdrowie",
+   "rozwoj-org"
+  ],
+  "tags": [],
+  "applicants": "Artistic organisations and associations",
+  "informal": "No",
+  "note": "2026 calls (Organisational Development; arts for mental health of children/young people) for artistic organisations and associations.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-zagreb-hr",
+  "name": "City of Zagreb - public calls for associations",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HR",
+  "domains": [
+   "zagreb.hr"
+  ],
+  "searchDomain": "zagreb.hr",
+  "url": "https://www.zagreb.hr/userdocsimages/arhiva/socijalna_skrb/2026%20-%20javni%20natje%C4%8Daji/trogodi%C5%A1nji%20-%20razvoj%20mre%C5%BEe/TEKST%20JAVNOG%20NATJE%C4%8CAJA%202026.%20-%20Razvoj%20mre%C5%BEe%20socijalnih%20usluga.doc",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "Associations (Uredba)",
+  "informal": "No",
+  "note": "2026 calls: veterans, social services network (3-year), prevention, youth and scouts, international cooperation, health.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-mzom-gov-hr",
+  "name": "Ministry of Science, Education and Youth - grants to associations (out-of-institution education)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HR",
+  "domains": [
+   "mzom.gov.hr"
+  ],
+  "searchDomain": "mzom.gov.hr",
+  "url": "https://mzom.gov.hr/UserDocsImages/dokumenti/Obrazovanje/UdrugeIzvaninstitucionalni/Rok-31-7-2024/Natjecaj-za-dodjelu-bespovratnih-sredstava.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Associations",
+  "informal": "No",
+  "note": "Grants for associations in extracurricular/out-of-institution education; last confirmed deadline 31 Jul 2024.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-fzoeu-hr",
+  "name": "Environmental Protection and Energy Efficiency Fund (FZOEU) - calls for CSOs",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HR",
+  "domains": [
+   "fzoeu.hr"
+  ],
+  "searchDomain": "fzoeu.hr",
+  "url": "https://fzoeu.hr/docs/245/Upute%20za%20prijavitelje%20JN%20ZO-EnU%202024.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "CSOs",
+  "informal": "No",
+  "note": "Calls for CSOs in environment and energy efficiency (2024 guidelines).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-dlightfulservices-com",
+  "name": "dlightfulservices - Kalendar natjecaja u kulturi",
+  "category": "aggregator",
+  "country": "HR",
+  "domains": [
+   "dlightfulservices.com"
+  ],
+  "searchDomain": "dlightfulservices.com",
+  "url": "https://dlightfulservices.com/hr/kalendar-natjecaja/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Calendar of culture-sector calls.",
+  "amounts": "n/a",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-panora-hr",
+  "name": "Panora.hr - natjecaji",
+  "category": "aggregator",
+  "country": "HR",
+  "domains": [
+   "panora.hr"
+  ],
+  "searchDomain": "panora.hr",
+  "url": "https://www.panora.hr/natjecaji/objavljeni-javni-pozivi-na-predlaganje-programa-i-projekata-za-dodjelu-bespovratnih-sredstava-organizacijama-civilnog-drustva-na-podrucju-suvremene-kulture-i-umjetnosti/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "News listing of calls.",
+  "amounts": "n/a",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hr-r-financijskepodrske-hr",
+  "name": "financijskepodrske.hr",
+  "category": "aggregator",
+  "country": "HR",
+  "domains": [
+   "financijskepodrske.hr"
+  ],
+  "searchDomain": "financijskepodrske.hr",
+  "url": "https://financijskepodrske.hr/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "EU/national funding search (referenced only).",
+  "amounts": "n/a",
+  "language": "Croatian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cy-r-norway-no-en-cyprus",
+  "name": "EEA Grants bilateral fund Cyprus",
+  "type": "zagraniczna",
+  "category": "foreign",
+  "country": "CY",
+  "domains": [
+   "norway.no/en/cyprus"
+  ],
+  "searchDomain": "norway.no",
+  "url": "https://www.norway.no/en/cyprus/news-events/eea-bilateral-fund/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Bilateral cooperation fund.",
+  "amounts": "Budget EUR 339,516",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cy-r-cyprus-mail-com",
+  "name": "State support to voluntary organisations (142 organisations, 2026)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CY",
+  "domains": [
+   "cyprus-mail.com"
+  ],
+  "searchDomain": "cyprus-mail.com",
+  "url": "https://cyprus-mail.com/2026/07/13/state-allocates-e27-million-to-support-142-voluntary-organisations",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Registered voluntary organisations",
+  "informal": "No",
+  "note": "State allocation to 142 voluntary organisations; amount ambiguous (URL slug 'e27 million', possibly EUR 2.7m; article not read); administering body unverified (likely Commissioner for Volunteerism, volunteerism.gov.cy unverified).",
+  "amounts": "Ambiguous (see description)",
+  "language": "Greek",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cy-r-mlsi-gov-cy",
+  "name": "Social Welfare Services - de minimis grant scheme for voluntary organisations",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CY",
+  "domains": [
+   "mlsi.gov.cy"
+  ],
+  "searchDomain": "mlsi.gov.cy",
+  "url": "https://www.mlsi.gov.cy/dmsw/sws.nsf/14080947f1a74b5ec22581ae003e8c2e/33ECF7B19A3E1CE3C2258AD20029443E/$file/%CE%A3%CF%87%CE%AD%CE%B4%CE%B9%CE%BF%20%CE%9A%CF%81%CE%B1%CF%84%CE%B9%CE%BA%CF%8E%CE%BD%20%CE%95%CE%BD%CE%B9%CF%83%CF%87%CF%8D%CF%83%CE%B5%CF%89%CE%BD%20%CE%89%CF%83%CF%83%CE%BF%CE%BD%CE%BF%CF%82%20%CE%A3%CE%B7%CE%BC%CE%B1%CF%83%CE%AF%CE%B1%CF%82%202024.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Registered voluntary organisations",
+  "informal": "No",
+  "note": "De minimis state-aid grant scheme for voluntary organisations (2024 edition).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Greek",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cy-r-erasmusplus-cy",
+  "name": "Youth and Lifelong Learning Foundation (IDEP) - Erasmus+ and ESC National Agency",
+  "type": "ue",
+  "category": "eu",
+  "country": "CY",
+  "domains": [
+   "erasmusplus.cy"
+  ],
+  "searchDomain": "erasmusplus.cy",
+  "url": "https://www.erasmusplus.cy/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez",
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Organisations; informal groups of young people (ESC)",
+  "informal": "Yes (ESC Solidarity Projects, EU rule)",
+  "note": "Cypriot NA (site also idep.org.cy, unverified).",
+  "amounts": "EU lump sums",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cy-r-ngo-sc-org",
+  "name": "NGO Support Centre - funding news",
+  "category": "aggregator",
+  "country": "CY",
+  "domains": [
+   "ngo-sc.org"
+  ],
+  "searchDomain": "ngo-sc.org",
+  "url": "https://ngo-sc.org/information-workshops-opportunity-for-funding-for-civil-society-in-cyprus/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Hub for Cypriot CSOs: EEA operator, info sessions, funding news.",
+  "amounts": "n/a",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cy-r-fundingprogrammesportal-gov-cy",
+  "name": "Cyprus Funding Programmes Portal",
+  "category": "aggregator",
+  "country": "CY",
+  "domains": [
+   "fundingprogrammesportal.gov.cy"
+  ],
+  "searchDomain": "fundingprogrammesportal.gov.cy",
+  "url": "https://www.fundingprogrammesportal.gov.cy/en/call/european-cooperation-projects-en-2026/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Government portal listing EU and national calls (e.g. Creative Europe, CERV operating grants).",
+  "amounts": "n/a",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-cdn0-erstegroup-com-content-dam",
+  "name": "Ceska sporitelna 'Dokazeme vic' (administered with Nadace VIA)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "CZ",
+  "domains": [
+   "cdn0.erstegroup.com/content/dam"
+  ],
+  "searchDomain": "cdn0.erstegroup.com",
+  "url": "https://cdn0.erstegroup.com/content/dam/cz/csas/www_dokazemevic_cz/dokumenty/Financni-manual2025.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Community groups incl. informal groups",
+  "informal": "Yes (via named representative)",
+  "note": "Community programme whose 2025 financial manual has a section on informal groups (receipts in recipient's name; group representative is the recipient).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-nadacecez-cz",
+  "name": "Nadace CEZ - grant programmes (Neziskovky, Stromy, Stopy a trasy, Podpora regionu, Oranzove hriste, Wellbeing)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "CZ",
+  "domains": [
+   "nadacecez.cz"
+  ],
+  "searchDomain": "nadacecez.cz",
+  "url": "https://www.nadacecez.cz/file/edee/2025/12/podminky-gr-neziskovky-2026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "srodowisko",
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "NNO, municipalities, schools (per programme)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Calendar programmes; Podpora regionu and Oranzove hriste run year-round; Wellbeing 2nd round planned 2027.",
+  "amounts": "Stromy up to CZK 150,000; Stopy a trasy up to CZK 500,000; Wellbeing up to CZK 100,000",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-kb-cz",
+  "name": "Nadace Komercni banky - Srdecni zalezitost",
+  "type": "prywatna",
+  "category": "private",
+  "country": "CZ",
+  "domains": [
+   "kb.cz"
+  ],
+  "searchDomain": "kb.cz",
+  "url": "https://www.kb.cz/cs/o-bance/tiskove-zpravy/grantova-vyzva-srdecni-zalezitost-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "dzieci",
+   "mlodziez",
+   "srodowisko",
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "NNO",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 calls: vulnerable young people and environment; mental health of children in institutional care.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-msmt-gov-cz",
+  "name": "MSMT - Prace s detmi a mladezi (youth NNO subsidies) and 'NNO uznana MSMT'",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "msmt.gov.cz"
+  ],
+  "searchDomain": "msmt.gov.cz",
+  "url": "https://msmt.gov.cz/file/66088_1_1/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "dzieci",
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Registered NNO working with children and youth",
+  "informal": "No",
+  "note": "Youth-work subsidies for NNO and recognition title call 2027-2029 (launched 17 Apr 2026).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-mpsv-gov-cz",
+  "name": "MPSV - Dotacni rizeni pro rok 2027 (incl. 'Rodina')",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "mpsv.gov.cz"
+  ],
+  "searchDomain": "mpsv.gov.cz",
+  "url": "https://mpsv.gov.cz/dotacni-rizeni-pro-rok-2027",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "NNO",
+  "informal": "No",
+  "note": "Ministry of Labour and Social Affairs subsidy rounds for NNO for 2027, incl. family support.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-mv-gov-cz",
+  "name": "Ministry of the Interior - programme 10799 / integration courses 2027",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "mv.gov.cz"
+  ],
+  "searchDomain": "mv.gov.cz",
+  "url": "https://mv.gov.cz/adaptacne-integracni-kurzy-2027",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wlaczenie"
+  ],
+  "tags": [],
+  "applicants": "Registered NNO (spolky eligible)",
+  "informal": "No",
+  "note": "2027 NNO subsidy round (call dated 11 Aug 2026).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-mocr-mo-gov-cz",
+  "name": "Ministry of Defence - NNO subsidies 2027",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "mocr.mo.gov.cz"
+  ],
+  "searchDomain": "mocr.mo.gov.cz",
+  "url": "https://mocr.mo.gov.cz/assets/finance-a-zakazky/dotacni-politika/vyzva-k-podani-zadosti-o-dotace-pro-nno-v-roce-2027.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Registered NNO",
+  "informal": "No",
+  "note": "2027 NNO call.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-mze-gov-cz",
+  "name": "Ministry of Agriculture - VR NNO 2027",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "mze.gov.cz"
+  ],
+  "searchDomain": "mze.gov.cz",
+  "url": "https://mze.gov.cz/public/portal/mze/-a100380---8axiPMA7/vyhlaseni-vr-nno-2027",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Registered NNO",
+  "informal": "No",
+  "note": "2027 NNO subsidy round.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-vlada-gov-cz",
+  "name": "Urad vlady CR - Romani-community prevention and equal opportunities of women and men",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "vlada.gov.cz"
+  ],
+  "searchDomain": "vlada.gov.cz",
+  "url": "https://vlada.gov.cz/assets/ppov/zalezitosti-romske-komunity/dotace/prevence/Vyzva_2026_PR.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wlaczenie"
+  ],
+  "tags": [],
+  "applicants": "NNO",
+  "informal": "No",
+  "note": "Annual subsidy calls (2026).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-mzv-gov-cz",
+  "name": "MZV - Transition Promotion (TRANS) and Czech-Polish Forum",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "mzv.gov.cz"
+  ],
+  "searchDomain": "mzv.gov.cz",
+  "url": "https://mzv.gov.cz/file/6014977/VR_vyzva_TRANS_2026_fin_sanitized_.docx",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "NNO",
+  "informal": "No",
+  "note": "Foreign ministry annual calls for NNO (transition promotion; Czech-Polish Forum https://mzv.gov.cz/file/6158739/Dotacni_vyzva_CPF_2026.docx).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-praha-eu",
+  "name": "Hlavni mesto Praha - city grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "CZ",
+  "domains": [
+   "praha.eu"
+  ],
+  "searchDomain": "praha.eu",
+  "url": "https://www.praha.eu/documents/d/praha/podpora-regionu-cez-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Varies",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "City grants; praha.eu also republishes foundation calls (CEZ, Tesco, SFK 2027).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-metropolitni-brno-cz",
+  "name": "Brnenska metropolitni oblast - 'Dotacni moznosti' bulletin",
+  "category": "aggregator",
+  "country": "CZ",
+  "domains": [
+   "metropolitni.brno.cz"
+  ],
+  "searchDomain": "metropolitni.brno.cz",
+  "url": "https://metropolitni.brno.cz/wp-content/uploads/2026/06/2026_c.15-Dotacni-moznosti-pro-BMO.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Periodic bulletin of funding opportunities for municipalities and NNO.",
+  "amounts": "n/a",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "cz-r-neziskovky-cz",
+  "name": "Neziskovky.cz grant calendar",
+  "category": "aggregator",
+  "country": "CZ",
+  "domains": [
+   "neziskovky.cz"
+  ],
+  "searchDomain": "neziskovky.cz",
+  "url": "https://www.neziskovky.cz/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Grant calendar (no 2026 search hit).",
+  "amounts": "n/a",
+  "language": "Czech",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-sbst-dk",
+  "name": "Social- og Boligstyrelsen (SBST) - ansoegningspuljer (puljekalender)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DK",
+  "domains": [
+   "sbst.dk"
+  ],
+  "searchDomain": "sbst.dk",
+  "url": "https://www.sbst.dk/Media/639125285280039162/23-04-26_Puljekalender_2.%20kvartal.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wlaczenie",
+   "seniorzy"
+  ],
+  "tags": [],
+  "applicants": "Organisations (e.g. umbrella applicants need at least 8 member organisations in Sjaeldne-delpuljen)",
+  "informal": "No (generally)",
+  "note": "Quarterly calendar of application pools in social and elderly areas (e.g. handicap organisations ULHAN, Sjaeldne-delpuljen, Saerlige sociale formaal); deadlines per pool.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-slks-dk",
+  "name": "Slots- og Kulturstyrelsen (SLKS) - folkeoplysningspuljer",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DK",
+  "domains": [
+   "slks.dk"
+  ],
+  "searchDomain": "slks.dk",
+  "url": "https://slks.dk/fileadmin/user_upload/SLKS/Tilskud/Folkeoplysning/Folkeoplysningspuljer/Vejledning____44_stk_2._Folkeoplys._virksomhed_for_pers2026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "wlaczenie",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Associations with CVR/SE number",
+  "informal": "No",
+  "note": "2026 guides under Folkeoplysningsloven par. 44 (consultancy, staff training, participation of persons with disabilities); payment to NemKonto linked to CVR/SE number.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-kk-dk",
+  "name": "Koebenhavns Kommune - tilskud og puljer (incl. par. 18 volunteer social work)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DK",
+  "domains": [
+   "kk.dk"
+  ],
+  "searchDomain": "kk.dk",
+  "url": "https://www.kk.dk/artikel/tilskud-og-puljer",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "wolontariat",
+   "kultura",
+   "seniorzy"
+  ],
+  "tags": [],
+  "applicants": "Associations",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Municipal grants incl. statutory par. 18 grants for volunteer social work (every Danish municipality runs these) and a new pool for vulnerable-elderly activities.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-kongensenghavelokaludvalg-kk-dk",
+  "name": "Copenhagen local committees (lokaludvalg) - local pools",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DK",
+  "domains": [
+   "kongensenghavelokaludvalg.kk.dk"
+  ],
+  "searchDomain": "kongensenghavelokaludvalg.kk.dk",
+  "url": "https://kongensenghavelokaludvalg.kk.dk/sites/default/files/2024-11/Kgs.%20Enghave%20puljeguide%20redigeret%20nov%202024.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Local actors",
+  "informal": "Not publicly specified (commonly said to accept citizen groups - unverified)",
+  "note": "Small neighbourhood pools run by local committees (example: Kgs. Enghave pool guide).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-villumfonden-dk",
+  "name": "VILLUM FONDEN - social projects and volunteering",
+  "type": "prywatna",
+  "category": "private",
+  "country": "DK",
+  "domains": [
+   "villumfonden.dk"
+  ],
+  "searchDomain": "villumfonden.dk",
+  "url": "https://villumfonden.dk/en/group/grantarea/social-projects-0",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Grant areas for social projects, volunteering and psychological distress/loneliness.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Danish/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-cbs-dk",
+  "name": "Fonde.dk",
+  "category": "aggregator",
+  "country": "DK",
+  "domains": [
+   "cbs.dk"
+  ],
+  "searchDomain": "cbs.dk",
+  "url": "https://www.cbs.dk/bibliotek/soeg-i-biblioteket/online-ressourcer/fondedk",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Subscription database of 7,000+ Danish foundations and pools with deadlines; institutional WAYF login.",
+  "amounts": "n/a",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-minforening-dk",
+  "name": "minforening.dk - 'Soeg stoette til din forening'",
+  "category": "aggregator",
+  "country": "DK",
+  "domains": [
+   "minforening.dk"
+  ],
+  "searchDomain": "minforening.dk",
+  "url": "https://minforening.dk/soeg-stoette-til-din-forening",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Guide to funding for associations; context: Denmark has 12,000+ private foundations and state pools do not fund general operations.",
+  "amounts": "n/a",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-foreningstilskud-dk",
+  "name": "Foreningstilskud.dk",
+  "category": "aggregator",
+  "country": "DK",
+  "domains": [
+   "foreningstilskud.dk"
+  ],
+  "searchDomain": "foreningstilskud.dk",
+  "url": "https://foreningstilskud.dk/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Lists private, local and municipal funds (per search summary).",
+  "amounts": "n/a",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "dk-r-frivillignet-hjerteforeningen-dk",
+  "name": "Hjerteforeningen - 'Fonde til lokale ansoegninger' (Aug 2026)",
+  "category": "aggregator",
+  "country": "DK",
+  "domains": [
+   "frivillignet.hjerteforeningen.dk"
+  ],
+  "searchDomain": "frivillignet.hjerteforeningen.dk",
+  "url": "https://frivillignet.hjerteforeningen.dk/wp-content/uploads/2026/08/Fonde-til-lokale-ansoegninger_opdateret-august-2026.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Curated PDF list of funds for local volunteers.",
+  "amounts": "n/a",
+  "language": "Danish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-hm-ee",
+  "name": "Haridus- ja Teadusministeerium - youth-field calls and NGO partner grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EE",
+  "domains": [
+   "hm.ee"
+  ],
+  "searchDomain": "hm.ee",
+  "url": "https://www.hm.ee/sites/default/files/documents/2026-03/Toetuse%20eraldamine%20eelarvevahenditest_noortevaldkonna%20taotlusvoorud.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 youth-field application rounds and grant decisions to civil-society partners.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-kulka-ee",
+  "name": "Eesti Kultuurkapital (Cultural Endowment of Estonia)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EE",
+  "domains": [
+   "kulka.ee"
+  ],
+  "searchDomain": "kulka.ee",
+  "url": "https://kulka.ee/endowments/architecture",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Organisations; individuals (historical, unverified)",
+  "informal": "Not publicly specified (individuals historically eligible)",
+  "note": "Endowments by cultural field; historically funds individuals as well as organisations (not verified).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-oef-org-ee",
+  "name": "Avatud Eesti Fond (Open Estonia Foundation)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "EE",
+  "domains": [
+   "oef.org.ee"
+  ],
+  "searchDomain": "oef.org.ee",
+  "url": "https://oef.org.ee/fileadmin/user_upload/Avatud_Eesti_Fond_2024.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Operated the EEA/Norway Active Citizens Fund 2014-2021 with Vabauhenduste Liit (ended); no 2026 open grant call found.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (historical/planned)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-tallinn-ee",
+  "name": "Tallinn City - project and activity support for non-profits",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EE",
+  "domains": [
+   "tallinn.ee"
+  ],
+  "searchDomain": "tallinn.ee",
+  "url": "https://www.tallinn.ee/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "Non-profit associations (MTU)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "City procedure for awarding project and activity support to non-profits (Riigi Teataja act 412042024013); 2026 city budget adopted.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-globalestonian-com",
+  "name": "Ministry of Foreign Affairs / Global Estonian - diaspora rounds",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EE",
+  "domains": [
+   "globalestonian.com"
+  ],
+  "searchDomain": "globalestonian.com",
+  "url": "https://www.globalestonian.com/en/node/8613",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Diaspora communities",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 rounds for diaspora education, heritage and communities' own-initiative projects.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-ra-ee",
+  "name": "Rahvusarhiiv (National Archives) grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EE",
+  "domains": [
+   "ra.ee"
+  ],
+  "searchDomain": "ra.ee",
+  "url": "https://www.ra.ee/wp-content/uploads/2026/04/Toetuste-eraldused-2026_VEEBI.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 grant allocations published Apr 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-estdev-ee",
+  "name": "Estdev - Estonian Centre for International Development",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "EE",
+  "domains": [
+   "estdev.ee"
+  ],
+  "searchDomain": "estdev.ee",
+  "url": "https://estdev.ee/sites/default/files/2025-12/taotluskutseua26.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 call document (Dec 2025); filename suggests a Ukraine-related call (inference).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ee-r-heakodanik-ee",
+  "name": "Vabauhenduste Liit (Network of Estonian Nonprofit Organizations) - funding info",
+  "category": "aggregator",
+  "country": "EE",
+  "domains": [
+   "heakodanik.ee"
+  ],
+  "searchDomain": "heakodanik.ee",
+  "url": "https://heakodanik.ee/rahastus/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Funding info/calendar; former ACF co-operator.",
+  "amounts": "n/a",
+  "language": "Estonian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fi-r-valtioneuvosto-fi",
+  "name": "Ministry of Education and Culture (OKM) state grants via Haeavustuksia.fi",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "FI",
+  "domains": [
+   "valtioneuvosto.fi"
+  ],
+  "searchDomain": "valtioneuvosto.fi",
+  "url": "https://valtioneuvosto.fi/-/1410845/okm-n-valtionavustusten-asiointipalvelu-sulkeutuu-15.6.2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "edukacja",
+   "kultura",
+   "sport"
+  ],
+  "tags": [],
+  "applicants": "Registered organisations",
+  "informal": "No",
+  "note": "OKM's own e-service closed 15 Jun 2026; all OKM grants now via Haeavustuksia.fi (State Treasury). Examples: youth organisations ~EUR 18m general grants, Suomi liikkeelle, Seuratuki.",
+  "amounts": "Youth organisations ~EUR 18m total",
+  "language": "Finnish/Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fi-r-kulturfonden-fi",
+  "name": "Svenska kulturfonden",
+  "type": "prywatna",
+  "category": "private",
+  "country": "FI",
+  "domains": [
+   "kulturfonden.fi"
+  ],
+  "searchDomain": "kulturfonden.fi",
+  "url": "https://www.kulturfonden.fi/stipendierobidrag/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Associations (approved activity plan); individuals; arbetsgrupper (informal working groups)",
+  "informal": "Yes (direct; contact person legally responsible; one grant per project)",
+  "note": "Supports Swedish-language culture and education in Finland; separate lines for associations and for individuals/working groups.",
+  "amounts": "Volunteer-run associations up to EUR 5,000",
+  "language": "Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fi-r-koneensaatio-fi",
+  "name": "Kone Foundation (Koneen Saatio)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "FI",
+  "domains": [
+   "koneensaatio.fi"
+  ],
+  "searchDomain": "koneensaatio.fi",
+  "url": "https://koneensaatio.fi/en/grants/grantapplicants/criteria-for-applying/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Individuals, working groups, organisations (one page adds Finnish business ID for organisations)",
+  "informal": "Yes (working groups; wording inconsistent)",
+  "note": "Research, art, journalism and activism with a Finland connection; separate 'For the Woods' call.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Finnish/Swedish/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fi-r-museovirasto-fi",
+  "name": "Museovirasto - grants for cultural-heritage communities 2027",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "FI",
+  "domains": [
+   "museovirasto.fi"
+  ],
+  "searchDomain": "museovirasto.fi",
+  "url": "https://www.museovirasto.fi/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Communities (yhteisot)",
+  "informal": "No",
+  "note": "Operating grants for cultural-heritage communities.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Finnish/Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fi-r-hel-fi",
+  "name": "City of Helsinki - grants to associations",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "FI",
+  "domains": [
+   "hel.fi"
+  ],
+  "searchDomain": "hel.fi",
+  "url": "https://www.hel.fi/fi/uutiset/jarjestojen-avustushaku-avautuu-jalleen-toukokuussa-0",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "sport"
+  ],
+  "tags": [],
+  "applicants": "Associations",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Associations' grant round (opens in May); sports-grant reform.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Finnish/Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fi-r-ekhva-fi",
+  "name": "Regional NGO support centres (e.g. EKHVA, South Karelia)",
+  "category": "aggregator",
+  "country": "FI",
+  "domains": [
+   "ekhva.fi"
+  ],
+  "searchDomain": "ekhva.fi",
+  "url": "https://www.ekhva.fi/wp-content/uploads/2025/12/Etela-Karjalan-jarjestopaiva-4.12.2025_Sini-Seemer.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Regional advisory centres relaying funding information.",
+  "amounts": "n/a",
+  "language": "Finnish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-aides-territoires-beta-gouv-fr",
+  "name": "Aides-territoires",
+  "category": "aggregator",
+  "country": "FR",
+  "domains": [
+   "aides-territoires.beta.gouv.fr"
+  ],
+  "searchDomain": "aides-territoires.beta.gouv.fr",
+  "url": "https://aides-territoires.beta.gouv.fr/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Ministry-run free aggregator of financial and engineering aid for local authorities and partners incl. associations; 600+ funders publish there.",
+  "amounts": "n/a",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-service-public-gouv-fr",
+  "name": "Service-public.fr - Subventions versees aux associations",
+  "category": "aggregator",
+  "country": "FR",
+  "domains": [
+   "service-public.gouv.fr"
+  ],
+  "searchDomain": "service-public.gouv.fr",
+  "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F3180",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Official explainer on association subsidies (cash or in kind).",
+  "amounts": "n/a",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-corpseuropeensolidarite-fr",
+  "name": "Corps europeen de solidarite - Agence Erasmus+ France Jeunesse et Sport (Agence du Service Civique)",
+  "type": "ue",
+  "category": "eu",
+  "country": "FR",
+  "domains": [
+   "corpseuropeensolidarite.fr"
+  ],
+  "searchDomain": "corpseuropeensolidarite.fr",
+  "url": "https://www.corpseuropeensolidarite.fr/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Groups of at least 5 young people 18-30 registered on ESC portal; organisations",
+  "informal": "Yes (direct or via organisation)",
+  "note": "Manages ESC and Erasmus+ Youth in France (erasmusplus-jeunesse.fr unverified); solidarity projects 2-12 months.",
+  "amounts": "Up to EUR 500/month cited by etudiant.gouv.fr (confirm in current Guide)",
+  "language": "French/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-paris-fr",
+  "name": "Fonds de participation des habitants (FPH) - municipal / contrat de ville micro-grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "FR",
+  "domains": [
+   "paris.fr"
+  ],
+  "searchDomain": "paris.fr",
+  "url": "https://www.paris.fr/pages/le-fonds-de-participation-des-habitants-un-outil-au-service-d-initiatives-d-habitants-33049",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Residents, residents' collectives, small associations",
+  "informal": "Yes (varies by town; Besancon: collective 'constitue ou non en association')",
+  "note": "Micro-grants for one-off resident projects, mainly in politique-de-la-ville neighbourhoods (Paris, Gonesse, Chartres, Maubeuge, Melun, Besancon...).",
+  "amounts": "Set locally; not stated",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-fondation-societegenerale-com",
+  "name": "Fondation Societe Generale - appel a projets Insertion professionnelle 2026",
+  "type": "prywatna",
+  "category": "private",
+  "country": "FR",
+  "domains": [
+   "fondation.societegenerale.com"
+  ],
+  "searchDomain": "fondation.societegenerale.com",
+  "url": "https://fondation.societegenerale.com/sites/default/files/2026-01/733593C_248417%20COMM%20EMS%20Fondation_PDF_Reglement%20AAP_Insertion%20PRO%202026_BAT.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Call on getting people into work.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-banquedesterritoires-fr",
+  "name": "Banque des Territoires (Caisse des Depots) - associations and ESS",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "FR",
+  "domains": [
+   "banquedesterritoires.fr"
+  ],
+  "searchDomain": "banquedesterritoires.fr",
+  "url": "https://www.banquedesterritoires.fr/partenaire-associations-economie-sociale-solidaire",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Associations, ESS",
+  "informal": "No",
+  "note": "Mostly financing and engineering support rather than small grants.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-ecologie-gouv-fr",
+  "name": "Ministry of Ecology - subsidies to associations",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "FR",
+  "domains": [
+   "ecologie.gouv.fr"
+  ],
+  "searchDomain": "ecologie.gouv.fr",
+  "url": "https://www.ecologie.gouv.fr/politiques-publiques/subventions-aux-associations",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Associations",
+  "informal": "No",
+  "note": "Ministry page on its association subsidies.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-francetvpro-fr",
+  "name": "Fondation Engagement Medias pour les Jeunes - 'Ma Parole !'",
+  "type": "prywatna",
+  "category": "private",
+  "country": "FR",
+  "domains": [
+   "francetvpro.fr"
+  ],
+  "searchDomain": "francetvpro.fr",
+  "url": "https://www.francetvpro.fr/contenu-de-presse/75959752",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Youth and media projects call.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "fr-r-etudiant-gouv-fr",
+  "name": "Declics jeunes (Fondation de France)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "FR",
+  "domains": [
+   "etudiant.gouv.fr"
+  ],
+  "searchDomain": "etudiant.gouv.fr",
+  "url": "https://www.etudiant.gouv.fr/fr/concours-declics-jeunes-2602",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Individuals (young people)",
+  "informal": "Individuals (not groups)",
+  "note": "Competition for individual young people.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-foerderdatenbank-d-s-e-e-de",
+  "name": "DSEE Foerderdatenbank",
+  "category": "aggregator",
+  "country": "DE",
+  "domains": [
+   "foerderdatenbank.d-s-e-e.de"
+  ],
+  "searchDomain": "foerderdatenbank.d-s-e-e.de",
+  "url": "https://foerderdatenbank.d-s-e-e.de/foerderprogramme/foerderungen-der-bewegungsstiftung",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Funding database for civic engagement.",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-fonds-soziokultur-de",
+  "name": "Fonds Soziokultur e.V.",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DE",
+  "domains": [
+   "fonds-soziokultur.de"
+  ],
+  "searchDomain": "fonds-soziokultur.de",
+  "url": "https://live.fonds-soziokultur.de/de/projektfoerderung/ueberblick",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "edukacja",
+   "kultura",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Initiatives of at least 3 natural persons resident in DE; Vereine, GbR, GmbH, UG",
+  "informal": "Yes (direct, at least 3 persons)",
+  "note": "Sociocultural project funding; one application per round.",
+  "amounts": "EUR 5,000-30,000, max 80% (third-party portal says 70%, EUR 3,000-30,000)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-mitarbeit-de",
+  "name": "Stiftung Mitarbeit - Starthilfefoerderung",
+  "type": "prywatna",
+  "category": "private",
+  "country": "DE",
+  "domains": [
+   "mitarbeit.de"
+  ],
+  "searchDomain": "mitarbeit.de",
+  "url": "https://www.mitarbeit.de/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "lokalne",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "New local initiatives, young associations",
+  "informal": "Not publicly specified (target group suggests yes; confirm)",
+  "note": "One-off start-up aid for new local groups, young associations and small local organisations; about 50 initiatives a year (secondary).",
+  "amounts": "Up to EUR 500 once (material costs only)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-bewegungsstiftung-de",
+  "name": "Bewegungsstiftung",
+  "type": "prywatna",
+  "category": "private",
+  "country": "DE",
+  "domains": [
+   "bewegungsstiftung.de"
+  ],
+  "searchDomain": "bewegungsstiftung.de",
+  "url": "https://www.bewegungsstiftung.de/gut-zu-wissen/foerderungen/antrag-stellen",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "srodowisko",
+   "sport",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Social-movement groups and NGOs",
+  "informal": "Via partner (host gemeinnuetziger e.V. is grant recipient)",
+  "note": "Funding for social movements; online portal since July 2026 (foerderung.bewegungsstiftung.de).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-postcode-lotterie-de",
+  "name": "Deutsche Postcode Lotterie",
+  "type": "prywatna",
+  "category": "private",
+  "country": "DE",
+  "domains": [
+   "postcode-lotterie.de"
+  ],
+  "searchDomain": "postcode-lotterie.de",
+  "url": "https://www.postcode-lotterie.de/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Legally capable organisations in DE with tax-exemption notice",
+  "informal": "No (non-registered Vereine excluded)",
+  "note": "Project funding in rounds (2026-1H etc.); one application per organisation.",
+  "amounts": "Tiered (e.g. guideline up to EUR 30,000); exact tiers not extracted",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-berlin-de",
+  "name": "Berlin FEIN-Mittel (Freiwilliges Engagement in Nachbarschaften)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DE",
+  "domains": [
+   "berlin.de"
+  ],
+  "searchDomain": "berlin.de",
+  "url": "https://www.berlin.de/ba-spandau/aktuelles/pressemitteilungen/2026/pressemitteilung.1634461.php",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "All citizens and non-profit civic initiatives",
+  "informal": "Yes (direct)",
+  "note": "District neighbourhood funds (also Friedrichshain-Kreuzberg).",
+  "amounts": "Up to EUR 3,500 per measure",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-quartiersmanagement-berlin-de",
+  "name": "Quartiersmanagement Berlin - Aktionsfonds",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DE",
+  "domains": [
+   "quartiersmanagement-berlin.de"
+  ],
+  "searchDomain": "quartiersmanagement-berlin.de",
+  "url": "https://www.quartiersmanagement-berlin.de/nachrichten/artikel/aktionsfonds-erster-aufruf-fuer-das-jahr-2026.html",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Residents, initiatives",
+  "informal": "Yes (direct)",
+  "note": "EUR 10,000 per QM area per year for resident actions.",
+  "amounts": "Up to EUR 1,500 per action",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-mein-berlin-de",
+  "name": "Regionalkassen Tempelhof-Schoeneberg / Kiezkassen",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "DE",
+  "domains": [
+   "mein.berlin.de"
+  ],
+  "searchDomain": "mein.berlin.de",
+  "url": "https://mein.berlin.de/vorhaben/2026-01335/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Residents, initiatives, associations",
+  "informal": "Yes (direct)",
+  "note": "EUR 72,000 total in 2026; Kiezkasse Baumschulenweg EUR 6,600 (loose initiatives and individuals may submit, secondary source).",
+  "amounts": "Max EUR 3,000 per project",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-foerderdatenbank-de",
+  "name": "Foerderdatenbank des Bundes",
+  "category": "aggregator",
+  "country": "DE",
+  "domains": [
+   "foerderdatenbank.de"
+  ],
+  "searchDomain": "foerderdatenbank.de",
+  "url": "https://www.foerderdatenbank.de/FDB/Content/DE/Foerderprogramm/Bund/BMAS",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Federal database of federal, Laender and EU public programmes.",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-stiftungssuche-de",
+  "name": "Stiftungssuche (Bundesverband Deutscher Stiftungen)",
+  "category": "aggregator",
+  "country": "DE",
+  "domains": [
+   "stiftungssuche.de"
+  ],
+  "searchDomain": "stiftungssuche.de",
+  "url": "https://www.stiftungssuche.de/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Foundation search; about 12,522 free entries (June 2023, secondary).",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-verbandsbuero-de",
+  "name": "Verbandsbuero Foerderdatenbank",
+  "category": "aggregator",
+  "country": "DE",
+  "domains": [
+   "verbandsbuero.de"
+  ],
+  "searchDomain": "verbandsbuero.de",
+  "url": "https://www.verbandsbuero.de/service/foerderdatenbank-vereine-verbaende/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Funding database for associations.",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "de-r-foerderbase-de",
+  "name": "foerderbase.de",
+  "category": "aggregator",
+  "country": "DE",
+  "domains": [
+   "foerderbase.de"
+  ],
+  "searchDomain": "foerderbase.de",
+  "url": "https://www.foerderbase.de/foerderprogramme/fonds-soziokultur",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Commercial funding portal; its Fonds Soziokultur data conflicted with the official page.",
+  "amounts": "n/a",
+  "language": "German",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "gr-r-bodossaki-gr-en",
+  "name": "EEA Civil Society Fund Greece (2021-2028) - Bodossaki Foundation with SolidarityNow",
+  "type": "zagraniczna",
+  "category": "foreign",
+  "country": "GR",
+  "domains": [
+   "bodossaki.gr/en"
+  ],
+  "searchDomain": "bodossaki.gr",
+  "url": "https://www.bodossaki.gr/en/?p=20198",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "CSOs legally established in Greece",
+  "informal": "No / not publicly specified (legal establishment required)",
+  "note": "EUR 14.3m (Norway page: EUR 14.4m); launched 16 Sep 2026; 12 calls planned, 120+ projects. Reported calls: media pluralism EUR 50k-100k; organisational grants EUR 100k-200k.",
+  "amounts": "EUR 50,000-200,000 depending on call (aggregator)",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "gr-r-snf-org",
+  "name": "Stavros Niarchos Foundation (SNF)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "GR",
+  "domains": [
+   "snf.org"
+  ],
+  "searchDomain": "snf.org",
+  "url": "https://snf.org/en/apply-now",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "kultura",
+   "sport",
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "Non-profit organisations; no individuals",
+  "informal": "No",
+  "note": "Rolling grants to non-profits; SNF paused new Greek requests in Dec 2018; current status of Greek applications not confirmed.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "gr-r-latsis-foundation-org",
+  "name": "John S. Latsis Public Benefit Foundation - Public Call for Unsolicited Grant Requests",
+  "type": "prywatna",
+  "category": "private",
+  "country": "GR",
+  "domains": [
+   "latsis-foundation.org"
+  ],
+  "searchDomain": "latsis-foundation.org",
+  "url": "https://www.latsis-foundation.org/amea/eng/public-calls/public-call-for-unsolicited-grant-requests-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Non-profit private-law entities, clubs/associations, AMKE, Koin.S.Ep., public entities",
+  "informal": "No",
+  "note": "Annual call (funding in following year); also co-funds 'Points of Support' (9th round closed 30 Apr 2026).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Greek/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "gr-r-civilprotection-gov-gr",
+  "name": "Ministry of Climate Crisis and Civil Protection - support to volunteer civil-protection organisations",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "GR",
+  "domains": [
+   "civilprotection.gov.gr"
+  ],
+  "searchDomain": "civilprotection.gov.gr",
+  "url": "https://civilprotection.gov.gr/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Registered civil-protection volunteer organisations",
+  "informal": "No",
+  "note": "Funding for registered civil-protection volunteer organisations (decision 53381/01-07-2026); window extended to 4 months for 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Greek",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-okotars-hu",
+  "name": "Norveg Civil Alap / EEA Civil Society Fund Hungary - Okotars with Autonomia and Karpatok",
+  "type": "zagraniczna",
+  "category": "foreign",
+  "country": "HU",
+  "domains": [
+   "okotars.hu"
+  ],
+  "searchDomain": "okotars.hu",
+  "url": "https://okotars.hu/node/1506",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "obywatelskie",
+   "rozwoj-org"
+  ],
+  "tags": [],
+  "applicants": "CSOs; one 2026 call required legal registration in HU at least 1 year",
+  "informal": "No (as far as found)",
+  "note": "About EUR 20m through 2031; grant types: Quick Intervention, Organisational, Capacity Building and Networking, 'We Stand with Ukraine!'.",
+  "amounts": "Fund about EUR 20m",
+  "language": "Hungarian (some English)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-emet-gov-hu",
+  "name": "EMET - youth/community calls (GYIA-KOZ-26 etc.)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HU",
+  "domains": [
+   "emet.gov.hu"
+  ],
+  "searchDomain": "emet.gov.hu",
+  "url": "https://emet.gov.hu/app/uploads/2026/02/GYIA-KOZ-26_Palyazati_felhivas.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Mainly organisations and youth communities",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 youth and community calls (GYIA-KOZ, -AKTIV, -LEPJ, -KOZB).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Hungarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-jozsefvaros-hu",
+  "name": "Jozsefvaros (Budapest VIII) - Szomszedunnep 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HU",
+  "domains": [
+   "jozsefvaros.hu"
+  ],
+  "searchDomain": "jozsefvaros.hu",
+  "url": "https://jozsefvaros.hu/downloads/2026/02/szomszedunnep-kiiras-2026-pdf-1.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Residents 18+ with TAJ number, informal communities via a private-person representative, formal organisations",
+  "informal": "Yes (via named individual representative)",
+  "note": "Neighbourhood-festival call run by Jozsefvaros Kozossegeiert Nonprofit Zrt. and Kozossegi Reszveteli Iroda.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Hungarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-budapest-hu",
+  "name": "Budapest Fovaros - Civil Dij 2025-26",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "HU",
+  "domains": [
+   "budapest.hu"
+  ],
+  "searchDomain": "budapest.hu",
+  "url": "https://budapest.hu/api/file/doc/civil-dij-2025-26-palyazati-felhivas-mellekletekkel.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Civil organisations",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Civil award cycle 2025-26.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Hungarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-szigetfestival-com",
+  "name": "Sziget Szociety award",
+  "type": "prywatna",
+  "category": "private",
+  "country": "HU",
+  "domains": [
+   "szigetfestival.com"
+  ],
+  "searchDomain": "szigetfestival.com",
+  "url": "https://szigetfestival.com/wp-content/uploads/2026/06/SZIGET-SZOCIETY-palyazati-kiiras.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "Including informal or self-organised groups",
+  "informal": "Yes (direct)",
+  "note": "Award focused on mental wellbeing.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Hungarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-pafi-hu",
+  "name": "pafi.hu Palyazatfigyelo",
+  "category": "aggregator",
+  "country": "HU",
+  "domains": [
+   "pafi.hu"
+  ],
+  "searchDomain": "pafi.hu",
+  "url": "https://pafi.hu/palyazatok/tarsadalmi-szervezetek-es-alapitvanyok?page=1",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Funding monitor with a section for civil organisations and foundations.",
+  "amounts": "n/a",
+  "language": "Hungarian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "hu-r-hargitamegye-ro",
+  "name": "Hargita Megye Palyazatfigyelo (weekly Hungarian-language bulletins)",
+  "category": "aggregator",
+  "country": "HU",
+  "domains": [
+   "hargitamegye.ro"
+  ],
+  "searchDomain": "hargitamegye.ro",
+  "url": "https://hargitamegye.ro/wp-content/uploads/2026/07/Ifjusagi_Palyazatfigyelo_2026_30.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Weekly thematic bulletins (youth, social, culture...).",
+  "amounts": "n/a",
+  "language": "Hungarian/Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-gov-ie-en-department-of-rural-and-commun",
+  "name": "Local Enhancement Programme (LEP) 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "gov.ie/en/department-of-rural-and-community-development-and-the-gaeltacht"
+  ],
+  "searchDomain": "gov.ie",
+  "url": "https://www.gov.ie/en/department-of-rural-and-community-development-and-the-gaeltacht/news/local-enhancement-programme-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Small community and voluntary groups",
+  "informal": "Not publicly specified",
+  "note": "EUR 7m for small community groups (small capital works and equipment); formerly Community Activities Fund / Community Enhancement Programme.",
+  "amounts": "Measure 1 up to EUR 1,000; Measure 2 up to EUR 6,000",
+  "language": "English (Irish available)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-heritagecouncil-ie",
+  "name": "Heritage Council - Community Heritage Grant Scheme",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "heritagecouncil.ie"
+  ],
+  "searchDomain": "heritagecouncil.ie",
+  "url": "https://www.heritagecouncil.ie/funding/community-heritage-grant-scheme-2",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Community groups",
+  "informal": "Not publicly specified",
+  "note": "Community heritage grants.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-ihrec-ie",
+  "name": "IHREC Human Rights and Equality Grants Scheme",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "ihrec.ie"
+  ],
+  "searchDomain": "ihrec.ie",
+  "url": "https://www.ihrec.ie/civil-society/grantsscheme",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "National or local community and voluntary organisations, networks, NGOs and similar groups",
+  "informal": "Not publicly specified",
+  "note": "Grants for human rights and equality work.",
+  "amounts": "Small grants up to EUR 7,000",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-gov-ie-en-service",
+  "name": "Shared Island Civic Society Fund",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "gov.ie/en/service"
+  ],
+  "searchDomain": "gov.ie",
+  "url": "https://www.gov.ie/en/service/999af-shared-island-civic-society-fund/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "North-South civil-society cooperation fund (details not verified).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-rethinkireland-ie",
+  "name": "Rethink Ireland",
+  "type": "prywatna",
+  "category": "private",
+  "country": "IE",
+  "domains": [
+   "rethinkireland.ie"
+  ],
+  "searchDomain": "rethinkireland.ie",
+  "url": "https://rethinkireland.ie/tag/open/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja",
+   "wlaczenie",
+   "obywatelskie",
+   "cyfrowe"
+  ],
+  "tags": [],
+  "applicants": "Irish not-for-profits and social enterprises",
+  "informal": "No in practice (criteria per fund)",
+  "note": "Themed funds: AI for Good (30 Sep-9 Nov 2026), Skills for Tomorrow (EUR 1.5m), Growth Fund (previous awardees), Disability Participation 4, Sustainability Step-Up (EUR 1.5m).",
+  "amounts": "Fund pots e.g. EUR 1.5m",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-wheel-ie",
+  "name": "The Wheel / Funding Point",
+  "category": "aggregator",
+  "country": "IE",
+  "domains": [
+   "wheel.ie"
+  ],
+  "searchDomain": "wheel.ie",
+  "url": "https://www.wheel.ie/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Searchable funding database (fundingpoint.ie, unverified); councils distribute Funding Point Local digests, free via council sponsorship in some areas (inferred).",
+  "amounts": "n/a",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-galwaycountyppn-ie",
+  "name": "Public Participation Networks (PPNs) - county grant listings",
+  "category": "aggregator",
+  "country": "IE",
+  "domains": [
+   "galwaycountyppn.ie"
+  ],
+  "searchDomain": "galwaycountyppn.ie",
+  "url": "https://www.galwaycountyppn.ie/?p=15954",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "County networks reposting national and local calls.",
+  "amounts": "n/a",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-limerick-ie",
+  "name": "Limerick Creative Communities Small Grants Scheme (Creative Ireland)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "limerick.ie"
+  ],
+  "searchDomain": "limerick.ie",
+  "url": "https://www.limerick.ie/council/services/community-and-leisure/culture-and-arts/creative-ireland/creative-ireland-made",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Limerick-based community organisations, groups and creatives",
+  "informal": "Not publicly specified ('groups and creatives' named)",
+  "note": "Small grants for creative community projects.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-galwaycity-ie",
+  "name": "Galway City Social Inclusion Grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "galwaycity.ie"
+  ],
+  "searchDomain": "galwaycity.ie",
+  "url": "https://www.galwaycity.ie/services/community/community-services/social-inclusion-grants",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wlaczenie"
+  ],
+  "tags": [],
+  "applicants": "Community groups, voluntary organisations, non-profit social enterprises",
+  "informal": "Not publicly specified",
+  "note": "Social inclusion grants.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-mypoint-limerick-ie",
+  "name": "Limerick Community Climate Action Programme Phase 2 small grants",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IE",
+  "domains": [
+   "mypoint.limerick.ie"
+  ],
+  "searchDomain": "mypoint.limerick.ie",
+  "url": "https://mypoint.limerick.ie/en/content/community-climate-action-programme-phase-2-small-grants-form",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Community climate small grants.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ie-r-donegalcoco-ie",
+  "name": "Donegal County Council - funding programmes and grants list",
+  "category": "aggregator",
+  "country": "IE",
+  "domains": [
+   "donegalcoco.ie"
+  ],
+  "searchDomain": "donegalcoco.ie",
+  "url": "https://www.donegalcoco.ie/en/services/community/funding-programmes-and-grants",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Council list of funding programmes.",
+  "amounts": "n/a",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-lavoro-gov-it",
+  "name": "Ministero del Lavoro - Avviso n. 2/2026 (art. 72-73 Codice del Terzo Settore)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "lavoro.gov.it"
+  ],
+  "searchDomain": "lavoro.gov.it",
+  "url": "https://lavoro.gov.it/documenti/avviso-2-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "ODV, APS and Third Sector foundations registered in RUNTS (also via art. 8 networks)",
+  "informal": "No",
+  "note": "Annual national call for Third Sector projects of national relevance (adopted by DD 213 of 10.09.2026). ItaliaOggi headline '10.5 million' conflicts with decree figures.",
+  "amounts": "EUR 8,127,195.90 (art. 72) + EUR 300,000 (art. 73); up to 80% for APS/ODV",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-regione-toscana-it",
+  "name": "Regione Toscana - contributi interventi in ambito sociale",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "regione.toscana.it"
+  ],
+  "searchDomain": "regione.toscana.it",
+  "url": "https://www.regione.toscana.it/it/-/avviso-pubblico-per-la-concessione-di-contributi-volti-a-promuovere-interventi-in-ambito-sociale",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not confirmed",
+  "note": "2026 notice for social-sector contributions.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-provincia-tn-it",
+  "name": "Provincia autonoma di Trento - contributi attivita di interesse generale enti di volontariato",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "provincia.tn.it"
+  ],
+  "searchDomain": "provincia.tn.it",
+  "url": "https://www.provincia.tn.it/Servizi/Bando-contributi-attivita-di-interesse-generale-enti-di-volontariato",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Volunteer bodies",
+  "informal": "Not confirmed",
+  "note": "Contributions for volunteer bodies' general-interest activities.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-regione-fvg-it",
+  "name": "Regione Friuli Venezia Giulia - after-school projects by ETS",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "regione.fvg.it"
+  ],
+  "searchDomain": "regione.fvg.it",
+  "url": "https://www.regione.fvg.it/rafvg/cms/RAFVG/famiglia-casa/politiche-famiglia/FOGLIA81/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "dzieci",
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "ETS",
+  "informal": "No",
+  "note": "After-school projects by Third Sector entities (decree 7 Aug 2026).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-partecipazione-regione-emilia-romagna-it",
+  "name": "Regione Emilia-Romagna - Bando Partecipazione 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "partecipazione.regione.emilia-romagna.it"
+  ],
+  "searchDomain": "partecipazione.regione.emilia-romagna.it",
+  "url": "https://partecipazione.regione.emilia-romagna.it/leggi-atti-bandi/bandi/bando-della-partecipazione-2026/documenti/bando-partecipazione-2026.pdf/@@download/file/Bando%20Partecipazione%202026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not confirmed",
+  "note": "Funding for participatory processes.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-regione-lombardia-it",
+  "name": "Regione Lombardia - 'La Lombardia e dei giovani 2026' and Calendario Bandi",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "regione.lombardia.it"
+  ],
+  "searchDomain": "regione.lombardia.it",
+  "url": "https://www.regione.lombardia.it/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not confirmed",
+  "note": "Youth call (about EUR 2.08m) and regional calendar of calls.",
+  "amounts": "Call about EUR 2.08m",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-cdp-it",
+  "name": "Fondazione CDP",
+  "type": "prywatna",
+  "category": "private",
+  "country": "IT",
+  "domains": [
+   "cdp.it"
+  ],
+  "searchDomain": "cdp.it",
+  "url": "https://www.cdp.it/internet/public/cms/documents/Fondazione-CDP-Bando-A-Scuola-per-il-Futuro-2026-quarta-edizione.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Non-profits / ETS registered in RUNTS",
+  "informal": "No",
+  "note": "'A Scuola per il Futuro' 2026 and Premio Innovazione Sociale 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-chiari-api-municipiumapp-it",
+  "name": "PensoGiovane 2026 - Next Horizon (Ambito 7 Oglio Ovest, Chiari BS)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "IT",
+  "domains": [
+   "chiari-api.municipiumapp.it"
+  ],
+  "searchDomain": "chiari-api.municipiumapp.it",
+  "url": "https://chiari-api.municipiumapp.it/s3/2046/allegati/bando-pensogiovane-2026_next-horizone.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Informal groups of at least 3 young people aged 18-29 (or 15-17) resident in the Ambito",
+  "informal": "Yes (direct)",
+  "note": "Local youth microgrants; 22 Over-18 and 8 Under-18 projects; example of Italian municipal microgrants for 'gruppi informali'.",
+  "amounts": "EUR 800-1,800 (Over-18); EUR 800-1,000 (Under-18)",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-italianonprofit-it",
+  "name": "Italia non profit - bandi",
+  "category": "aggregator",
+  "country": "IT",
+  "domains": [
+   "italianonprofit.it"
+  ],
+  "searchDomain": "italianonprofit.it",
+  "url": "https://italianonprofit.it/bandi/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Listing of calls for non-profits.",
+  "amounts": "n/a",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "it-r-infobandi-csvnet-it",
+  "name": "CSVnet / Centri di Servizio per il Volontariato - infobandi",
+  "category": "aggregator",
+  "country": "IT",
+  "domains": [
+   "infobandi.csvnet.it"
+  ],
+  "searchDomain": "infobandi.csvnet.it",
+  "url": "https://www.infobandi.csvnet.it/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Calls listings by volunteer service centres.",
+  "amounts": "n/a",
+  "language": "Italian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lv-r-mfa-gov-lv",
+  "name": "Ministry of Foreign Affairs - development cooperation grant competition 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LV",
+  "domains": [
+   "mfa.gov.lv"
+  ],
+  "searchDomain": "mfa.gov.lv",
+  "url": "https://www.mfa.gov.lv/en/article/foreign-ministry-announces-grant-project-competition-support-development-cooperation-recipient-countries-selected-republic-latvia-2026",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Grants for development-cooperation projects in selected recipient countries.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Latvian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lv-r-apkaimes-lv",
+  "name": "Riga City - neighbourhood development societies and social-NGO support (apkaimes.lv)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LV",
+  "domains": [
+   "apkaimes.lv"
+  ],
+  "searchDomain": "apkaimes.lv",
+  "url": "https://apkaimes.lv/wp-content/uploads/2025/12/Prezentacija_pieteikumu_sagatavosana.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "mobilnosc",
+   "sport"
+  ],
+  "tags": [],
+  "applicants": "Neighbourhood societies, social NGOs",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "33 neighbourhood development societies supported in 2026; social-support NGO contest with 31 projects approved (rent, utilities, transport, office costs); neighbourhood initiative regulations.",
+  "amounts": "Social NGOs up to EUR 3,000 co-financing per project",
+  "language": "Latvian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lv-r-riga-lv",
+  "name": "Riga participatory budget (lidzdalibas budzets)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LV",
+  "domains": [
+   "riga.lv"
+  ],
+  "searchDomain": "riga.lv",
+  "url": "https://www.riga.lv/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "edukacja",
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Residents",
+  "informal": "Not verified (historically residents' ideas accepted)",
+  "note": "Residents' ideas for city investment; 2026 idea workshops held Mar 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Latvian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lv-r-izglitiba-riga-lv",
+  "name": "Riga Education/Youth - free-time youth projects",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LV",
+  "domains": [
+   "izglitiba.riga.lv"
+  ],
+  "searchDomain": "izglitiba.riga.lv",
+  "url": "https://izglitiba.riga.lv/media/JAUNATNE/2026/Prec%20Briva%20laika%20projektu%20apraksti%202026%20.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 free-time youth project descriptions.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Latvian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lv-r-cesis-lv",
+  "name": "Cesis municipality - initiative projects competition",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LV",
+  "domains": [
+   "cesis.lv"
+  ],
+  "searchDomain": "cesis.lv",
+  "url": "https://www.cesis.lv/images/userfiles/Iniciat%C4%ABvu_projektu_konkursa_NOLIKUMS_%281%29.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Initiative projects competition rules (year and eligibility not confirmed).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Latvian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lv-r-civicalliance-lv",
+  "name": "Latvian Civic Alliance (civicalliance.lv)",
+  "category": "aggregator",
+  "country": "LV",
+  "domains": [
+   "civicalliance.lv"
+  ],
+  "searchDomain": "civicalliance.lv",
+  "url": "https://civicalliance.lv/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "NGO umbrella (not checked).",
+  "amounts": "n/a",
+  "language": "Latvian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lt-r-socmin-lrv-lt",
+  "name": "NVO fondas / NGO Fund (Ministry of Social Security and Labour)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LT",
+  "domains": [
+   "socmin.lrv.lt"
+  ],
+  "searchDomain": "socmin.lrv.lt",
+  "url": "https://socmin.lrv.lt/public/canonical/1759911480/5511/NVOK%20II%20pristatymas.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Registered NGOs",
+  "informal": "No",
+  "note": "NGO institutional-strengthening fund; 2026 competition; council changed funding directions of 2026-2029 action plan (17 Jul 2026); impact evaluation 3 Jul 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Lithuanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lt-r-e-seimas-lrs-lt",
+  "name": "Municipal measure 'Stiprinti bendruomenine veikla savivaldybese' (NGO action plan 2025-2028, measure 2.1.1)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LT",
+  "domains": [
+   "e-seimas.lrs.lt"
+  ],
+  "searchDomain": "e-seimas.lrs.lt",
+  "url": "https://e-seimas.lrs.lt/rs/actualedition/4b227740a65e11ed924fd817f8fa798e/BMPjNyRIjT/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Registered community organisations with NGO status (other NGOs if none)",
+  "informal": "No",
+  "note": "Each municipality announces its own selection competition (min. 20-day window) 2026-2028; 2025 pilot 297 applications from 24 municipalities (figure needs re-check).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Lithuanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lt-r-sppd-lrv-lt",
+  "name": "Socialiniu paslaugu prieziuros departamentas (SPPD) - NGO calls (NVOSG, LJS 2027, LGP 2026)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LT",
+  "domains": [
+   "sppd.lrv.lt"
+  ],
+  "searchDomain": "sppd.lrv.lt",
+  "url": "https://sppd.lrv.lt/public/canonical/1769669120/2764/skelbimas_%20NVOSG-A-B.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "NGOs; joint projects of schools, NGOs, municipal institutions, businesses (LJS)",
+  "informal": "No",
+  "note": "Family-welfare NGO competition 2026; Lithuanian Youth Capital 2027 competition; LGP 2026.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Lithuanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lt-r-vilnius-lt",
+  "name": "Vilnius City Municipality - programme calls (e.g. public health 2026)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LT",
+  "domains": [
+   "vilnius.lt"
+  ],
+  "searchDomain": "vilnius.lt",
+  "url": "https://vilnius.lt/rest/assets/e55813ab-e6f1-4879-8fd8-b589a65c6715",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "kultura",
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Public-health support programme 2026; city funds official choirs (~EUR 205k/yr); May 2026 review found NGO council ineffective and unclear 2026 funding info.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Lithuanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lt-r-vsaa-lt",
+  "name": "Vilnius sports agency (vsaa.lt) - 2026 competition rules",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LT",
+  "domains": [
+   "vsaa.lt"
+  ],
+  "searchDomain": "vsaa.lt",
+  "url": "https://www.vsaa.lt/wp-content/uploads/2026/04/Nuostatai.docx",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "sport"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 competition rules (content not fetched).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Lithuanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lt-r-cpva-lt",
+  "name": "NISC - NVO informacijos ir paramos centras",
+  "category": "aggregator",
+  "country": "LT",
+  "domains": [
+   "cpva.lt"
+  ],
+  "searchDomain": "cpva.lt",
+  "url": "https://cpva.lt/en/project/strengthening-the-role-of-ngos-and-increasing-their-transparency",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Information, consultancy, training, coalition-building; partner in a CPVA NGO-strengthening project. Lithuania also has a 1.2% personal income tax designation to NGOs (not a grant).",
+  "amounts": "n/a",
+  "language": "Lithuanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-mfsva-gouvernement-lu",
+  "name": "MFSVA - subsides 'vivre-ensemble interculturel'",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LU",
+  "domains": [
+   "mfsva.gouvernement.lu"
+  ],
+  "searchDomain": "mfsva.gouvernement.lu",
+  "url": "https://mfsva.gouvernement.lu/dam-assets/le-minist%C3%A8re/attributions/int%C3%A9gration/assoc/appel-2026-assoc/appel-subsides-2026-fr/modalits-octroi-appel-subsides-2026-associations-fr.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Associations",
+  "informal": "No",
+  "note": "Intercultural-encounter project subsidies (operating costs excluded).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-culture-lu",
+  "name": "Ministere de la Culture - appels a projets",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LU",
+  "domains": [
+   "culture.lu"
+  ],
+  "searchDomain": "culture.lu",
+  "url": "https://www.culture.lu/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Five calls (Sept 2026) incl. residencies and museum inventories.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-kulturlx-lu",
+  "name": "Kultur | lx - Arts Council Luxembourg",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LU",
+  "domains": [
+   "kulturlx.lu"
+  ],
+  "searchDomain": "kulturlx.lu",
+  "url": "https://www.kulturlx.lu/en/support-type/grants/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Artists, cultural professionals, structures (individuals for some lines)",
+  "informal": "Individuals for some lines",
+  "note": "Support for artists, cultural professionals and structures.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "English/French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-chronicle-lu",
+  "name": "FOCUNA (Fonds culturel national)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LU",
+  "domains": [
+   "chronicle.lu"
+  ],
+  "searchDomain": "chronicle.lu",
+  "url": "https://chronicle.lu/category/culture/59087-focuna-launches-application-call-for-2026-grants",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "2026 grants (ceramics, theatre writing, Bert Theis grant) with expert juries.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Not publicly specified (in sources found)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-infogreen-lu",
+  "name": "Ministere de l'Environnement - Herbages 2026 / Zones humides 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "LU",
+  "domains": [
+   "infogreen.lu"
+  ],
+  "searchDomain": "infogreen.lu",
+  "url": "https://www.infogreen.lu/un-soutien-financier-pour-les-prairies-et-les-zones-humides.html",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Communes and approved associations",
+  "informal": "No",
+  "note": "Fonds pour la protection de l'environnement calls; projects start 2027-2029, up to 5 years.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-leader-lu",
+  "name": "LEADER Luxembourg - Welle Westen mini-project call",
+  "type": "ue",
+  "category": "eu",
+  "country": "LU",
+  "domains": [
+   "leader.lu"
+  ],
+  "searchDomain": "leader.lu",
+  "url": "https://leader.lu/en/1-call-for-mini-projects-focusing-on-cultural-exchange-and-intergenerational-engagement-in-the-region/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified",
+  "note": "Mini-projects for cultural exchange and intergenerational engagement.",
+  "amounts": "Up to EUR 4,000 per project",
+  "language": "Not publicly specified (in sources found)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-aehdl-lu",
+  "name": "AEHDL - appels a projets 2026",
+  "type": "prywatna",
+  "category": "private",
+  "country": "LU",
+  "domains": [
+   "aehdl.lu"
+  ],
+  "searchDomain": "aehdl.lu",
+  "url": "https://www.aehdl.lu/appels-a-projets-pour-2026/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "dzieci"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Projects for disabled and disadvantaged children (full name not confirmed).",
+  "amounts": "Max EUR 20,000 per project",
+  "language": "French",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "lu-r-guichet-public-lu",
+  "name": "guichet.lu / echwellechkann.lu / culture.lu aid directory",
+  "category": "aggregator",
+  "country": "LU",
+  "domains": [
+   "guichet.public.lu"
+  ],
+  "searchDomain": "guichet.public.lu",
+  "url": "https://guichet.public.lu/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "kultura",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Public-services portal (mainly business/citizen aid), NGO directory (https://echwellechkann.lu/) and culture aid directory.",
+  "amounts": "n/a",
+  "language": "FR/DE/EN",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "mt-r-youth-gov-mt",
+  "name": "Agenzija Zghazagh - BOOST, INVEST, Youth Musical Training",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "MT",
+  "domains": [
+   "youth.gov.mt"
+  ],
+  "searchDomain": "youth.gov.mt",
+  "url": "https://youth.gov.mt/schemes",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Youth organisations",
+  "informal": "Not publicly specified",
+  "note": "Youth funding programmes for 2026; INVEST operational grants 2026-2028; Carnival youth scheme awarded EUR 160,000 to 42 NGOs.",
+  "amounts": "INVEST top award EUR 60,000, several about EUR 36,000",
+  "language": "English/Maltese",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "mt-r-eupa-org-mt",
+  "name": "EUPA - European Union Programmes Agency (Erasmus+ and ESC NA)",
+  "type": "ue",
+  "category": "eu",
+  "country": "MT",
+  "domains": [
+   "eupa.org.mt"
+  ],
+  "searchDomain": "eupa.org.mt",
+  "url": "https://www.eupa.org.mt/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez",
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Organisations or informal groups of young people (KA154, ESC30)",
+  "informal": "Yes (direct)",
+  "note": "Maltese NA (also fondi.eu/eupa; both unverified live). Main route for informal youth groups in Malta.",
+  "amounts": "EU lump sums",
+  "language": "English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-fonds1818-nl",
+  "name": "Fonds 1818 - residents' initiatives track",
+  "type": "prywatna",
+  "category": "private",
+  "country": "NL",
+  "domains": [
+   "fonds1818.nl"
+  ],
+  "searchDomain": "fonds1818.nl",
+  "url": "https://www.fonds1818.nl/english/residents/submitting-application",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "Residents' initiatives; organisations (separate conditions)",
+  "informal": "Yes (direct, residents' track)",
+  "note": "Separate track for residents' initiatives (plus organisations track); decision within 2 weeks of closing date; corresponds only in Dutch.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-kansfonds-nl",
+  "name": "Kansfonds (historically Skanfonds)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "NL",
+  "domains": [
+   "kansfonds.nl"
+  ],
+  "searchDomain": "kansfonds.nl",
+  "url": "https://www.kansfonds.nl/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "wlaczenie"
+  ],
+  "tags": [],
+  "applicants": "Non-profit associations and foundations",
+  "informal": "Not publicly specified",
+  "note": "Opportunities for people in vulnerable situations (financial security, homelessness); 'Skanfonds' is a predecessor name.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-lokaleregelgeving-overheid-nl",
+  "name": "Amsterdam - buurtbudget and bewonersinitiatieven",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "NL",
+  "domains": [
+   "lokaleregelgeving.overheid.nl"
+  ],
+  "searchDomain": "lokaleregelgeving.overheid.nl",
+  "url": "https://lokaleregelgeving.overheid.nl/CVDR610411",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Residents, residents' groups, volunteer organisations, entrepreneurs linked to the neighbourhood",
+  "informal": "Yes (direct)",
+  "note": "Buurtbudget rules with three models (Amsterdam begroot, co-creation, community-based budgeting); residents' initiative rules (some dated 2016-2021; CVDR722137 runs to 31 Dec 2028).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-utrecht-nl",
+  "name": "Utrecht - Buurtbudget and Initiatievenfonds",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "NL",
+  "domains": [
+   "utrecht.nl"
+  ],
+  "searchDomain": "utrecht.nl",
+  "url": "https://www.utrecht.nl/bestuur-en-organisatie/initiatief-en-invloed/uw-initiatief/buurtbudget-samen-beslissen-over-geld-voor-de-buurt",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Residents and residents' groups",
+  "informal": "Yes (direct)",
+  "note": "Buurtbudget passed to a foundation that splits it among residents' initiatives; Initiatievenfonds for residents' own ideas.",
+  "amounts": "At most a few hundred euros per initiative (buurtbudget)",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-fondswervingonline-nl",
+  "name": "fondswervingonline.nl",
+  "category": "aggregator",
+  "country": "NL",
+  "domains": [
+   "fondswervingonline.nl"
+  ],
+  "searchDomain": "fondswervingonline.nl",
+  "url": "https://www.fondswervingonline.nl/regelingen/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Fund profiles (some pages 500-1,000+ days old).",
+  "amounts": "n/a",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-fondsenwerving-nederland-nl",
+  "name": "Fondsenwerving Nederland / cultuurfondswijzer.nl",
+  "category": "aggregator",
+  "country": "NL",
+  "domains": [
+   "fondsenwerving-nederland.nl"
+  ],
+  "searchDomain": "fondsenwerving-nederland.nl",
+  "url": "https://www.fondsenwerving-nederland.nl/vermogensfondsen/landelijke-vermogensfondsen/vsbfonds",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Fund directories (national endowment funds; culture funds).",
+  "amounts": "n/a",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-nationaalprogrammagroningen-nl",
+  "name": "Fondsenboek / regional fondsenboekje (e.g. Groningen 2024)",
+  "category": "aggregator",
+  "country": "NL",
+  "domains": [
+   "nationaalprogrammagroningen.nl"
+  ],
+  "searchDomain": "nationaalprogrammagroningen.nl",
+  "url": "https://www.nationaalprogrammagroningen.nl/app/uploads/2024/03/Fondsenboekje-2024.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Paid fund directory (no online source found); Groningen regional booklet example.",
+  "amounts": "n/a",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "nl-r-kis-nl",
+  "name": "KIS - overview of subsidies and funds (e.g. Sinti and Roma)",
+  "category": "aggregator",
+  "country": "NL",
+  "domains": [
+   "kis.nl"
+  ],
+  "searchDomain": "kis.nl",
+  "url": "https://www.kis.nl/publication/print/13456",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "wlaczenie"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Thematic overview of subsidies and funds.",
+  "amounts": "n/a",
+  "language": "Dutch",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "pt-r-inovacaosocial-portugal2030-pt",
+  "name": "Portugal Inovacao Social - Parcerias para a Inovacao Social (EMPIS / regional PT2030 programmes)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "PT",
+  "domains": [
+   "inovacaosocial.portugal2030.pt"
+  ],
+  "searchDomain": "inovacaosocial.portugal2030.pt",
+  "url": "https://inovacaosocial.portugal2030.pt/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "Private and social-economy entities incl. associations",
+  "informal": "No",
+  "note": "Outcome-oriented social-innovation grants via regional avisos (Norte, Centro, Lisboa, Alentejo, Algarve); 494 applications approved by Mar 2026, associations most frequent.",
+  "amounts": "Social investors co-finance 20%",
+  "language": "Portuguese",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "pt-r-portugal2030-pt",
+  "name": "Portugal 2030 - Plano Anual de Avisos / Balcao dos Fundos",
+  "category": "aggregator",
+  "country": "PT",
+  "domains": [
+   "portugal2030.pt"
+  ],
+  "searchDomain": "portugal2030.pt",
+  "url": "https://portugal2030.pt/avisos/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Annual plan May 2026-Apr 2027: 211 avisos (EUR 3.2bn EU funds), 124 in May-Sep 2026; applications via balcaofundosue.pt (unverified).",
+  "amounts": "n/a",
+  "language": "Portuguese",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "pt-r-ipdj-gov-pt",
+  "name": "IPDJ - Programa de Apoio Juvenil (PAJ)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "PT",
+  "domains": [
+   "ipdj.gov.pt"
+  ],
+  "searchDomain": "ipdj.gov.pt",
+  "url": "https://ipdj.gov.pt/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez",
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Recognised non-profit youth entities, informal youth groups, associations based abroad",
+  "informal": "Yes (requires RNAJ registration; possibly one-off modality only - confirm)",
+  "note": "Biennial, annual and one-off support for youth activities; related 2026 programmes Cuida-Te and Voluntariado Jovem para a Natureza e Florestas; new youth associativism regime proposed.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Portuguese",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "pt-r-fundacaolacaixa-pt",
+  "name": "Premios BPI Fundacao 'la Caixa' (Capacitar, Infancia, Seniores, Solidario) and Concurso Promove",
+  "type": "prywatna",
+  "category": "private",
+  "country": "PT",
+  "domains": [
+   "fundacaolacaixa.pt"
+  ],
+  "searchDomain": "fundacaolacaixa.pt",
+  "url": "https://premiosbpi.fundacaolacaixa.pt/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "dzieci",
+   "wlaczenie",
+   "seniorzy"
+  ],
+  "tags": [],
+  "applicants": "Registered social entities",
+  "informal": "No (inference)",
+  "note": "EUR 5m across four prizes for social inclusion; Infancia 2026 went to 32 institutions; Promove for interior regions.",
+  "amounts": "EUR 5m total; Capacitar EUR 1.1m; Infancia EUR 1.4m; Seniores EUR 1.4m",
+  "language": "Portuguese",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "pt-r-bipzip-cm-lisboa-pt",
+  "name": "Camara Municipal de Lisboa - BIP/ZIP (Bairros e Zonas de Intervencao Prioritaria)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "PT",
+  "domains": [
+   "bipzip.cm-lisboa.pt"
+  ],
+  "searchDomain": "bipzip.cm-lisboa.pt",
+  "url": "https://bipzip.cm-lisboa.pt/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Local entities; informal groups only as partners ('Grupo Informal')",
+  "informal": "Via partner only",
+  "note": "2026 edition only 'Ignicao' dimension; at least two entities per application; reported payment delays (15% received past mid-contract).",
+  "amounts": "First tranche EUR 400,000 (2026)",
+  "language": "Portuguese",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-afcn-proiecte-ro",
+  "name": "Administratia Fondului Cultural National (AFCN)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "RO",
+  "domains": [
+   "afcn-proiecte.ro"
+  ],
+  "searchDomain": "afcn-proiecte.ro",
+  "url": "https://www.afcn-proiecte.ro/media/Anunt%20lansare%20concurs%20proiecte%20sesiunea%201%20-%202026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Associations, foundations, public cultural institutions, PFA, cultural companies (max 2 applications per session)",
+  "informal": "No (individuals only as PFA)",
+  "note": "Session I/2026 budget RON 53.9m across 12 areas; multiannual programmes RON 6m; press reports further sessions (from 6 Jul; 1-30 Sep).",
+  "amounts": "Max RON 250,000 per project; at least 10% co-financing",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-tvrinfo-ro",
+  "name": "Departamentul pentru Romanii de Pretutindeni (DRP) and DRRM - non-reimbursable funding",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "RO",
+  "domains": [
+   "tvrinfo.ro"
+  ],
+  "searchDomain": "tvrinfo.ro",
+  "url": "https://tvrinfo.ro/departamentul-pentru-romanii-de-pretutindeni-a-lansat-sesiunea-de-finantare-nerambursabila-2026/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "NGOs, PFA, organisations",
+  "informal": "No",
+  "note": "DRP 2026 session for Romanians abroad; DRRM (Republic of Moldova relations) 2026 guide covering PFA, NGOs and organisations (deadline 3 May).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-fundatiacomunitarabucuresti-ro",
+  "name": "Fundatia Comunitara Bucuresti (FCB)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "RO",
+  "domains": [
+   "fundatiacomunitarabucuresti.ro"
+  ],
+  "searchDomain": "fundatiacomunitarabucuresti.ro",
+  "url": "https://fundatiacomunitarabucuresti.ro/2026/08/21/cartierul-perfect-aduce-schimbari-reale-pentru-viata-la-comun/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Civic initiative groups and NGOs",
+  "informal": "Yes (direct)",
+  "note": "'In ZONA TA' (3rd edition) and 'Cartierul perfect' (EUR 150,000 total); FCB says unregistered groups with a non-profit idea can apply.",
+  "amounts": "In ZONA TA up to EUR 15,000 per project",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-observatorulph-ro",
+  "name": "Fundatia Comunitara Prahova - Fondul Stiintescu 2026",
+  "type": "prywatna",
+  "category": "private",
+  "country": "RO",
+  "domains": [
+   "observatorulph.ro"
+  ],
+  "searchDomain": "observatorulph.ro",
+  "url": "https://www.observatorulph.ro/eveniment/2793780-fundatia-comunitara-prahova-finanteaza-cluburile-de-stiinta-din-judet-cu-granturi-de-pana-la-10-000-de-lei",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "edukacja",
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "NGOs, schools, initiative groups of at least 3 people",
+  "informal": "Yes (direct, 3+ persons)",
+  "note": "Science-club grants (Stiintescu fund runs across several community foundations - inference).",
+  "amounts": "RON 5,000-10,000",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-gazetadecarasseverin-ro",
+  "name": "Fundatia Comunitara Banatul Montan - Comunitate in Miscare 2026",
+  "type": "prywatna",
+  "category": "private",
+  "country": "RO",
+  "domains": [
+   "gazetadecarasseverin.ro"
+  ],
+  "searchDomain": "gazetadecarasseverin.ro",
+  "url": "https://www.gazetadecarasseverin.ro/fundatia-comunitara-banatul-montan-a-lansat-apelul-de-proiecte-pentru-comunitate-in-miscare-2026/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Initiative groups of at least 2 people and others",
+  "informal": "Yes (direct, 2+ persons)",
+  "note": "Community project call.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-raiffeisencomunitati-ro",
+  "name": "Raiffeisen Comunitati (Raiffeisen Bank Romania)",
+  "type": "prywatna",
+  "category": "private",
+  "country": "RO",
+  "domains": [
+   "raiffeisencomunitati.ro"
+  ],
+  "searchDomain": "raiffeisencomunitati.ro",
+  "url": "https://raiffeisencomunitati.ro/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "NGOs",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Announced EUR 1m in grants incl. NGO sustainability accelerator (undated announcement).",
+  "amounts": "EUR 1m total",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-finantare-ro",
+  "name": "finantare.ro",
+  "category": "aggregator",
+  "country": "RO",
+  "domains": [
+   "finantare.ro"
+  ],
+  "searchDomain": "finantare.ro",
+  "url": "https://www.finantare.ro/stiri-opinii/stiri-finantari/stiri-granturi/page/10",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Funding-news portal with grants section.",
+  "amounts": "n/a",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-financialintelligence-ro",
+  "name": "Platforma Finantatorilor / Donor Platform (Code for Romania)",
+  "category": "aggregator",
+  "country": "RO",
+  "domains": [
+   "financialintelligence.ro"
+  ],
+  "searchDomain": "financialintelligence.ro",
+  "url": "https://financialintelligence.ro/34-finantatori-cheie-isi-deschid-datele-cu-privire-la-fondurile-alocate-sectorului-ong-intr-o-platforma-unica-la-nivel-national/",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Publishes data from 34 key funders on NGO-sector funding (exact URL unverified).",
+  "amounts": "n/a",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "ro-r-adrcentru-ro",
+  "name": "ADR Centru - 'ONG' call digests",
+  "category": "aggregator",
+  "country": "RO",
+  "domains": [
+   "adrcentru.ro"
+  ],
+  "searchDomain": "adrcentru.ro",
+  "url": "https://www.adrcentru.ro/wp-content/uploads/2026/08/ONG5.-Programul-EEA-Civil-Society-Fund-in-Romania.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Regional development agency digests of NGO calls.",
+  "amounts": "n/a",
+  "language": "Romanian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-nadaciaorange-sk",
+  "name": "Nadacia Orange - beznastrah.online",
+  "type": "prywatna",
+  "category": "private",
+  "country": "SK",
+  "domains": [
+   "nadaciaorange.sk"
+  ],
+  "searchDomain": "nadaciaorange.sk",
+  "url": "https://www.nadaciaorange.sk/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "NGOs, schools, community centres, institutions",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Online-safety education grants.",
+  "amounts": "EUR 50,000 total (2026)",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (secondary source only)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-nadaciaslsp-sk",
+  "name": "Nadacia Slovenskej sporitelne + OSF - Fond pre regionalnu kulturu",
+  "type": "prywatna",
+  "category": "private",
+  "country": "SK",
+  "domains": [
+   "nadaciaslsp.sk"
+  ],
+  "searchDomain": "nadaciaslsp.sk",
+  "url": "https://www.nadaciaslsp.sk/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Slovak applicants (details not captured)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Regional culture fund.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-eset-com",
+  "name": "Nadacia ESET - grant calls",
+  "type": "prywatna",
+  "category": "private",
+  "country": "SK",
+  "domains": [
+   "eset.com"
+  ],
+  "searchDomain": "eset.com",
+  "url": "https://www.eset.com/int/nadacia-eset/grantova-vyzva-podpora-mladych/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Science and youth grant calls.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-fpu-sk",
+  "name": "Fond na podporu umenia (FPU)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "SK",
+  "domains": [
+   "fpu.sk"
+  ],
+  "searchDomain": "fpu.sk",
+  "url": "https://www.fpu.sk/wp-content/uploads/vyzva-ok-celorocna-vyzva-2026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Legal and natural persons per FPU rules",
+  "informal": "Not publicly specified",
+  "note": "Numbered calls (e.g. Vyzva 8/2026) and year-round call under 2026 principles.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-bratislavskykraj-sk",
+  "name": "Bratislavsky samospravny kraj - Bratislavska regionalna dotacna schema (BRDS)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "SK",
+  "domains": [
+   "bratislavskykraj.sk"
+  ],
+  "searchDomain": "bratislavskykraj.sk",
+  "url": "https://bratislavskykraj.sk/wp-content/uploads/2025/10/02-brds-zp-a-rozvoj-vidieka-2026-vyzva.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "srodowisko",
+   "kultura",
+   "zdrowie"
+  ],
+  "tags": [],
+  "applicants": "Per call (BSK-founded orgs excluded)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Regional subsidy scheme by theme (environment/rural, health...); no legal entitlement.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-vajnory-sk",
+  "name": "Municipal participatory budgets (e.g. Bratislava-Stare Mesto, Vajnory)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "SK",
+  "domains": [
+   "vajnory.sk"
+  ],
+  "searchDomain": "vajnory.sk",
+  "url": "https://vajnory.sk/sites/default/files/2026-01/%286%29_Spr%C3%A1va%20o%20priebehu%20participat%C3%ADvneho%20rozpo%C4%8Dtu%20za%20rok%202025.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "Residents",
+  "informal": "n/a (residents propose)",
+  "note": "Residents propose and vote; municipality implements (not a grant).",
+  "amounts": "Stare Mesto start EUR 100,000; Vajnory EUR 3,000",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-eurofondy-gov-sk",
+  "name": "eurofondy.gov.sk - IPL information bulletins",
+  "category": "aggregator",
+  "country": "SK",
+  "domains": [
+   "eurofondy.gov.sk"
+  ],
+  "searchDomain": "eurofondy.gov.sk",
+  "url": "https://eurofondy.gov.sk/wp-content/uploads/2026/07/IPL-8-2026.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Bulletins listing NGO and foundation calls with deadlines.",
+  "amounts": "n/a",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "sk-r-minv-sk",
+  "name": "Urad splnomocnenca vlady pre rozvoj obcianskej spolocnosti (MV SR)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "SK",
+  "domains": [
+   "minv.sk"
+  ],
+  "searchDomain": "minv.sk",
+  "url": "https://www.minv.sk/swift_data/source/rozvoj_obcianskej_spolocnosti/vseobecne/Z%20dennikov_2026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Government civil-society office (participatory budget resources, Open Government plan 2026-2028).",
+  "amounts": "n/a",
+  "language": "Slovak",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Partially verified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "si-r-gov-si",
+  "name": "Sklad za razvoj NVO (NGO Development Fund) - Ministry of Public Administration",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "SI",
+  "domains": [
+   "gov.si"
+  ],
+  "searchDomain": "gov.si",
+  "url": "https://www.gov.si/zbirke/projekti-in-programi/programskladnvo/",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wolontariat",
+   "srodowisko"
+  ],
+  "tags": [],
+  "applicants": "Registered NGOs (status under ZNOrg)",
+  "informal": "No",
+  "note": "Spending programme 2025-2026: volunteer organisations, NGO professionalisation, support environment 2023-2027; new programme for 2027+ not found.",
+  "amounts": "Support environment EUR 1,335,000 in 2026",
+  "language": "Slovenian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "si-r-uradni-list-si",
+  "name": "Uradni list RS - Razpisi section",
+  "category": "aggregator",
+  "country": "SI",
+  "domains": [
+   "uradni-list.si"
+  ],
+  "searchDomain": "uradni-list.si",
+  "url": "https://www.uradni-list.si/",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Official gazette where Slovenian public calls (razpisi) are published.",
+  "amounts": "n/a",
+  "language": "Slovenian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "es-r-infosubvenciones-es",
+  "name": "BDNS - Base de Datos Nacional de Subvenciones (infosubvenciones)",
+  "category": "aggregator",
+  "country": "ES",
+  "domains": [
+   "infosubvenciones.es"
+  ],
+  "searchDomain": "infosubvenciones.es",
+  "url": "https://www.infosubvenciones.es/bdnstrans/GE/es/convocatorias",
+  "kind": "search",
+  "official": false,
+  "reliability": 2,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Lists every public grant call in Spain (state, regional, local); best way to discover municipal calls.",
+  "amounts": "n/a",
+  "language": "Spanish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "es-r-juntaex-es",
+  "name": "Junta de Extremadura - participacion juvenil Linea III (grupos de jovenes no asociados)",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "ES",
+  "domains": [
+   "juntaex.es"
+  ],
+  "searchDomain": "juntaex.es",
+  "url": "https://www.juntaex.es/es/w/3429?inheritRedirect=true",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Unassociated groups of 3-8 people aged 18-30 registered (empadronados) in Extremadura",
+  "informal": "Yes (direct)",
+  "note": "Youth initiatives by unassociated groups.",
+  "amounts": "Line budget up to EUR 50,000 (per-project not stated)",
+  "language": "Spanish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "es-r-zaragoza-es",
+  "name": "Ayuntamiento de Zaragoza - Subvenciones Juventud a entidades 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "ES",
+  "domains": [
+   "zaragoza.es"
+  ],
+  "searchDomain": "zaragoza.es",
+  "url": "https://www.zaragoza.es/contenidos/ayudasysubvenciones/Bases-Subv-Juventud-Entidades-2026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez",
+   "obywatelskie"
+  ],
+  "tags": [],
+  "applicants": "Youth entities",
+  "informal": "Not confirmed",
+  "note": "Youth grants; strategy aims to promote associative and informal participation.",
+  "amounts": "EUR 100,000 total (2026)",
+  "language": "Spanish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "es-r-ciudadreal-es",
+  "name": "Ayuntamiento de Ciudad Real - Subvenciones proyectos de iniciativa juvenil 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "ES",
+  "domains": [
+   "ciudadreal.es"
+  ],
+  "searchDomain": "ciudadreal.es",
+  "url": "https://www.ciudadreal.es/documentos/subvenciones/2026/juventud/Convocatoria_Subvenciones_2026.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Youth associations (likely)",
+  "informal": "Not publicly specified",
+  "note": "Competitive youth initiative grants (budget line 'Asociaciones Juveniles').",
+  "amounts": "EUR 15,000 total",
+  "language": "Spanish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "es-r-valencia-es",
+  "name": "Ayuntamiento de Valencia - Subvenciones proyectos familia y juventud",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "ES",
+  "domains": [
+   "valencia.es"
+  ],
+  "searchDomain": "valencia.es",
+  "url": "https://www.valencia.es/cas/actualidad/-/content/subvenciones-proyectos-familia-y-juventud-val%C3%A8ncia",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "mlodziez"
+  ],
+  "tags": [],
+  "applicants": "Not publicly specified (in sources found)",
+  "informal": "Not publicly specified (in sources found)",
+  "note": "Youth and family project grants (details not captured).",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Spanish/Valencian",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "se-r-postkodstiftelsen-se",
+  "name": "Svenska Postkodstiftelsen",
+  "type": "prywatna",
+  "category": "private",
+  "country": "SE",
+  "domains": [
+   "postkodstiftelsen.se"
+  ],
+  "searchDomain": "postkodstiftelsen.se",
+  "url": "https://postkodstiftelsen.se/en/about-the-postcode-foundation",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "lokalne",
+   "srodowisko",
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "Ideella foreningar and allmannyttiga stiftelser with organisationsnummer",
+  "informal": "No (explicitly cannot support informal movements and initiatives)",
+  "note": "Themed calls (e.g. Grannskapsinitiativet 2022; Sept 2024 call); 2026 calls not confirmed.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Swedish (English available)",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "se-r-mcf-se",
+  "name": "Myndigheten for civilt forsvar (MCF) - uppdragsersattning till ideella organisationer 2026",
+  "type": "publiczna",
+  "category": "national_public",
+  "country": "SE",
+  "domains": [
+   "mcf.se"
+  ],
+  "searchDomain": "mcf.se",
+  "url": "https://www.mcf.se/contentassets/032968aa75b6466dbb932dbccc30d2db/mcf-2026-01873-beslut-tilldelning-uppdragsersattning-ideella-organisationer-2026-anslag-2-6.pdf",
+  "kind": "search",
+  "official": true,
+  "reliability": 1,
+  "themes": [
+   "wolontariat"
+  ],
+  "tags": [],
+  "applicants": "Frivilliga forsvarsorganisationer",
+  "informal": "No",
+  "note": "Compensation to voluntary defence organisations.",
+  "amounts": "Not publicly specified (in sources found)",
+  "language": "Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "se-r-utbyten-se",
+  "name": "UHR / Utbyten.se - Erasmus+ and ESC National Agency",
+  "type": "ue",
+  "category": "eu",
+  "country": "SE",
+  "domains": [
+   "utbyten.se"
+  ],
+  "searchDomain": "utbyten.se",
+  "url": "https://www.utbyten.se/",
+  "kind": "search",
+  "official": true,
+  "reliability": 2,
+  "themes": [
+   "mlodziez",
+   "edukacja"
+  ],
+  "tags": [],
+  "applicants": "Organisations; informal groups of young people (ESC)",
+  "informal": "Yes (ESC Solidarity Projects)",
+  "note": "Swedish NA (utbyten.se did not surface in search).",
+  "amounts": "EU lump sums",
+  "language": "Swedish/English",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Unverified",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "se-r-bygdegardarna-se",
+  "name": "Bygdegardarnas Riksforbund - 'Har finns pengarna 2025'",
+  "category": "aggregator",
+  "country": "SE",
+  "domains": [
+   "bygdegardarna.se"
+  ],
+  "searchDomain": "bygdegardarna.se",
+  "url": "https://bygdegardarna.se/wp-content/uploads/2025/09/Har-finns-pengarna-2025.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "lokalne"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Annual funding guide for rural associations.",
+  "amounts": "n/a",
+  "language": "Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "se-r-lycksele-se",
+  "name": "Lycksele kommun - 'Utlysningar Q4 2025'",
+  "category": "aggregator",
+  "country": "SE",
+  "domains": [
+   "lycksele.se"
+  ],
+  "searchDomain": "lycksele.se",
+  "url": "https://www.lycksele.se/globalassets/bilder/3-naringsliv--arbete/allmanna-bilder-naringsliv--arbete/utlysningar-q4-2025.pdf",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "Quarterly call digest.",
+  "amounts": "n/a",
+  "language": "Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ },
+ {
+  "id": "se-r-malmo-se",
+  "name": "Malmo stad - tips on cultural grants",
+  "category": "aggregator",
+  "country": "SE",
+  "domains": [
+   "malmo.se"
+  ],
+  "searchDomain": "malmo.se",
+  "url": "https://malmo.se/Service/Kultur-och-fritid/Stod-till-kulturskapare/Tips-pa-stipendier-och-ekonomiska-stod-inom-kultur.html",
+  "kind": "search",
+  "official": false,
+  "reliability": 1,
+  "themes": [
+   "kultura"
+  ],
+  "tags": [],
+  "applicants": "n/a",
+  "informal": "n/a",
+  "note": "List of culture scholarships and grants.",
+  "amounts": "n/a",
+  "language": "Swedish",
+  "verified": null,
+  "lang": "en",
+  "research": {
+   "status": "Search-verified (official domain)",
+   "checked": "2026-12-02"
+  }
+ }
+]

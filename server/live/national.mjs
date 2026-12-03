@@ -15,6 +15,8 @@
  * Teksty (name/note/applicants) są po angielsku – edycja europejska działa po angielsku.
  */
 
+import RESEARCH from './national-research.json' with { type: 'json' }
+
 const NA = 'Erasmus+ national agency'
 const ESC = 'European Solidarity Corps'
 
@@ -129,10 +131,16 @@ const ROWS = [
   ['SE', 'se-arvsfonden', 'Allmänna arvsfonden (Swedish Inheritance Fund)', 'publiczna', ['arvsfonden.se'], 'https://www.arvsfonden.se/', ['dzieci', 'mlodziez', 'wlaczenie'], 'non-profit organisations', 'Funds development projects for children, young people and people with disabilities.'],
 ]
 
-export const NATIONAL_FUNDERS = ROWS.map(([country, id, name, type, domains, url, themes, applicants, note]) => ({
+const CURATED = ROWS.map(([country, id, name, type, domains, url, themes, applicants, note]) => ({
   id: `${country.toLowerCase()}-${id.replace(/^[a-z]{2}-/, '')}`, name, type, category: type === 'ue' ? 'eu' : type === 'zagraniczna' ? 'foreign' : type === 'prywatna' ? 'private' : 'national_public',
   country, domains, url, kind: 'search', official: true, reliability: 1, themes, tags: [], applicants, note, verified: null, lang: 'en',
 }))
+
+/**
+ * Źródła z researchu (reports/EU NGO funding 27 countries.csv), których katalog ręczny nie ma – generowane przez
+ * scripts/import-research.mjs. Agregatory mają kategorię „aggregator” (trop, nie źródło oficjalne).
+ */
+export const NATIONAL_FUNDERS = [...CURATED, ...RESEARCH]
 
 /** Kraje z wpisami w katalogu. */
 export const NATIONAL_COUNTRIES = [...new Set(NATIONAL_FUNDERS.map((f) => f.country))]
