@@ -36,3 +36,24 @@ describe('kraj strony naboru spoza katalogu', () => {
     ['https://niw.gov.pl/nasze-programy/proo', 'DE', 'PL'],
   ])('%s (wyszukiwanie: %s) → %s', (url, fb, want) => expect(countryOfUrl(url, SOURCES, fb)).toBe(want))
 })
+
+import { looksLikeCall } from './service.mjs'
+describe('wyniki wyszukiwarki, które nie są naborem dla organizacji', () => {
+  it('domena spoza UE nie dostaje kraju wyszukiwania', () => {
+    expect(countryOfUrl('https://www.reigate-banstead.gov.uk/info/x', SOURCES, 'MT')).toBe('GB')
+    expect(countryOfUrl('https://www.admin.ch/x', SOURCES, 'DE')).toBe('CH')
+  })
+  const x = { deadline: '2027-01-01T00:00:00Z', opening_date: null, rows: [], documents: [] }
+  it.each([
+    '30 Fully Funded ESC Volunteering Opportunities in Czechia, France, Italy',
+    '⏰ Last Call: 5 ESC Volunteering Opportunities in Europe',
+    'Erasmus+ deadlines 2027: dates, 12:00 rule and planning',
+    'Dutch Grants Overview - Explore our Funding Database',
+    'Church Funding & Faith-Based Grants in Italy 2026: Complete Funding List',
+  ])('odrzucone: %s', (title) => expect(looksLikeCall({ title, text: 'apply' }, x)).toBe(false))
+  it.each([
+    'Appel à projets 2026 : Socio sport, levier d’inclusion',
+    'Bando 2026 Sport e socializzazione | Fondazione Carilucca',
+    'Ausschreibung: Inklusionsscheck NRW',
+  ])('przyjęte: %s', (title) => expect(looksLikeCall({ title, text: 'candidature' }, x)).toBe(true))
+})

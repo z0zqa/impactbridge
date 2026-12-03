@@ -76,3 +76,11 @@ Checks: `node scripts/check-i18n.mjs` fails if `tr()` is evaluated at module lev
 ## Audit
 
 See `docs/audit/AUDIT_REPORT.md` (red-team matching audit with before/after metrics) and `src/lib/live/__tests__/redteam.test.ts`.
+
+## Research → search catalogue (December 2026)
+
+- `scripts/import-research.mjs` imports `reports/EU NGO funding 27 countries.csv` into the search catalogue (`server/live/national-research.json`): 206 sources the hand-made catalogue did not have (catalogue 158 → 367; outside Poland 5–19 sources per country instead of 2–5). Aggregators stay aggregators (leads, not official sources), shared government portals are matched by path (`gov.ie/…`), EU-level programmes get their country list from the research (Nordic Council, CBSS, CEI…), entries with only an aggregator URL or with dead URLs are skipped.
+- `scripts/check-research-urls.mjs` checks every research URL (December 2026: 489/587 answer HTTP 200, 54 block automated access, 21 no longer exist; 320/366 entries have at least one working URL). Working entries show “Checked <date>” in the funder directory.
+- Live check, 27 countries × random project descriptions with Brave Search: every country returns results, no call with a wrong country; national calls found 69 → 78 after the import. Without an AI key most national calls stay “to verify” (rule-based extraction cannot read every page), and some results are blogs or aggregators – these are filtered more strictly now (volunteering listicles, deadline guides, funding databases).
+- Research gaps to close: no EEA Civil Society Fund operator for EE, LV, LT, MT; no foundations for HR, CY, HU, LV, LT, MT, SI; few or no local/regional funders (none for CY, GR, MT, RO; one for FR, CZ, BG, HR, EE, LU, PT, SI; four German Länder of sixteen).
+

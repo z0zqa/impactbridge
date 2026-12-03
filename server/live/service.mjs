@@ -39,20 +39,30 @@ const CC_TLD = { at: 'AT', be: 'BE', bg: 'BG', hr: 'HR', cy: 'CY', cz: 'CZ', dk:
  * Kraj strony naboru: z katalogu źródeł, z domeny krajowej (.it, .es, .gouv.fr…), a dla domen ogólnych (.org, .com, .eu)
  * – kraj wyszukiwania, w którym ją znaleziono. Wcześniej strony zagraniczne dostawały „PL” albo nic i znikały z wyników.
  */
+export { looksLikeCall }
 export function countryOfUrl(url, sources, fallback = null) {
   const reg = sourceForUrl(url, sources)?.country
   if (reg) return reg
   let host = ''
   try { host = new URL(url).hostname.toLowerCase() } catch { return fallback }
   if (/(^|\.)europa\.eu$/.test(host)) return 'UE'
-  return CC_TLD[host.split('.').pop()] ?? fallback
+  const tld = host.split('.').pop()
+  if (CC_TLD[tld]) return CC_TLD[tld]
+  // domena krajowa spoza UE (.uk, .ch, .no, .ua, .us…) – nabór z innego kraju, nie kraju wyszukiwania
+  if (/^[a-z]{2}$/.test(tld) && tld !== 'eu') return tld === 'uk' ? 'GB' : tld.toUpperCase()
+  return fallback
 }
 
 /** Strona wygląda na stronę naboru (nie ogólny opis programu). */
 const GENERIC_PAGE = /^(dokumenty|konsultacje|kontakt|komitet|aktualności|archiwum|edycje archiwalne|operatorzy)/i
+/**
+ * Strony, które nie są naborem dla organizacji: zestawienia ofert wolontariatu dla osób („30 Fully Funded ESC Volunteering
+ * Opportunities”), poradniki o terminach i bazy danych grantów – wyniki wyszukiwarki, nie ogłoszenia grantodawcy.
+ */
+const NOT_A_CALL = /(\b\d+\s+(fully[- ]funded|new|free)\b|\b(volunteering|volunteer)\s+(opportunities|projects|placements|positions)\b|\bdeadlines?\s+20\d{2}:|\b(grants?|funding)\s+(overview|database|guide)\b|\bhow to (apply|write)\b|\bcomplete (funding )?list\b)/i
 const looksLikeCall = (doc, x) => {
   const title = (doc.title ?? '').split(/\s[-|–]\s/)[0]
-  if (GENERIC_PAGE.test(title)) return false
+  if (GENERIC_PAGE.test(title) || NOT_A_CALL.test(doc.title ?? '')) return false
   if (x.deadline || x.opening_date || x.rows.length) return true
   // strona-hub edycji bez dat nie jest osobnym naborem (nabór opisuje podstrona)
   if (/^edycja\s+20\d{2}$/i.test(title.trim())) return false
